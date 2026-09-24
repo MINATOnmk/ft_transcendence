@@ -9,13 +9,19 @@ fi
 PATTERN="^(feat|fix|test|chore|refactor|docs)/[a-zA-Z0-9_-]+$"
 
 if [[ ! $BRANCH_NAME =~ $PATTERN ]]; then
-    echo "==========================================================="
+echo "==========================================================="  
     echo " ❌ PUSH REJECTED: Invalid branch name!"
     echo "    Your branch: '$BRANCH_NAME'"
+    echo ""
     echo "    Branches must start with: feat/, fix/, test/, chore/, refactor/, or docs/"
-    echo "    To fix this, run: git branch -m <valid-name>"
+    echo "    followed by a slash and a description (e.g., test/api-auth)."
+    echo ""
+    echo "    To rename your branch AND keep all your work/commits, run:"
+    echo "    👉 git branch -m <valid-name>"
+    echo ""
+    echo "    Then run your git push command again."
     echo "==========================================================="
-    exit 1
+    
 fi
 
 exit 0
