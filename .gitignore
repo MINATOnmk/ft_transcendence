@@ -1,1 +1,9 @@
-
+.env
+node_modules/
+.DS_Store
+.vscode/
+*.key
+*.crt
+*.log
+.next/
+dist/
