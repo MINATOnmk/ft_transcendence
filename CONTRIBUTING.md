@@ -10,8 +10,9 @@ Branches must start with an approved prefix followed by a short, hyphen-separate
 - `docs/doc-topic` (Updating the README.md or adding comments)
 
 ## 2. Pull Request Titles
-PR titles must follow the Conventional Commits format:
-`type(scope): concise description`
+PR titles must follow one of these formats:
+- Conventional Commits: `type(scope): concise description`
+- Branch-style (for default branch-derived titles): `type/short description`
 
 - **Allowed Types:** `feat`, `fix`, `test`, `chore`, `refactor`, `docs`
 - **Aallowed Scopes:** `frontend`, `backend`, `database`, `nginx`, `infra`, `rooot`
