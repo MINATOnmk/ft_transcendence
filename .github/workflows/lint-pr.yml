@@ -7,6 +7,10 @@ on:
       - synchronize
     branches:
       - main
+
+permissions:
+  pull-requests: read
+
 jobs:
     main-pr: 
         name: Validate PR Title
@@ -26,7 +30,7 @@ jobs:
                     test
                     chore
                     refactor
-                    docs
+                    docs 
                 requireScope: true
                 scopes: |
                     frontend
