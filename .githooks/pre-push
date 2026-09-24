@@ -1,0 +1,21 @@
+#!/bin/bash
+
+BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD) # test
+
+if [ "$BRANCH_NAME" = "main" ]; then
+    exit 0
+fi
+
+PATTERN="^(feat|fix|test|chore|refactor|docs)/[a-zA-Z0-9_-]+$"
+
+if [[ ! $BRANCH_NAME =~ $PATTERN ]]; then
+    echo "==========================================================="
+    echo " ❌ PUSH REJECTED: Invalid branch name!"
+    echo "    Your branch: '$BRANCH_NAME'"
+    echo "    Branches must start with: feat/, fix/, test/, chore/, refactor/, or docs/"
+    echo "    To fix this, run: git branch -m <valid-name>"
+    echo "==========================================================="
+    exit 1
+fi
+
+exit 0
