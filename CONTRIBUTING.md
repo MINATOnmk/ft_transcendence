@@ -14,7 +14,7 @@ PR titles must follow the Conventional Commits format:
 `type(scope): concise description`
 
 - **Allowed Types:** `feat`, `fix`, `test`, `chore`, `refactor`, `docs`
-- **Aallowed Scopes:** `frontend`, `backend`, `database`, `nginx`, `infra`, `root`
+- **Aallowed Scopes:** `frontend`, `backend`, `database`, `nginx`, `infra`, `rooot`
 - **Example:** `feat(backend): implement queue assignment logic`
 
 ## 3. Workflow Steps
