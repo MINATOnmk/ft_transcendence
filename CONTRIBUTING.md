@@ -25,8 +25,8 @@ PR titles must follow the Conventional Commits format:
 5. Merge your PR and delete the remote branch.
 
 
-git config core.hooksPath .githooks
-
+git config core.hooksPath .githooks and ...
+                
 
 before push you have to do make or run this 
 git config core.hooksPath .githooks
