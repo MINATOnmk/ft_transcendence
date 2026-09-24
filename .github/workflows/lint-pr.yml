@@ -1,4 +1,5 @@
-name : "Link PR TItle"
+name: "Lint PR Title"
+
 on:
   pull_request:
     types:
@@ -7,35 +8,41 @@ on:
       - synchronize
     branches:
       - main
-jobs:
-    main-pr: 
-        name: Validate PR Title
-        runs-on: ubuntu-latest
-        steps:
-            - name: Check out repository code
-              uses: actions/checkout@v4
-            - name : check env
-              run : echo ${{ secrets.GITHUB_TOKEN }}  
-            - name: Validate PR title format
-              uses: amannn/action-semantic-pull-request@v5
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  
-              with:
-                types: |
-                    feat
-                    fix
-                    test
-                    chore
-                    refactor
-                    docs
-                requireScope: true
-                scopes: |
-                    frontend
-                    backend
-                    database
-                    nginx
-                    infra
-                    root
 
-            - name: Send success notification
-              run: echo "PR title validation passed successfully!"
+jobs:
+  main-pr: 
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+    
+    #
+    permissions:
+      pull-requests: read
+      contents: read
+    
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+      
+      - name: Validate PR title format
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  
+        with:
+          types: |
+            feat
+            fix
+            test
+            chore
+            refactor
+            docs 
+          requireScope: true
+          scopes: |
+            frontend
+            backend
+            database
+            nginx
+            infra
+            root
+
+      - name: Send success notification
+        run: echo "PR title validation passed successfully!"
