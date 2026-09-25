@@ -10,12 +10,13 @@ Branches must start with an approved prefix followed by a short, hyphen-separate
 - `docs/doc-topic` (Updating the README.md or adding comments)
 
 ## 2. Pull Request Titles
-PR titles must follow the Conventional Commits format:
-`type(scope): concise description`
+PR titles must follow one of these formats:
+- Conventional Commits: `type(scope): concise description`
+- Branch-style (for default branch-derived titles): `type/short description`
 
 - **Allowed Types:** `feat`, `fix`, `test`, `chore`, `refactor`, `docs`
-- **Allowed Scopes:** `frontend`, `backend`, `database`, `nginx`, `infra`, `root`
-- **Example:** `feat(backend): implement queue assignment logic`
+- **Aallowed sScopes:** `frontend`, `backend`, `database`, `nginx`,    `infra`, `rooot`
+- **Example:** `feat(backend ): implement queue assignment logic`
 
 ## 3. Workflow Steps
 1. Always branch from an updated `main`.
@@ -25,8 +26,8 @@ PR titles must follow the Conventional Commits format:
 5. Merge your PR and delete the remote branch.
 
 
-git config core.hooksPath .githooks
-
+git config core.hooksPath .githooks and ...
+                
 
 before push you have to do make or run this 
 git config core.hooksPath .githooks
