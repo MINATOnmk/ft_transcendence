@@ -15,7 +15,7 @@ PR titles must follow one of these formats:
 - Branch-style (for default branch-derived titles): `type/short description`
 
 - **Allowed Types:** `feat`, `fix`, `test`, `chore`, `refactor`, `docs`
-- **Aallowed sScopes:** `frontend`, `backend`, `database`, `nginx`, `infra`, `rooot`
+- **Aallowed sScopes:** `frontend`, `backend`, `database`, `nginx`,    `infra`, `rooot`
 - **Example:** `feat(backend ): implement queue assignment logic`
 
 ## 3. Workflow Steps
