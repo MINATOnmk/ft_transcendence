@@ -2,18 +2,34 @@
 
 Welcome to the `ft_transcendence` project! As a 5-person engineering team building a multi-container architecture, a strict DevOps pipeline is essential to prevent merge conflicts, broken builds, and messy repository history. 
 
+<<<<<<< HEAD
+## 2. Pull Request Titles
+PR titles must follow one of these formats:
+- Conventional Commits: `type(scope): concise description`
+- Branch-style (for default branch-derived titles): `type/short description`
+
+- **Allowed Types:** `feat`, `fix`, `test`, `chore`, `refactor`, `docs`
+- **Aallowed sScopes:** `frontend`, `backend`, `database`, `nginx`,    `infra`, `rooot`
+- **Example:** `feat(backend ): implement queue assignment logic`
+=======
 This repository is protected by automated Continuous Integration (CI) and Git hooks. Please read these guidelines carefully, as the server will automatically block any code that does not follow these rules.
 
 ## 🚀 Initial Setup (Required)
+>>>>>>> eb585b5a652633eb483b67ed214743515160e67f
 
 To keep our repository history clean and prevent blocked Pull Requests, we use local Git hooks to validate branch names before you push. 
 
 **Before pushing any code to GitHub, you must activate these hooks on your local machine.** You only need to do this **once** after cloning the repository. 
 
+<<<<<<< HEAD
+git config core.hooksPath .githooks and ...
+                
+=======
 Choose one of the following methods:
 
 ### Option A: Using Make (Recommended)
 If you build the project using the Makefile, the hooks will be configured automatically. Simply run:
+>>>>>>> eb585b5a652633eb483b67ed214743515160e67f
 
     make setup
 
