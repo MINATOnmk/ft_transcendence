@@ -4,6 +4,31 @@ Welcome to the `ft_transcendence` project! As a 5-person engineering team buildi
 
 This repository is protected by automated Continuous Integration (CI) and Git hooks. Please read these guidelines carefully, as the server will automatically block any code that does not follow these rules.
 
+## 🚀 Initial Setup (Required)
+
+To keep our repository history clean and prevent blocked Pull Requests, we use local Git hooks to validate branch names before you push. 
+
+**Before pushing any code to GitHub, you must activate these hooks on your local machine.** You only need to do this **once** after cloning the repository. 
+
+Choose one of the following methods:
+
+### Option A: Using Make (Recommended)
+If you build the project using the Makefile, the hooks will be configured automatically. Simply run:
+
+    make setup
+
+*(Note: adjust `make setup` to just `make` if you tied it to your default `all` rule).*
+
+### Option B: Manual Configuration
+If you want to start branching and coding before building the project, run this command in the root of the repository:
+
+    git config core.hooksPath .githooks
+    chmod +x .githooks/*
+
+⚠️ **Important:** If you skip this step and push an incorrectly named branch, our GitHub Actions server-side bouncer (`lint-branch.yml`) will permanently block your Pull Request from merging into `main`.
+
+---
+
 ## 1. Branch Naming Conventions
 
 All feature branches must follow a strict naming format. Our local Git hooks and server-side CI will reject pushes from incorrectly named branches.
@@ -21,7 +46,7 @@ All feature branches must follow a strict naming format. Our local Git hooks and
 **Examples:**
 * ✅ `feat/user-login-api`
 * ✅ `fix/nginx-routing-error`
-* ❌ `my-new-feature` (Will be rejected)
+* ❌ `my-new-feature` (Will be rejected locally)
 * ❌ `feat_login` (Must use a forward slash)
 
 ## 2. Commit & Pull Request Titles
@@ -64,8 +89,17 @@ Pull Request titles must strictly adhere to the Conventional Commits format and 
 
 To ensure `main` remains stable, all code must pass through the following pipeline:
 
-1. **Branch Off:** Always create a new branch from the latest `main`.
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feat/your-feature-name
+1. **Verify Setup:** Ensure you have run `make setup` so your local hooks are active.
+2. **Branch Off:** Always create a new branch from the latest `main`.
+
+       git checkout main
+       git pull origin main
+       git checkout -b feat/your-feature-name
+
+3. **Develop & Commit:** Write your code and make your commits locally.
+4. **Open a Pull Request:** Push your branch to GitHub and open a PR against `main`. Ensure the PR title perfectly matches the formatting rules.
+5. **Pass CI/CD Checks:** GitHub Actions will automatically run:
+   * **Lint PR Title:** Verifies your PR title matches the required type and scope.
+   * **Branch Validation:** Acts as a server-side backup to ensure the branch name is correct.
+6. **Code Review:** At least one teammate should review the PR.
+7. **Squash and Merge:** Once all checks are green, squash and merge the PR. Delete your feature branch afterward to keep the repository clean.

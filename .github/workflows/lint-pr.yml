@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     
     #
-    permissions:
-      pull-requests: read
-      contents: read
+    # permissions:
+    #   pull-requests: read
+    #   contents: read
     
     steps:
       - name: Check out repository code
