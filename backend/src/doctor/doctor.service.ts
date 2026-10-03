@@ -25,6 +25,6 @@ export class DoctorService {
   }
 
   remove(id: number) {
-    return `This action removes a #${id} doctor`;
+    return `This action removes a #${id} doctor`; 
   }
 }
