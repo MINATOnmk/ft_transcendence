@@ -5,6 +5,8 @@ import { UpdateReceptionDto } from './dto/update-reception.dto.js';
 @Injectable()
 export class ReceptionService {
   create(createReceptionDto: CreateReceptionDto) {
+    console.log(createReceptionDto)
+
     return 'This action adds a new reception';
   }
 
@@ -17,6 +19,7 @@ export class ReceptionService {
   }
 
   update(id: number, updateReceptionDto: UpdateReceptionDto) {
+    console.log(updateReceptionDto)
     return `This action updates a #${id} reception`;
   }
 

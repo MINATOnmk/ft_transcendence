@@ -5,6 +5,7 @@ import { UpdateClinicDto } from './dto/update-clinic.dto.js';
 @Injectable()
 export class ClinicService {
   create(createClinicDto: CreateClinicDto) {
+    console.log(createClinicDto)
     return 'This action adds a new clinic';
   }
 
@@ -17,6 +18,8 @@ export class ClinicService {
   }
 
   update(id: number, updateClinicDto: UpdateClinicDto) {
+    console.log(updateClinicDto)
+
     return `This action updates a #${id} clinic`;
   }
 

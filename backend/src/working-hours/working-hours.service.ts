@@ -7,6 +7,7 @@ import { UpdateWorkingHourClinicDto } from "./dto/update-working-hour-clinic.dto
 @Injectable()
 export class WorkingHoursService {
   createEmployee(createWorkingHourDto: CreateWorkingHourEmployeeDto) {
+    console.log(createWorkingHourDto);
     return "This action adds a new workingHour";
   }
 
@@ -19,6 +20,8 @@ export class WorkingHoursService {
   }
 
   updateEmployee(id: number, updateWorkingHourDto: UpdateWorkingHourEmployeeDto) {
+    console.log(updateWorkingHourDto);
+
     return `This action updates a #${id} workingHour`;
   }
 
@@ -27,6 +30,8 @@ export class WorkingHoursService {
   }
 
   createClinic(createWorkingHourDto: CreateWorkingHourClinicDto) {
+    console.log(createWorkingHourDto);
+    
     return "This action adds a new workingHour";
   }
 
@@ -39,6 +44,8 @@ export class WorkingHoursService {
   }
 
   updateClinic(id: number, updateWorkingHourDto: UpdateWorkingHourClinicDto) {
+    console.log(updateWorkingHourDto);
+
     return `This action updates a #${id} workingHour`;
   }
 

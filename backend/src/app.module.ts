@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from "@nestjs/config";
-import { TypeOrmModule } from '@nestjs/typeorm';
+// import { TypeOrmModule } from '@nestjs/typeorm';
 import { ClinicModule } from './clinic/clinic.module.js';
 import { ClinicAdminModule } from './clinic-admin/clinic-admin.module.js';
 import { DoctorModule } from './doctor/doctor.module.js';

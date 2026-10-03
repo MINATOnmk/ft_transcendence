@@ -3,7 +3,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  ManyToMany,
+//   ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
   type Relation,
