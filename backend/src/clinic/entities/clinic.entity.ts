@@ -1,0 +1,106 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  type Relation,
+} from "typeorm";
+import { ClinicAdmin } from "../../clinic-admin/entities/clinic-admin.entity.js";
+import { WorkingHourClinic } from "../../working-hours/entities/working-hour-clinic.entity.js";
+import { WorkingHourEmployee } from "../../working-hours/entities/working-hour-employee.entity.js";
+import { Doctor } from "../../doctor/entities/doctor.entity.js";
+import { Reception } from "../../reception/entities/reception.entity.js";
+
+enum clinicStatus {
+  ACTIVE = "active",
+  CLOSED = "closed",
+}
+
+@Entity()
+export class Clinic {
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
+
+  @Column({ type: "uuid" })
+  Clinic_Admin_id: string;
+  @ManyToOne(() => ClinicAdmin, (admin) => admin.clinics)
+  @JoinColumn({ name: "Clinic_Admin_id" })
+  created_by: Relation<ClinicAdmin>;
+
+  //   @Column({ type: "uuid" })
+  //   branch_id: string;
+  //   @ManyToOne(() => Branch, (branch) => branch.clinics)
+  //   @JoinColumn({ name: "branch_id" })
+  //   branch: Relation<Branch>;
+
+  @OneToMany(() => WorkingHourClinic, (workingHours) => workingHours.clinic)
+  working_hours: Relation<WorkingHourClinic[]>;
+  @OneToMany(() => WorkingHourEmployee, (workingHours) => workingHours.clinic)
+  working_hours_employee: Relation<WorkingHourEmployee[]>;
+
+  @OneToMany(() => Doctor, (doctor) => doctor.clinic)
+  doctors: Relation<Clinic[]>;
+
+  @OneToMany(() => Doctor, (doctor) => doctor.clinic)
+  receptions: Relation<Reception[]>;
+
+  @Column({ type: "varchar" })
+  name: string;
+
+  @Column({ type: "varchar" })
+  description: string;
+
+  @Column({ type: "varchar" })
+  logo_url: string;
+
+  @Column({ type: "varchar" })
+  phone: string;
+
+  @Column({ type: "varchar" })
+  city: string;
+
+  @Column({ type: "varchar" })
+  address: string;
+
+  @Column({ type: "decimal" })
+  latitude: number;
+
+  @Column({ type: "decimal" })
+  longitude: number;
+
+  @Column({ type: "varchar" })
+  website: string;
+
+  @Column({
+    type: "enum",
+    enum: clinicStatus,
+    default: clinicStatus.ACTIVE,
+  })
+  status: clinicStatus;
+
+  @CreateDateColumn()
+  created_at: Date;
+
+  @UpdateDateColumn()
+  updated_at: Date;
+}
+
+//   id integer [primary key]
+//   Clinic_Admin_id integer [not null]
+//   name varchar
+//   description varchar
+//   logo_url varchar
+//   phone varchar
+//   city varchar
+//   address varchar
+//   latitude decimal(9,6)
+//   longitude decimal(9,6)
+//   website varchar
+//   status varchar [default: 'active']
+//   branch_id integer [not null]
+//   created_at timestamp
+//   updated_at timestamp
