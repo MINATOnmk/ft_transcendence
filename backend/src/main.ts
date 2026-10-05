@@ -1,6 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
+<<<<<<< HEAD
+=======
+import { HttpExceptionFilter } from './http-exception/http-exception.filter.js';
+>>>>>>> main
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,6 +17,11 @@ async function bootstrap() {
     }),
   );
 
+<<<<<<< HEAD
+=======
+  app.useGlobalFilters(new HttpExceptionFilter());
+
+>>>>>>> main
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap(); 

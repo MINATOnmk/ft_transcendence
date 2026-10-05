@@ -42,9 +42,16 @@ export class WorkingHourEmployee {
   @Column({ type: "boolean" })
   is_working: boolean;
 
+<<<<<<< HEAD
   @CreateDateColumn({ type: "date" })
   created_at: Date;
 
   @UpdateDateColumn({ type: "date" })
+=======
+  @CreateDateColumn()
+  created_at: Date;
+
+  @UpdateDateColumn()
+>>>>>>> main
   updated_at: Date;
 }

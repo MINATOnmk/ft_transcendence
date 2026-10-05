@@ -27,6 +27,7 @@ export class Reception {
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
+<<<<<<< HEAD
   @Column({ type: "string" })
   first_name: string;
 
@@ -37,6 +38,18 @@ export class Reception {
   phone: string;
 
   @Column({ type: "string", unique: true })
+=======
+  @Column({ type: "varchar" })
+  first_name: string;
+
+  @Column({ type: "varchar" })
+  last_name: string;
+
+  @Column({ type: "varchar" })
+  phone: string;
+
+  @Column({ type: "varchar", unique: true })
+>>>>>>> main
   cin: string;
 
   @Column({ type: "boolean" })

@@ -1,1 +1,14 @@
- 
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql-container
+    restart: unless-stopped
+    environment:
+      # MYSQL_ROOT_PASSWORD: qwerty
+      MYSQL_DATABASE: clinicFlow
+      MYSQL_USER: my_user
+      MYSQL_PASSWORD: qwerty
+    ports:
+      - "3306:3306"
+    volumes:
+      - /home/ynoujoum/goinfre/db:/var/lib/mysql
