@@ -10,25 +10,27 @@ export class ClinicAdminController {
   @Post()
   create(@Body() createClinicAdminDto: CreateClinicAdminDto) {
     return this.clinicAdminService.create(createClinicAdminDto);
+    return { success: true, res: this.clinicAdminService.create(createClinicAdminDto) };
   }
 
   @Get()
   findAll() {
     return this.clinicAdminService.findAll();
+    return { success: true, res: this.clinicAdminService.findAll() };
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.clinicAdminService.findOne(+id);
+    return { success: true, res: this.clinicAdminService.findOne(id) };
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateClinicAdminDto: UpdateClinicAdminDto) {
-    return this.clinicAdminService.update(+id, updateClinicAdminDto);
+    return { success: true, res: this.clinicAdminService.update(id, updateClinicAdminDto) };
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.clinicAdminService.remove(+id);
+    return { success: true, res: this.clinicAdminService.remove(id) };
   }
 }

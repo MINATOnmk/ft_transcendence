@@ -27,16 +27,16 @@ export class Reception {
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   first_name: string;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   last_name: string;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "string", unique: true })
+  @Column({ type: "varchar", unique: true })
   cin: string;
 
   @Column({ type: "boolean" })
