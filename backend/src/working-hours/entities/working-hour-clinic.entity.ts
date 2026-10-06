@@ -36,17 +36,10 @@ export class WorkingHourClinic {
   @Column({ type: "varchar" })
   is_working: boolean;
 
-<<<<<<< HEAD
-  @CreateDateColumn({ type: "varchar" })
-  created_at: Date;
-
-  @UpdateDateColumn({ type: "varchar" })
-=======
   @CreateDateColumn()
   created_at: Date;
 
   @UpdateDateColumn()
->>>>>>> main
   updated_at: Date;
 }
 

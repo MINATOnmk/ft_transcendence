@@ -1,33 +1,3 @@
-<<<<<<< HEAD
-import { Injectable } from '@nestjs/common';
-import { CreateClinicAdminDto } from './dto/create-clinic-admin.dto.js';
-import { UpdateClinicAdminDto } from './dto/update-clinic-admin.dto.js';
-
-@Injectable()
-export class ClinicAdminService {
-  create(createClinicAdminDto: CreateClinicAdminDto) {
-    console.log(createClinicAdminDto);
-
-    return 'This action adds a new clinicAdmin';
-  }
-
-  findAll() {
-    return `This action returns all clinicAdmin`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} clinicAdmin`;
-  }
-
-  update(id: number, updateClinicAdminDto: UpdateClinicAdminDto) {
-    console.log(updateClinicAdminDto);
-
-    return `This action updates a #${id} clinicAdmin`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} clinicAdmin`;
-=======
 import {
   ConflictException,
   Injectable,
@@ -46,13 +16,12 @@ export class ClinicAdminService {
     private clinicAdminRepository: Repository<ClinicAdmin>,
   ) {}
 
+    //   * ##############################
   async create(createClinicAdminDto: CreateClinicAdminDto) {
     const sameData = await this.clinicAdminRepository.findOneBy([
       { cin: createClinicAdminDto.cin },
       { user_id: createClinicAdminDto.user_id },
     ]);
-    console.log('sameData');
-    console.log(sameData);
     if (sameData) {
       throw new ConflictException("Admin email/cin already exists");
     }
@@ -68,12 +37,17 @@ export class ClinicAdminService {
     return { success: true, timestamp: new Date().toISOString(), admins };
   }
 
+    //   * ##############################
   async findOne(id: string) {
-    const admins: ClinicAdmin | null =
+    const admin: ClinicAdmin | null =
       await this.clinicAdminRepository.findOneBy({ id });
-    return { success: true, timestamp: new Date().toISOString(), admins };
+    if (!admin) {
+        throw new NotFoundException(`a admin with id ${id} not found`);
+    }
+    return { success: true, timestamp: new Date().toISOString(), admin };
   }
 
+    //   * ##############################
   async update(id: string, updateClinicAdminDto: UpdateClinicAdminDto) {
     const admin = await this.clinicAdminRepository.findOneBy({ id });
     if (!admin) {
@@ -97,13 +71,19 @@ export class ClinicAdminService {
     await this.clinicAdminRepository.save(admin);
     return { success: true, timestamp: new Date().toISOString(), admin };
   }
-
+  
+    //   * ##############################
   async remove(id: string) {
+    const admins: ClinicAdmin | null =
+      await this.clinicAdminRepository.findOneBy({ id });
+    if (!admins) {
+      throw new NotFoundException(`a user with id ${id} not found`);
+    }
+
     const res = await this.clinicAdminRepository.delete(id);
     if (res.affected === 0) {
       throw new NotFoundException(`a user with id ${id} not found`);
     }
     return { success: true, timestamp: new Date().toISOString() };
->>>>>>> main
   }
 }
