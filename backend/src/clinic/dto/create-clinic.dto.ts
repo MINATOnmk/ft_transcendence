@@ -10,9 +10,9 @@ export class CreateClinicDto {
   @IsString()
   Clinic_Admin_id: string;
 
-  @IsString()
-  @IsNotEmpty()
-  branch_id: string;
+//   @IsString()
+//   @IsNotEmpty()
+//   branch_id: string;
 
   @IsString()
   @IsNotEmpty()
@@ -38,13 +38,13 @@ export class CreateClinicDto {
   @IsNotEmpty()
   address: string;
 
-  @IsNotEmpty()
-  @IsDecimal()
-  latitude: number;
+//   @IsDecimal()
+// //   @IsNotEmpty()
+//   latitude: number;
 
-  @IsDecimal()
-  @IsNotEmpty()
-  longitude: number;
+//   @IsDecimal()
+// //   @IsNotEmpty()
+//   longitude: number;
 
   @IsString()
   @IsNotEmpty()

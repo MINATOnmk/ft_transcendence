@@ -4,7 +4,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-//   OneToOne,
+  //   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   type Relation,
@@ -16,10 +16,10 @@ export class Reception {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-//   @Column({ type: "uuid" })
-//   user_id: string;
-//   @OneToOne(() => User, (user) => user.doctor)
-//   user: Relation<User>;
+  @Column({ type: "uuid" })
+  user_id: string;
+  //   @OneToOne(() => User, (user) => user.doctor)
+  //   user: Relation<User>;
 
   @Column({ type: "uuid" })
   clinic_id: string;

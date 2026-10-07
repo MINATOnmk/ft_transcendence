@@ -4,6 +4,7 @@ import {
   Entity,
   //   JoinColumn,
   OneToMany,
+  OneToOne,
   //   OneToOne,
   PrimaryGeneratedColumn,
   type Relation,
@@ -27,8 +28,8 @@ export class ClinicAdmin {
   //   @JoinColumn({ name: "user_id" })
   //   user: Relation<User>;
 
-  @OneToMany(() => Clinic, (clinic) => clinic.created_by)
-  clinics: Relation<Clinic[]>;
+  @OneToOne(() => Clinic, (clinic) => clinic.created_by)
+  clinics: Relation<Clinic>;
 
   @Column({ type: "varchar" })
   first_name: string;

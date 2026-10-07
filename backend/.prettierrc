@@ -1,5 +1,5 @@
 {
-  "prettier.printWidth": 150,
+  "prettier.printWidth": 250,
   "prettier.trailingComma": "none",
   "prettier.tabWidth": 4,
   "prettier.semi": true,

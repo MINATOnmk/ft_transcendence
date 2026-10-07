@@ -14,16 +14,16 @@ export class ReceptionService {
     return `This action returns all reception`;
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     return `This action returns a #${id} reception`;
   }
 
-  update(id: number, updateReceptionDto: UpdateReceptionDto) {
+  update(id: string, updateReceptionDto: UpdateReceptionDto) {
     console.log(updateReceptionDto)
     return `This action updates a #${id} reception`;
   }
 
-  remove(id: number) {
+  remove(id: string) {
     return `This action removes a #${id} reception`;
   }
 }
