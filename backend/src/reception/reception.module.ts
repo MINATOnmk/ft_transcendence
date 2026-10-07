@@ -3,9 +3,10 @@ import { ReceptionService } from "./reception.service.js";
 import { ReceptionController } from "./reception.controller.js";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Reception } from "./entities/reception.entity.js";
+import { ClinicModule } from "../clinic/clinic.module.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Reception])],
+  imports: [TypeOrmModule.forFeature([Reception]), ClinicModule],
   controllers: [ReceptionController],
   providers: [ReceptionService],
 })

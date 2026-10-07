@@ -1,29 +1,138 @@
-import { Injectable } from '@nestjs/common';
-import { CreateReceptionDto } from './dto/create-reception.dto.js';
-import { UpdateReceptionDto } from './dto/update-reception.dto.js';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { CreateReceptionDto } from "./dto/create-reception.dto.js";
+import { UpdateReceptionDto } from "./dto/update-reception.dto.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Reception } from "./entities/reception.entity.js";
+import { Repository } from "typeorm";
+import { ClinicService } from "../clinic/clinic.service.js";
+import { Clinic } from "../clinic/entities/clinic.entity.js";
 
 @Injectable()
 export class ReceptionService {
-  create(createReceptionDto: CreateReceptionDto) {
-    console.log(createReceptionDto)
+  constructor(
+    @InjectRepository(Reception)
+    private receptionRepository: Repository<Reception>,
+    private clinicService: ClinicService,
+  ) {}
 
-    return 'This action adds a new reception';
+  // * ############################################################
+  async create(createReceptionDto: CreateReceptionDto) {
+    // console.log(createReceptionDto)
+
+    const clinic: Clinic | null = (
+      await this.clinicService.findOne(createReceptionDto.clinic_id)
+    ).data;
+    if (!clinic) {
+      throw new NotFoundException(
+        `a clinic with id ${createReceptionDto.clinic_id} not found!`,
+      );
+    }
+
+    const samData: Reception | null = await this.receptionRepository.findOne({
+      where: [{ cin: createReceptionDto.cin }],
+    });
+    if (samData) {
+      throw new ConflictException(
+        `a Docotr with this cin ${createReceptionDto.cin} already exist!`,
+      );
+    }
+
+    const Reception: Reception =
+      this.receptionRepository.create(createReceptionDto);
+    await this.receptionRepository.save(Reception);
+
+    return {
+      success: true,
+      data: Reception,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findAll() {
-    return `This action returns all reception`;
+  // * ############################################################
+  async findAll() {
+    const reception: Reception[] = await this.receptionRepository.find();
+    return {
+      success: true,
+      data: reception,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findOne(id: string) {
-    return `This action returns a #${id} reception`;
+  // * ############################################################
+  async findOne(id: string) {
+    const receptions: Reception | null = await this.receptionRepository.findOne(
+      {
+        where: { id },
+        relations: {
+          clinic: true,
+          // Specialty: true,
+          // user: true
+        },
+      },
+    );
+
+    if (!receptions) {
+      throw new NotFoundException(`a reception with this id ${id} not found`);
+    }
+
+    return {
+      success: true,
+      data: receptions,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  update(id: string, updateReceptionDto: UpdateReceptionDto) {
-    console.log(updateReceptionDto)
-    return `This action updates a #${id} reception`;
+  // * ############################################################
+  async update(id: string, updateReceptionDto: UpdateReceptionDto) {
+    const reception: Reception | null = await this.receptionRepository.findOne({
+      where: { id },
+    });
+    if (!reception) {
+      throw new ConflictException(`a Docotr with id ${id} not found!`);
+    }
+
+    if (updateReceptionDto?.clinic_id !== undefined) {
+      const clinic: Clinic | null = (
+        await this.clinicService.findOne(updateReceptionDto?.clinic_id)
+      ).data;
+      if (!clinic) {
+        throw new NotFoundException(
+          `a clinic with id ${updateReceptionDto.clinic_id} not found!`,
+        );
+      }
+    }
+
+    if (updateReceptionDto?.cin !== undefined) {
+      const samData: Reception | null = await this.receptionRepository.findOne({
+        where: [{ cin: updateReceptionDto.cin }],
+      });
+      if (samData) {
+        throw new ConflictException(
+          `a Docotr with this cin ${updateReceptionDto.cin} already exist!`,
+        );
+      }
+    }
+
+    Object.assign(reception, updateReceptionDto);
+    await this.receptionRepository.save(reception);
+
+    return {
+      success: true,
+      data: reception,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} reception`;
+  // * ############################################################
+  async remove(id: string) {
+    const res = await this.receptionRepository.delete({ id });
+    if (res.affected === 0) {
+      throw new NotFoundException(`a reception with id ${id} not found!`);
+    }
+    return { success: true, timestamp: new Date().toISOString() };
   }
 }
