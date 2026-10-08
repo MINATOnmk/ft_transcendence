@@ -1,8 +1,13 @@
-import { Module } from '@nestjs/common';
-import { WorkingHoursService } from './working-hours.service.js';
-import { WorkingHoursController } from './working-hours.controller.js';
+import { Module } from "@nestjs/common";
+import { WorkingHoursService } from "./working-hours.service.js";
+import { WorkingHoursController } from "./working-hours.controller.js";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { WorkingHourClinic } from "./entities/working-hour-clinic.entity.js";
+import { WorkingHourEmployee } from "./entities/working-hour-employee.entity.js";
+import { ClinicModule } from "../clinic/clinic.module.js";
 
 @Module({
+  imports: [TypeOrmModule.forFeature([WorkingHourClinic, WorkingHourEmployee]), ClinicModule],
   controllers: [WorkingHoursController],
   providers: [WorkingHoursService],
 })

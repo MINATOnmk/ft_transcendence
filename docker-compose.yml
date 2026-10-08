@@ -1,1 +1,30 @@
- 
+# services:
+#   db:
+#     image: mysql:8.0
+#     container_name: mysql-container
+#     # restart: unless-stopped
+#     env_file:
+#       - ./.env
+#     # environment:
+#     #   # MYSQL_ROOT_PASSWORD: qwerty
+#     #   MYSQL_DATABASE: clinicFlow
+#     #   MYSQL_USER: my_user
+#     #   MYSQL_PASSWORD: qwerty
+#     ports:
+#       - "3306:3306"
+#     volumes:
+#       - /home/ynoujoum/goinfre/db:/var/lib/mysql
+
+services:
+  db:
+    image: postgres:18
+    container_name: my-postgres
+    # restart: always
+    # environment:
+    #   POSTGRES_PASSWORD: mysecretpassword
+    env_file:
+      - ./.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql

@@ -2,9 +2,10 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-//   JoinColumn,
+  //   JoinColumn,
   OneToMany,
-//   OneToOne,
+  OneToOne,
+  //   OneToOne,
   PrimaryGeneratedColumn,
   type Relation,
   UpdateDateColumn,
@@ -21,14 +22,14 @@ export class ClinicAdmin {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-//   @Column({ type: 'uuid' })
-//   user_id: string;
-//   @OneToOne(() => User, (user) => user.extend)
-//   @JoinColumn({ name: "user_id" })
-//   user: Relation<User>;
+  @Column({ type: "uuid", unique: true   })
+  user_id: string;
+  //   @OneToOne(() => User, (user) => user.extend) 
+  //   @JoinColumn({ name: "user_id" })
+  //   user: Relation<User>;
 
-  @OneToMany(() => Clinic, (clinic) => clinic.created_by)
-  clinics: Relation<Clinic[]>;
+  @OneToOne(() => Clinic, (clinic) => clinic.created_by)
+  clinics: Relation<Clinic>;
 
   @Column({ type: "varchar" })
   first_name: string;
@@ -39,7 +40,7 @@ export class ClinicAdmin {
   @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", unique: true   })
   cin: string;
 
   @Column({ type: "varchar" })

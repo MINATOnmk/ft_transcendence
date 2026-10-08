@@ -4,7 +4,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-//   OneToOne,
+  //   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   type Relation,
@@ -16,16 +16,16 @@ export class Doctor {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  //   @Column({ type: "uuid" })
-  //   user_id: string;
+  @Column({ type: "uuid" })
+  user_id: string;
   //   @OneToOne(() => User, (user) => user.doctor)
   //   user: Relation<User>;
 
-  //   @Column({ type: "uuid" })
-  //   specialty_id: string;
+  @Column({ type: "uuid" })
+  specialty_id: string;
   //   @ManyToOne(() => Specialty, (specialty) => specialty.doctors)
   //   @JoinColumn({ name: "specialty_id" })
-  //   specialty: Specialty;
+  //   specialty: specialty;
 
   @Column({ type: "uuid" })
   clinic_id: string;
@@ -51,7 +51,7 @@ export class Doctor {
   @Column({ type: "varchar" })
   photo_url: string;
 
-  @Column({ type: "boolean" })
+  @Column({ type: "boolean", default: true })
   is_active: boolean;
 
   @CreateDateColumn()

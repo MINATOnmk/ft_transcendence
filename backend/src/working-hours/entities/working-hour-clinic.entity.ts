@@ -11,7 +11,17 @@ import {
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
 
-type HourString = `${string}:${string}`;
+type hourString = `${string}:${string}`;
+
+enum weekDays {
+    MONDAY="Monday",
+    TUESDAY="Tuesday",
+    WEDNESDAY="Wednesday",
+    THURSDAY="Thursday",
+    FRIDAY="Friday",
+    SATURDAY="Saturday",
+    SUNDAY="Sunday",
+}
 
 @Entity()
 export class WorkingHourClinic {
@@ -24,22 +34,22 @@ export class WorkingHourClinic {
   @JoinColumn({ name: 'clinic_id' })
   clinic: Relation<Clinic>
 
-  @Column({ type: "varchar" })
+  @Column({ type: "enum", enum: weekDays, default: weekDays.MONDAY })
   day_of_week: string;
 
   @Column({ type: "varchar" })
-  start_time: HourString;
+  start_time: hourString;
 
   @Column({ type: "varchar" })
-  end_time: HourString;
+  end_time: hourString;
 
   @Column({ type: "varchar" })
   is_working: boolean;
 
-  @CreateDateColumn({ type: "varchar" })
+  @CreateDateColumn()
   created_at: Date;
 
-  @UpdateDateColumn({ type: "varchar" })
+  @UpdateDateColumn()
   updated_at: Date;
 }
 

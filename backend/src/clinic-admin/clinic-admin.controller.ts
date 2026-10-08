@@ -19,16 +19,16 @@ export class ClinicAdminController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.clinicAdminService.findOne(+id);
+    return this.clinicAdminService.findOne(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateClinicAdminDto: UpdateClinicAdminDto) {
-    return this.clinicAdminService.update(+id, updateClinicAdminDto);
+    return this.clinicAdminService.update(id, updateClinicAdminDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.clinicAdminService.remove(+id);
+    return this.clinicAdminService.remove(id);
   }
 }

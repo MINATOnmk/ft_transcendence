@@ -4,7 +4,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-//   OneToOne,
+  //   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   type Relation,
@@ -16,10 +16,10 @@ export class Reception {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-//   @Column({ type: "uuid" })
-//   user_id: string;
-//   @OneToOne(() => User, (user) => user.doctor)
-//   user: Relation<User>;
+  @Column({ type: "uuid" })
+  user_id: string;
+  //   @OneToOne(() => User, (user) => user.doctor)
+  //   user: Relation<User>;
 
   @Column({ type: "uuid" })
   clinic_id: string;
@@ -27,17 +27,20 @@ export class Reception {
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   first_name: string;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   last_name: string;
 
-  @Column({ type: "string" })
+  @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "string", unique: true })
+  @Column({ type: "varchar", unique: true })
   cin: string;
+
+  @Column({ type: "varchar" })
+  photo_url: string;
 
   @Column({ type: "boolean" })
   is_active: boolean;

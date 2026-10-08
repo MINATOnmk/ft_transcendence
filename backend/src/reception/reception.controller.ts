@@ -19,16 +19,16 @@ export class ReceptionController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.receptionService.findOne(+id);
+    return this.receptionService.findOne(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateReceptionDto: UpdateReceptionDto) {
-    return this.receptionService.update(+id, updateReceptionDto);
+    return this.receptionService.update(id, updateReceptionDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.receptionService.remove(+id);
+    return this.receptionService.remove(id);
   }
 }

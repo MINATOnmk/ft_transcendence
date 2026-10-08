@@ -8,68 +8,68 @@ import {
   Delete,
 } from "@nestjs/common";
 import { WorkingHoursService } from "./working-hours.service.js";
-import { CreateWorkingHourEmployeeDto } from "./dto/create-working-hour-employee.dto.js";
-import { UpdateWorkingHourEmployeeDto } from "./dto/update-working-hour-employee.dto.js";
-import { CreateWorkingHourClinicDto } from "./dto/create-working-hour-clinic.dto.js";
-import { UpdateWorkingHourClinicDto } from "./dto/update-working-hour-clinic.dto.js";
+import { CreateWHEmployeeDto } from "./dto/create-working-hour-employee.dto.js";
+import { UpdateWHEmployeeDto } from "./dto/update-working-hour-employee.dto.js";
+import { CreateWHClinicDto } from "./dto/create-working-hour-clinic.dto.js";
+import { UpdateWHClinicDto } from "./dto/update-working-hour-clinic.dto.js";
 
 @Controller("working-hours")
 export class WorkingHoursController {
   constructor(private readonly workingHoursService: WorkingHoursService) {}
 
-  @Post()
-  createClinic(@Body() createWorkingHourDto: CreateWorkingHourClinicDto) {
-    return this.workingHoursService.createClinic(createWorkingHourDto);
+  @Post('clinic')
+  createClinic(@Body() createWorkingHourDto: CreateWHClinicDto) {
+    return this.workingHoursService.createWorkingHourClinic(createWorkingHourDto);
   }
 
-  @Get()
+  @Get('clinic')
   findAllClinic() {
-    return this.workingHoursService.findAllClinic();
+    return this.workingHoursService.findAllWorkingHourClinic();
   }
 
-  @Get(":id")
+  @Get("clinic/:id")
   findOneClinic(@Param("id") id: string) {
-    return this.workingHoursService.findOneClinic(+id);
+    return this.workingHoursService.findOneWorkingHourClinic(id);
   }
 
-  @Patch(":id")
+  @Patch("clinic/:id")
   updateClinic(
     @Param("id") id: string,
-    @Body() updateWorkingHourDto: UpdateWorkingHourClinicDto,
+    @Body() updateWorkingHourDto: UpdateWHClinicDto,
   ) {
-    return this.workingHoursService.updateClinic(+id, updateWorkingHourDto);
+    return this.workingHoursService.updateWorkingHourClinic(id, updateWorkingHourDto);
   }
 
-  @Delete(":id")
+  @Delete("clinic/:id")
   removeClinic(@Param("id") id: string) {
-    return this.workingHoursService.removeClinic(+id);
+    return this.workingHoursService.removeWorkingHourClinic(id);
   }
 
-  @Post()
-  createEmployee(@Body() createWorkingHourDto: CreateWorkingHourEmployeeDto) {
-    return this.workingHoursService.createEmployee(createWorkingHourDto);
+  @Post('employee')
+  createEmployee(@Body() createWorkingHourDto: CreateWHEmployeeDto) {
+    return this.workingHoursService.createWorkingHourEmployee(createWorkingHourDto);
   }
 
-  @Get()
+  @Get('employee')
   findAllEmployee() {
-    return this.workingHoursService.findAllEmployee();
+    return this.workingHoursService.findAllWorkingHourEmployee();
   }
 
-  @Get(":id")
+  @Get("employee/:id")
   findOneEmployee(@Param("id") id: string) {
-    return this.workingHoursService.findOneEmployee(+id);
+    return this.workingHoursService.findOneWorkingHourEmployee(id);
   }
 
-  @Patch(":id")
+  @Patch("employee/:id")
   updateEmployee(
     @Param("id") id: string,
-    @Body() updateWorkingHourDto: UpdateWorkingHourEmployeeDto,
+    @Body() updateWorkingHourDto: UpdateWHEmployeeDto,
   ) {
-    return this.workingHoursService.updateEmployee(+id, updateWorkingHourDto);
+    return this.workingHoursService.updateWorkingHourEmployee(id, updateWorkingHourDto);
   }
 
-  @Delete(":id")
+  @Delete("employee/:id")
   removeEmployee(@Param("id") id: string) {
-    return this.workingHoursService.removeEmployee(+id);
+    return this.workingHoursService.removeWorkingHourEmployee(id);
   }
 }

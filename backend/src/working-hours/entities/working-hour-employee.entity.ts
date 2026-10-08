@@ -11,7 +11,17 @@ import {
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
 
-type HourString = `${string}:${string}`;
+type hourString = `${string}:${string}`;
+
+enum weekDays {
+    MONDAY="Monday",
+    TUESDAY="Tuesday",
+    WEDNESDAY="Wednesday",
+    THURSDAY="Thursday",
+    FRIDAY="Friday",
+    SATURDAY="Saturday",
+    SUNDAY="Sunday",
+}
 
 @Entity()
 export class WorkingHourEmployee {
@@ -24,27 +34,27 @@ export class WorkingHourEmployee {
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
-//   @Column({ type: 'uuid' })
-//   user_id: string;
+  @Column({ type: 'uuid' })
+  user_id: string;
 //   @ManyToOne(() => User, (user) => user.working_hours)
 //   @JoinColumn({ name: "user_id" })
 //   employee: Relation<User>;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "enum", enum: weekDays, default: weekDays.MONDAY })
   day_of_week: string;
 
   @Column({ type: "varchar" })
-  start_time: HourString;
+  start_time: hourString;
 
   @Column({ type: "varchar" })
-  end_time: HourString;
+  end_time: hourString;
 
   @Column({ type: "boolean" })
   is_working: boolean;
 
-  @CreateDateColumn({ type: "date" })
+  @CreateDateColumn()
   created_at: Date;
 
-  @UpdateDateColumn({ type: "date" })
+  @UpdateDateColumn()
   updated_at: Date;
 }

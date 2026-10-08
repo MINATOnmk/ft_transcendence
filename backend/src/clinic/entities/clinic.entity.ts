@@ -5,6 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   type Relation,
@@ -27,7 +28,7 @@ export class Clinic {
 
   @Column({ type: "uuid" })
   Clinic_Admin_id: string;
-  @ManyToOne(() => ClinicAdmin, (admin) => admin.clinics)
+  @OneToOne(() => ClinicAdmin, (admin) => admin.clinics)
   @JoinColumn({ name: "Clinic_Admin_id" })
   created_by: Relation<ClinicAdmin>;
 
@@ -66,10 +67,10 @@ export class Clinic {
   @Column({ type: "varchar" })
   address: string;
 
-  @Column({ type: "decimal" })
+  @Column({ type: "decimal", default: 0 })
   latitude: number;
 
-  @Column({ type: "decimal" })
+  @Column({ type: "decimal", default: 0 })
   longitude: number;
 
   @Column({ type: "varchar" })
