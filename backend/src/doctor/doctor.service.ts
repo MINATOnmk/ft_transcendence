@@ -74,8 +74,8 @@ export class DoctorService {
       where: { id },
       relations: {
         clinic: true,
-        // Specialty: true,
-        // user: true
+        // Specialty: true, 
+        // user: true 
       },
     });
 
@@ -115,7 +115,7 @@ export class DoctorService {
       // const specialty: Clinic | null = (await this.specialtyService.findOne(updateDoctorDto.specialty_id)).data;
       // if (!specialty) {
       //     throw new NotFoundException(`a specialty with id ${updateDoctorDto.specialty_id} not found!`);
-      // }
+      // } 
     }
 
     if (updateDoctorDto?.cin !== undefined) {
