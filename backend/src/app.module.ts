@@ -13,6 +13,7 @@ import { Doctor } from "./doctor/entities/doctor.entity.js";
 import { Reception } from "./reception/entities/reception.entity.js";
 import { WorkingHourClinic } from "./working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "./working-hours/entities/working-hour-employee.entity.js";
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { WorkingHourEmployee } from "./working-hours/entities/working-hour-emplo
     DoctorModule,
     ReceptionModule,
     WorkingHoursModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
