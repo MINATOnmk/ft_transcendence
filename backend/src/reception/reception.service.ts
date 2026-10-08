@@ -37,7 +37,7 @@ export class ReceptionService {
     });
     if (samData) {
       throw new ConflictException(
-        `a Docotr with this cin ${createReceptionDto.cin} already exist!`,
+        `a reception with this cin ${createReceptionDto.cin} already exist!`,
       );
     }
 
@@ -92,7 +92,7 @@ export class ReceptionService {
       where: { id },
     });
     if (!reception) {
-      throw new ConflictException(`a Docotr with id ${id} not found!`);
+      throw new ConflictException(`a reception with id ${id} not found!`);
     }
 
     if (updateReceptionDto?.clinic_id !== undefined) {
@@ -112,7 +112,7 @@ export class ReceptionService {
       });
       if (samData) {
         throw new ConflictException(
-          `a Docotr with this cin ${updateReceptionDto.cin} already exist!`,
+          `a reception with this cin ${updateReceptionDto.cin} already exist!`,
         );
       }
     }

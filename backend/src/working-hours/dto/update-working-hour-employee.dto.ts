@@ -1,4 +1,4 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { CreateWorkingHourEmployeeDto } from "./create-working-hour-employee.dto.js";
+import { CreateWHEmployeeDto } from "./create-working-hour-employee.dto.js";
 
-export class UpdateWorkingHourEmployeeDto extends PartialType(CreateWorkingHourEmployeeDto) {}
+export class UpdateWHEmployeeDto extends PartialType(CreateWHEmployeeDto) {}

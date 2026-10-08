@@ -26,5 +26,9 @@ export class CreateReceptionDto {
   cin: string;
 
   @IsNotEmpty()
+  @IsString()
+  photo_url: string;
+
+  @IsNotEmpty()
   is_active: boolean;
 }

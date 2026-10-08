@@ -1,55 +1,202 @@
-import { Injectable } from "@nestjs/common";
-import { CreateWorkingHourEmployeeDto } from "./dto/create-working-hour-employee.dto.js";
-import { UpdateWorkingHourEmployeeDto } from "./dto/update-working-hour-employee.dto.js";
-import { CreateWorkingHourClinicDto } from "./dto/create-working-hour-clinic.dto.js";
-import { UpdateWorkingHourClinicDto } from "./dto/update-working-hour-clinic.dto.js";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreateWHEmployeeDto } from "./dto/create-working-hour-employee.dto.js";
+import { UpdateWHEmployeeDto } from "./dto/update-working-hour-employee.dto.js";
+import { CreateWHClinicDto } from "./dto/create-working-hour-clinic.dto.js";
+import { UpdateWHClinicDto } from "./dto/update-working-hour-clinic.dto.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { WorkingHourClinic } from "./entities/working-hour-clinic.entity.js";
+import { Repository } from "typeorm";
+import { WorkingHourEmployee } from "./entities/working-hour-employee.entity.js";
+import { ClinicService } from "../clinic/clinic.service.js";
+import { Clinic } from "../clinic/entities/clinic.entity.js";
 
 @Injectable()
 export class WorkingHoursService {
-  createEmployee(createWorkingHourDto: CreateWorkingHourEmployeeDto) {
-    console.log(createWorkingHourDto);
-    return "This action adds a new workingHour";
+  constructor(
+    @InjectRepository(WorkingHourClinic)
+    private repositoryWHClinic: Repository<WorkingHourClinic>,
+
+    @InjectRepository(WorkingHourEmployee)
+    private repositoryWHEmployee: Repository<WorkingHourEmployee>,
+
+    private clinicService: ClinicService,
+  ) {}
+
+  async createWorkingHourEmployee(createWHDto: CreateWHEmployeeDto) {
+    const clinic: Clinic | null = (
+      await this.clinicService.findOne(createWHDto.clinic_id)
+    ).data;
+    if (!clinic) {
+      throw new NotFoundException(
+        `a Clinic with this id ${createWHDto.clinic_id} not found!`,
+      );
+    }
+
+    const HWEmplyee = this.repositoryWHEmployee.create(createWHDto);
+    await this.repositoryWHEmployee.save(HWEmplyee);
+
+    return {
+      success: true,
+      data: HWEmplyee,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findAllEmployee() {
-    return `This action returns all workingHours`;
+  async findAllWorkingHourEmployee() {
+    const HWEmplyees: WorkingHourEmployee[] =
+      await this.repositoryWHEmployee.find();
+
+    return {
+      success: true,
+      data: HWEmplyees,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findOneEmployee(id: number) {
-    return `This action returns a #${id} workingHour`;
+  async findOneWorkingHourEmployee(id: string) {
+    const HWEmplyee: WorkingHourEmployee | null =
+      await this.repositoryWHEmployee.findOne({
+        where: { id },
+        relations: {
+          clinic: true,
+        },
+      });
+
+    if (!HWEmplyee) {
+      throw new NotFoundException(`a Working Hours with id ${id} not found!`);
+    }
+
+    return {
+      success: true,
+      data: HWEmplyee,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  updateEmployee(id: number, updateWorkingHourDto: UpdateWorkingHourEmployeeDto) {
-    console.log(updateWorkingHourDto);
+  async updateWorkingHourEmployee(
+    id: string,
+    updateWHDto: UpdateWHEmployeeDto,
+  ) {
+    const HWEmplyee = (await this.findOneWorkingHourEmployee(id)).data;
+    if (!HWEmplyee) {
+      throw new NotFoundException(`a Woring Hour with id ${id} not found!`);
+    }
 
-    return `This action updates a #${id} workingHour`;
+    if (updateWHDto?.clinic_id !== undefined) {
+      const clinic = (await this.clinicService.findOne(updateWHDto.clinic_id))
+        .data;
+
+      if (!clinic) {
+        throw new NotFoundException(`a clinic with id ${id} not found!`);
+      }
+    }
+
+    Object.assign(HWEmplyee, updateWHDto);
+    await this.repositoryWHEmployee.save(HWEmplyee);
+
+    return {
+      success: true,
+      data: HWEmplyee,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  removeEmployee(id: number) {
-    return `This action removes a #${id} workingHour`;
+  async removeWorkingHourEmployee(id: string) {
+    const res = await this.repositoryWHEmployee.delete(id);
+    if (res.affected === 0) {
+      throw new NotFoundException(`a Working Hour with id ${id} not found!`);
+    }
+
+    return {
+      success: true,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  createClinic(createWorkingHourDto: CreateWorkingHourClinicDto) {
-    console.log(createWorkingHourDto);
-    
-    return "This action adds a new workingHour";
+  async createWorkingHourClinic(createWHDto: CreateWHClinicDto) {
+    const clinic: Clinic | null = (
+      await this.clinicService.findOne(createWHDto.clinic_id)
+    ).data;
+    if (!clinic) {
+      throw new NotFoundException(
+        `a Clinic with this id ${createWHDto.clinic_id} not found!`,
+      );
+    }
+
+    const HWClinic = this.repositoryWHClinic.create(createWHDto);
+    await this.repositoryWHClinic.save(HWClinic);
+
+    return {
+      success: true,
+      data: HWClinic,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findAllClinic() {
-    return `This action returns all workingHours`;
+  async findAllWorkingHourClinic() {
+    const HWClinic: WorkingHourClinic[] = await this.repositoryWHClinic.find();
+
+    return {
+      success: true,
+      data: HWClinic,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  findOneClinic(id: number) {
-    return `This action returns a #${id} workingHour`;
+  async findOneWorkingHourClinic(id: string) {
+    const HWClinic: WorkingHourClinic | null =
+      await this.repositoryWHClinic.findOne({
+        where: { id },
+        relations: {
+          clinic: true,
+        },
+      });
+
+    if (!HWClinic) {
+      throw new NotFoundException(`a Working Hours with id ${id} not found!`);
+    }
+
+    return {
+      success: true,
+      data: HWClinic,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  updateClinic(id: number, updateWorkingHourDto: UpdateWorkingHourClinicDto) {
-    console.log(updateWorkingHourDto);
+  async updateWorkingHourClinic(id: string, updateWHDto: UpdateWHClinicDto) {
+    const HWClinic = (await this.findOneWorkingHourClinic(id)).data;
+    if (!HWClinic) {
+      throw new NotFoundException(`a Woring Hour with id ${id} not found!`);
+    }
 
-    return `This action updates a #${id} workingHour`;
+    if (updateWHDto?.clinic_id !== undefined) {
+      const clinic = (await this.clinicService.findOne(updateWHDto.clinic_id))
+        .data;
+
+      if (!clinic) {
+        throw new NotFoundException(`a clinic with id ${id} not found!`);
+      }
+    }
+
+    Object.assign(HWClinic, updateWHDto);
+    await this.repositoryWHClinic.save(HWClinic);
+
+    return {
+      success: true,
+      data: HWClinic,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  removeClinic(id: number) {
-    return `This action removes a #${id} workingHour`;
+  async removeWorkingHourClinic(id: string) {
+    const res = await this.repositoryWHClinic.delete(id);
+    if (res.affected === 0) {
+      throw new NotFoundException(`a Working Hour with id ${id} not found!`);
+    }
+
+    return {
+      success: true,
+      timestamp: new Date().toISOString(),
+    };
   }
 }

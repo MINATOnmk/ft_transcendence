@@ -39,6 +39,9 @@ export class Reception {
   @Column({ type: "varchar", unique: true })
   cin: string;
 
+  @Column({ type: "varchar" })
+  photo_url: string;
+
   @Column({ type: "boolean" })
   is_active: boolean;
 

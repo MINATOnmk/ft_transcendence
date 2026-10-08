@@ -1,8 +1,25 @@
-import { IsBoolean, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  Matches,
+} from "class-validator";
 
-type HourString = `${string}:${string}`;
+type hourString = `${string}:${string}`;
 
-export class CreateWorkingHourEmployeeDto {
+enum weekDays {
+  MONDAY = "Monday",
+  TUESDAY = "Tuesday",
+  WEDNESDAY = "Wednesday",
+  THURSDAY = "Thursday",
+  FRIDAY = "Friday",
+  SATURDAY = "Saturday",
+  SUNDAY = "Sunday",
+}
+
+export class CreateWHEmployeeDto {
   @IsNotEmpty()
   @IsUUID()
   clinic_id: string;
@@ -12,16 +29,22 @@ export class CreateWorkingHourEmployeeDto {
   user_id: string;
 
   @IsNotEmpty()
-  @IsString()
+  @IsEnum(weekDays)
   day_of_week: string;
 
   @IsNotEmpty()
   @IsString()
-  start_time: HourString;
+  @Matches(/^\d{2}:\d{2}$/, {
+    message: "The time must be in the format XX:XX.",
+  })
+  start_time: hourString;
 
   @IsNotEmpty()
   @IsString()
-  end_time: HourString;
+  @Matches(/^\d{2}:\d{2}$/, {
+    message: "The time must be in the format XX:XX.",
+  })
+  end_time: hourString;
 
   @IsNotEmpty()
   @IsBoolean()
