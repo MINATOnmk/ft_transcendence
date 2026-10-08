@@ -13,6 +13,8 @@ import { Doctor } from "./doctor/entities/doctor.entity.js";
 import { Reception } from "./reception/entities/reception.entity.js";
 import { WorkingHourClinic } from "./working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "./working-hours/entities/working-hour-employee.entity.js";
+import { PatientModule } from "./patient/patient.module.js";
+import { PatientEntity } from "./patient/entities/patient.entity/patient.entity.js";
 
 @Module({
   imports: [
@@ -40,7 +42,7 @@ import { WorkingHourEmployee } from "./working-hours/entities/working-hour-emplo
           username: configService.get<string>("DATABASE_USER"),
           password: configService.get<string>("DATABASE_PASSWORD"),
           database: configService.get<string>("DATABASE_NAME"),
-          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee],
+          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee, PatientEntity],
           autoLoadEntities: true,
           synchronize: true,
           //   ssl: {
@@ -54,6 +56,7 @@ import { WorkingHourEmployee } from "./working-hours/entities/working-hour-emplo
     DoctorModule,
     ReceptionModule,
     WorkingHoursModule,
+    PatientModule,
   ],
   controllers: [],
   providers: [],
