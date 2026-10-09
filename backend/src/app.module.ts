@@ -1,64 +1,31 @@
+
 import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
+
 import { ClinicModule } from "./clinic/clinic.module.js";
 import { ClinicAdminModule } from "./clinic-admin/clinic-admin.module.js";
 import { DoctorModule } from "./doctor/doctor.module.js";
 import { ReceptionModule } from "./reception/reception.module.js";
 import { WorkingHoursModule } from "./working-hours/working-hours.module.js";
-import path from "path";
-import { Clinic } from "./clinic/entities/clinic.entity.js";
-import { ClinicAdmin } from "./clinic-admin/entities/clinic-admin.entity.js";
-import { Doctor } from "./doctor/entities/doctor.entity.js";
-import { Reception } from "./reception/entities/reception.entity.js";
-import { WorkingHourClinic } from "./working-hours/entities/working-hour-clinic.entity.js";
-import { WorkingHourEmployee } from "./working-hours/entities/working-hour-employee.entity.js";
 import { PatientModule } from "./patient/patient.module.js";
-import { PatientEntity } from "./patient/entities/patient.entity/patient.entity.js";
+import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: path.resolve(process.cwd(), "../.env"),
+    TypeOrmModule.forRoot({
+      type: "postgres",
+      url: "postgresql://neondb_owner:npg_d4RoZFVtSlI2@ep-late-mountain-b565rdw3-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+      autoLoadEntities: true,
+      synchronize: true, // Development only
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => {
-        console.log(`
-        {
-            ${path.resolve(process.cwd(), "../.env")}
-            ${configService.get<string>("DATABASE_HOST")},
-            ${configService.get<number>("DATABASE_PORT", 5432)},
-            ${configService.get<string>("DATABASE_USER")},
-            ${configService.get<string>("DATABASE_PASSWORD")},
-            ${configService.get<string>("DATABASE_NAME")}
-        }`);
-        return {
-          type: "postgres",
-          host: configService.get<string>("DATABASE_HOST"),
-          port: configService.get<number>("DATABASE_PORT", 5432),
-          username: configService.get<string>("DATABASE_USER"),
-          password: configService.get<string>("DATABASE_PASSWORD"),
-          database: configService.get<string>("DATABASE_NAME"),
-          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee, PatientEntity],
-          autoLoadEntities: true,
-          synchronize: true,
-          //   ssl: {
-          //     rejectUnauthorized: false, // Required for Aiven SSL connections
-          //   },
-        };
-      },
-    }),
+
     ClinicModule,
     ClinicAdminModule,
     DoctorModule,
     ReceptionModule,
     WorkingHoursModule,
     PatientModule,
+    ClinicSearchModule,
   ],
-  controllers: [],
-  providers: [],
 })
 export class AppModule {}
