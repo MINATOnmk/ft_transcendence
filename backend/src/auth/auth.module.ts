@@ -1,9 +1,31 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { UsersModule } from '../users/users.module.js';
+import { SessionModule } from '../session/session.module.js';
+import { PassportModule } from '@nestjs/passport';
+import { LocalStrategy } from './strategies/local.strategy.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { GoogleStrategy } from './strategies/google.strategy.js';
 
 @Module({
+  imports : [
+      UsersModule, 
+      SessionModule, 
+      PassportModule,
+      JwtModule.registerAsync({
+      global : true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '2m' },
+      }),
+    }),
+    ],
   controllers: [AuthController],
-  providers: [AuthService]
+  providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy]
 })
 export class AuthModule {}

@@ -14,6 +14,11 @@ import { Reception } from "./reception/entities/reception.entity.js";
 import { WorkingHourClinic } from "./working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "./working-hours/entities/working-hour-employee.entity.js";
 import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './users/users.module.js';
+import { User } from "./users/entities/user.entity.js";
+import { JwtModule } from "@nestjs/jwt";
+import { SessionModule } from './session/session.module.js';
+import { Session } from "./session/entities/session.entity.js";
 
 @Module({
   imports: [
@@ -41,7 +46,7 @@ import { AuthModule } from './auth/auth.module.js';
           username: configService.get<string>("DATABASE_USER"),
           password: configService.get<string>("DATABASE_PASSWORD"),
           database: configService.get<string>("DATABASE_NAME"),
-          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee],
+          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee, User, Session],
           autoLoadEntities: true,
           synchronize: true,
           //   ssl: {
@@ -56,6 +61,8 @@ import { AuthModule } from './auth/auth.module.js';
     ReceptionModule,
     WorkingHoursModule,
     AuthModule,
+    UsersModule,
+    SessionModule,
   ],
   controllers: [],
   providers: [],

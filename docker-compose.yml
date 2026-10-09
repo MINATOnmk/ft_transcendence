@@ -14,7 +14,6 @@
 #       - "3306:3306"
 #     volumes:
 #       - /home/ynoujoum/goinfre/db:/var/lib/mysql
-
 services:
   db:
     image: postgres:18
@@ -27,4 +26,4 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql
+      - /home/oaitlhaj/goinfre/psqldb:/var/lib/postgresql
