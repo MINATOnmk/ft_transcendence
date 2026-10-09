@@ -3,11 +3,10 @@ import { ClinicSearchController } from './clinic-search.controller.js';
 import { ClinicSearchService } from './clinic-search.service.js';
 import { Clinic } from '../clinic/entities/clinic.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ClinicService } from '../clinic/clinic.service.js';
-import { ClinicModule } from '../clinic/clinic.module.js';
+import { Doctor } from '../doctor/entities/doctor.entity.js';
 
 @Module({
-  imports: [ClinicModule],
+  imports: [TypeOrmModule.forFeature([Clinic, Doctor])],
   controllers: [ClinicSearchController],
   providers: [ClinicSearchService],
 })
