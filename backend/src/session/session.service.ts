@@ -24,7 +24,10 @@ export class SessionService {
     // returns the session only if it exists and is not expired
     async isSessionValid(refreshToken: string) : Promise<Session | null> {
         const session = await this.sessionRepository.findOne({
-            where: { tokenHash: this.hashToken(refreshToken) },
+            where: { tokenHash : this.hashToken(refreshToken) },
+            relations: {
+                user: true,
+            },
         });
         
         if (!session) return null;
@@ -37,13 +40,13 @@ export class SessionService {
     }
 
    // logout (this device)
-   async delete(refreshToken: string) {
-      await this.sessionRepository.delete({ tokenHash: this.hashToken(refreshToken) });
+    async deleteSession(refreshToken: string) {
+      return this.sessionRepository.delete({ tokenHash: this.hashToken(refreshToken) });
     }
     
    // logout from all devices
    async deleteAllForUser(userId: string) {
-     await this.sessionRepository.delete({ userId });
+     return this.sessionRepository.delete({ userId });
   }
   
     // cron job: remove expired rows

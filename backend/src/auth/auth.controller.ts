@@ -1,6 +1,6 @@
-import { Controller, Post, Get, Req, Res, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Req, Res, Body, UseGuards, HttpCode } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import type { Response } from 'express';
+import type { Response ,Request } from 'express';
 import { RegisterDto } from './dto/register.dto.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
@@ -26,6 +26,7 @@ export class AuthController {
             user : {
                 id : req.user.id,
                 email : req.user.email,
+                role : req.user.role
             }
         }
         return response;
@@ -45,31 +46,55 @@ export class AuthController {
             accessToken,
             user : {
                 id : user.id,
-                email : user.email, 
+                email : user.email,
+                role : user.role 
             }   
         }
         return response;
     }
 
     @Post("refresh")
-    refresh() {
+    async refresh(@Req() req : Request, @Res({ passthrough: true }) res : Response) {
+        console.log("refresh token endpoint called");
+        const refreshTokenFromCookies = req.cookies?.refreshToken;
+        console.log('Refresh Token:', refreshTokenFromCookies);
+        const {accessToken, refreshToken, user} = await this.authService.refresh(refreshTokenFromCookies);
 
+        // set the refresh token in browser cookie
+        this.setRefreshTokenCookie(res, refreshToken);
+
+        const response = {
+            accessToken,
+            user : {
+                id : user.id,
+                email : user.email,
+                role : user.role,
+            }
+        }
+        return response;
     }
 
     @Post("logout")
-    logout() {
+    @HttpCode(200)
+    async logout(@Req() req : Request, @Res({passthrough : true}) res : Response) {
+        console.log("logout endpoint");
+        const refreshToken = req.cookies?.refreshToken;
+        console.log(refreshToken);
+        await this.authService.logout(refreshToken);
+        this.clearCookie(refreshToken, res)
 
+        return { message: 'Logged out' };
     }
 
     @UseGuards(GoogleAuthGuard)
     @Get("google")
-    google() {
-
-    }
+    googleLogin() {}
 
     @UseGuards(GoogleAuthGuard)
     @Get("google/callback")
     async googleCallback(@Req() req : any, @Res({ passthrough: true }) res : Response) {
+        
+        // get access token and refresh token
         const {accessToken, refreshToken, user} = await this.authService.login(req.user);
 
         // set the refresh token in browser cookie
@@ -96,14 +121,24 @@ export class AuthController {
         return "my profile"
     }
 
-    // helper method
+    // helper method for set the refresh token in the browser cookie
     private setRefreshTokenCookie(res : Response, refreshToken : string) {
+        console.log(`refresh token -> ${refreshToken}`);
         res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
             secure: false, // true in prod (HTTPS)
             sameSite: 'lax',
-            path: '/api/auth/refresh', // Restrict cookie transmission strictly to the refresh endpoint
+            path: '/auth', // Restrict cookie transmission strictly to the refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000, // 5 min just for test i have to change it; (5 hours not MIN)
+        });
+    }
+
+    private clearCookie(refreshToken : string, res : Response) {
+        res.clearCookie('refreshToken', {
+            path: '/auth', // must match the path used when the cookie was set
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
         });
     }
 }

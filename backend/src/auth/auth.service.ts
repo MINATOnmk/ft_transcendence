@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { User } from '../users/entities/user.entity.js';
 import * as argon2 from 'argon2';
@@ -7,6 +7,7 @@ import crypto from 'crypto'
 import { SessionService } from '../session/session.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ref } from 'process';
+import { PatientService } from '../patient/patient.service.js';
 
 @Injectable()
 export class AuthService {
@@ -14,6 +15,7 @@ export class AuthService {
         private readonly usersService : UsersService,
         private readonly sessionService : SessionService, 
         private readonly jwtService : JwtService,
+        private readonly patienService : PatientService, 
     ) {}
 
 
@@ -67,7 +69,10 @@ export class AuthService {
         const hashedPAssword = await argon2.hash(password);
 
         // create and save the user in db
-        const user = await this.usersService.creatUser(email, hashedPAssword);
+        const user = await this.usersService.createUser(email, hashedPAssword);
+
+        // create the patien and link it whit thse user (one to one)
+        await this.patienService.createPatient(user, registerData.firstName, registerData.lastName, registerData.phone);
 
         // generate accestToken and refreshToken
          const payload = { sub: user.id, email: user.email, role: user.role };
@@ -85,6 +90,27 @@ export class AuthService {
             accessToken,
             refreshToken
         };
+    }
+
+    async logout(refreshToken : string |  undefined) {
+        if (!refreshToken) return 
+        await this.sessionService.deleteSession(refreshToken);
+    }
+    async refresh(oldRefreshToken : string) {
+        // check refresh token
+        if (!oldRefreshToken) 
+            throw new UnauthorizedException('Refresh token is required');
+        
+        // check if refresh token is valid and exist in the db
+        const session = await this.sessionService.isSessionValid(oldRefreshToken);
+        if (!session)
+            throw new UnauthorizedException('Refresh token is invalid');
+
+        // delete old refresh token
+        await this.sessionService.deleteSession(oldRefreshToken);
+
+        // creates a new session row + new access token
+        return this.login(session.user);
     }
 
     private generateTokens(payload  : any) {

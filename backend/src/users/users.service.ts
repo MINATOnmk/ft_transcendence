@@ -2,12 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
+import { PatientService } from '../patient/patient.service.js';
 
 @Injectable()
 export class UsersService {
-    constructor (@InjectRepository(User) private readonly usersRepository : Repository<User>) {}
+    constructor (
+        @InjectRepository(User) private readonly usersRepository : Repository<User>,
+        private readonly patientService : PatientService,
+    ) {}
 
-    async creatUser(email : string, hashedPAssword : string) {
+    async createUser(email : string, hashedPAssword : string | null) {
         const user = this.usersRepository.create({
             email,
             password  : hashedPAssword,
@@ -43,16 +47,30 @@ export class UsersService {
     }
 
     // for google auth
-    async findOrCreateByEmail(email: string) {
-        let user = await this.findByEmail(email);
-        if (!user) {
-            const newUser = await this.usersRepository.create({
-                email,
-                password : null,
-            });
-            // save user to db
-            const user =  this.usersRepository.save(newUser);
-        }
+    // async findOrCreateByEmail(email: string) {
+    //     let user = await this.findByEmail(email);
+    //     if (!user) {
+    //         const newUser = await this.usersRepository.create({
+    //             email,
+    //             password : null,
+    //         });
+    //         // save user to db
+    //         const user =  this.usersRepository.save(newUser);
+    //     }
+    //     return user;
+    // }
+
+    async findOrCreateGoogleUser(email: string, firstName: string, lastName: string) {
+        const existing = await this.findByEmail(email);
+        if (existing) return existing;
+        
+        const user = await this.createUser(email, null);
+
+        const patient = await this.patientService.createPatient(user, firstName, lastName || '-');
+        console.log("user -> ");
+        console.log(user);
+        console.log("patient -> ");
+        console.log(patient);
         return user;
     }
-}
+}   

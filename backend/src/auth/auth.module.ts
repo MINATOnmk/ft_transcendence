@@ -9,12 +9,14 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GoogleStrategy } from './strategies/google.strategy.js';
+import { PatientModule } from '../patient/patient.module.js';
 
 @Module({
   imports : [
       UsersModule, 
       SessionModule, 
       PassportModule,
+      PatientModule,
       JwtModule.registerAsync({
       global : true,
       imports: [ConfigModule],

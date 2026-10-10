@@ -3,9 +3,12 @@ import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity.js';
+import { PatientModule } from '../patient/patient.module.js';
 
 @Module({
-  imports : [TypeOrmModule.forFeature([User])],
+  imports : [
+    PatientModule,
+    TypeOrmModule.forFeature([User])],
   controllers: [UsersController],
   providers: [UsersService],
   exports : [UsersService]

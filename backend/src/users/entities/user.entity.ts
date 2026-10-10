@@ -5,19 +5,12 @@ import {
   OneToMany, 
   CreateDateColumn, 
   UpdateDateColumn,
-  Relation // 👈 Import Relation
+  type Relation, // 👈 Import Relation
+  OneToOne
 } from 'typeorm';
 import { Session } from '../../session/entities/session.entity.js';
-// import  { RefreshToken } from '../../auth/Entity/refresh-token.entity.js'; 
-
-export enum UserRole {
-  PATIENT = 'patient',
-  DOCTOR = 'doctor',
-  CLINIC_ADMIN = 'clinic_admin',
-  SUPER_ADMIN = 'super_admin',
-  RECEPTION_EMPLOYEE = 'reception_employe',
-}
-
+import { Patient } from '../../patient/entities/patient.entity.js';
+import { UserRole } from '../../auth/enums/role.enum.js';
 
 @Entity('users')
 export class User {
@@ -45,4 +38,7 @@ export class User {
 
   @OneToMany('Session', 'user')
   sessions: Relation<Session>[];
+
+  @OneToOne(() => Patient, (patient) => patient.user)
+  patient: Relation<Patient>;
 } 

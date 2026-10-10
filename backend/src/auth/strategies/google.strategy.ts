@@ -17,7 +17,15 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   }
 
   async validate(accessToken: string, refreshToken: string, profile: any) {
+
     const email = profile.emails[0].value;
-    return await this.usersService.findOrCreateByEmail(email); // becomes req.user
+    const firstName = profile.name?.givenName || profile.displayName;
+    const lastName = profile.name?.familyName || '';
+
+    console.log(`email -> ${email}`);
+    console.log(`email -> ${firstName}`);
+    console.log(`email -> ${lastName}`);
+
+    return await this.usersService.findOrCreateGoogleUser(email, firstName, lastName); // becomes req.user
   }
 }
