@@ -1,4 +1,3 @@
-// patients/patient.entity.ts
 import {
   Column,
   CreateDateColumn,

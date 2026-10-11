@@ -8,7 +8,8 @@ import { PatientModule } from '../patient/patient.module.js';
 @Module({
   imports : [
     PatientModule,
-    TypeOrmModule.forFeature([User])],
+    TypeOrmModule.forFeature([User])
+  ],
   controllers: [UsersController],
   providers: [UsersService],
   exports : [UsersService]

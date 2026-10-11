@@ -3,6 +3,7 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PatientService } from '../patient/patient.service.js';
+import { UserRole } from '../auth/enums/role.enum.js';
 
 @Injectable()
 export class UsersService {
@@ -16,6 +17,11 @@ export class UsersService {
             email,
             password  : hashedPAssword,
         });
+        return this.usersRepository.save(user);
+    }
+
+    async create(data: { email: string; password: string | null; role?: UserRole }) {
+        const user = this.usersRepository.create(data);
         return this.usersRepository.save(user);
     }
 
@@ -46,19 +52,6 @@ export class UsersService {
         });
     }
 
-    // for google auth
-    // async findOrCreateByEmail(email: string) {
-    //     let user = await this.findByEmail(email);
-    //     if (!user) {
-    //         const newUser = await this.usersRepository.create({
-    //             email,
-    //             password : null,
-    //         });
-    //         // save user to db
-    //         const user =  this.usersRepository.save(newUser);
-    //     }
-    //     return user;
-    // }
 
     async findOrCreateGoogleUser(email: string, firstName: string, lastName: string) {
         const existing = await this.findByEmail(email);
@@ -72,5 +65,10 @@ export class UsersService {
         console.log("patient -> ");
         console.log(patient);
         return user;
+    }
+
+    // delete user by id
+    async deleteUserById(id : string) {
+        await this.usersRepository.delete({id})
     }
 }   
