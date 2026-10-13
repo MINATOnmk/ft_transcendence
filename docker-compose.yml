@@ -26,5 +26,20 @@ services:
       - ./.env
     ports:
       - "5432:5432"
-    volumes:
-      - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql
+    # volumes:
+    #   - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql
+
+  # Start with: docker compose --profile test up -d db-test
+  db-test:
+    image: postgres:18
+    container_name: my-postgres-test
+    profiles:
+      - test
+    environment:
+      POSTGRES_USER: ${TEST_POSTGRES_USER:-clinicflow_test}
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-clinicflow_test_password}
+      POSTGRES_DB: ${TEST_POSTGRES_DB:-clinicflow_test}
+    ports:
+      - "5433:5432"
+    # volumes:
+    #   - /home/ynoujoum/goinfre/psqldb-test:/var/lib/postgresql/data
