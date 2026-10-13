@@ -1,10 +1,13 @@
 import './App.css'
+// Header is a JavaScript module without TypeScript declarations.
+// @ts-expect-error
+import Header from '../src/pages/SearchDoctor-page/components/Header.jsx'
 
 function App() {
 
   return (
     <>
-      <h1 className='text-5xl font-bold underline text-center'>hello world</h1>
+      <Header/>
     </>
   )
 }
