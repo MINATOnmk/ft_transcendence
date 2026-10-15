@@ -1,13 +1,15 @@
-import './App.css'
-// Header is a JavaScript module without TypeScript declarations.
-// @ts-expect-error
-import Header from '../src/pages/SearchDoctor-page/components/Header.jsx'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
 function App() {
 
   return (
     <>
-      <Header/>
+      <Routes>
+        <Route path="/" element={<Navigate to="/doctors" replace />} />
+        <Route path="/doctors" element={<FindDoctorPage />} />
+        <Route path="/doctors/:id" element={<DoctorProfilePage />} />
+        <Route path="*" element={<Navigate to="/doctors" replace />} />
+      </Routes>
     </>
   )
 }
