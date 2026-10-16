@@ -17,7 +17,7 @@ export const Navbare = () => {
 
   return (
     <>
-      <header className="sticky h-16 shadow-md top-0 z-50">
+      <header className="sticky h-16 shadow-md top-0 z-50 bg-slate-50">
         <div className="container m-auto flex justify-between items-center">
           <div>
             <Logo />
@@ -26,16 +26,16 @@ export const Navbare = () => {
             <ul className="flex justify-between items-center gap-5">
               {links.map((ele, index) => {
                 return (
-                  <li key={index}>
-                    <Link to={ele.href} className="opacity-60">{ele.name}</Link>
+                  <li key={index} className="p-2">
+                    <Link to={ele.href} className="text-stone-600 hover:text-[#1a6cfe] hover:font-bold">{ele.name}</Link>
                   </li>
                 );
               })}
             </ul>
           </nav>
           <div className="flex justify-between items-center gap-2">
-            <ButtonBlue text={"Sign Up"} action={() => navigate("/sign-up")} />
             <ButtonWhite text={"Log In"} action={() => navigate("/login-up")} />
+            <ButtonBlue text={"Sign Up"} action={() => navigate("/sign-up")} />
           </div>
         </div>
       </header>

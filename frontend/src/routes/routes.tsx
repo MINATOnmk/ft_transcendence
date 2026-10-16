@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 // import { Navbare } from "../components/UI/NavBar.js";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
+import LandingPage from "../pages/LandingPage.js";
 
 const routes = createBrowserRouter([
   {
@@ -15,7 +16,7 @@ const routes = createBrowserRouter([
       {
         path: "/",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM HOME</h1>
+          <LandingPage />
         ),
       },
       {

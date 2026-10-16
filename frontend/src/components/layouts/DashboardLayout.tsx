@@ -57,7 +57,7 @@ export default function DashboardLayout() {
                 <li key={ele.name}>
                   <NavLink
                     to={ele.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-blue-100 hover:text-blue-600"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-blue-100 hover:text-[#1a6cfe]"
                   >
                     <span className="text-lg shrink-0">{ele.icon}</span>
                     <span className="truncate">{ele.name}</span>
@@ -71,7 +71,7 @@ export default function DashboardLayout() {
         <div className="flex-1 flex flex-col min-w-0">
           <nav className="h-16 shrink-0 bg-[#f4f5f9] border-b border-gray-200 flex items-center justify-between px-6">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="rounded-full text-blue-600 bg-blue-100 p-2 text-lg shrink-0">
+              <div className="rounded-full text-[#1a6cfe] bg-blue-100 p-2 text-lg shrink-0">
                 <LuUser />
               </div>
               <p className="text-sm font-medium text-gray-800 truncate">
@@ -83,7 +83,7 @@ export default function DashboardLayout() {
               <button
                 type="button"
                 aria-label="Notifications"
-                className="rounded-full text-blue-600 bg-blue-100 p-2 text-lg cursor-pointer transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="rounded-full text-[#1a6cfe] bg-blue-100 p-2 text-lg cursor-pointer transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <LuBell />
               </button>

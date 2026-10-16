@@ -1,14 +1,13 @@
-
 type ButtonBlueProps = {
   text: string;
   action: () => void;
 };
 
-export const ButtonBlue = ({text, action}: ButtonBlueProps) => {
+export const ButtonBlue = ({ text, action }: ButtonBlueProps) => {
   return (
     <>
       <div
-        className="bg-blue-600 rounded-xl py-1.5 px-4 flex justify-center items-center cursor-pointer"
+        className="bg-[#1a6cfe] rounded-xl py-1.5 px-4 flex justify-center items-center cursor-pointer"
         onClick={action}
       >
         <p className="text-white font-bold">{text}</p>
@@ -17,14 +16,14 @@ export const ButtonBlue = ({text, action}: ButtonBlueProps) => {
   );
 };
 
-export const ButtonWhite = ({text, action}: ButtonBlueProps) => {
+export const ButtonWhite = ({ text, action }: ButtonBlueProps) => {
   return (
     <>
       <div
-        className="text-blue-600 bg-white border-2 border-blue-600 rounded-xl py-1.5 px-4 flex justify-center items-center cursor-pointer"
+        className="text-[#1a6cfe] bg-white border border-stone-200 rounded-xl py-1.5 px-4 flex justify-center items-center cursor-pointer shadow-2xl"
         onClick={action}
       >
-        <p className="text-blue-600 font-bold">{text}</p>
+        <p className="text-[#1a6cfe] font-bold">{text}</p>
       </div>
     </>
   );
