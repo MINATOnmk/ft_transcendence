@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { User } from '../users/entities/user.entity.js';
 import * as argon2 from 'argon2';
@@ -112,6 +112,47 @@ export class AuthService {
         // creates a new session row + new access token
         return this.login(session.user);
     }
+
+    // change password
+    async changePassword(userId : string, currentPassword : string, newPassword : string) {
+
+        // check is user exist
+        const user = await this.usersService.findByIdWithPassword(userId);
+        if (!user)
+            throw new NotFoundException(`User whit id ${userId} not found...`);
+        // Google-only accounts have no password to change
+        if (!user.password) 
+            throw new BadRequestException('This account has no password. Use "Forgot password" to set one.',);
+
+        // compare the old password whit the password in the db
+        const isPasswordMatch = await argon2.verify(user.password, currentPassword);
+        if (!isPasswordMatch)
+            throw new BadRequestException('Current password is incorrect');
+
+        if (currentPassword === newPassword)
+            throw new BadRequestException('New password must be different from the current one');
+
+        // change user's password (don't forget to hash it)
+        const newHashedPassword = await argon2.hash(newPassword);
+        await this.usersService.updatePassword(userId, newHashedPassword);
+
+        // TODO: revoke the user's refresh tokens / sessions here
+        // TODO: send a "your password was changed" email
+
+        return { message: 'Password changed successfully' };
+    }
+
+
+    // forgor password
+    async forgotPassword(email : string) {
+        const user = this.usersService.findByEmail(email);
+
+        if (user) {
+
+        }
+        return {message : "If this user exists, a reset link was sent."};
+    }
+
 
     private generateTokens(payload  : any) {
 

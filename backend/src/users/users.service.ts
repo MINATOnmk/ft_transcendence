@@ -52,6 +52,16 @@ export class UsersService {
         });
     }
 
+    async findByIdWithPassword(id: string): Promise<User | null> {
+        return this.usersRepository.findOne({
+            where: { id },
+            select: { id: true, email: true, role: true, password: true },
+        });
+    }
+
+    async updatePassword(id: string, hashedPassword: string) {
+        await this.usersRepository.update({ id }, { password: hashedPassword });
+    }
 
     async findOrCreateGoogleUser(email: string, firstName: string, lastName: string) {
         const existing = await this.findByEmail(email);
@@ -60,10 +70,6 @@ export class UsersService {
         const user = await this.createUser(email, null);
 
         const patient = await this.patientService.createPatient(user, firstName, lastName || '-');
-        console.log("user -> ");
-        console.log(user);
-        console.log("patient -> ");
-        console.log(patient);
         return user;
     }
 
@@ -71,4 +77,5 @@ export class UsersService {
     async deleteUserById(id : string) {
         await this.usersRepository.delete({id})
     }
-}   
+}
+

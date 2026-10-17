@@ -23,7 +23,7 @@ import { PatientModule } from '../patient/patient.module.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '2m' },
+        signOptions: { expiresIn: '8m' },
       }),
     }),
     ],

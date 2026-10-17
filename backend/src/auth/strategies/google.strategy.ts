@@ -1,5 +1,5 @@
 // auth/google.strategy.ts
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
@@ -18,13 +18,23 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
   async validate(accessToken: string, refreshToken: string, profile: any) {
 
-    const email = profile.emails[0].value;
+    const emailData = profile.emails?.[0];
+
+    if (!emailData?.value) {
+        throw new UnauthorizedException('Google account has no email');
+    }
+
+    // Google marks verified emails; reject anything else
+    const isVerified =
+        emailData.verified === true || profile._json?.email_verified === true;
+
+    if (!isVerified) {
+        throw new UnauthorizedException('Google email is not verified');
+    }
+
+    const email = emailData.value;
     const firstName = profile.name?.givenName || profile.displayName;
     const lastName = profile.name?.familyName || '';
-
-    console.log(`email -> ${email}`);
-    console.log(`email -> ${firstName}`);
-    console.log(`email -> ${lastName}`);
 
     return await this.usersService.findOrCreateGoogleUser(email, firstName, lastName); // becomes req.user
   }

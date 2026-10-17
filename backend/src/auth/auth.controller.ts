@@ -5,6 +5,8 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { GoogleAuthGuard } from './guards/google-auth.guard.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -120,6 +122,22 @@ export class AuthController {
         console.log(req.user);
         return "my profile"
     }
+
+
+    // change password
+    @UseGuards(JwtAuthGuard)
+    @Post('change-password')
+    @HttpCode(200)                    
+    changePassword(@Body() dto : ChangePasswordDto, @Req() req : any) {
+        return this.authService.changePassword(req.user.userId, dto.currentPassword, dto.newPassword);
+    }
+
+    // forgot password;
+    @Post("forgor-password")
+    forgotPassword(@Body() dto : ForgotPasswordDto) {
+        return this.authService.forgotPassword(dto.email);
+    }
+
 
     // helper method for set the refresh token in the browser cookie
     private setRefreshTokenCookie(res : Response, refreshToken : string) {
