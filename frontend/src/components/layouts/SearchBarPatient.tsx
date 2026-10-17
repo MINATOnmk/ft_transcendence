@@ -1,8 +1,4 @@
-interface DoctorQuery {
-    name: string;
-    speciality: string;
-    city: string;
-}
+import { CITIES, SPECIALITIES, type DoctorQuery } from '@/types/doctor';
 
 interface Props {
   filters: Required<DoctorQuery>;
@@ -42,7 +38,7 @@ function SearchBarPatient({ filters, onChange }: Props){
             <label htmlFor="spec" className={label}>Speciality</label>
             <select id="spec" value={filters.speciality} onChange={(e) => onChange('speciality', e.target.value)} className={`${control} cursor-pointer`}>
                 <option value="">All specialities</option>
-                {/* speciality from the crud of doctor */}
+                {SPECIALITIES.map((speciality) => <option key={speciality} value={speciality}>{speciality}</option>)}
             </select>
             </div>
         </div>
@@ -52,6 +48,7 @@ function SearchBarPatient({ filters, onChange }: Props){
             <label htmlFor="city" className={label}>City</label>
             <select id="city" value={filters.city} onChange={(e) => onChange('city', e.target.value)} className={`${control} cursor-pointer`}>
                 <option value="">All cities</option>
+                {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
             </select>
             </div>
         </div>
