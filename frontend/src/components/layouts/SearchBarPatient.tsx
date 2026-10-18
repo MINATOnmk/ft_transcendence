@@ -26,7 +26,7 @@ function SearchBarPatient({ filters, onSearch }: Props) {
       role="search"
       aria-label="Search for a doctor"
       onSubmit={handleSubmit}
-      className="mx-auto flex max-w-275 flex-wrap items-stretch gap-2 rounded-[22px] border border-[#e3eaf6] bg-white p-3 shadow-[0_16px_44px_rgba(26,108,255,0.12)]"
+      className="mx-auto flex max-w-275 flex-wrap items-stretch gap-2 rounded-[22px] border border-[#e3eaf6] bg-white p-3 shadow-[0_16px_44px_rgba(50,108,255,0.12)]"
     >
       <div className={field}>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
