@@ -15,9 +15,9 @@ export const Logo = ({ size = "2xl" }: LogoProps) => {
         onClick={() => navigate("/")}
       >
         <img className={`${(size === 'sm') ? 'w-9' : (size === 'md') ? 'w-10' : (size === 'lg') ? 'w-12' :  (size === 'xl') ? 'w-14' : 'w-16' }`} src={logo} alt="logo" />
-        <p className={`${(size === 'sm') ? 'text-sm' : (size === 'md') ? 'text-base' : (size === 'lg') ? 'lg' :  (size === 'xl') ? 'text-xl' : 'text-2xl' } font-extrabold`}>
+        <h1 className={`${(size === 'sm') ? 'text-sm' : (size === 'md') ? 'text-base' : (size === 'lg') ? 'lg' :  (size === 'xl') ? 'text-xl' : 'text-2xl' } font-extrabold`}>
           Clinic<span className="text-[#1a6cfe]">Flow</span>
-        </p>
+        </h1>
       </div>
     </>
   );

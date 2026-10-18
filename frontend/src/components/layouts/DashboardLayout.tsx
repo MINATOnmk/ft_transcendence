@@ -107,18 +107,18 @@ export default function DashboardLayout() {
             </div>
           </div>
 
-          <p
+          <h6
             className={`${isSideActive ? "" : "invisible"} px-6 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500`}
           >
             Reception
-          </p>
+          </h6>
           <nav className="flex-1 overflow-y-auto px-3 py-4">
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1 heading-poppins">
               {links.map((ele) => (
                 <li key={ele.name}>
                   <Link
                     to={ele.href}
-                    className={`${isSideActive ? "px-3" : "justify-center px-0"} flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors hover:bg-blue-100 hover:text-[#1a6cfe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${pathname === ele.href ? "bg-blue-100 text-[#1a6cfe]" : "text-slate-600"}`}
+                    className={`${isSideActive ? "px-3" : "justify-center px-0"} flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors hover:bg-blue-100 hover:text-[#1a6cfe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${pathname === ele.href ? "bg-blue-100 text-[#1a6cfe]" : "text-slate-600"} `}
                     // onClick={() => setLinkActive(ele.href)}
                   >
                     <span className="shrink-0 text-lg">{ele.icon}</span>

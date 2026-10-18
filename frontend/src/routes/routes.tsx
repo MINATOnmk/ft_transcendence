@@ -4,6 +4,7 @@ import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
 import LandingPage from "../pages/LandingPage.js";
 import OverviewClinicAdmin from "../pages/clinicAdmin/Overview.js";
+import ClinicPage from "../pages/clinicAdmin/Clinic.js";
 
 const routes = createBrowserRouter([
   {
@@ -112,7 +113,7 @@ const routes = createBrowserRouter([
       },
       {
         path: "clinic",
-        element: <h1 className="h-[70vh]">HELLO FROM Find a clinic</h1>,
+        element: <ClinicPage /> ,
       },
       {
         path: "finance",
