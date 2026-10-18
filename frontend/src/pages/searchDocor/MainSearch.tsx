@@ -20,7 +20,7 @@ function MainSearch(){
     const isLoading = result.status === 'loading';
 
     return (
-        <main className="flex-1 bg-[#fbfffd]">
+        <main className="relaive flex-1 bg-[#fbfffd]">
             <section className="bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
                 <div className="mx-auto max-w-275">
                     <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99]">FIND A DOCTOR</div>
@@ -33,11 +33,11 @@ function MainSearch(){
                 </div>
             </section>
 
-            <section>
+            <section className="-m-12">
                 <SearchBarPatient filters={filters} onSearch={setFilters} />
             </section>
 
-           <section className="px-6 pb-18 pt-10 md:px-12">
+           <section className="px-6 pb-18 pt-10 md:px-12 mt-16">
                 <div className="mx-auto flex max-w-275 flex-col gap-7">
                     <SpecialityChips
                     selected={filters.speciality}

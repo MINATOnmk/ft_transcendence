@@ -8,7 +8,7 @@ function NavSearchBar(){
         <nav aria-label="Main" className="flex flex-wrap gap-7">
             <NavLink to="/" end className={linkClass}>Home</NavLink>
             <NavLink to="/search" className={linkClass}>Find a Doctor</NavLink>
-            <NavLink to="/appointments" className={linkClass}>My Appointments</NavLink>
+            <NavLink to="/features" className={linkClass}>Features</NavLink>
             <NavLink to="/appointments" className={linkClass}>About</NavLink>
             <NavLink to="/appointments" className={linkClass}>Contact</NavLink>
         </nav>

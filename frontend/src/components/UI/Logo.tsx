@@ -1,13 +1,16 @@
-import { useNavigate } from 'react-router-dom';
-import logo from '../../assets/images/logo.png';
+import { Link } from 'react-router-dom';
 
 export const Logo = () => {
-    const navigate = useNavigate();
+
 
     return (<>
-        <div className='cursor-pointer flex justify-between items-center' onClick={() => navigate("/")}>
-            <img className='w-16' src={logo} alt="logo" />
-            <p className='text-2xl font-extrabold'>Clinic<span className='text-blue-600'>Flow</span></p>
-        </div>
+        <Link to="/" className="flex items-center gap-2 text-2xl font-extrabold text-gray-900">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
+            <span className="text-2xl text-white font-bold">+</span>
+          </span>
+          <span>
+            Clinic<span className="text-blue-600">Flow</span>
+          </span>
+        </Link>
     </>)
 }
