@@ -93,7 +93,7 @@ export default function DashboardLayout() {
         <aside
           className={`${isSideActive === true ? "w-64 shadow-xl lg:shadow-none" : "w-15"} fixed inset-y-0 left-0 z-40 flex h-full shrink-0 flex-col overflow-hidden bg-slate-100 transition-all duration-300 lg:static`}
         >
-          <div sm:px-6
+          <div
             className={`${isSideActive ? "px-6" : "px-4"} flex items-center justify-between gap-1 py-2 transition-all duration-300`}
           >
             <div
