@@ -7,11 +7,16 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { GoogleAuthGuard } from './guards/google-auth.guard.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { PasswordResetService } from './password-reset.service.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
     
-    constructor (private readonly authService : AuthService) {}
+    constructor (
+        private readonly authService : AuthService,
+        private readonly passwordResetService: PasswordResetService
+    ) {}
 
     @UseGuards(LocalAuthGuard)
     @Post("login")
@@ -132,12 +137,19 @@ export class AuthController {
         return this.authService.changePassword(req.user.userId, dto.currentPassword, dto.newPassword);
     }
 
-    // forgot password;
-    @Post("forgor-password")
+    // forgot password
+    @Post("forgot-password")
+    @HttpCode(200)
     forgotPassword(@Body() dto : ForgotPasswordDto) {
-        return this.authService.forgotPassword(dto.email);
+        return this.passwordResetService.forgotPassword(dto.email);
     }
 
+    // reset password
+    @Post('reset-password')
+    @HttpCode(200)
+    resetPassword(@Body() dto : ResetPasswordDto) {
+        return this.passwordResetService.resetPassword(dto.token, dto.newPassword);
+    }
 
     // helper method for set the refresh token in the browser cookie
     private setRefreshTokenCookie(res : Response, refreshToken : string) {

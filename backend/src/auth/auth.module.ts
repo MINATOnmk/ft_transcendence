@@ -10,6 +10,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GoogleStrategy } from './strategies/google.strategy.js';
 import { PatientModule } from '../patient/patient.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { PasswordResetToken } from './entities/password-reset-token.entity.js';
+import { PasswordResetService } from './password-reset.service.js';
 
 @Module({
   imports : [
@@ -22,12 +25,13 @@ import { PatientModule } from '../patient/patient.module.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '8m' },
+          secret: config.getOrThrow<string>('JWT_SECRET'),
+          signOptions: { expiresIn: '8m' },
+        }),
       }),
-    }),
+      TypeOrmModule.forFeature([PasswordResetToken]),
     ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy]
+  providers: [AuthService, PasswordResetService, LocalStrategy, JwtStrategy, GoogleStrategy]
 })
 export class AuthModule {}

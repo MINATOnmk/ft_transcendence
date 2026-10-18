@@ -8,6 +8,7 @@ import { SessionService } from '../session/session.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ref } from 'process';
 import { PatientService } from '../patient/patient.service.js';
+import { randomBytes, createHash } from 'node:crypto';
 
 @Injectable()
 export class AuthService {
@@ -143,15 +144,21 @@ export class AuthService {
     }
 
 
-    // forgor password
-    async forgotPassword(email : string) {
-        const user = this.usersService.findByEmail(email);
+    // // forgot password
+    // async forgotPassword(email : string) {
+    //     const user = await this.usersService.findByEmail(email);
 
-        if (user) {
+    //     if (user) {
+    //         // Generate a secure random token.
+    //         const resetToken = randomBytes(32).toString('hex');
+    //         // Store only the hash in the database.
+    //         const tokenHash = createHash('sha256').update(resetToken).digest('hex');
+    //         // Give the token a 15-minute lifetime.
+    //         const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
-        }
-        return {message : "If this user exists, a reset link was sent."};
-    }
+    //     }
+    //     return {message : "If this user exists, a reset link was sent."};
+    // }
 
 
     private generateTokens(payload  : any) {

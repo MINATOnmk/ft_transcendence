@@ -23,6 +23,7 @@ import { PatientModule } from './patient/patient.module.js';
 import { Patient } from "./patient/entities/patient.entity.js";
 import { SuperUsersModule } from './super-users/super-users.module.js';
 import { SuperUser } from "./super-users/entities/super-user.entity.js";
+import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.js";
 
 @Module({
   imports: [
@@ -50,7 +51,7 @@ import { SuperUser } from "./super-users/entities/super-user.entity.js";
           username: configService.get<string>("DATABASE_USER"),
           password: configService.get<string>("DATABASE_PASSWORD"),
           database: configService.get<string>("DATABASE_NAME"),
-          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee, User, Session, Patient, SuperUser],
+          entities: [Clinic, ClinicAdmin, Doctor, Reception, WorkingHourClinic, WorkingHourEmployee, User, Session, Patient, SuperUser, PasswordResetToken],
           autoLoadEntities: true,
           synchronize: true,
           //   ssl: {
