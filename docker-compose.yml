@@ -14,7 +14,6 @@
 #       - "3306:3306"
 #     volumes:
 #       - /home/ynoujoum/goinfre/db:/var/lib/mysql
-
 services:
   db:
     image: postgres:18

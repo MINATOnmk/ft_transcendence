@@ -1,10 +1,12 @@
-import AppRoute from '@/routes/routes'
+import { RouterProvider } from 'react-router-dom'
+import './App.css'
+import routes from './routes/routes.js'
 
 function App() {
 
   return (
     <>
-      <AppRoute></AppRoute>
+      <RouterProvider router={routes} />
     </>
   )
 }
