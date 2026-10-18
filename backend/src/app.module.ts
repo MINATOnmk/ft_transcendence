@@ -1,6 +1,7 @@
+
 import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
+
 import { ClinicModule } from "./clinic/clinic.module.js";
 import { ClinicAdminModule } from "./clinic-admin/clinic-admin.module.js";
 import { DoctorModule } from "./doctor/doctor.module.js";
@@ -60,6 +61,7 @@ import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.
         };
       },
     }),
+
     ClinicModule,
     ClinicAdminModule,
     DoctorModule,
@@ -71,7 +73,5 @@ import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.
     PatientModule,
     SuperUsersModule,
   ],
-  controllers: [],
-  providers: [],
 })
 export class AppModule {}
