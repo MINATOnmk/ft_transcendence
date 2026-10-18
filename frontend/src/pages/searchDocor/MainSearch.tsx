@@ -34,17 +34,14 @@ function MainSearch(){
             </section>
 
             <section>
-                <SearchBarPatient
-                    filters={filters}
-                    onChange={setFilter}
-                />
+                <SearchBarPatient filters={filters} onSearch={setFilters} />
             </section>
 
            <section className="px-6 pb-18 pt-10 md:px-12">
                 <div className="mx-auto flex max-w-275 flex-col gap-7">
                     <SpecialityChips
-                        selected={filters.speciality}
-                        onSelect={(s) => setFilter('speciality', s)}
+                    selected={filters.speciality}
+                    onSelect={(s) => setFilter('speciality', s)}
                     />
                     {/* the doctors list goes here next */}
 
@@ -80,6 +77,7 @@ function useDoctorSearch(
 
     useEffect(() => {
         const controller = new AbortController()
+        setStatus('loading') 
         doctorsApi.search(query, controller.signal)
             .then((data) => {
                 setDoctors(data)

@@ -20,7 +20,7 @@ function SpecialityChips({ selected, onSelect }: Props) {
               type="button"
               aria-pressed={on}
               onClick={() => onSelect(on ? '' : s)}
-              className={`rounded-full border px-[18px] py-2.5 text-sm font-semibold ${
+              className={`rounded-full border px-4.5 py-2.5 text-sm font-semibold ${
                 on ? 'border-brand bg-brand text-white' : 'border-brand-line bg-white text-brand hover:bg-brand-soft'
               }`}
             >
