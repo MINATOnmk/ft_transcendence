@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 // import { Navbare } from "../components/UI/NavBar.js";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
+import SearchPage from "../pages/searchDocor/SearchPage";
 
 const routes = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ const routes = createBrowserRouter([
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Find a Doctor</h1>
         ),
+      },
+      {
+        path: "/search",
+        element: <SearchPage />,
       },
       {
         path: "/about",
