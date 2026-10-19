@@ -46,7 +46,7 @@ export const ImageUpload = ({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="w-56 h-56 rounded-[2rem] border-2 border-dashed border-[#B9CCF9] bg-[#F5F8FF] flex flex-col items-center justify-center gap-3 text-[#2059D6] transition hover:bg-[#EDF3FF] hover:border-[#1A6CFE] overflow-hidden"
+        className="w-56 h-56 rounded-4xl border-2 border-dashed border-[#B9CCF9] bg-[#F5F8FF] flex flex-col items-center justify-center gap-3 text-[#2059D6] transition hover:bg-[#EDF3FF] hover:border-[#1A6CFE] overflow-hidden"
         aria-label={`Upload ${label}`}
       >
         {preview ? (

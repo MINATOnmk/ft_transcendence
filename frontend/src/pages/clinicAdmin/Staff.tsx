@@ -363,7 +363,7 @@ export default function StaffPage() {
               />
             </div>
 
-            <div className="flex w-full flex-col border-t border-slate-100 pt-5 sm:col-span-2 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+            <div className="flex w-full flex-col border-t border-slate-100 pt-5 sm:col-span-2 sm:flex-row sm:justify-end">
               <ButtonBlue text="Save" action={() => {}} Icon={LuSave} />
             </div>
           </div>
