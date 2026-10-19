@@ -2,7 +2,8 @@ import {
   LuBanknote,
   LuBell,
   LuCircleCheckBig,
-  LuConciergeBell,
+  LuClock,
+  //   LuConciergeBell,
   LuHospital,
   LuLayoutDashboard,
   LuLogOut,
@@ -12,13 +13,14 @@ import {
   LuTicketsPlane,
   LuUser,
   LuUserPlus,
+  LuUsers,
 } from "react-icons/lu";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "../UI/Logo";
 import { useState } from "react";
 
 export default function DashboardLayout() {
- const [isSideActive, setisSideActive] = useState(true);
+  const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
 
@@ -65,19 +67,19 @@ export default function DashboardLayout() {
               icon: <LuHospital />,
             },
             {
+              name: "staff",
+              href: "/Dashboard/clinic-admin/staff",
+              icon: <LuUsers />,
+            },
+            {
               name: "finance",
               href: "/Dashboard/clinic-admin/finance",
               icon: <LuBanknote />,
             },
             {
-              name: "Doctors",
-              href: "/Dashboard/clinic-admin/doctors",
-              icon: <LuTicketsPlane />,
-            },
-            {
-              name: "receptions",
-              href: "/Dashboard/clinic-admin/receptions",
-              icon: <LuConciergeBell />,
+              name: "working hours",
+              href: "/Dashboard/clinic-admin/working-hours",
+              icon: <LuClock />,
             },
             {
               name: "setting",
@@ -144,12 +146,25 @@ export default function DashboardLayout() {
 
         <div className="flex min-w-0 flex-1 flex-col pl-15 lg:pl-0 bg-slate-100">
           <nav className="flex h-16 shrink-0 items-center justify-between gap-3 bg-slate-100 px-4 sm:px-6">
-            <div className={`flex min-w-0 items-center gap-3 invisible md:visible`}>
+            <div
+              className={`flex min-w-0 items-center gap-3 invisible md:visible`}
+            >
               {splitLink.map((ele, idx, arr) => {
-                return (<div key={idx} className="flex justify-between items-center gap-1">
-                    <p className={`${arr.length - 1 === idx && 'font-bold'} capitalize`}>{ele.replace('-', ' ')}</p>
-                    <p className={`${arr.length - 1 === idx && 'hidden'}`}>&gt;</p>
-                </div>)
+                return (
+                  <div
+                    key={idx}
+                    className="flex justify-between items-center gap-1"
+                  >
+                    <p
+                      className={`${arr.length - 1 === idx && "font-bold"} capitalize`}
+                    >
+                      {ele.replace("-", " ")}
+                    </p>
+                    <p className={`${arr.length - 1 === idx && "hidden"}`}>
+                      &gt;
+                    </p>
+                  </div>
+                );
               })}
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -174,7 +189,7 @@ export default function DashboardLayout() {
 
           <main className="min-w-0 flex-1 overflow-y-auto p-1">
             {/* <div className="p-3 sm:p-5 w-full h-full rounded-2xl bg-white"> */}
-                <Outlet />
+            <Outlet />
             {/* </div> */}
           </main>
         </div>

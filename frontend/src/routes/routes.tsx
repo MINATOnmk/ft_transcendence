@@ -5,6 +5,8 @@ import DashboardLayout from "../components/layouts/DashboardLayout.js";
 import LandingPage from "../pages/LandingPage.js";
 import OverviewClinicAdmin from "../pages/clinicAdmin/Overview.js";
 import ClinicPage from "../pages/clinicAdmin/Clinic.js";
+import StaffPage from "../pages/clinicAdmin/Staff.js";
+import WorkingHours from "../pages/clinicAdmin/WorkingHours.js";
 
 const routes = createBrowserRouter([
   {
@@ -113,20 +115,21 @@ const routes = createBrowserRouter([
       },
       {
         path: "clinic",
-        element: <ClinicPage /> ,
+        element: <ClinicPage />,
       },
       {
         path: "finance",
         element: <h1 className="h-[70vh]">HELLO FROM online finance</h1>,
       },
       {
-        path: "doctors",
-        element: <h1 className="h-[70vh]">HELLO FROM doctors</h1>,
+        path: "staff",
+        element: <StaffPage />,
       },
       {
-        path: "receptions",
-        element: <h1 className="h-[70vh]">HELLO FROM receptions</h1>,
-      },      {
+        path: "working-hours",
+        element: <WorkingHours />,
+      },
+      {
         path: "setting",
         element: <h1 className="h-[70vh]">HELLO FROM setting</h1>,
       },
