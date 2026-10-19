@@ -23,13 +23,13 @@ export class AuthController {
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
         const {accessToken, refreshToken, user} = await this.authService.login(req.user);
 
-        // set the refresh token in browser cookie
+        // set the refresh and access token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
+        this.setAccessTokenCookie(res, accessToken);
 
         // send the response
         const response = {
             msg : "success login",
-            accessToken,
             user : {
                 id : req.user.id,
                 email : req.user.email,
@@ -44,13 +44,14 @@ export class AuthController {
 
         const {user, accessToken, refreshToken } = await this.authService.register(registerData);
 
-        // set the refresh token in browser cookie
+        // set the refresh and access token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
+        this.setAccessTokenCookie(res, accessToken);
+
  
-        // return the response whit access_token 
+        // return the response
         const response =  {
             msg : "User registered successfully",
-            accessToken,
             user : {
                 id : user.id,
                 email : user.email,
@@ -67,11 +68,12 @@ export class AuthController {
         console.log('Refresh Token:', refreshTokenFromCookies);
         const {accessToken, refreshToken, user} = await this.authService.refresh(refreshTokenFromCookies);
 
-        // set the refresh token in browser cookie
+        // set the refresh and access token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
+        this.setAccessTokenCookie(res, accessToken);
+
 
         const response = {
-            accessToken,
             user : {
                 id : user.id,
                 email : user.email,
@@ -88,7 +90,9 @@ export class AuthController {
         const refreshToken = req.cookies?.refreshToken;
         console.log(refreshToken);
         await this.authService.logout(refreshToken);
-        this.clearCookie(refreshToken, res)
+        // clear refresh and access token
+        this.clearCookie("refreshToken", "/auth", res);
+        this.clearCookie("accessToken", "/", res);
 
         return { message: 'Logged out' };
     }
@@ -106,6 +110,7 @@ export class AuthController {
 
         // set the refresh token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
+        this.setAccessTokenCookie(res, accessToken);
 
         // send the response
         const response = {
@@ -159,13 +164,25 @@ export class AuthController {
             secure: false, // true in prod (HTTPS)
             sameSite: 'lax',
             path: '/auth', // Restrict cookie transmission strictly to the refresh endpoint
-            maxAge: 7 * 24 * 60 * 60 * 1000, // 5 min just for test i have to change it; (5 hours not MIN)
+            maxAge: 7 * 24 * 60 * 60 * 1000,
         });
     }
 
-    private clearCookie(refreshToken : string, res : Response) {
-        res.clearCookie('refreshToken', {
-            path: '/auth', // must match the path used when the cookie was set
+    // helper method for set the access token in the browser cookie
+    private setAccessTokenCookie(res : Response, accessToken : string) {
+        console.log(`access token -> ${accessToken}`);
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            secure: false, // true in prod (HTTPS)
+            sameSite: 'lax',
+            path: '/', // send the cookie to all the endpoint
+            maxAge: 20 * 60 * 1000,
+        });
+    }
+
+    private clearCookie(tokenName : string, tokenPath : string , res : Response) {
+        res.clearCookie(tokenName, {
+            path: tokenPath, // must match the path used when the cookie was set
             httpOnly: true,
             secure: false,
             sameSite: 'lax',
