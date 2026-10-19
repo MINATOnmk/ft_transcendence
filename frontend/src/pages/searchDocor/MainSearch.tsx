@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { DoctorRow } from "@/components/layouts/DoctorRow"
 import type { City, Doctor, DoctorQuery, Speciality } from '@/types/doctor'
 import SpecialityChips from "@/components/layouts/SpecialityChips"
-import { doctorsApi } from '@/APIs'
+import { httpDoctorsApi } from '@/APIs/httpDoctorsApi'
 
 
 function MainSearch(){
@@ -78,7 +78,7 @@ function useDoctorSearch(
     useEffect(() => {
         const controller = new AbortController()
         setStatus('loading') 
-        doctorsApi.search(query, controller.signal)
+        httpDoctorsApi.search(query, controller.signal)
             .then((data) => {
                 setDoctors(data)
                 setStatus('success')

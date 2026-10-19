@@ -6,5 +6,5 @@ import type { Doctor, DoctorQuery } from '@/types/doctor';
  */
 export interface DoctorsApi {
   search(query: DoctorQuery, signal?: AbortSignal): Promise<Doctor[]>;
-  getById(id: number, signal?: AbortSignal): Promise<Doctor | null>;
+  getById(id: string | number, signal?: AbortSignal): Promise<Doctor | null>;
 }

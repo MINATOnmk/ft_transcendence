@@ -1,7 +1,30 @@
 import type { Doctor, DoctorQuery } from '@/types/doctor';
 import type { DoctorsApi } from '@/APIs/doctorsApi';
 
-const BASE = import.meta.env.VITE_API_URL ?? '/api';
+const BASE = 'http://localhost:3000';
+
+type BackendDoctor = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  specialty_id: string;
+  clinic_id: string;
+};
+
+type BackendResponse<T> = {
+  success: boolean;
+  data: T;
+};
+
+function mapDoctor(doctor: BackendDoctor): Doctor {
+  return {
+    id: doctor.id,
+    name: `Dr. ${doctor.first_name} ${doctor.last_name}`,
+    speciality: doctor.specialty_id,
+    city: doctor.clinic_id,
+    nextAvailable: null,
+  };
+}
 
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { signal, headers: { Accept: 'application/json' } });
@@ -18,9 +41,11 @@ export const httpDoctorsApi: DoctorsApi = {
     if (query.speciality) params.set('speciality', query.speciality);
     if (query.city) params.set('city', query.city);
     const qs = params.toString();
-    return request<Doctor[]>(`/doctors${qs ? `?${qs}` : ''}`, signal);
+    return request<BackendResponse<BackendDoctor[]>>(`/doctor${qs ? `?${qs}` : ''}`, signal)
+      .then((response) => response.data.map(mapDoctor));
   },
   getById(id, signal) {
-    return request<Doctor | null>(`/doctors/${id}`, signal);
+    return request<BackendResponse<BackendDoctor>>(`/doctor/${id}`, signal)
+      .then((response) => mapDoctor(response.data));
   },
 };

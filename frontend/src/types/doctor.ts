@@ -17,10 +17,10 @@ export type City = (typeof CITIES)[number];
 
 /** Shape returned by GET /doctors (the NestJS DoctorDto should match this). */
 export interface Doctor {
-  id: number;
+  id: string | number;
   name: string;
-  speciality: Speciality;
-  city: City;
+  speciality: string;
+  city: string;
   /** ISO date-time of the next free slot, or null if fully booked. */
   nextAvailable: string | null;
 }

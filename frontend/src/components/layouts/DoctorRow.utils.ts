@@ -24,6 +24,9 @@ const TINTS = [
   'bg-[#ffe6cc] text-[#a8570d]',
 ] as const;
 
-export function avatarTint(id: number): string {
-  return TINTS[id % TINTS.length];
+export function avatarTint(id: string | number): string {
+  const numericId = typeof id === 'number'
+    ? id
+    : [...id].reduce((total, character) => total + character.charCodeAt(0), 0);
+  return TINTS[numericId % TINTS.length];
 }
