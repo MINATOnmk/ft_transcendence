@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Mail, MailCheck, ArrowLeft, ArrowRight } from "lucide-react";
 import InputField from "./InputField";
 import StatusMessage from "./StatusMessage";
+import { useAuth } from "@/context/AuthContext";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,9 +18,12 @@ export default function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const {forgotPassword} = useAuth();
+
   const send = async () => {
     setLoading(true);
     try {
+      
       await requestPasswordReset(email.trim());
       setSent(true);
     } catch {
@@ -29,16 +33,23 @@ export default function ForgotPasswordForm() {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!EMAIL_REGEX.test(email)) {
-      setError("Invalid email address provided.");
-      return;
-    }
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  if (!EMAIL_REGEX.test(email)) {
+    setError("Invalid email address provided.");
+    return;
+  }
+  try {
+    console.log("email ----> " + email);
+    await forgotPassword(email);
     setError("");
     send();
-  };
-
+  } catch (err) {
+    console.log("error");
+    console.log(err.response?.data?.message)
+    // setError(err.response?.data?.message ?? "Something went wrong");
+  }
+};
   if (sent) {
     return (
       <>

@@ -5,6 +5,8 @@ import LoginPage from "../pages/LoginPage.js";
 import RegisterPage from "../pages/RegisterPage.js";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage.js";
 import ResetPasswordPage from "../pages/ResetPasswordPage.js";
+import SearchPage from "@/pages/searchDocor/SearchPage.js";
+import ProtectedRoute from "./ProtectedRoute.js";
 
 const routes = createBrowserRouter([
   {
@@ -26,6 +28,10 @@ const routes = createBrowserRouter([
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Find a Doctor</h1>
         ),
+      },
+      {
+        path: "/search",
+        element: <SearchPage />,
       },
       {
         path: "/about",
@@ -74,47 +80,94 @@ const routes = createBrowserRouter([
     element : <ResetPasswordPage />,
     path:"/reset-password"
   },
-    {
-    element: <DashboardLayout />,
-    path: '/dashboard',
-    errorElement: (
-      <div className="h-lvh flex justify-center items-center">
-        <p> Oops! Page not found.</p>
-      </div>
-    ),
+  // --- Protected Routes ---
+  {
+    element: <ProtectedRoute />, // Wraps all child routes
     children: [
       {
-        index: true,
-        element: (
-          <h1 className="h-[70vh]">HELLO FROM Overview</h1>
+        element: <DashboardLayout />,
+        path: '/dashboard',
+        errorElement: (
+          <div className="h-lvh flex justify-center items-center">
+            <p> Oops! Page not found.</p>
+          </div>
         ),
-      },
-      {
-        path: "registration",
-        element: (
-          <h1 className="h-[70vh]">HELLO FROM Find a registration</h1>
-        ),
-      },
-      {
-        path: "online-bookings",
-        element: (
-          <h1 className="h-[70vh]">HELLO FROM online bookings</h1>
-        ),
-      },
-      {
-        path: "queue-monitoring",
-        element: (
-          <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>
-        ),
-      },
-      {
-        path: "clinic-status",
-        element: (
-          <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>
-        ),
+        children: [
+          {
+            index: true,
+            element: (
+              <h1 className="h-[70vh]">HELLO FROM Overview</h1>
+            ),
+          },
+          {
+            path: "registration",
+            element: (
+              <h1 className="h-[70vh]">HELLO FROM Find a registration</h1>
+            ),
+          },
+          {
+            path: "online-bookings",
+            element: (
+              <h1 className="h-[70vh]">HELLO FROM online bookings</h1>
+            ),
+          },
+          {
+            path: "queue-monitoring",
+            element: (
+              <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>
+            ),
+          },
+          {
+            path: "clinic-status",
+            element: (
+              <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>
+            ),
+          },
+        ],
       },
     ],
   },
+  //   {
+  //   element: <DashboardLayout />,
+  //   path: '/dashboard',
+  //   errorElement: (
+  //     <div className="h-lvh flex justify-center items-center">
+  //       <p> Oops! Page not found.</p>
+  //     </div>
+  //   ),
+  //   children: [
+  //     {
+  //       index: true,
+  //       element: (
+  //         <h1 className="h-[70vh]">HELLO FROM Overview</h1>
+  //       ),
+  //     },
+  //     {
+  //       path: "registration",
+  //       element: (
+  //         <h1 className="h-[70vh]">HELLO FROM Find a registration</h1>
+  //       ),
+  //     },
+  //     {
+  //       path: "online-bookings",
+  //       element: (
+  //         <h1 className="h-[70vh]">HELLO FROM online bookings</h1>
+  //       ),
+  //     },
+  //     {
+  //       path: "queue-monitoring",
+  //       element: (
+  //         <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>
+  //       ),
+  //     },
+  //     {
+  //       path: "clinic-status",
+  //       element: (
+  //         <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>
+  //       ),
+  //     },
+  //   ],
+  // },
 ]);
 
 export default routes;

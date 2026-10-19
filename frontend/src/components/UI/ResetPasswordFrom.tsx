@@ -2,12 +2,9 @@ import { useState } from "react";
 import { Eye, EyeOff, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
 import InputField from "./InputField";
 import StatusMessage from "./StatusMessage";
+import { useAuth } from "@/context/AuthContext";
 
-async function resetPassword(token, password) {
-  // TODO: call your backend, e.g.
-  // await api.post("/auth/reset-password", { token, password });
-  console.log("password reset with token", token, password.length);
-}
+
 
 export default function ResetPasswordForm() {
   // The emailed link should look like: /reset-password?token=XXXX
@@ -19,6 +16,8 @@ export default function ResetPasswordForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+
+  const {resetPassword} = useAuth();
 
   if (!token) {
     return (

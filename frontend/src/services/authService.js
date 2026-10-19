@@ -6,7 +6,7 @@ export const authService = {
   logout: () => api.post("/auth/logout"),
   me: () => api.get("/auth/me").then((r) => r.data),
   forgotPassword: (email) => api.post("/auth/forgot-password", { email }),
-  resetPassword: (token, password) => api.post("/auth/reset-password", { token, password }),
+  resetPassword: (token, newPassword) => api.post("/auth/reset-password", { token, newPassword }),
 };
 
 export function getErrorMessage(error, fallback = "Something went wrong. Please try again.") {

@@ -26,6 +26,7 @@ import { SuperUsersModule } from './super-users/super-users.module.js';
 import { SuperUser } from "./super-users/entities/super-user.entity.js";
 import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { MailModule } from "./mail/mail.module.js";
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
     SessionModule,
     PatientModule,
     SuperUsersModule,
+    MailModule, // must selete (just for testing)
   ],
 })
 export class AppModule {}

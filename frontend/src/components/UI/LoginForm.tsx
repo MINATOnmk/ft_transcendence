@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import InputField from "./InputField";
-import { Link } from "react-router-dom";
-import {authService} from "../../services/authService.js";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {getErrorMessage} from "../../services/authService.js"
+import { useAuth } from "@/context/AuthContext.jsx";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -11,13 +11,28 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
 
+  const {login} = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Determine the target route
+  const from = location.state?.from?.pathname || "/dashboard";
+
+  const handleClickGoogleButton = async () => {
+    window.location.href = 'http://localhost:3000/auth/google';
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     // TODO: call your auth API here
     console.log({ email, password, remember });
     try {
-      const response = await authService.login({ email, password });
+      const response = await login({ email, password });
       console.log(response);
+      
+      // 2. Redirect user to intended destination or fallback
+      navigate(from, { replace: true });
+
     } catch (err) {
         const error = getErrorMessage(err);
       alert(error);
@@ -103,6 +118,7 @@ export default function LoginForm() {
 
         <button
           type="button"
+          onClick={handleClickGoogleButton}
           className="flex h-10 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-[#0B1B3F] transition hover:bg-slate-50"
         >
           <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-[1.5px] border-blue-600 text-[10px] font-bold text-blue-600">

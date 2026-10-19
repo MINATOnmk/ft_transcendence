@@ -13,9 +13,11 @@ import { PatientModule } from '../patient/patient.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { PasswordResetService } from './password-reset.service.js';
+import { MailModule } from '../mail/mail.module.js';
 
 @Module({
   imports : [
+      MailModule, // just for test sending emails must delete it
       UsersModule, 
       SessionModule, 
       PassportModule,
