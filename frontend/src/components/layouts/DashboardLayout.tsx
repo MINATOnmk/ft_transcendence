@@ -173,9 +173,9 @@ export default function DashboardLayout() {
           </nav>
 
           <main className="min-w-0 flex-1 overflow-y-auto p-1">
-            <div className="p-3 sm:p-5 w-full h-full rounded-2xl bg-white">
+            {/* <div className="p-3 sm:p-5 w-full h-full rounded-2xl bg-white"> */}
                 <Outlet />
-            </div>
+            {/* </div> */}
           </main>
         </div>
       </div>
