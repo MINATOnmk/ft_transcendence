@@ -18,6 +18,13 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  // 👉 ADD THIS LINE TO ENABLE CORS
+  app.enableCors({
+    origin: 'http://localhost:5173', // Allow your frontend origin
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap(); 

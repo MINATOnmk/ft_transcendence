@@ -1,7 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
-// import { Navbare } from "../components/UI/NavBar.js";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
+import LoginPage from "../pages/LoginPage.js";
+import RegisterPage from "../pages/RegisterPage.js";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage.js";
+import ResetPasswordPage from "../pages/ResetPasswordPage.js";
 
 const routes = createBrowserRouter([
   {
@@ -54,6 +57,22 @@ const routes = createBrowserRouter([
         ),
       },
     ],
+  },
+  {
+    element : <LoginPage />,
+    path:"/login"
+  },
+  {
+    element : <RegisterPage />,
+    path:"/register"
+  },
+  {
+    element : <ForgotPasswordPage />,
+    path:"/forgot-password"
+  },
+  {
+    element : <ResetPasswordPage />,
+    path:"/reset-password"
   },
     {
     element: <DashboardLayout />,
