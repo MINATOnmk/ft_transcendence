@@ -2,6 +2,7 @@ export const SPECIALITIES = [
   'Cardiology',
   'Dermatology',
   'Pediatrics',
+  'Neurology',
   'General Practice',
   'Dentistry',
   'Gynecology',

@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { Clinic } from '../clinic/entities/clinic.entity.js';
 import { Doctor } from '../doctor/entities/doctor.entity.js';
 
+// i have to make this for the search page 
+
 @Injectable()
 export class ClinicSearchService {
     constructor(

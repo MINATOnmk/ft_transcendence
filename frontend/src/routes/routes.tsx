@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router-dom";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
 import SearchPage from "../pages/searchDocor/SearchPage";
+import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -28,6 +29,10 @@ const routes = createBrowserRouter([
       {
         path: "/search",
         element: <SearchPage />,
+      },
+      {
+        path: "/doctors/:id",
+        element: <DoctorProfilePage />,
       },
       {
         path: "/about",
