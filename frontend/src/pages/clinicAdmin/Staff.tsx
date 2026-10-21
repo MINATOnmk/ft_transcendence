@@ -193,7 +193,6 @@ export default function StaffPage() {
                 <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
                   Team <span className="text-[#1a6cff]">members</span>
                 </h2>
-                {/* text-slate-400 text-xs -> text-slate-500 text-sm: better contrast, matches the other subtitles */}
                 <p className="mt-1 text-sm text-slate-500">
                   Everyone who can sign in to Al Amal Clinic.
                 </p>
