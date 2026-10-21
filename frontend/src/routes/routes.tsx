@@ -7,6 +7,7 @@ import OverviewClinicAdmin from "../pages/clinicAdmin/Overview.js";
 import ClinicPage from "../pages/clinicAdmin/Clinic.js";
 import StaffPage from "../pages/clinicAdmin/Staff.js";
 import WorkingHours from "../pages/clinicAdmin/WorkingHours.js";
+import SearchPage from "../pages/searchDocor/SearchPage";
 
 const routes = createBrowserRouter([
   {
@@ -28,6 +29,10 @@ const routes = createBrowserRouter([
             HELLO FROM Find a Doctor
           </h1>
         ),
+      },
+      {
+        path: "/search",
+        element: <SearchPage />,
       },
       {
         path: "/about",

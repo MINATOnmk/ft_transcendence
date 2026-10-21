@@ -6,9 +6,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
+RUN apk add --no-cache python3 make g++
 RUN npm install 
-
-
 # stage 2 development
 
 FROM base AS development

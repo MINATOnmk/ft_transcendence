@@ -1,24 +1,19 @@
-import { useNavigate } from "react-router-dom";
-import logo from "../../assets/images/logo.png";
+import { Link } from "react-router-dom";
 
-type LogoProps = {
-    size?: "sm" | "md" | "lg" | "xl" | "2xl";
-}
-
-export const Logo = ({ size = "2xl" }: LogoProps) => {
-  const navigate = useNavigate();
-
+export const Logo = () => {
   return (
     <>
-      <div
-        className="cursor-pointer flex justify-between items-center"
-        onClick={() => navigate("/")}
+      <Link
+        to="/"
+        className="flex items-center gap-2 text-2xl font-extrabold text-gray-900"
       >
-        <img className={`${(size === 'sm') ? 'w-9' : (size === 'md') ? 'w-10' : (size === 'lg') ? 'w-12' :  (size === 'xl') ? 'w-14' : 'w-16' }`} src={logo} alt="logo" />
-        <h1 className={`${(size === 'sm') ? 'text-sm' : (size === 'md') ? 'text-base' : (size === 'lg') ? 'lg' :  (size === 'xl') ? 'text-xl' : 'text-2xl' } font-extrabold`}>
-          Clinic<span className="text-[#1a6cfe]">Flow</span>
-        </h1>
-      </div>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
+          <span className="text-2xl text-white font-bold">+</span>
+        </span>
+        <span>
+          Clinic<span className="text-blue-600">Flow</span>
+        </span>
+      </Link>
     </>
   );
 };
