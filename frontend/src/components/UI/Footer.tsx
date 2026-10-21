@@ -36,27 +36,27 @@ export const Footer = () => {
 
   return (
     <>
-      <footer className="bg-[#f6f9ff] inset-shadow-xl">
+      <footer className="bg-slate-100 inset-shadow-xl">
         <div className="container m-auto py-10">
           <div className="flex justify-between items-center">
             <div className="flex flex-col justify-between items-start gap-3">
               <Logo />
-              <p className="opacity-60 text-sm">
+              <p className="text-stone-600 text-sm">
                 A simpler way to manage healthcare. Online <br />
                 booking, live queue and paperless records in one
                 <br /> platform.
               </p>
               <div className="flex justify-center items-center gap-2">
-                <div className="rounded-full bg-blue-200 text-blue-600 p-2">
+                <div className="rounded-full bg-blue-200 text-[#1a6cfe] p-2">
                   <LuFacebook />
                 </div>
-                <div className="rounded-full bg-blue-200 text-blue-600 p-2">
+                <div className="rounded-full bg-blue-200 text-[#1a6cfe] p-2">
                   <LuInstagram />
                 </div>
-                <div className="rounded-full bg-blue-200 text-blue-600 p-2">
+                <div className="rounded-full bg-blue-200 text-[#1a6cfe] p-2">
                   <LuTwitter />
                 </div>
-                <div className="rounded-full bg-blue-200 text-blue-600 p-2">
+                <div className="rounded-full bg-blue-200 text-[#1a6cfe] p-2">
                   <LuLinkedin />
                 </div>
               </div>
