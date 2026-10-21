@@ -1,8 +1,7 @@
 import SearchBarPatient from "@/components/layouts/SearchBarPatient"
 import { useEffect, useState } from "react"
 import { DoctorRow } from "@/components/layouts/DoctorRow"
-import SpecialityChips from "@/components/layouts/SpecialityChips"
-import { Doctor, DoctorSearchFilters } from "@/types/doctor"
+import type { Doctor, DoctorSearchFilters } from "@/types/doctor"
 import { searchDoctors } from "@/APIs/doctorSearchApi"
 
 
@@ -23,9 +22,8 @@ type ApiDoctor = {
 
 function useDoctorSearch(query: DoctorSearchFilters) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [status, setStatus] = useState<
-	"idle" | "loading" | "success" | "error"
-  >("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+const { name, speciality, city } = query;
 
   useEffect(() => {
 	const controller = new AbortController();
@@ -34,7 +32,7 @@ function useDoctorSearch(query: DoctorSearchFilters) {
 	  setStatus("loading");
 
 	  try {
-		const data = await searchDoctors(query, controller.signal);
+		const data = await searchDoctors({ name, specialty: speciality, city }, controller.signal);
 		const apiDoctors: ApiDoctor[] = data;
 
 		const mappedDoctors: Doctor[] = apiDoctors.map((doctor) => ({
@@ -61,7 +59,7 @@ function useDoctorSearch(query: DoctorSearchFilters) {
 	void fetchDoctors();
 
 	return () => controller.abort();
-  }, [query.name, query.speciality, query.city]);
+	  }, [name, speciality, city]);
 
   return { doctors, status };
 }

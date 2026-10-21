@@ -6,7 +6,7 @@ export type DoctorProfileData = Doctor & {
   city?: string
   photoUrl?: string
   experienceYears?: number
-  nextAvailable?: string
+  nextAvailable?: string | null
   about?: string
   languages?: string[]
   education?: { degree: string; school: string; year?: string }[]
@@ -27,7 +27,7 @@ function Section({ title, children, className = '' }: {
 }
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
-  const bookingPath = `/booking/${doctor.id}`
+  const bookingPath = `/doctors/${doctor.id}?book=1`
   const bookBtn =
     'inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
@@ -58,7 +58,7 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold tcking-tight text-ink md:text-4xl">{doctor.name}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">{doctor.name}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-full bg-brand-soft px-3 py-1 font-semibold text-brand">
