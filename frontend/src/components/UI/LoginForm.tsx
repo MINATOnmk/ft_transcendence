@@ -11,6 +11,9 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
 
+  const [requires2FA, setRequires2FA] = useState(false);
+  const [tempToken, setTempToken] = useState("");
+
   const {login} = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,8 +31,15 @@ export default function LoginForm() {
     console.log({ email, password, remember });
     try {
       const response = await login({ email, password });
+      console.log("response");
       console.log(response);
-      
+    if (response && response.requires2FA) {
+      navigate("/verify-2fa", {
+        state: { tempToken: response.tempToken },
+      });
+      return;
+    }
+      // navigate(response.requires2FA ? "/verify-2fa" : "/dashboard");
       // 2. Redirect user to intended destination or fallback
       navigate(from, { replace: true });
 
@@ -39,7 +49,18 @@ export default function LoginForm() {
     }
   };
 
-  return (
+  if (requires2FA) {
+    return (
+      <div>
+        <h2>Two-factor authentication</h2>
+        <p>Enter the six-digit code from your authenticator app.</p>
+        <input placeholder="000000" />
+        <button>Verify</button>
+      </div>
+    );
+  }
+
+  return  (
     <section className="w-full max-w-[350px] justify-self-center lg:justify-self-start">
       <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-slate-500">
         Welcome back

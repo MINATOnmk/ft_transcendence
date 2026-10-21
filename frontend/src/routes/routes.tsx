@@ -7,6 +7,7 @@ import ForgotPasswordPage from "../pages/ForgotPasswordPage.js";
 import ResetPasswordPage from "../pages/ResetPasswordPage.js";
 import SearchPage from "@/pages/searchDocor/SearchPage.js";
 import ProtectedRoute from "./ProtectedRoute.js";
+import TwoFactorPage from "@/pages/TwoFactorPage.js";
 
 const routes = createBrowserRouter([
   {
@@ -79,6 +80,10 @@ const routes = createBrowserRouter([
   {
     element : <ResetPasswordPage />,
     path:"/reset-password"
+  },
+  {
+    element : <TwoFactorPage />,
+    path:"/verify-2fa"
   },
   // --- Protected Routes ---
   {

@@ -25,6 +25,8 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const data = await authService.login(credentials); // backend sets the cookies
+    if (data.requires2FA)
+      return data;
     setUser(data.user ?? data);
   };
   const register = async (credentials) => {
@@ -49,8 +51,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+
+  const verifyTwoFactor = async (code, tempToken) => {
+    const data = await authService.verifyTwoFactor({tempToken, code}); // backend sets the cookies
+    setUser(data.user ?? data);
+  };
+
+
   return (
-    <AuthContext.Provider value={{ user, register, forgotPassword, resetPassword ,loading, login, logout }}>
+    <AuthContext.Provider value={{ user, register, verifyTwoFactor ,forgotPassword, resetPassword ,loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

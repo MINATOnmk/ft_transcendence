@@ -7,6 +7,7 @@ export const authService = {
   me: () => api.get("/auth/me").then((r) => r.data),
   forgotPassword: (email) => api.post("/auth/forgot-password", { email }),
   resetPassword: (token, newPassword) => api.post("/auth/reset-password", { token, newPassword }),
+  verifyTwoFactor: (data) => api.post("/auth/2fa/verify", data).then((r) => r.data),
 };
 
 export function getErrorMessage(error, fallback = "Something went wrong. Please try again.") {

@@ -14,6 +14,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { MailModule } from '../mail/mail.module.js';
+import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js';
 
 @Module({
   imports : [
@@ -32,6 +33,7 @@ import { MailModule } from '../mail/mail.module.js';
         }),
       }),
       TypeOrmModule.forFeature([PasswordResetToken]),
+      TwoFactorAuthModule,
     ],
   controllers: [AuthController],
   providers: [AuthService, PasswordResetService, LocalStrategy, JwtStrategy, GoogleStrategy]

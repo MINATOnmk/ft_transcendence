@@ -9,19 +9,33 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.js';
+import { VerifyTwoFactorDto } from './two-factor-auth/dto/verify-two-factor.dto.js';
+import { Verify2FADto } from './dto/verify-2fa.dto.js';
 
 @Controller('auth')
 export class AuthController {
     
     constructor (
         private readonly authService : AuthService,
-        private readonly passwordResetService: PasswordResetService
+        private readonly passwordResetService: PasswordResetService,
+        private readonly twoFactorAuthService: TwoFactorAuthService,
     ) {}
 
     @UseGuards(LocalAuthGuard) 
     @Post("login")
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
-        const {accessToken, refreshToken, user} = await this.authService.login(req.user);
+        console.log("login");
+        console.log(req.user);
+        const tempToken = this.authService.checkIf2faEnable(req.user);
+        if (tempToken != null) {
+            return {requires2FA: true, tempToken}
+        }
+        return this.finishLogin(req.user, res);
+    } 
+
+    private async finishLogin(userInfo: any, res: Response) {
+        const {accessToken, refreshToken, user} = await this.authService.login(userInfo);
 
         // set the refresh and access token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
@@ -31,9 +45,9 @@ export class AuthController {
         const response = {
             msg : "success login",
             user : {
-                id : req.user.id,
-                email : req.user.email,
-                role : req.user.role
+                id : user.id,
+                email : user.email,
+                role : user.role
             }
         }
         return response;
@@ -192,4 +206,42 @@ export class AuthController {
             sameSite: 'lax',
         });
     }
+
+    //=======2fa==========
+    
+@UseGuards(JwtAuthGuard) 
+@Post('2fa/setup')
+async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
+    const userId = req.user.userId;
+    console.log(userId);
+    
+    await this.twoFactorAuthService.generateSecret(userId);
+    
+    const qrCode =
+    await this.twoFactorAuthService.generateQrCode(userId);
+    
+    return { qrCode };
 }
+
+
+@UseGuards(JwtAuthGuard) 
+@Post('2fa/enable')
+async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
+  return this.twoFactorAuthService.verifyAndEnable(
+    req.user.userId,
+    dto.code,
+  );
+}
+
+@Post('2fa/verify')
+async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
+
+    console.log("hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
+    console.log(dto)
+    const user = await this.authService.verifyTwoFactorLogin(dto.tempToken, dto.code);
+    return this.finishLogin(user, res);
+}
+
+    //====================
+}
+  

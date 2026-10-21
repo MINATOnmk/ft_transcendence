@@ -31,6 +31,33 @@ export class User {
   })
   role: UserRole;
 
+  // Two-factor authentication
+  @Column({
+    name: 'two_factor_enabled',
+    type: 'boolean',
+    default: false,
+  })
+  twoFactorEnabled: boolean;
+
+  @Column({
+    name: 'two_factor_secret',
+    type: 'varchar',
+    nullable: true,
+    select: false,
+  })
+  twoFactorSecret: string | null;
+  //================================================
+
+  
+  @Column({
+    name: 'two_factor_pending_secret',
+    type: 'varchar',
+    nullable: true,
+    select: false,
+  })
+  twoFactorPendingSecret: string | null;
+
+
   @CreateDateColumn()
   createdAt: Date;
 
