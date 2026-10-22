@@ -20,7 +20,13 @@ jobs:
 
       - name: generate temporary .env file
         run: cp .env.example .env
-        
+
+      - name: check the $user
+        run: echo ${USER}
+
+      - name: creat volume directory for CI 
+        run: sudo mkdir -p /goinfre/runner/data/postgres
+
       - name: build containers
         run: docker compose build
 
