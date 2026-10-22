@@ -1,0 +1,41 @@
+name: ClinicFlow Docker CI
+
+on:
+  push:
+    branches: 
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-run-check:
+    name: build & run containers
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: build containers
+        run: docker compose build
+
+      - name: start containers
+        run: docker compose up -d
+
+      - name: Wait for Boot Sequence
+        run: sleep 20
+
+      - name: Verify Container running
+        run: |
+          echo "current container status:"
+          docker compose ps
+          
+          if docker compose ps | grep -qi  -e "exit" -e "restart" ; then
+            echo "❌ ERROR: one or more containers crashed or restart immediately after startup ..."
+            echo "--- containers Logs ---"
+            docker compose logs
+            exit 1
+          fi
+          
