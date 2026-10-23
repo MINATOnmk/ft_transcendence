@@ -7,11 +7,9 @@ interface Props {
   onSearch: (filters: DoctorSearchFilters) => void;
 }
 
-const field =
-  "flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-2xl px-4 py-2.5";
-const label = "text-xs font-bold text-ink-soft";
-const control =
-  "w-full border-0 bg-transparent py-1 text-[15px] font-medium text-ink";
+const field   = "flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-2xl px-4 py-2.5";
+const label   = "text-xs font-bold text-ink-soft";
+const control =" w-full border-0 bg-transparent py-1 text-[15px] font-medium text-ink";
 
 function SearchBarPatient({ filters, onSearch }: Props) {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -54,13 +52,15 @@ function SearchBarPatient({ filters, onSearch }: Props) {
           <label htmlFor="spec" className={label}>
             Specialty
           </label>
-          <input
+          <select
             id="spec"
             name="speciality"
-            placeholder="e.g. Cardiology"
             defaultValue={filters.speciality}
             className={control}
-          />
+          >
+            <option value="">All specialties</option>
+          </select>
+
         </div>
       </div>
 
@@ -69,20 +69,18 @@ function SearchBarPatient({ filters, onSearch }: Props) {
           <label htmlFor="city" className={label}>
             City
           </label>
-          <input
+          <select
             id="city"
             name="city"
-            placeholder="e.g. Rabat"
             defaultValue={filters.city}
             className={control}
-          />
+          >
+            <option value="">All cities</option>
+          </select>
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="shrink-0 self-stretch cursor-pointer rounded-2xl bg-brand px-10 text-[15px] font-bold text-white transition hover:bg-brand/90"
-      >
+      <button type="submit" className="shrink-0 self-stretch cursor-pointer rounded-2xl bg-brand px-10 text-[15px] font-bold text-white transition hover:bg-brand/90" >
         Search
       </button>
     </form>

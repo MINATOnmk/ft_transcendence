@@ -46,4 +46,8 @@ export class ClinicSearchService {
 
     return query.getMany();
   }
+
+  async allCities(){
+    
+  }
 }

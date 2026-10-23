@@ -104,10 +104,10 @@ function MainSearch(){
 			<section className="mt-16 px-6 pb-18 pt-10 md:px-12">
 				<div className="mx-auto flex max-w-275 flex-col gap-7">
 					<div className="my-4 flex flex-wrap items-baseline justify-between gap-3">
-						<h2 className="m-0 text-[28px] font-extrabold tracking-tight">
+						<h2 className="m-0 text-[30px] font-extrabold tracking-tight">
 							{isLoading
 							? "Loading doctors..."
-							: `${count} ${count === 1 ? "doctor" : "doctors"} available`}
+							: `${count} ${count === 1 ? "doctor" : "doctors"}`} <span className="text-[#2563eb]">available</span>
 						</h2>
 					</div>
 

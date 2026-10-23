@@ -20,4 +20,9 @@ export class ClinicSearchController {
       city,
     );
   }
+
+  @Get('cities')
+  
+  @Get('specialties')
+
 }
