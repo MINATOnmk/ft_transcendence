@@ -45,7 +45,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
             ${configService.get<string>("DATABASE_USER")},
             ${configService.get<string>("DATABASE_PASSWORD")},
             ${configService.get<string>("DATABASE_NAME")}
-        }`);
+            ${configService.get<string>("JWT_SECRET")}
+        }`); 
         return {
           type: "postgres",
           host: configService.get<string>("DATABASE_HOST"),
