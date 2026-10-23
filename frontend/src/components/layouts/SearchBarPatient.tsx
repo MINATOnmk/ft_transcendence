@@ -1,6 +1,7 @@
 
-import type { FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { DoctorSearchFilters } from "@/types/doctor";
+import { getDoctorSearchOptions, type DoctorSearchOptions } from "@/APIs/doctorSearchApi";
 
 interface Props {
   filters: DoctorSearchFilters;
@@ -23,6 +24,17 @@ function SearchBarPatient({ filters, onSearch }: Props) {
       city: String(data.get("city") ?? "").trim(),
     });
   };
+
+  const [options, setOptions] = useState<DoctorSearchOptions>({
+    specialities: [],
+    cities: []
+  })
+
+  useEffect(() => {
+    getDoctorSearchOptions()
+      .then(setOptions)
+      .catch(console.error);
+  }, []);
 
   return (
     <form
@@ -59,6 +71,11 @@ function SearchBarPatient({ filters, onSearch }: Props) {
             className={control}
           >
             <option value="">All specialties</option>
+            {options.specialities.map((speciality) =>(
+              <option key={speciality} value={speciality}>
+                {speciality}
+              </option>
+            ))}
           </select>
 
         </div>
@@ -76,6 +93,11 @@ function SearchBarPatient({ filters, onSearch }: Props) {
             className={control}
           >
             <option value="">All cities</option>
+            {options.cities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
           </select>
         </div>
       </div>

@@ -24,7 +24,7 @@ export function DoctorRow({ doctor }: { doctor: Doctor }) {
 
         <div className="min-w-0">
           <h3 className="m-0 text-lg font-bold tracking-tight">
-            {doctor.name}
+            Dr. {doctor.name}
           </h3>
 
           <div className="mt-0.5 text-sm font-semibold text-brand">

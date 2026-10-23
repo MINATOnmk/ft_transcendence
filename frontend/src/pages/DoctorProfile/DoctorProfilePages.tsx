@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import DoctorProfile from './DocktorProfile.tsx'
+import DoctorProfile from './DoctorProfile.tsx'
 import { searchDoctors } from '@/APIs/doctorSearchApi'
 import type { Doctor } from '@/types/doctor'
 

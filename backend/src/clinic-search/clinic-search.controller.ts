@@ -21,8 +21,11 @@ export class ClinicSearchController {
     );
   }
 
-  @Get('cities')
+  @Get('allSpecialitiesCities')
+  allSpecialitiesCities(){
+    this.clinicSearchService.allSpecialitiesCities();
+  }
   
-  @Get('specialties')
+  
 
 }

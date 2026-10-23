@@ -5,11 +5,11 @@ import type { Doctor } from '@/types/doctor'
 export type DoctorProfileData = Doctor & {
   city?: string
   photoUrl?: string
-  experienceYears?: number
+  experienceYears?: string
   nextAvailable?: string | null
   about?: string
   languages?: string[]
-  education?: { degree: string; school: string; year?: string }[]
+  education?: string[]
   services?: string[]
 }
 
@@ -20,7 +20,7 @@ function Section({ title, children, className = '' }: {
 }) {
   return (
     <section className={` transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)] shadow-[0_16px_44px_rgba(26,108,255,0.08)] rounded-3xl border border-[#e3eaf6] bg-white p-6 md:p-8 ${className}`}>
-      <h2 className="mb-4 text-xl font-extrabold tracking-tight text-ink">{title}</h2>
+      <h2 className="mb-4 text-2xl font-extrabold tracking-tight text-gray-800">{title}</h2>
       {children}
     </section>
   )
@@ -28,8 +28,7 @@ function Section({ title, children, className = '' }: {
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const bookingPath = `/doctors/${doctor.id}?book=1`
-  const bookBtn =
-    'inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+  const bookBtn = 'inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
@@ -58,22 +57,20 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">{doctor.name}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Dr. {doctor.name}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full bg-brand-soft px-3 py-1 font-semibold text-brand">
+            <span className=" bg-blue-50 rounded-full bg-brand-soft px-3 py-1 font-semibold text-brand">
               {doctor.speciality}
             </span>
-            {doctor.experienceYears != null && (
-              <span className="rounded-full border border-brand-line px-3 py-1 font-medium text-ink-soft">
-                {doctor.experienceYears} years of experience
-              </span>
-            )}
-            {doctor.city && (
-              <span className="rounded-full border border-brand-line px-3 py-1 font-medium text-ink-soft">
+            <span className="rounded-full  border-brand-line px-3 py-1 font-light text-ink-soft">
+              {doctor.experienceYears} years of experience
+            </span>
+            {/* {doctor.city && (
+              <span className="rounded-full  border-brand-line px-3 py-1 font-medium text-ink-soft">
                 {doctor.city}
               </span>
-            )}
+            )} */}
           </div>
 
           {doctor.nextAvailable && (
@@ -102,7 +99,7 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
               <Section title="Languages spoken">
                 <ul className="flex flex-wrap gap-2">
                   {doctor.languages.map((lang) => (
-                    <li key={lang} className="rounded-full border border-brand-line bg-brand-soft px-4 py-2 text-sm font-semibold text-brand">
+                    <li key={lang} className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-brand">
                       {lang}
                     </li>
                   ))}
@@ -113,12 +110,9 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
             {doctor.education?.length ? (
               <Section title="Education and qualifications">
                 <ul className="flex flex-col gap-4">
-                  {doctor.education.map((e) => (
-                    <li key={`${e.degree}-${e.school}`} className="border-l-4 border-brand-line pl-4">
-                      <div className="font-bold text-ink">{e.degree}</div>
-                      <div className="text-sm text-ink-soft">
-                        {e.school}{e.year ? ` · ${e.year}` : ''}
-                      </div>
+                  {doctor.education.map((education) => (
+                    <li key={education} className="border-l-4 border-l-sky-600 pl-4">
+                      <div className="font-bold text-zinc-800">{education}</div>
                     </li>
                   ))}
                 </ul>

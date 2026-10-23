@@ -47,7 +47,29 @@ export class ClinicSearchService {
     return query.getMany();
   }
 
-  async allCities(){
-    
-  }
+
+async allSpecialitiesCities() {
+  const doctors = await this.doctorRepository.find({
+    relations: { clinic: true },
+  });
+
+  return {
+    specialties: [
+      ...new Set(
+        doctors
+          .map((doctor) => doctor.specialty_id)
+          .filter((id) => id != null)
+      ),
+    ],
+
+    cities: [
+      ...new Set(
+        doctors
+          .map((doctor) => doctor.clinic?.city)
+          .filter((city) => city != null)
+      ),
+    ],
+  };
+}
+
 }

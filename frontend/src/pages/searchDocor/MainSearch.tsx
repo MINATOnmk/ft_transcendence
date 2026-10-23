@@ -12,6 +12,11 @@ type ApiDoctor = {
   last_name?: string;
   specialty?: string;
   speciality?: string;
+languages?: string[];
+language?: string[];
+experienceYears?: string;
+  education: string[];
+  services: string[];
   city?: string;
   clinic?: {
 	city?: string;
@@ -41,8 +46,13 @@ const { name, speciality, city } = query;
 			doctor.name ??
 			`${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),
 		  speciality: doctor.specialty ?? doctor.speciality ?? "",
+		  languages: doctor.languages ?? doctor.language ?? [],
+		  education: doctor.education,
+		  services: doctor.services,
 		  city: doctor.clinic?.city ?? doctor.city ?? "",
 		  nextAvailable: doctor.nextAvailable ?? null,
+		  experienceYears: doctor.experienceYears,
+			
 		}));
 
 		setDoctors(mappedDoctors);
