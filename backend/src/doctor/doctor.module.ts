@@ -10,6 +10,6 @@ import { ClinicModule } from "../clinic/clinic.module.js";
   imports: [TypeOrmModule.forFeature([Doctor]), ClinicModule],
   controllers: [DoctorController],
   providers: [DoctorService],
-//   exports: [],
+  exports: [DoctorService],
 })
 export class DoctorModule {}

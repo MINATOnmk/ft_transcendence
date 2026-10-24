@@ -10,6 +10,7 @@ import { Doctor } from "./entities/doctor.entity.js";
 import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
+import { SearchPagination } from "../clinic-search/dto/search.dto.js";
 
 @Injectable()
 export class DoctorService {
@@ -148,5 +149,16 @@ export class DoctorService {
       throw new NotFoundException(`a doctor with id ${id} not found!`);
     }
     return { success: true, timestamp: new Date().toISOString() };
+  }
+
+
+
+
+
+
+  // this my function for pagination 
+
+  async searchDoctors(dto: SearchPagination){
+    
   }
 }

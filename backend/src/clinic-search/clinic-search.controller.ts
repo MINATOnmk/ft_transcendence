@@ -1,6 +1,7 @@
 
 import { Controller, Get, Query } from '@nestjs/common';
 import { ClinicSearchService } from './clinic-search.service.js';
+import { SearchPagination } from './dto/search.dto.js';
 
 @Controller('clinic-search')
 export class ClinicSearchController {
@@ -9,23 +10,13 @@ export class ClinicSearchController {
   ) {}
 
   @Get('doctors')
-  searchDoctors(
-    @Query('name') name?: string,
-    @Query('specialty') specialty?: string,
-    @Query('city') city?: string,
-  ) {
-    return this.clinicSearchService.searchDoctors(
-      name,
-      specialty,
-      city,
-    );
+  searchDoctors(@Query() query: SearchPagination) {
+    return this.clinicSearchService.searchDoctors(query);
   }
 
-  @Get('allSpecialitiesCities')
-  allSpecialitiesCities(){
-    this.clinicSearchService.allSpecialitiesCities();
-  }
-  
-  
+  // @Get('allSpecialitiesCities')
+  // allSpecialitiesCities(){
+  //   this.clinicSearchService.allSpecialitiesCities();
+  // }
 
 }
