@@ -21,8 +21,8 @@ export class Doctor {
   //   @OneToOne(() => User, (user) => user.doctor)
   //   user: Relation<User>;
 
-  @Column({ type: "uuid" })
-  specialty_id: string;
+//   @Column({ type: "uuid" })
+//   specialty_id: string;
   //   @ManyToOne(() => Specialty, (specialty) => specialty.doctors)
   //   @JoinColumn({ name: "specialty_id" })
   //   specialty: specialty;

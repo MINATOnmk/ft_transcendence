@@ -32,8 +32,8 @@ export class Clinic {
   @JoinColumn({ name: "Clinic_Admin_id" })
   created_by: Relation<ClinicAdmin>;
 
-  //   @Column({ type: "uuid" })
-  //   branch_id: string;
+    // @Column({ type: "uuid" })
+    // branch_id: string;
   //   @ManyToOne(() => Branch, (branch) => branch.clinics)
   //   @JoinColumn({ name: "branch_id" })
   //   branch: Relation<Branch>;

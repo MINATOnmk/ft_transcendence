@@ -1,35 +1,54 @@
-import 'dotenv'
-import { DataSourceOptions } from "typeorm";
+import * as dotenv from 'dotenv'
+import { DataSource, DataSourceOptions } from "typeorm";
 import { runSeeders, SeederOptions } from "typeorm-extension";
 import { getDbConfig } from "../dbConfig.js";
-import { DataSource } from "typeorm/browser";
 import { MainSeeder } from "./main.seeder.js";
 import { ConfigService } from "@nestjs/config";
-
 import path from "path";
+import * as fs from 'fs';
+import { UserFactory } from './user.factory.js';
+import { ClinicAdminFactory } from './clinic-admin.factory.js';
+import { DoctorFactory } from './doctor.factory.js';
+import { receptionFactory } from './reception.factory.js';
+import { patientFactory } from './patient.factory.js';
+import { clinicFactory } from './clinic.factory.js';
+
+// // Synchronous approach
+// const files = fs.readdirSync('./');
+// console.log(process.cwd(), files);
+
+// process.chdir('..');
+
+// const files1 = fs.readdirSync('./');
+// console.log(process.cwd(), files1);
 
 const factoriesFilesPath = path.resolve(process.cwd(), "src/seeding/*.factory{.js}");
 console.log(`---------- factories path: ${factoriesFilesPath}`);
 
-const config = new ConfigService({
-    //   isGlobal: true,
-      envFilePath: path.resolve(process.cwd(), "../.env"),
-    });
+// const result = dotenv.config();
+
+// console.log(result);
+// if (result.error)
+//     throw new NotAcceptableException(`can't read config file ${result.error}`);
+
+// console.log(result.parsed);
+
+const config = new ConfigService();
 
 const dbConfigg = getDbConfig(config);
 
-// const seedOption: DataSourceOptions & SeederOptions = {
-//     ...dbConfigg,
-//     factories: [factoriesFilesPath],
-//     seeds: [MainSeeder],
-// };
+const seedOption: DataSourceOptions & SeederOptions = {
+    ...dbConfigg,
+    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory],
+    seeds: [MainSeeder],
+};
 
-// const dataSource = new DataSource(seedOption);
-// dataSource.initialize().then(async () => {
-//     console.log("Seeding start!!!!");
-//     await dataSource.synchronize(true);
-//     await runSeeders(dataSource);
-//     await dataSource.destroy();
-//     console.log("Seeding done");
-//     process.exit(1);
-// });
+const dataSource = new DataSource(seedOption);
+dataSource.initialize().then(async () => {
+    console.log("Seeding start!!!!");
+    await dataSource.synchronize(true);
+    await runSeeders(dataSource);
+    // await dataSource.destroy();
+    console.log("Seeding done");
+    process.exit(1);
+});
