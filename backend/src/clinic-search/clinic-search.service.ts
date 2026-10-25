@@ -11,20 +11,7 @@ export class ClinicSearchService {
 
   // this function for pagination 
   async searchDoctors(dto: SearchPagination) {
-      const {
-      page = 1,
-      limit = 10,
-      name,
-      specialty,
-      city,
-    } = dto;
-
-
-
-    const doctors = (await this.doctorService.findAll()).data;
-    
-
-
+    return this.doctorService.searchDoctors(dto);
   }
 
 

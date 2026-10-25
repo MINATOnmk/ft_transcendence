@@ -11,6 +11,7 @@ import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { SearchPagination } from "../clinic-search/dto/search.dto.js";
+import { timestamp } from "rxjs";
 
 @Injectable()
 export class DoctorService {
@@ -159,6 +160,53 @@ export class DoctorService {
   // this my function for pagination 
 
   async searchDoctors(dto: SearchPagination){
-    
+    const {
+      page = 1,
+      limit = 10,
+      name,
+      specialty,
+      city,
+    } = dto;
+
+    const query = this.DoctorRepository
+      .createQueryBuilder("doctor")
+      .leftJoinAndSelect("doctor.clinic", "clinic");
+
+      if (name){
+        query.andWhere("doctor.name ILIKE :name",{
+          name: `%${name}`,
+        });
+      }
+
+      if (specialty){
+        query.andWhere("doctor.speciality ILIKE :speciality",{
+          specialty: `%${specialty}`,
+        });
+      }
+
+      if (city){
+        query.andWhere("clinic.city ILIKE :city",{
+          city: `${city}`,
+        });
+      }
+
+      const [doctor, total] = await query
+        .skip((page - 1) * limit)
+        .take(limit)
+        .getManyAndCount();
+
+
+        return {
+          success: true,
+          data: DoctorService,
+          pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+          },
+          timestamp: new Date().toISOString(),
+        };
+
   }
 }
