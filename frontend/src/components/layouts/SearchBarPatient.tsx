@@ -62,7 +62,7 @@ function SearchBarPatient({ filters, onSearch }: Props) {
       <div className={field}>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <label htmlFor="spec" className={label}>
-            Specialty
+            Speciality
           </label>
           <select
             id="spec"

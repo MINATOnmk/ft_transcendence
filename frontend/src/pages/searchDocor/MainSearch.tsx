@@ -4,13 +4,35 @@ import { DoctorRow } from "@/components/layouts/DoctorRow"
 import type { Doctor, DoctorSearchFilters } from "@/types/doctor"
 import { searchDoctors } from "@/APIs/doctorSearchApi"
 
+const pageBtn =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50'
+const pageBtnIdle = 'border-brand-line bg-white text-brand hover:bg-brand-soft'
+const pageBtnActive = 'border-brand bg-brand text-white'
+
+
+function getPageItems(current: number, total: number): (number | '…')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+
+  const sorted = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter((n) => n >= 1 && n <= total)
+    .sort((a, b) => a - b)
+
+  const items: (number | '…')[] = []
+  sorted.forEach((n, i) => {
+    const gap = i > 0 ? n - sorted[i - 1] : 0
+    if (gap === 2) items.push(n - 1)
+    else if (gap > 2) items.push('…')
+    items.push(n)
+  })
+  return items
+}
+
 
 type ApiDoctor = {
   id: string;
   name?: string;
   first_name?: string;
   last_name?: string;
-  specialty?: string;
   speciality?: string;
 languages?: string[];
 language?: string[];
@@ -22,11 +44,28 @@ experienceYears?: string;
 	city?: string;
   } | null;
   nextAvailable?: string | null;
+  page?: string;
+  limit?: string;
+};
+
+type Pagination = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+type SearchResponse = {
+  success: boolean;
+  data: ApiDoctor[];
+  pagination: Pagination;
+  timestamp: string;
 };
 
 
-function useDoctorSearch(query: DoctorSearchFilters) {
+function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [pagination, setPagination] = useState<Pagination | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 const { name, speciality, city } = query;
 
@@ -37,31 +76,38 @@ const { name, speciality, city } = query;
 	  setStatus("loading");
 
 	  try {
-		const data = await searchDoctors({ name, specialty: speciality, city }, controller.signal);
-		const apiDoctors: ApiDoctor[] = data;
+		const response: SearchResponse = await searchDoctors(
+		  { name, specialty: speciality, city, page, limit } as Parameters<typeof searchDoctors>[0],
+		  controller.signal,
+		);
 
-		const mappedDoctors: Doctor[] = apiDoctors.map((doctor) => ({
+
+
+		const mappedDoctors: Doctor[] = response.data.map((doctor) => ({
 		  id: doctor.id,
 		  name:
 			doctor.name ??
 			`${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),
-		  speciality: doctor.specialty ?? doctor.speciality ?? "",
+		  speciality: doctor.speciality ?? "",
 		  languages: doctor.languages ?? doctor.language ?? [],
 		  education: doctor.education,
 		  services: doctor.services,
 		  city: doctor.clinic?.city ?? doctor.city ?? "",
 		  nextAvailable: doctor.nextAvailable ?? null,
 		  experienceYears: doctor.experienceYears,
-			
 		}));
 
+
+
 		setDoctors(mappedDoctors);
-		setStatus("success");
+        setPagination(response.pagination);
+        setStatus("success");
 	  } catch (error) {
 		if (controller.signal.aborted) return;
 
 		console.error("Failed to fetch doctors:", error);
 		setDoctors([]);
+		setPagination(null);
 		setStatus("error");
 	  }
 	}
@@ -69,10 +115,11 @@ const { name, speciality, city } = query;
 	void fetchDoctors();
 
 	return () => controller.abort();
-	  }, [name, speciality, city]);
+  }, [name, speciality, city, page, limit]);
 
-  return { doctors, status };
+  return { doctors, pagination, status };
 }
+
 
 
 
@@ -81,11 +128,36 @@ function MainSearch(){
 	  name: '',
 	  speciality: '',
 	  city: '',})
+	const [currentPage, setCurrentPage] = useState(1);
+	const [limit] = useState(10);
 
+	  const result = useDoctorSearch(filters, currentPage, limit);
+	  const isLoading = result.status === 'loading';
+	  const totalPages = result.pagination?.totalPages ?? 0;
 
-	const result = useDoctorSearch(filters);
-	const count = result.doctors.length;
-	const isLoading = result.status === 'loading';
+	 function goToNextPage() {
+		if (currentPage < totalPages)
+        	setCurrentPage(prevPage => prevPage + 1);
+    }
+
+    function goToPrevPage() {
+		if (currentPage > 1)
+        	setCurrentPage(prevPage => prevPage - 1);
+    }
+
+    function goToSpecificPage(pageNumber: number) {
+		if (pageNumber >= 1 && pageNumber <= totalPages) setCurrentPage(pageNumber)
+	}
+
+	function handleSearch(next: DoctorSearchFilters) {
+		setFilters(next)
+		setCurrentPage(1)
+	}
+
+	const total = result.pagination?.total ?? 0
+const from = total === 0 ? 0 : (currentPage - 1) * limit + 1
+const to = Math.min(currentPage * limit, total)
+
 
 	return (
 		<main className="relaive flex-1 bg-[#fbfffd]">
@@ -108,27 +180,23 @@ function MainSearch(){
 			</section>
 
 			<section className="-m-12">
-				<SearchBarPatient filters={filters} onSearch={setFilters} />
+				<SearchBarPatient filters={filters} onSearch={handleSearch} />
 			</section>
 
 			<section className="mt-16 px-6 pb-18 pt-10 md:px-12">
 				<div className="mx-auto flex max-w-275 flex-col gap-7">
-					<div className="my-4 flex flex-wrap items-baseline justify-between gap-3">
+					{/* <div className="my-4 flex flex-wrap items-baseline justify-between gap-3">
 						<h2 className="m-0 text-[30px] font-extrabold tracking-tight">
 							{isLoading
 							? "Loading doctors..."
 							: `${count} ${count === 1 ? "doctor" : "doctors"}`} <span className="text-[#2563eb]">available</span>
 						</h2>
-					</div>
+					</div> */}
 
 					{result.status === "error" && (
 						<p role="alert">
 							Could not load doctors. Please try again.
 						</p>
-					)}
-
-					{result.status === "success" && count === 0 && (
-						<p>No doctors found. Try different search filters.</p>
 					)}
 
 					<div
@@ -141,6 +209,54 @@ function MainSearch(){
 						))}
 					</div>
 				</div>
+				{totalPages > 1 && (
+				<nav
+					aria-label="Pagination"
+					className="mx-auto mt-10 flex max-w-275 flex-wrap items-center justify-center gap-4"
+				>
+
+					<div className="flex flex-wrap items-center gap-2">
+						<button
+							type="button"
+							onClick={goToPrevPage}
+							disabled={currentPage === 1}
+							aria-label="Previous page"
+							className={`${pageBtn} ${pageBtnIdle}`}
+						>
+							<span aria-hidden="true">‹</span> Previous
+						</button>
+
+						{getPageItems(currentPage, totalPages).map((item, index) =>
+							item === '…' ? (
+							<span key={`gap-${index}`} className="px-1 text-ink-muted" aria-hidden="true">
+								…
+							</span>
+							) : (
+							<button
+								type="button"
+								key={item}
+								onClick={() => goToSpecificPage(item)}
+								aria-label={`Page ${item}`}
+								aria-current={item === currentPage ? 'page' : undefined}
+								className={`${pageBtn} ${item === currentPage ? pageBtnActive : pageBtnIdle}`}
+							>
+								{item}
+							</button>
+							),
+						)}
+
+						<button
+							type="button"
+							onClick={goToNextPage}
+							disabled={currentPage === totalPages}
+							aria-label="Next page"
+							className={`${pageBtn} ${pageBtnIdle}`}
+						>
+							Next <span aria-hidden="true">›</span>
+						</button>
+					</div>
+				</nav>
+				)}	
 			</section>
 		</main>
 	)

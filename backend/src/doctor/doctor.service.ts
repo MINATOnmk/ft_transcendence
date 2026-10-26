@@ -164,7 +164,7 @@ export class DoctorService {
       page = 1,
       limit = 10,
       name,
-      specialty,
+      speciality,
       city,
     } = dto;
 
@@ -178,9 +178,9 @@ export class DoctorService {
         });
       }
 
-      if (specialty){
+      if (speciality){
         query.andWhere("doctor.speciality ILIKE :speciality",{
-          specialty: `%${specialty}`,
+          speciality: `%${speciality}`,
         });
       }
 

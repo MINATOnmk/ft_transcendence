@@ -25,7 +25,7 @@ export class SearchPagination{
 
     @IsString()
     @IsOptional()
-    specialty?: string;
+    speciality?: string;
 
     @IsString()
     @IsOptional()
