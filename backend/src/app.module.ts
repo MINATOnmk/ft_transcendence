@@ -24,6 +24,8 @@ import { SpecialtiesModule } from "./specialties/specialties.module.js";
 import { PatientMedicalModule } from './patient-medical/patient-medical.module.js';
 import { APP_GUARD } from "@nestjs/core";
 import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
+import { BookingModule } from './booking/booking.module.js';
+import { SlotsModule } from './slots/slots.module.js';
 
 @Module({
   imports: [
@@ -57,6 +59,8 @@ import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
     SpecialtiesModule,
     PatientMedicalModule,
     RateLimitModule,
+    BookingModule,
+    SlotsModule,
   ],
 })
 export class AppModule {}
