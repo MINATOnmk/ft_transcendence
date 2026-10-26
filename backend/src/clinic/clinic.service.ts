@@ -23,11 +23,6 @@ export class ClinicService {
     const admin = this.ClinicAdminService.findOne(
       createClinicDto.Clinic_Admin_id,
     );
-    if (!admin) {
-      throw new NotFoundException(
-        `admin with id: ${createClinicDto.Clinic_Admin_id} not found!`,
-      );
-    }
     const clinic = this.clinicRepository.create(createClinicDto);
     await this.clinicRepository.save(clinic);
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
@@ -59,10 +54,7 @@ export class ClinicService {
 
   // * ############################################################
   async update(id: string, updateClinicDto: UpdateClinicDto) {
-    const clinic: Clinic | null = (await this.findOne(id)).data;
-    if (!clinic) {
-      throw new NotFoundException(`a clinic with id ${id} not found`);
-    }
+    const clinic: Clinic = (await this.findOne(id)).data;
 
     if (updateClinicDto?.Clinic_Admin_id !== undefined) {
       const sameData = await this.clinicRepository.findOneBy({

@@ -8,22 +8,36 @@ import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
+import { UsersService } from "../users/users.service.js";
+import { User } from "../users/entities/user.entity.js";
+import { UserRole } from "../auth/enums/role.enum.js";
 
 @Injectable()
 export class ClinicAdminService {
   constructor(
     @InjectRepository(ClinicAdmin)
     private clinicAdminRepository: Repository<ClinicAdmin>,
+    private usersService: UsersService,
   ) {}
 
   //   * ##############################
   async create(createClinicAdminDto: CreateClinicAdminDto) {
-    const sameData = await this.clinicAdminRepository.findOneBy([
-      { cin: createClinicAdminDto.cin },
-      { user_id: createClinicAdminDto.user_id },
+    const { cin, user_id } = createClinicAdminDto;
+
+    const user: User | null = await this.usersService.findById(user_id);
+    if (!user) throw new NotFoundException("User not found");
+    if (user.role !== UserRole.CLINIC_ADMIN)
+      throw new ConflictException("User is not a clinic admin!");
+
+    const existing = await this.clinicAdminRepository.findOneBy([
+      { cin: cin },
+      { user_id: user_id },
     ]);
-    if (sameData) {
-      throw new ConflictException("Admin email/cin already exists");
+    if (existing) {
+      const field = existing.cin === cin ? "cin" : "user";
+      throw new ConflictException(
+        `A clinic admin with this ${field} already exists`,
+      );
     }
 
     const admin: ClinicAdmin =
@@ -32,6 +46,7 @@ export class ClinicAdminService {
     return { success: true, timestamp: new Date().toISOString(), admin };
   }
 
+  //   * ##############################
   async findAll() {
     const admins: ClinicAdmin[] = await this.clinicAdminRepository.find();
     return { success: true, timestamp: new Date().toISOString(), admins };
@@ -58,6 +73,19 @@ export class ClinicAdminService {
       throw new NotFoundException(`a admin with id ${id} not found`);
     }
 
+    if (
+      updateClinicAdminDto?.user_id !== undefined &&
+      updateClinicAdminDto?.user_id !== null &&
+      updateClinicAdminDto?.user_id !== admin.user_id
+    ) {
+      const user_id = updateClinicAdminDto.user_id;
+
+      const user: User | null = await this.usersService.findById(user_id);
+      if (!user) throw new NotFoundException("User not found");
+      if (user.role !== UserRole.CLINIC_ADMIN)
+        throw new ConflictException("User is not a clinic admin!");
+    }
+
     if (updateClinicAdminDto?.cin !== undefined) {
       const sameData = await this.clinicAdminRepository.findOneBy([
         { cin: updateClinicAdminDto?.cin },
@@ -68,16 +96,6 @@ export class ClinicAdminService {
       }
     }
 
-    if (updateClinicAdminDto?.user_id !== undefined) {
-      const sameData = await this.clinicAdminRepository.findOneBy([
-        { user_id: updateClinicAdminDto?.user_id },
-      ]);
-
-      if (sameData) {
-        throw new ConflictException("Admin userId already exists");
-      }
-    }
-
     Object.assign(admin, updateClinicAdminDto);
     await this.clinicAdminRepository.save(admin);
     return { success: true, timestamp: new Date().toISOString(), admin };
@@ -85,16 +103,11 @@ export class ClinicAdminService {
 
   //   * ##############################
   async remove(id: string) {
-    const admins: ClinicAdmin | null =
-      await this.clinicAdminRepository.findOneBy({ id });
-    if (!admins) {
-      throw new NotFoundException(`a user with id ${id} not found`);
-    }
+    const admins: ClinicAdmin = (await this.findOne(id)).admin;
 
-    const res = await this.clinicAdminRepository.delete(id);
-    if (res.affected === 0) {
-      throw new NotFoundException(`a user with id ${id} not found`);
-    }
+    await this.clinicAdminRepository.delete(id);
+    await this.usersService.deleteUserById(admins.user_id);
+
     return { success: true, timestamp: new Date().toISOString() };
   }
 }
