@@ -4,11 +4,10 @@ import { DoctorRow } from "@/components/layouts/DoctorRow";
 import type { Doctor, DoctorSearchFilters } from "@/types/doctor";
 import { searchDoctors } from "@/APIs/doctorSearchApi";
 
-const pageBtn =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+const pageBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const pageBtnIdle = "border-brand-line bg-white text-brand hover:bg-brand-soft";
 const pageBtnActive = "border-brand bg-brand text-white";
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 function getPageItems(current: number, total: number): (number | "…")[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -193,11 +192,12 @@ function MainSearch() {
               <DoctorRow key={doctor.id} doctor={doctor} />
             ))}
           </div>
+
         </div>
         {totalPages > 1 && (
           <nav
             aria-label="Pagination"
-            className="mx-auto mt-10 flex max-w-275 flex-wrap items-center justify-center gap-4"
+            className="mx-auto mt-20 flex max-w-275 flex-wrap items-center justify-center gap-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -210,7 +210,7 @@ function MainSearch() {
                 <span aria-hidden="true">‹</span> Previous
               </button>
 
-              {getPageItems(currentPage, totalPages).map((item, index) =>
+              {getPageItecms(currentPage, totalPages).map((item, index) =>
                 item === "…" ? (
                   <span
                     key={`gap-${index}`}

@@ -54,7 +54,7 @@ export function DoctorRow({ doctor }: { doctor: Doctor }) {
       </div>
 
       {/* Next available appointment */}
-      {doctor.nextAvailable && (
+      {/* {doctor.nextAvailable && (
         <div className="flex min-w-0 flex-[1.2_1_200px] items-center gap-2.5 text-sm text-ink-soft">
           <svg
             width="17"
@@ -78,12 +78,12 @@ export function DoctorRow({ doctor }: { doctor: Doctor }) {
             </strong>
           </span>
         </div>
-      )}
+      )} */}
 
       {/* Actions */}
       <div className="flex flex-none gap-2.5">
         <Link
-          to={`${profile}?book=1`}
+          to={``}
           className="rounded-xl bg-brand px-4.5 py-3 text-center text-sm font-bold text-white hover:bg-brand/90"
         >
           Book appointment
