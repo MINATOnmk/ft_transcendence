@@ -15,10 +15,10 @@ export class Session {
   id: string;
 
   @Index()
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   tokenHash: string;
 
-  @Column()
+  @Column({ type: 'date' })
   expiresAt: Date;
 
   @CreateDateColumn()
@@ -31,6 +31,6 @@ export class Session {
   @JoinColumn({ name: 'userId' })
   user: User; // 👈 Prevents runtime emission of 'User'
 
-  @Column()
+  @Column({ type: 'uuid' })
   userId: string;
 }

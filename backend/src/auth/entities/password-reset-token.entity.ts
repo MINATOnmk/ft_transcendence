@@ -14,7 +14,7 @@ export class PasswordResetToken {
     user: User;
 
     @Index({ unique: true })
-    @Column()
+    @Column({ type: 'varchar' })
     tokenHash: string;
 
     @Column({ type: 'timestamp' })
