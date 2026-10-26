@@ -4,12 +4,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-  //   OneToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   type Relation,
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
+import { User } from "../../users/entities/user.entity.js";
 
 @Entity()
 export class Reception {
@@ -18,8 +19,8 @@ export class Reception {
 
   @Column({ type: "uuid" })
   user_id: string;
-  //   @OneToOne(() => User, (user) => user.doctor)
-  //   user: Relation<User>;
+  @OneToOne(() => User)
+  user: Relation<User>;
 
   @Column({ type: "uuid" })
   clinic_id: string;

@@ -34,7 +34,7 @@ export class PatientController {
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Get(':id')
     findPatientById(@Param('id', ParseUUIDPipe) id: string) {
-        return this.patientService.findPatientById(id);
+        return this.patientService.findPatientById(id); 
     }
 
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)

@@ -10,6 +10,7 @@ import { Doctor } from "./entities/doctor.entity.js";
 import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
+import { UsersService } from "../users/users.service.js";
 
 @Injectable()
 export class DoctorService {
@@ -17,32 +18,25 @@ export class DoctorService {
     @InjectRepository(Doctor)
     private DoctorRepository: Repository<Doctor>,
     private clinicService: ClinicService,
+    private usersService: UsersService,
   ) {}
 
   // * ############################################################
   async create(createDoctorDto: CreateDoctorDto) {
-    // console.log(createDoctorDto);
+    const { clinic_id, cin, user_id } = createDoctorDto;
 
-    const clinic: Clinic | null = (
-      await this.clinicService.findOne(createDoctorDto.clinic_id)
-    ).data;
-
-    if (!clinic) {
-      throw new NotFoundException(
-        `a clinic with id ${createDoctorDto.clinic_id} not found!`,
-      );
-    }
+    await this.clinicService.findOne(clinic_id);
+    await this.usersService.findById(user_id);
 
     // const specialty: Clinic | null = (await this.specialtyService.findOne(createDoctorDto.specialty_id)).data;
     // if (!specialty) {
     //     throw new NotFoundException(`a specialty with id ${createDoctorDto.specialty_id} not found!`);
     // }
 
-    const samData: Doctor | null = await this.DoctorRepository.findOne({
-      where: [{ cin: createDoctorDto.cin }],
+    const samCIN: Doctor | null = await this.DoctorRepository.findOne({
+      where: [{ cin: cin }],
     });
-
-    if (samData) {
+    if (samCIN) {
       throw new ConflictException(
         `a Docotr with this cin ${createDoctorDto.cin} already exist!`,
       );
@@ -74,8 +68,8 @@ export class DoctorService {
       where: { id },
       relations: {
         clinic: true,
-        // Specialty: true, 
-        // user: true 
+        // Specialty: true,
+        // user: true
       },
     });
 
@@ -92,44 +86,38 @@ export class DoctorService {
 
   // * ############################################################
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
-    const doctor: Doctor | null = await this.DoctorRepository.findOne({
-      where: { id },
-    });
+    const doctor: Doctor = (await this.findOne(id)).data;
 
-    if (!doctor) {
-      throw new ConflictException(`a Docotr with id ${id} not found!`);
-    }
-
-    if (updateDoctorDto?.clinic_id !== undefined) {
-      const clinic: Clinic | null = (
-        await this.clinicService.findOne(updateDoctorDto?.clinic_id)
-      ).data;
-      if (!clinic) {
-        throw new NotFoundException(
-          `a clinic with id ${updateDoctorDto.clinic_id} not found!`,
-        );
-      }
+    if (
+      updateDoctorDto?.clinic_id !== undefined &&
+      updateDoctorDto?.clinic_id !== null &&
+      updateDoctorDto?.clinic_id !== doctor.clinic_id
+    ) {
+      await this.clinicService.findOne(updateDoctorDto.clinic_id);
     }
 
     if (updateDoctorDto?.specialty_id !== undefined) {
       // const specialty: Clinic | null = (await this.specialtyService.findOne(updateDoctorDto.specialty_id)).data;
       // if (!specialty) {
       //     throw new NotFoundException(`a specialty with id ${updateDoctorDto.specialty_id} not found!`);
-      // } 
+      // }
     }
 
-    if (updateDoctorDto?.cin !== undefined) {
-        const samData: Doctor | null = await this.DoctorRepository.findOne({
-          where: [{ cin: updateDoctorDto.cin }],
-        });
-        
-        if (samData) {
-          throw new ConflictException(
-            `a Docotr with this cin ${updateDoctorDto.cin} already exist!`,
-          );
-        }
-    }
+    if (
+      updateDoctorDto?.cin !== undefined &&
+      updateDoctorDto?.cin !== null &&
+      updateDoctorDto?.cin !== doctor.cin
+    ) {
+      const sameCIN: Doctor | null = await this.DoctorRepository.findOne({
+        where: { cin: updateDoctorDto.cin },
+      });
 
+      if (sameCIN) {
+        throw new ConflictException(
+          `a Docotr with this cin ${updateDoctorDto.cin} already exist!`,
+        );
+      }
+    }
 
     Object.assign(doctor, updateDoctorDto);
     await this.DoctorRepository.save(doctor);
@@ -143,10 +131,10 @@ export class DoctorService {
 
   // * ############################################################
   async remove(id: string) {
-    const res = await this.DoctorRepository.delete({ id });
-    if (res.affected === 0) {
-      throw new NotFoundException(`a doctor with id ${id} not found!`);
-    }
+    const doctor: Doctor = (await this.findOne(id)).data;
+
+    await this.DoctorRepository.delete(id);
+    await this.usersService.deleteUserById(doctor.user_id);
     return { success: true, timestamp: new Date().toISOString() };
   }
 }

@@ -2,7 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  // JoinColumn,
+  JoinColumn,
   OneToMany,
   OneToOne,
   //   OneToOne,
@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
+import { User } from "../../users/entities/user.entity.js";
 
 enum register_status {
   PENDING = "pending_registration",
@@ -22,11 +23,11 @@ export class ClinicAdmin {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: "uuid", unique: true   })
+  @Column({ type: "uuid", unique: true })
   user_id: string;
-  //   @OneToOne(() => User, (user) => user.extend) 
-  //   @JoinColumn({ name: "user_id" })
-  //   user: Relation<User>;
+  @OneToOne(() => User)
+  @JoinColumn({ name: "user_id" })
+  user: Relation<User>;
 
   @OneToOne(() => Clinic, (clinic) => clinic.created_by)
   clinics: Relation<Clinic>;
@@ -40,7 +41,7 @@ export class ClinicAdmin {
   @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "varchar", unique: true   })
+  @Column({ type: "varchar", unique: true })
   cin: string;
 
   @Column({ type: "varchar" })

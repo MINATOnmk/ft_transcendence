@@ -10,6 +10,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
+import { User } from "../../users/entities/user.entity.js";
 
 type hourString = `${string}:${string}`;
 
@@ -36,9 +37,9 @@ export class WorkingHourEmployee {
 
   @Column({ type: 'uuid' })
   user_id: string;
-//   @ManyToOne(() => User, (user) => user.working_hours)
-//   @JoinColumn({ name: "user_id" })
-//   employee: Relation<User>;
+  @ManyToOne(() => User)
+  @JoinColumn({ name: "user_id" })
+  employee: Relation<User>;
 
   @Column({ type: "enum", enum: weekDays, default: weekDays.MONDAY })
   day_of_week: string;
