@@ -12,8 +12,8 @@ import { DoctorFactory } from './doctor.factory.js';
 import { receptionFactory } from './reception.factory.js';
 import { patientFactory } from './patient.factory.js';
 import { clinicFactory } from './clinic.factory.js';
+import { WHClinicFactory, WHEmplyeeFactory } from './woringHours.factory.js';
 
-// // Synchronous approach
 // const files = fs.readdirSync('./');
 // console.log(process.cwd(), files);
 
@@ -39,7 +39,7 @@ const dbConfigg = getDbConfig(config);
 
 const seedOption: DataSourceOptions & SeederOptions = {
     ...dbConfigg,
-    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory],
+    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory, WHClinicFactory, WHEmplyeeFactory],
     seeds: [MainSeeder],
 };
 
@@ -48,7 +48,7 @@ dataSource.initialize().then(async () => {
     console.log("Seeding start!!!!");
     await dataSource.synchronize(true);
     await runSeeders(dataSource);
-    // await dataSource.destroy();
+    await dataSource.destroy();
     console.log("Seeding done");
     process.exit(1);
 });
