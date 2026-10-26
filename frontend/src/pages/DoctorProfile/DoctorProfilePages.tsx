@@ -1,12 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import DoctorProfile from './DoctorProfile.tsx'
+import DoctorProfile, { type DoctorProfileData } from './DoctorProfile.tsx'
 import { searchDoctors } from '@/APIs/doctorSearchApi'
-import type { Doctor } from '@/types/doctor'
 
 function DoctorProfilePage() {
   const { id } = useParams()
-  const [doctor, setDoctor] = useState<Doctor | null>(null)
+  const [doctor, setDoctor] = useState<DoctorProfileData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -19,9 +18,25 @@ function DoctorProfilePage() {
       }
 
       try {
-        const doctors = await searchDoctors({}, controller.signal)
-        const matchingDoctor = (doctors as Doctor[]).find((candidate) => candidate.id === id)
-        setDoctor(matchingDoctor ?? null)
+        const response = await searchDoctors({}, controller.signal)
+        const matchingDoctor = response.data.find((candidate) => candidate.id === id)
+
+        setDoctor(
+          matchingDoctor
+            ? {
+                id: matchingDoctor.id,
+                name: matchingDoctor.name,
+                speciality: matchingDoctor.specialty,
+                city: matchingDoctor.clinic?.city ?? matchingDoctor.city,
+                languages: matchingDoctor.languages,
+                education: matchingDoctor.education,
+                services: matchingDoctor.services,
+                experienceYears: matchingDoctor.experienceYears,
+                nextAvailable: matchingDoctor.nextAvailable,
+                about: matchingDoctor.about,
+              }
+            : null,
+        )
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error('Failed to load doctor profile:', error)
