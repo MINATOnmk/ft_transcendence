@@ -20,16 +20,12 @@ export class ClinicService {
 
   // * ############################################################
   async create(createClinicDto: CreateClinicDto) {
-    const admin = this.ClinicAdminService.findOne(
-      createClinicDto.Clinic_Admin_id,
+    await this.ClinicAdminService.findOne(createClinicDto.Clinic_Admin_id);
+
+    const clinic = await this.clinicRepository.save(
+      this.clinicRepository.create(createClinicDto),
     );
-    if (!admin) {
-      throw new NotFoundException(
-        `admin with id: ${createClinicDto.Clinic_Admin_id} not found!`,
-      );
-    }
-    const clinic = this.clinicRepository.create(createClinicDto);
-    await this.clinicRepository.save(clinic);
+
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
   }
 
@@ -45,7 +41,7 @@ export class ClinicService {
 
   // * ############################################################
   async findOne(id: string) {
-    const clinic = await this.clinicRepository.findOne({
+    const clinic: Clinic | null = await this.clinicRepository.findOne({
       where: { id },
       relations: {
         created_by: true,
@@ -59,16 +55,17 @@ export class ClinicService {
 
   // * ############################################################
   async update(id: string, updateClinicDto: UpdateClinicDto) {
-    const clinic: Clinic | null = (await this.findOne(id)).data;
-    if (!clinic) {
-      throw new NotFoundException(`a clinic with id ${id} not found`);
-    }
+    const clinic: Clinic = (await this.findOne(id)).data;
 
-    if (updateClinicDto?.Clinic_Admin_id !== undefined) {
-      const sameData = await this.clinicRepository.findOneBy({
+    if (
+      updateClinicDto?.Clinic_Admin_id !== undefined &&
+      updateClinicDto?.Clinic_Admin_id !== null &&
+      updateClinicDto?.Clinic_Admin_id !== clinic.Clinic_Admin_id
+    ) {
+      const exist = await this.clinicRepository.findOneBy({
         Clinic_Admin_id: updateClinicDto?.Clinic_Admin_id,
       });
-      if (sameData) {
+      if (exist) {
         throw new ConflictException(
           `a clinic wit admin ${updateClinicDto?.Clinic_Admin_id} already exist in another clinic.`,
         );
