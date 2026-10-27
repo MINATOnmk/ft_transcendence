@@ -210,7 +210,7 @@ function MainSearch() {
                 <span aria-hidden="true">‹</span> Previous
               </button>
 
-              {getPageItecms(currentPage, totalPages).map((item, index) =>
+              {getPageItems(currentPage, totalPages).map((item, index) =>
                 item === "…" ? (
                   <span
                     key={`gap-${index}`}

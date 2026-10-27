@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Doctor } from "@/types/doctor";
 import {
   avatarTint,
-  formatNextSlot,
+  // formatNextSlot,
   initialsOf,
 } from "./DoctorRow.utils";
 
