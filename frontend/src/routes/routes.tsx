@@ -8,6 +8,7 @@ import ClinicPage from "../pages/clinicAdmin/Clinic.js";
 import StaffPage from "../pages/clinicAdmin/Staff.js";
 import WorkingHours from "../pages/clinicAdmin/WorkingHours.js";
 import SearchPage from "../pages/searchDocor/SearchPage";
+import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -33,6 +34,10 @@ const routes = createBrowserRouter([
       {
         path: "/search",
         element: <SearchPage />,
+      },
+      {
+        path: "/doctors/:id",
+        element: <DoctorProfilePage />,
       },
       {
         path: "/about",

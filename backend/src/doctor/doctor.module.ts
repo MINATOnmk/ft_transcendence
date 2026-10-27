@@ -11,6 +11,6 @@ import { UsersModule } from "../users/users.module.js";
   imports: [TypeOrmModule.forFeature([Doctor]), ClinicModule, UsersModule],
   controllers: [DoctorController],
   providers: [DoctorService],
-//   exports: [],
+  exports: [DoctorService],
 })
 export class DoctorModule {}
