@@ -1,8 +1,8 @@
 export enum BookingStatus
 {
-    PENDING = 'pending',
-    CHECKEDIN = 'checkedin',
-    NOSHOW = 'no_show',
-    CANCELLED = 'cancelled',
-    COMPLETED = 'completed'
+    PENDING = 'PENDING',
+    CHECKEDIN = 'CHECKED_IN',
+    NOSHOW = 'NO_SHOW',
+    CANCELLED = 'CANCELLED',
+    COMPLETED = 'COMPLETED'
 }

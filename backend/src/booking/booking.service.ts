@@ -1,11 +1,27 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Booking } from './entities/booking.entity.js';
+import { Repository } from 'typeorm';
+import { Slot } from '../slots/entities/slot.entity.js';
 
 @Injectable()
 export class BookingService {
-  create(createBookingDto: CreateBookingDto) {
-    return 'This action adds a new booking';
+
+  constructor(@InjectRepository(Booking) private readonly bookingRepository: Repository<Booking>,
+              @InjectRepository(Slot) private readonly slotRepository: Repository<Slot>)
+  {
+
+  }
+
+  async create(createBookingDto: CreateBookingDto) {
+      const slot = await this.slotRepository.findOneBy({id:createBookingDto.slot_id});
+        if(!slot)
+        {
+          throw new NotFoundException('slot not available');
+        }
+      return slot;
   }
 
   findAll() {

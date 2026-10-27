@@ -1,13 +1,12 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Booking } from "../../booking/entities/booking.entity.js";
-import { OneToOne } from "typeorm/browser";
+
 
 
 
 @Entity('slots')
 export class Slot {
     
-    @OneToOne(() => Booking)
     @PrimaryGeneratedColumn('uuid')
     id:string;
 
@@ -25,6 +24,9 @@ export class Slot {
 
     @Column({type:'varchar',length:5})
     end_time:string;
+
+    @OneToMany(() => Booking, (booking) => booking.slot)
+    booking: Booking[];
 
     @CreateDateColumn({name:'created_at',type:'timestamp'})
     created_at:Date;

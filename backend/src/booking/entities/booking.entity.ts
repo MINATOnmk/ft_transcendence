@@ -1,25 +1,30 @@
-import { IsOptional } from "class-validator";
-import { Column, CreateDateColumn, Entity, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm/browser";
+import { Column, CreateDateColumn, Entity, JoinColumn,ManyToMany,ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn,Index } from "typeorm";
 import { BookingStatus } from "../enums/booking-status.enum.js";
 import { Slot } from "../../slots/entities/slot.entity.js";
 
 @Entity('bookings')
+@Index('idx_unique_active_slot',
+     ['slot_id'], { unique: true, 
+    where: `"status" <> 'CANCELLED'` })
 export class Booking {
     @PrimaryGeneratedColumn('uuid')
     id:string;
-
+    
     @Column({type:'uuid'})
     patient_id:string;
+    
+    
+    @ManyToOne(() => Slot, (slot) => slot.booking)
+    @JoinColumn({ name: 'slot_id' })
+    slot: Slot;
 
-    @OneToOne(() => Slot)
-    @Column({type:'uuid'})
-    slot_id:string;
+    @Column({ type: 'uuid' })
+    slot_id: string;
 
     @Column({type:'text',nullable:true})
     reason:string;
 
     @Column({type:'text',nullable:true})
-    @IsOptional()
     notes:string;
 
     @Column({type:'enum',
@@ -31,10 +36,9 @@ export class Booking {
     created_by:string;
 
     @Column({type:'uuid',nullable:true})
-    cancelled_by:string;
+    cancelled_by:string | null;
 
     @Column({nullable:true})
-    @IsOptional()
     cancellation_reason:string;
 
     @CreateDateColumn({name:'created_at',type:'timestamp'})
