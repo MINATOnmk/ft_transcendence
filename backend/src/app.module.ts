@@ -26,7 +26,6 @@ import { Patient } from "./patient/entities/patient.entity.js";
 import { SuperUsersModule } from './super-users/super-users.module.js';
 import { SuperUser } from "./super-users/entities/super-user.entity.js";
 import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.js";
-import { ConfigModule, ConfigService } from "@nestjs/config";
 import { getDbConfig } from "./dbConfig.js";
 import { ChatModule } from './chat/chat.module.js';
 import { NotificationModule } from './notification/notification.module.js';

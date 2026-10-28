@@ -12,6 +12,7 @@ import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { SearchPagination } from "../clinic-search/dto/search.dto.js";
 import { timestamp } from "rxjs";
+import { UsersService } from "../users/users.service.js";
 
 @Injectable()
 export class DoctorService {
@@ -194,6 +195,5 @@ export class DoctorService {
           },
           timestamp: new Date().toISOString(),
         };
-
   }
 }
