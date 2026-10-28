@@ -148,6 +148,7 @@ export class DoctorService {
   // this my function for pagination 
 
   async searchDoctors(dto: SearchPagination){
+    console.log("enter");
     const {
       page = 1,
       limit = 10,
