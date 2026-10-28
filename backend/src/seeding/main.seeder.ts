@@ -52,7 +52,7 @@ export class MainSeeder implements Seeder {
         });
         await WHEmplyeeFactory.saveMany(3, {
           clinic_id: clinic.id,
-          user_id: doctor.id,
+          user_id: doctor.user_id,
         });
       }
 
@@ -66,7 +66,7 @@ export class MainSeeder implements Seeder {
       });
       await WHEmplyeeFactory.saveMany(4, {
         clinic_id: clinic.id,
-        user_id: reception.id,
+        user_id: reception.user_id,
       });
     }
 

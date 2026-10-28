@@ -29,6 +29,7 @@ import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.
 import { getDbConfig } from "./dbConfig.js";
 import { ChatModule } from './chat/chat.module.js';
 import { NotificationModule } from './notification/notification.module.js';
+import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { NotificationModule } from './notification/notification.module.js';
     ClinicModule,
     ClinicAdminModule,
     DoctorModule,
+    ClinicSearchModule,
     ReceptionModule,
     WorkingHoursModule,
     AuthModule,

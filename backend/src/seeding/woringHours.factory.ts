@@ -18,7 +18,7 @@ type hourString = `${string}:${string}`;
 export const WHClinicFactory = setSeederFactory(WorkingHourClinic, () => {
   const whClinic = new WorkingHourClinic();
 
-  whClinic.clinic_id = faker.string.uuid();
+//   whClinic.clinic_id = faker.string.uuid();
   whClinic.day_of_week = faker.helpers.arrayElement(Object.values(weekDays));
   whClinic.start_time = faker.number.int({ min: 0, max: 12 }).toString() + ":" + faker.number.int({ min: 0, max: 59 }).toString() as hourString;
   whClinic.end_time = faker.number.int({ min: 0, max: 12 }).toString() + ":" + faker.number.int({ min: 0, max: 59 }).toString() as hourString;
@@ -30,8 +30,8 @@ export const WHClinicFactory = setSeederFactory(WorkingHourClinic, () => {
 export const WHEmplyeeFactory = setSeederFactory(WorkingHourEmployee, () => {
   const whEmplyee = new WorkingHourEmployee();
 
-    whEmplyee.clinic_id = faker.string.uuid();
-    whEmplyee.user_id = faker.string.uuid();
+    // whEmplyee.clinic_id = faker.string.uuid();
+    // whEmplyee.user_id = faker.string.uuid();
     whEmplyee.day_of_week = faker.helpers.arrayElement(Object.values(weekDays));
     whEmplyee.start_time = faker.number.int({ min: 0, max: 12 }).toString() + ":" + faker.number.int({ min: 0, max: 59 }).toString() as hourString;
     whEmplyee.end_time = faker.number.int({ min: 0, max: 12 }).toString() + ":" + faker.number.int({ min: 0, max: 59 }).toString() as hourString;
