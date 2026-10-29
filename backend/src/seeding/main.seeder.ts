@@ -53,7 +53,7 @@ export class MainSeeder implements Seeder {
 
     // * clinicAdmin
     const clinicAdminUsers = await userFactory.saveMany(20, {
-      role: UserRole.CLINIC_ADMIN,
+      role: UserRole.CLINIC_ADMIN, 
     });
 
     for (const user of clinicAdminUsers) {
