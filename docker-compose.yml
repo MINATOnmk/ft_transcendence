@@ -1,44 +1,87 @@
-# services:
-#   db:
-#     image: mysql:8.0
-#     container_name: mysql-container
-#     # restart: unless-stopped
-#     env_file:
-#       - ./.env
-#     # environment:
-#     #   # MYSQL_ROOT_PASSWORD: qwerty
-#     #   MYSQL_DATABASE: clinicFlow
-#     #   MYSQL_USER: my_user
-#     #   MYSQL_PASSWORD: qwerty
-#     ports:
-#       - "3306:3306"
-#     volumes:
-#       - /home/ynoujoum/goinfre/db:/var/lib/mysql
 services:
-  db:
-    image: postgres:18
-    container_name: my-postgres
-    # restart: always
-    # environment:
-    #   POSTGRES_PASSWORD: mysecretpassword
+  database:
+    image: postgres:15-alpine
+    container_name: clinic_postgres
+    restart: unless-stopped
     env_file:
-      - ./.env
+      - .env
+    networks:
+      - app_network
+    volumes:
+      - pg_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
-    # volumes:
-    #   - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql
 
-  # Start with: docker compose --profile test up -d db-test
-  db-test:
-    image: postgres:18
-    container_name: my-postgres-test
-    profiles:
-      - test
-    environment:
-      POSTGRES_USER: ${TEST_POSTGRES_USER:-clinicflow_test}
-      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-clinicflow_test_password}
-      POSTGRES_DB: ${TEST_POSTGRES_DB:-clinicflow_test}
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: clinic_backend
+    restart: unless-stopped
+    env_file:
+      - .env
     ports:
-      - "5433:5432"
-    # volumes:
-    #   - /home/ynoujoum/goinfre/psqldb-test:/var/lib/postgresql/data
+      - "3000:3000"
+    depends_on:
+      - database
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - app_network
+
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    container_name: clinic_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app_network
+
+volumes:
+  pg_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${HOME}/goinfre/data/postgres
+
+networks:
+  app_network:
+    driver: bridge
+
+#  db:
+#     image: postgres:18
+#     container_name: my-postgres
+#     # restart: always
+#     # environment:
+#     #   POSTGRES_PASSWORD: mysecretpassword
+#     env_file:
+#       - ./.env
+#     ports:
+#       - "5432:5432"
+#     # volumes:
+#     #   - /home/ynoujoum/goinfre/psqldb:/var/lib/postgresql
+
+#   # Start with: docker compose --profile test up -d db-test
+#   db-test:
+#     image: postgres:18
+#     container_name: my-postgres-test
+#     profiles:
+#       - test
+#     environment:
+#       POSTGRES_USER: ${TEST_POSTGRES_USER:-clinicflow_test}
+#       POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-clinicflow_test_password}
+#       POSTGRES_DB: ${TEST_POSTGRES_DB:-clinicflow_test}
+#     ports:
+#       - "5433:5432"
+#     # volumes:
+#     #   - /home/ynoujoum/goinfre/psqldb-test:/var/lib/postgresql/data

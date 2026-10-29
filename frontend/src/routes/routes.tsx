@@ -1,6 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
+import LandingPage from "../pages/LandingPage.js";
+import OverviewClinicAdmin from "../pages/clinicAdmin/Overview.js";
+import ClinicPage from "../pages/clinicAdmin/Clinic.js";
+import StaffPage from "../pages/clinicAdmin/Staff.js";
+import WorkingHours from "../pages/clinicAdmin/WorkingHours.js";
 import LoginPage from "../pages/LoginPage.js";
 import RegisterPage from "../pages/RegisterPage.js";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage.js";
@@ -8,6 +13,7 @@ import ResetPasswordPage from "../pages/ResetPasswordPage.js";
 import SearchPage from "@/pages/searchDocor/SearchPage.js";
 import ProtectedRoute from "./ProtectedRoute.js";
 import TwoFactorPage from "@/pages/TwoFactorPage.js";
+import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -20,19 +26,23 @@ const routes = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM HOME</h1>
-        ),
+        element: <LandingPage />,
       },
       {
         path: "/find-doctor",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Find a Doctor</h1>
+          <h1 className="container m-auto py-10 h-[70vh]">
+            HELLO FROM Find a Doctor
+          </h1>
         ),
       },
       {
         path: "/search",
         element: <SearchPage />,
+      },
+      {
+        path: "/doctors/:id",
+        element: <DoctorProfilePage />,
       },
       {
         path: "/about",
@@ -43,24 +53,33 @@ const routes = createBrowserRouter([
       {
         path: "/features",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Features</h1>
+          <h1 className="container m-auto py-10 h-[70vh]">
+            HELLO FROM Features
+          </h1>
         ),
       },
       {
         path: "/how-it-works",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM How it works</h1>
+          <h1 className="container m-auto py-10 h-[70vh]">
+            HELLO FROM How it works
+          </h1>
         ),
       },
       {
         path: "/princing",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Pricing</h1>
+          <h1 className="container m-auto py-10 h-[70vh]">
+            HELLO FROM Pricing
+          </h1>
         ),
-      },      {
+      },
+      {
         path: "/contact-us",
         element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM Contact Us</h1>
+          <h1 className="container m-auto py-10 h-[70vh]">
+            HELLO FROM Contact Us
+          </h1>
         ),
       },
     ],

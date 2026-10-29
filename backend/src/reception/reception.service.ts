@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -10,6 +11,9 @@ import { Reception } from "./entities/reception.entity.js";
 import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
+import { UsersService } from "../users/users.service.js";
+import { User } from "../users/entities/user.entity.js";
+import { UserRole } from "../auth/enums/role.enum.js";
 
 @Injectable()
 export class ReceptionService {
@@ -17,37 +21,36 @@ export class ReceptionService {
     @InjectRepository(Reception)
     private receptionRepository: Repository<Reception>,
     private clinicService: ClinicService,
+    private usersService: UsersService,
   ) {}
 
   // * ############################################################
   async create(createReceptionDto: CreateReceptionDto) {
-    // console.log(createReceptionDto)
+    const { clinic_id, cin, user_id } = createReceptionDto;
 
-    const clinic: Clinic | null = (
-      await this.clinicService.findOne(createReceptionDto.clinic_id)
-    ).data;
-    if (!clinic) {
-      throw new NotFoundException(
-        `a clinic with id ${createReceptionDto.clinic_id} not found!`,
-      );
+    await this.clinicService.findOne(clinic_id);
+    
+    const user: User | null = await this.usersService.findById(user_id);
+    if (!user || user.role !== UserRole.RECEPTION_EMPLOYEE) {
+      throw new BadRequestException("User is not a reception employee");
     }
 
-    const samData: Reception | null = await this.receptionRepository.findOne({
-      where: [{ cin: createReceptionDto.cin }],
+    const sameCIN: Reception | null = await this.receptionRepository.findOne({
+      where: [{ cin: cin }],
     });
-    if (samData) {
+    if (sameCIN) {
       throw new ConflictException(
         `a reception with this cin ${createReceptionDto.cin} already exist!`,
       );
     }
 
-    const Reception: Reception =
+    const reception: Reception =
       this.receptionRepository.create(createReceptionDto);
-    await this.receptionRepository.save(Reception);
+    await this.receptionRepository.save(reception);
 
     return {
       success: true,
-      data: Reception,
+      data: reception,
       timestamp: new Date().toISOString(),
     };
   }
@@ -88,29 +91,25 @@ export class ReceptionService {
 
   // * ############################################################
   async update(id: string, updateReceptionDto: UpdateReceptionDto) {
-    const reception: Reception | null = await this.receptionRepository.findOne({
-      where: { id },
-    });
-    if (!reception) {
-      throw new ConflictException(`a reception with id ${id} not found!`);
+    const reception: Reception = (await this.findOne(id)).data;
+
+    if (
+      updateReceptionDto?.clinic_id !== undefined &&
+      updateReceptionDto?.clinic_id !== null &&
+      updateReceptionDto?.clinic_id !== reception.clinic_id
+    ) {
+      await this.clinicService.findOne(updateReceptionDto.clinic_id);
     }
 
-    if (updateReceptionDto?.clinic_id !== undefined) {
-      const clinic: Clinic | null = (
-        await this.clinicService.findOne(updateReceptionDto?.clinic_id)
-      ).data;
-      if (!clinic) {
-        throw new NotFoundException(
-          `a clinic with id ${updateReceptionDto.clinic_id} not found!`,
-        );
-      }
-    }
-
-    if (updateReceptionDto?.cin !== undefined) {
-      const samData: Reception | null = await this.receptionRepository.findOne({
-        where: [{ cin: updateReceptionDto.cin }],
+    if (
+      updateReceptionDto?.cin !== undefined &&
+      updateReceptionDto?.cin !== null &&
+      updateReceptionDto?.cin !== reception.cin
+    ) {
+      const sameCIN: Reception | null = await this.receptionRepository.findOne({
+        where: { cin: updateReceptionDto.cin },
       });
-      if (samData) {
+      if (sameCIN) {
         throw new ConflictException(
           `a reception with this cin ${updateReceptionDto.cin} already exist!`,
         );
@@ -129,10 +128,11 @@ export class ReceptionService {
 
   // * ############################################################
   async remove(id: string) {
-    const res = await this.receptionRepository.delete({ id });
-    if (res.affected === 0) {
-      throw new NotFoundException(`a reception with id ${id} not found!`);
-    }
+    const reception: Reception = (await this.findOne(id)).data;
+
+    await this.receptionRepository.delete(id);
+    await this.usersService.deleteUserById(reception.user_id);
+
     return { success: true, timestamp: new Date().toISOString() };
   }
 }

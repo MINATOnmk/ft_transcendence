@@ -1,0 +1,26 @@
+NAME = clinicflow
+DATA_PATH = /home/$(USER)/goinfre/data/postgres
+
+all: up
+
+up:
+	@mkdir -p $(DATA_PATH)
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f
+
+
+clean:
+	docker compose down -v --rmi all --remove-orphans
+
+fclean: clean
+	docker system prune -a --volumes -f
+# 	@rm -rf /home/$(USER)/goinfre/data/
+
+re: fclean all
+
+.PHONY: all up down logs clean fclean re

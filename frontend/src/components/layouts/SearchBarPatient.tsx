@@ -1,24 +1,40 @@
-import { CITIES, SPECIALITIES, type City, type DoctorQuery, type Speciality } from '@/types/doctor'
+
+import { useEffect, useState, type FormEvent } from "react";
+import type { DoctorSearchFilters } from "@/types/doctor";
+import { getDoctorSearchOptions, type DoctorSearchOptions } from "@/APIs/doctorSearchApi";
 
 interface Props {
-  filters: Required<DoctorQuery>
-  onSearch: (filters: Required<DoctorQuery>) => void
+  filters: DoctorSearchFilters;
+  onSearch: (filters: DoctorSearchFilters) => void;
 }
 
-const field = 'flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-2xl px-4 py-2.5'
-const label = 'text-xs font-bold text-ink-soft'
-const control = 'w-full border-0 bg-transparent py-1 text-[15px] font-medium text-ink'
+const field   = "flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-2xl px-4 py-2.5";
+const label   = "text-xs font-bold text-ink-soft";
+const control =" w-full border-0 bg-transparent py-1 text-[15px] font-medium text-ink";
 
 function SearchBarPatient({ filters, onSearch }: Props) {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const data = new FormData(e.currentTarget);
+
     onSearch({
-      name: String(data.get('name') ?? '').trim(),
-      speciality: String(data.get('speciality') ?? '') as Speciality | '',
-      city: String(data.get('city') ?? '') as City | '',
-    })
-  }
+      name: String(data.get("name") ?? "").trim(),
+      speciality: String(data.get("speciality") ?? "").trim(),
+      city: String(data.get("city") ?? "").trim(),
+    });
+  };
+
+  const [options, setOptions] = useState<DoctorSearchOptions>({
+    specialities: [],
+    cities: []
+  })
+
+  useEffect(() => {
+    getDoctorSearchOptions()
+      .then(setOptions)
+      .catch(console.error);
+  }, []);
 
   return (
     <form
@@ -30,12 +46,12 @@ function SearchBarPatient({ filters, onSearch }: Props) {
     >
       <div className={field}>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <label htmlFor="docname" className={label}>Doctor name</label>
+          <label htmlFor="docname" className={label}>
+            Doctor name
+          </label>
           <input
             id="docname"
             name="name"
-            type="text"
-            autoComplete="off"
             placeholder="Search by name"
             defaultValue={filters.name}
             className={control}
@@ -45,32 +61,52 @@ function SearchBarPatient({ filters, onSearch }: Props) {
 
       <div className={field}>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <label htmlFor="spec" className={label}>Speciality</label>
-          <select id="spec" name="speciality" defaultValue={filters.speciality} className={`${control} cursor-pointer`}>
-            <option value="">All specialities</option>
-            {SPECIALITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+          <label htmlFor="spec" className={label}>
+            Speciality
+          </label>
+          <select
+            id="spec"
+            name="speciality"
+            defaultValue={filters.speciality}
+            className={control}
+          >
+            <option value="">All specialties</option>
+            {options.specialities.map((speciality) =>(
+              <option key={speciality} value={speciality}>
+                {speciality}
+              </option>
+            ))}
           </select>
+
         </div>
       </div>
 
       <div className={field}>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <label htmlFor="city" className={label}>City</label>
-          <select id="city" name="city" defaultValue={filters.city} className={`${control} cursor-pointer`}>
+          <label htmlFor="city" className={label}>
+            City
+          </label>
+          <select
+            id="city"
+            name="city"
+            defaultValue={filters.city}
+            className={control}
+          >
             <option value="">All cities</option>
-            {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {options.cities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="shrink-0 self-stretch cursor-pointer rounded-2xl bg-brand px-10 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      >
+      <button type="submit" className="shrink-0 self-stretch cursor-pointer rounded-2xl bg-brand px-10 text-[15px] font-bold text-white transition hover:bg-brand/90" >
         Search
       </button>
     </form>
-  )
+  );
 }
 
-export default SearchBarPatient
+export default SearchBarPatient;
