@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { User } from "../../users/entities/user.entity.js";
+import { MedicalEntity } from "../../patient-medical/entities/medical.entity.js";
 
 export enum Gender {
   MALE = "male",
@@ -28,6 +29,12 @@ export class Patient {
   })
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
+
+
+  @OneToOne(() => MedicalEntity, (medical) => medical.patient, {
+    cascade: false,
+  })
+  medicalProfile: MedicalEntity;
 
   // collected at signup
   @Column({ name: "first_name", type: "varchar" })
