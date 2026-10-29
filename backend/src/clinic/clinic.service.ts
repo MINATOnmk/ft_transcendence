@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { CreateClinicDto } from "./dto/create-clinic.dto.js";
-import { UpdateClinicDto } from "./dto/update-clinic.dto.js";
+import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
+import { UpdateClinicDto } from "./dto/clinic-dto/update-clinic.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
 import { Repository } from "typeorm";
@@ -20,7 +20,7 @@ export class ClinicService {
 
   // * ############################################################
   async create(createClinicDto: CreateClinicDto) {
-    await this.ClinicAdminService.findOne(createClinicDto.Clinic_Admin_id);
+    await this.ClinicAdminService.findOne(createClinicDto.clinic_Admin_id);
 
     const clinic = await this.clinicRepository.save(
       this.clinicRepository.create(createClinicDto),
@@ -45,6 +45,7 @@ export class ClinicService {
       where: { id },
       relations: {
         created_by: true,
+        city: true
       },
     });
     if (!clinic) {
@@ -58,16 +59,16 @@ export class ClinicService {
     const clinic: Clinic = (await this.findOne(id)).data;
 
     if (
-      updateClinicDto?.Clinic_Admin_id !== undefined &&
-      updateClinicDto?.Clinic_Admin_id !== null &&
-      updateClinicDto?.Clinic_Admin_id !== clinic.Clinic_Admin_id
+      updateClinicDto?.clinic_Admin_id !== undefined &&
+      updateClinicDto?.clinic_Admin_id !== null &&
+      updateClinicDto?.clinic_Admin_id !== clinic.clinic_Admin_id
     ) {
       const exist = await this.clinicRepository.findOneBy({
-        Clinic_Admin_id: updateClinicDto?.Clinic_Admin_id,
+        clinic_Admin_id: updateClinicDto?.clinic_Admin_id,
       });
       if (exist) {
         throw new ConflictException(
-          `a clinic wit admin ${updateClinicDto?.Clinic_Admin_id} already exist in another clinic.`,
+          `a clinic wit admin ${updateClinicDto?.clinic_Admin_id} already exist in another clinic.`,
         );
       }
     }

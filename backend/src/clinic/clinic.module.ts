@@ -5,11 +5,14 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
 // import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
 import { ClinicAdminModule } from "../clinic-admin/clinic-admin.module.js";
+import { Cities } from "./entities/cities.entity.js";
+import { CitiesService } from "./cities.service.js";
+import { CitiesController } from "./cities.controller.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Clinic]), ClinicAdminModule],
-  controllers: [ClinicController],
-  providers: [ClinicService],
-  exports: [ClinicService],
+  imports: [TypeOrmModule.forFeature([Clinic, Cities]), ClinicAdminModule],
+  controllers: [ClinicController, CitiesController],
+  providers: [ClinicService, CitiesService],
+  exports: [ClinicService, CitiesService],
 })
 export class ClinicModule {}
