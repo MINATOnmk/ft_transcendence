@@ -17,6 +17,7 @@ import { getDbConfig } from "./dbConfig.js";
 import { ChatModule } from './chat/chat.module.js';
 import { NotificationModule } from './notification/notification.module.js';
 import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
+import { SpecialtiesModule } from "./specialties/specialties.module.js";
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
     SuperUsersModule,
     ChatModule,
     NotificationModule,
+    SpecialtiesModule,
   ],
 })
 export class AppModule {}

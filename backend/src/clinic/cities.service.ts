@@ -16,18 +16,18 @@ export class CitiesService {
   async create(createCitiesDto: CreateCitiesDto) {
     const { name } = createCitiesDto;
 
-    const city: Cities | null = await this.citiesRepository.findOne({
+    const exists: Cities | null = await this.citiesRepository.findOne({
       where: { name },
     });
-    if (city) {
+    if (exists) {
       throw new NotFoundException(`a city ${name} aleady exists.`);
     }
 
-    const clinic = await this.citiesRepository.save(
+    const city = await this.citiesRepository.save(
       this.citiesRepository.create(createCitiesDto),
     );
 
-    return { success: true, data: clinic, timestamp: new Date().toISOString() };
+    return { success: true, data: city, timestamp: new Date().toISOString() };
   }
 
   // * ############################################################

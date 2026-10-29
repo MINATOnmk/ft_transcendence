@@ -13,6 +13,7 @@ import { Session } from "./session/entities/session.entity.js";
 import { ConfigService } from "@nestjs/config";
 import path from "path";
 import { Cities } from "./clinic/entities/cities.entity.js";
+import { Specialties } from "./specialties/entities/specialty.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -64,6 +65,7 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       Patient,
       SuperUser,
       PasswordResetToken,
+      Specialties,
     ],
     // entities: [entitiesFilesPath], 
     synchronize: true,

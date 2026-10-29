@@ -3,6 +3,8 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -16,6 +18,7 @@ import { WorkingHourEmployee } from "../../working-hours/entities/working-hour-e
 import { Doctor } from "../../doctor/entities/doctor.entity.js";
 import { Reception } from "../../reception/entities/reception.entity.js";
 import { Cities } from "./cities.entity.js";
+import { Specialties } from "../../specialties/entities/specialty.entity.js";
 
 enum clinicStatus {
   ACTIVE = "active",
@@ -44,6 +47,14 @@ export class Clinic {
   @OneToMany(() => Doctor, (doctor) => doctor.clinic)
   receptions: Relation<Reception[]>;
 
+  @ManyToMany(() => Specialties, (specialties) => specialties.clinics)
+  @JoinTable({
+    name: "clinic_specialties",
+    joinColumn: { name: "clinic_id" },
+    inverseJoinColumn: { name: "specialty_id" },
+  })
+  specialties: Relation<Specialties[]>;
+
   @Column({ type: "varchar" })
   name: string;
 
@@ -56,7 +67,7 @@ export class Clinic {
   @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "uuid", nullable: false  })
+  @Column({ type: "uuid", nullable: false })
   city_id: string;
   @ManyToOne(() => Cities, (cities) => cities.clinics)
   @JoinColumn({ name: "city_id" })
