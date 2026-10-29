@@ -12,6 +12,8 @@ import { SuperUser } from "./super-users/entities/super-user.entity.js";
 import { Session } from "./session/entities/session.entity.js";
 import { ConfigService } from "@nestjs/config";
 import path from "path";
+import { Cities } from "./clinic/entities/cities.entity.js";
+import { Specialties } from "./specialties/entities/specialty.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -27,11 +29,11 @@ import path from "path";
 // }
 
 export const getDbConfig = (config: ConfigService): DataSourceOptions => {
-  const entitiesFilesPath = path.resolve(
-    process.cwd(),
-    "src/*/entities/*.entity{.js}",
-  );
-  console.log(`---------- entities path: ${entitiesFilesPath}`);
+//   const entitiesFilesPath = path.resolve(
+//     process.cwd(),
+//     "src/*/entities/*.entity{.js}",
+//   );
+//   console.log(`---------- entities path: ${entitiesFilesPath}`);
   console.log(`
         {
             ${path.resolve(process.cwd(), "../.env")}
@@ -52,6 +54,7 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
 
     entities: [
       Clinic,
+      Cities,
       ClinicAdmin,
       Doctor,
       Reception,
@@ -62,8 +65,9 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       Patient,
       SuperUser,
       PasswordResetToken,
+      Specialties,
     ],
-    // entities: [entitiesFilesPath],
+    // entities: [entitiesFilesPath], 
     synchronize: true,
-  };
+  }; 
 };

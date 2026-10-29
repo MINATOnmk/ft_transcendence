@@ -3,6 +3,8 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -15,6 +17,8 @@ import { WorkingHourClinic } from "../../working-hours/entities/working-hour-cli
 import { WorkingHourEmployee } from "../../working-hours/entities/working-hour-employee.entity.js";
 import { Doctor } from "../../doctor/entities/doctor.entity.js";
 import { Reception } from "../../reception/entities/reception.entity.js";
+import { Cities } from "./cities.entity.js";
+import { Specialties } from "../../specialties/entities/specialty.entity.js";
 
 enum clinicStatus {
   ACTIVE = "active",
@@ -26,17 +30,11 @@ export class Clinic {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: "uuid" })
-  Clinic_Admin_id: string;
+  @Column({ type: "uuid", nullable: false })
+  clinic_Admin_id: string;
   @OneToOne(() => ClinicAdmin, (admin) => admin.clinics)
-  @JoinColumn({ name: "Clinic_Admin_id" })
+  @JoinColumn({ name: "clinic_Admin_id" })
   created_by: Relation<ClinicAdmin>;
-
-    // @Column({ type: "uuid" })
-    // branch_id: string;
-  //   @ManyToOne(() => Branch, (branch) => branch.clinics)
-  //   @JoinColumn({ name: "branch_id" })
-  //   branch: Relation<Branch>;
 
   @OneToMany(() => WorkingHourClinic, (workingHours) => workingHours.clinic)
   working_hours: Relation<WorkingHourClinic[]>;
@@ -48,6 +46,14 @@ export class Clinic {
 
   @OneToMany(() => Doctor, (doctor) => doctor.clinic)
   receptions: Relation<Reception[]>;
+
+  @ManyToMany(() => Specialties, (specialties) => specialties.clinics)
+  @JoinTable({
+    name: "clinic_specialties",
+    joinColumn: { name: "clinic_id" },
+    inverseJoinColumn: { name: "specialty_id" },
+  })
+  specialties: Relation<Specialties[]>;
 
   @Column({ type: "varchar" })
   name: string;
@@ -61,8 +67,11 @@ export class Clinic {
   @Column({ type: "varchar" })
   phone: string;
 
-  @Column({ type: "varchar" })
-  city: string;
+  @Column({ type: "uuid", nullable: false })
+  city_id: string;
+  @ManyToOne(() => Cities, (cities) => cities.clinics)
+  @JoinColumn({ name: "city_id" })
+  city: Cities;
 
   @Column({ type: "varchar" })
   address: string;
@@ -91,7 +100,7 @@ export class Clinic {
 }
 
 //   id integer [primary key]
-//   Clinic_Admin_id integer [not null]
+//   clinic_Admin_id integer [not null]
 //   name varchar
 //   description varchar
 //   logo_url varchar

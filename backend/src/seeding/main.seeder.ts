@@ -36,7 +36,7 @@ export class MainSeeder implements Seeder {
       const clinicadmin = await clinicAdminFactory.save({ user_id: user.id });
 
       const clinic = await clinicFactory.save({
-        Clinic_Admin_id: clinicadmin.id,
+        clinic_Admin_id: clinicadmin.id,
       });
 
       await WHClinicFactory.saveMany(5, { clinic_id: clinic.id });
@@ -78,14 +78,13 @@ export class MainSeeder implements Seeder {
       await patientFactory.save({ user_id: user.id });
     }
 
-
     // const admin = await userFactory.save({
     //   email: "admin@clinic.com",
     //   role: UserRole.SUPER_ADMIN,
     // });
 
     // const clinic = await clinicFactory.save({
-    //     Clinic_Admin_id: admin.id,
+    //     clinic_Admin_id: admin.id,
     // });
 
     // const doctor = await userFactory.save({
@@ -101,6 +100,6 @@ export class MainSeeder implements Seeder {
     // const patient = await userFactory.save({
     //   email: "patient@clinic.com",
     //   role: UserRole.PATIENT,
-    // }); 
+    // });
   }
 }
