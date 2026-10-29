@@ -11,6 +11,7 @@ import {
 } from "typeorm";
 import { Clinic } from "../../clinic/entities/clinic.entity.js";
 import { User } from "../../users/entities/user.entity.js";
+import { Specialties } from "../../specialties/entities/specialty.entity.js";
 
 @Entity()
 export class Doctor {
@@ -22,11 +23,11 @@ export class Doctor {
   @OneToOne(() => User)
   user: Relation<User>;
 
-  //   @Column({ type: "uuid" })
-  //   specialty_id: string;
-  //   @ManyToOne(() => Specialty, (specialty) => specialty.doctors)
-  //   @JoinColumn({ name: "specialty_id" })
-  //   specialty: specialty;
+  @Column({ type: "uuid" })
+  specialty_id: string;
+  @ManyToOne(() => Specialties, (specialty) => specialty.doctors)
+  @JoinColumn({ name: "specialty_id" })
+  specialty: Relation<Specialties>;
 
   @Column({ type: "uuid" })
   clinic_id: string;

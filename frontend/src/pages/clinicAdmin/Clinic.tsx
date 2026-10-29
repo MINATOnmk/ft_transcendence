@@ -31,7 +31,7 @@ export default function ClinicPage() {
 
   const clinic = {
     id: 1,
-    Clinic_Admin_id: 1,
+    clinic_Admin_id: 1,
     name: "clinic sir lcasa",
     description: "sir lcasa a wldi",
     // logo_url:,
@@ -285,9 +285,9 @@ export default function ClinicPage() {
                 height="450"
                 style={{
                   border: 0,
-                //   allowfullscreen: "",
-                //   loading: "lazy",
-                //   referrerpolicy: "strict-origin-when-cross-origin",
+                  //   allowfullscreen: "",
+                  //   loading: "lazy",
+                  //   referrerpolicy: "strict-origin-when-cross-origin",
                 }}
               ></iframe>
             </div>
