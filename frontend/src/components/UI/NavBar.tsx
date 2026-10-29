@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { NavLink } from "react-router-dom";
 import { Logo } from "./Logo.js";
-import { ButtonBlue, ButtonWhite } from "./Button.js";
+import { ButtonBlue, ButtonWhite } from "./Buttons.js";
 
 export const Navbare = () => {
   const navigate = useNavigate();

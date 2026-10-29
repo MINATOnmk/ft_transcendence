@@ -1,11 +1,11 @@
 import { LuEye, LuHospital, LuNotepadText, LuSave, LuX } from "react-icons/lu";
 // import logo from "../../assets/images/logo.png";
-import { ButtonBlue, ButtonWhite } from "../../components/UI/Button";
 import { useState } from "react";
 import { Input } from "../../components/UI/Inputs";
 import { Textarea } from "../../components/UI/Textarea";
 // import { Select } from "../../components/UI/SelcetOption";
 import { ImageUpload } from "../../components/UI/Imageload";
+import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
 
 export default function ClinicPage() {
   const [name, setName] = useState("");

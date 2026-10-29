@@ -1,8 +1,8 @@
 import { LuSave } from "react-icons/lu";
-import { ButtonBlue } from "../../components/UI/Button";
 import { Toggle } from "../../components/UI/Toggle";
 import { TimeInput } from "../../components/UI/TimeInput";
 import { useState } from "react";
+import { ButtonBlue } from "@/components/UI/Buttons";
 
 type DayHours = {
   day: string;

@@ -9,19 +9,33 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.js';
+import { VerifyTwoFactorDto } from './two-factor-auth/dto/verify-two-factor.dto.js';
+import { Verify2FADto } from './dto/verify-2fa.dto.js';
 
 @Controller('auth')
 export class AuthController {
     
     constructor (
         private readonly authService : AuthService,
-        private readonly passwordResetService: PasswordResetService
+        private readonly passwordResetService: PasswordResetService,
+        private readonly twoFactorAuthService: TwoFactorAuthService,
     ) {}
 
-    @UseGuards(LocalAuthGuard)
+    @UseGuards(LocalAuthGuard) 
     @Post("login")
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
-        const {accessToken, refreshToken, user} = await this.authService.login(req.user);
+        console.log("login");
+        console.log(req.user);
+        const tempToken = this.authService.checkIf2faEnable(req.user);
+        if (tempToken != null) {
+            return {requires2FA: true, tempToken}
+        }
+        return this.finishLogin(req.user, res);
+    } 
+
+    private async finishLogin(userInfo: any, res: Response) {
+        const {accessToken, refreshToken, user} = await this.authService.login(userInfo);
 
         // set the refresh and access token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
@@ -31,9 +45,9 @@ export class AuthController {
         const response = {
             msg : "success login",
             user : {
-                id : req.user.id,
-                email : req.user.email,
-                role : req.user.role
+                id : user.id,
+                email : user.email,
+                role : user.role
             }
         }
         return response;
@@ -74,6 +88,7 @@ export class AuthController {
 
 
         const response = {
+            msg : "token refreshed successfully",
             user : {
                 id : user.id,
                 email : user.email,
@@ -99,11 +114,14 @@ export class AuthController {
 
     @UseGuards(GoogleAuthGuard)
     @Get("google")
-    googleLogin() {}
+    googleLogin() {
+        console.log("google here");
+    }
 
-    @UseGuards(GoogleAuthGuard)
+    @UseGuards(GoogleAuthGuard) 
     @Get("google/callback")
     async googleCallback(@Req() req : any, @Res({ passthrough: true }) res : Response) {
+        console.log("google callback here");
         
         // get access token and refresh token
         const {accessToken, refreshToken, user} = await this.authService.login(req.user);
@@ -115,13 +133,13 @@ export class AuthController {
         // send the response
         const response = {
             msg : "success login",
-            accessToken,
             user : {
                 id : req.user.id,
                 email : req.user.email,
             }
         }
-        return response;
+        return res.redirect('http://localhost:5173/dashboard');
+        // return response;
     }
 
 
@@ -130,7 +148,7 @@ export class AuthController {
     @Get("me")
     userProfile(@Req() req : any) {
         console.log(req.user);
-        return "my profile"
+        return req.user;
     }
 
 
@@ -146,6 +164,7 @@ export class AuthController {
     @Post("forgot-password")
     @HttpCode(200)
     forgotPassword(@Body() dto : ForgotPasswordDto) {
+        console.log("forgot password");
         return this.passwordResetService.forgotPassword(dto.email);
     }
 
@@ -158,7 +177,7 @@ export class AuthController {
 
     // helper method for set the refresh token in the browser cookie
     private setRefreshTokenCookie(res : Response, refreshToken : string) {
-        console.log(`refresh token -> ${refreshToken}`);
+        console.log(`refreshToken -> ${refreshToken}`);
         res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
             secure: false, // true in prod (HTTPS)
@@ -170,7 +189,7 @@ export class AuthController {
 
     // helper method for set the access token in the browser cookie
     private setAccessTokenCookie(res : Response, accessToken : string) {
-        console.log(`access token -> ${accessToken}`);
+        console.log(`accessToken -> ${accessToken}`);
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
             secure: false, // true in prod (HTTPS)
@@ -188,4 +207,42 @@ export class AuthController {
             sameSite: 'lax',
         });
     }
+
+    //=======2fa==========
+    
+@UseGuards(JwtAuthGuard) 
+@Post('2fa/setup')
+async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
+    const userId = req.user.userId;
+    console.log(userId);
+    
+    await this.twoFactorAuthService.generateSecret(userId);
+    
+    const qrCode =
+    await this.twoFactorAuthService.generateQrCode(userId);
+    
+    return { qrCode };
 }
+
+
+@UseGuards(JwtAuthGuard) 
+@Post('2fa/enable')
+async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
+  return this.twoFactorAuthService.verifyAndEnable(
+    req.user.userId,
+    dto.code,
+  );
+}
+
+@Post('2fa/verify')
+async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
+
+    console.log("hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
+    console.log(dto)
+    const user = await this.authService.verifyTwoFactorLogin(dto.tempToken, dto.code);
+    return this.finishLogin(user, res);
+}
+
+    //====================
+}
+  

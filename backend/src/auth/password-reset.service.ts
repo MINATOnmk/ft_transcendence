@@ -7,6 +7,7 @@ import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import * as argon2  from 'argon2';
+import { MailService } from '../mail/mail.service.js';
 // import { MailService } from '../mail/mail.service.js';
 
 const TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -19,7 +20,7 @@ export class PasswordResetService {
         @InjectRepository(PasswordResetToken)
         private readonly tokenRepository: Repository<PasswordResetToken>,
         private readonly usersService: UsersService,
-        // private readonly mailService: MailService,
+        private readonly mailService: MailService, // just for testing
         // private readonly dataSource: DataSource,
     ) {}
 
@@ -39,6 +40,7 @@ export class PasswordResetService {
 
             // 3. create the secret code
             const rawToken = randomBytes(32).toString('hex');
+            console.log('token -> ' + rawToken);
 
             // 4. hash the rawToken
             const tokenHash = createHash('sha256').update(rawToken).digest('hex');
@@ -55,6 +57,8 @@ export class PasswordResetService {
 
             // 6. TEMPORARY: print the original code (email comes later)
             console.log('RESET TOKEN:', rawToken);
+
+             await this.mailService.sendResetLink(user.email, rawToken);   // sends the email
         }
 
         // same answer whether the user exists or not

@@ -9,12 +9,12 @@ import {
   LuTrash,
   LuUserPlus,
 } from "react-icons/lu";
-import { ButtonBlue, ButtonWhite } from "../../components/UI/Button";
 import type { IconType } from "react-icons";
 import { useState } from "react";
 // import { Textarea } from "../../components/UI/Textarea";
 import { Input } from "../../components/UI/Inputs";
 import { RadioInput } from "../../components/UI/RadioInput";
+import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
 
 type CardPropes = {
   title: string;
