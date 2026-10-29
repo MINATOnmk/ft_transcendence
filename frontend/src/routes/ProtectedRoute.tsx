@@ -1,10 +1,11 @@
 // ProtectedRoute.jsx
-import { useAuth } from "@/context/AuthContext";
+
+import { useAuth } from "@/context/useAuth";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 
 const ProtectedRoute = () => {
-  const { user, loading } : any = useAuth(); // Destructure whatever your AuthContext provides
+  const { user, loading }  = useAuth(); // Destructure whatever your AuthContext provides
   const location = useLocation();
   
   // 1. Handle loading state (prevents redirecting while verifying token/session)

@@ -3,14 +3,14 @@ import AppointmentCard from "./AppointmentCard";
 import FeatureChip from "./FeatureChip";
 
 const appointments = [
-  { initials: "SM", name: "Sarah M.", time: "09:30", type: "General check-up", status: "Confirmed", color: "blue" },
-  { initials: "AK", name: "Amine K.", time: "10:15", type: "Follow-up", status: "Confirmed", color: "green" },
-  { initials: "LB", name: "Leila B.", time: "11:00", type: "Consultation", status: "Pending", color: "orange" },
+  { index : 0,  initials: "SM", name: "Sarah M.", time: "09:30", type: "General check-up", status: "Confirmed"},
+  { index : 1,  initials: "AK", name: "Amine K.", time: "10:15", type: "Follow-up", status: "Confirmed"},
+  { index : 2,  initials: "LB", name: "Leila B.", time: "11:00", type: "Consultation", status: "Pending"},
 ];
 
 export default function HeroPanel() {
   return (
-    <aside className="hidden rounded-[32px] bg-[#E8F0FD] p-9 lg:block">
+    <aside className="hidden rounded-4xl bg-[#E8F0FD] p-9 lg:block">
       <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-blue-900/70">
         Modern clinic management
       </p>
@@ -25,9 +25,9 @@ export default function HeroPanel() {
             Oct 10
           </span>
         </div>
-        <div className="space-y-2.5">
+        <div className="flex flex-col space-y-2.5">
           {appointments.map((a) => (
-            <AppointmentCard key={a.name} {...a} />
+            <AppointmentCard key={a.index} {...a}/>
           ))}
         </div>
       </div>

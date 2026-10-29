@@ -3,18 +3,21 @@ import BenefitCard from "./BenefitCard";
 
 const benefits = [
   {
+    index : 0,
     icon: User,
     color: "blue",
     title: "For Patients",
     description: "Book appointments online, view medical history and receive reminders.",
   },
   {
+    index : 1,
     icon: User,
     color: "green",
     title: "For Doctors",
     description: "Manage your schedule, access patient records and reduce paperwork.",
   },
   {
+    index : 2,
     icon: Users,
     color: "orange",
     title: "For Clinic Admins",
@@ -24,7 +27,7 @@ const benefits = [
 
 export default function BenefitsPanel() {
   return (
-    <aside className="hidden flex-col justify-center self-stretch rounded-[32px] bg-[#E8F0FD] p-9 lg:flex">
+    <aside className="hidden flex-col justify-center self-stretch rounded-[32px] bg-[#E8F0FD] my-auto h-172.5 p-9 lg:flex">
       <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-blue-900/70">
         Why choose us
       </p>
@@ -35,7 +38,7 @@ export default function BenefitsPanel() {
         Join clinics that already trust ClinicFlow to manage their practice.
       </p>
 
-      <div className="mt-6 max-w-[352px] space-y-3">
+      <div className="mt-6 max-w-88 space-y-3">
         {benefits.map((b) => (
           <BenefitCard key={b.title} {...b} />
         ))}

@@ -40,6 +40,7 @@ export class PasswordResetService {
 
             // 3. create the secret code
             const rawToken = randomBytes(32).toString('hex');
+            console.log('token -> ' + rawToken);
 
             // 4. hash the rawToken
             const tokenHash = createHash('sha256').update(rawToken).digest('hex');

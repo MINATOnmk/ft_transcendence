@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreatePatientDto } from '../create-patient.dto/create-patient.dto.js';
+// import { PartialType } from '@nestjs/mapped-types';
+// import { CreatePatientDto } from '../create-patient.dto/create-patient.dto.js';
 
-export class UpdatePatientDto extends PartialType(CreatePatientDto) {}
+// export class UpdatePatientDto extends PartialType(CreatePatientDto) {}

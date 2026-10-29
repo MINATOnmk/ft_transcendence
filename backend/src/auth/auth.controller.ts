@@ -88,6 +88,7 @@ export class AuthController {
 
 
         const response = {
+            msg : "token refreshed successfully",
             user : {
                 id : user.id,
                 email : user.email,

@@ -1,4 +1,4 @@
-import AuthLayout from "../components/UI/AuthLayout";
+import AuthLayout from "../components/layouts/AuthLayout";
 import ResetPasswordForm from "../components/UI/ResetPasswordFrom";
 
 

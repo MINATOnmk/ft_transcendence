@@ -36,10 +36,12 @@ export class PatientController {
     findPatientById(@Param('id', ParseUUIDPipe) id: string) {
         return this.patientService.findPatientById(id);
     }
-
+    
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Patch(':id')
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePatientDto) {
+        console.log("gereee");
+        console.log(id);
         return this.patientService.updateById(id, dto);
     }
 
