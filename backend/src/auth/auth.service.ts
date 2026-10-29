@@ -9,6 +9,8 @@ import { RegisterDto } from './dto/register.dto.js';
 import { ref } from 'process';
 import { PatientService } from '../patient/patient.service.js';
 import { randomBytes, createHash } from 'node:crypto';
+import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.js';
+import { console } from 'node:inspector';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +19,7 @@ export class AuthService {
         private readonly sessionService : SessionService, 
         private readonly jwtService : JwtService,
         private readonly patienService : PatientService, 
+        private readonly twoFactorAuthService : TwoFactorAuthService
     ) {}
 
 
@@ -35,6 +38,18 @@ export class AuthService {
         // extract the password hash from the result that we return (security reason)
         const { password : _, ...saveUser } = user;
         return saveUser;
+    }
+    
+    checkIf2faEnable(user : any) {
+        // NEW: 2FA enabled -> stop here, ask for the code
+        if (user.twoFactorEnabled) {
+            const tempToken = this.jwtService.sign(
+                { sub: user.id, purpose: '2fa' },
+                { expiresIn: '5m' },
+            );
+            return tempToken;
+        }
+        return null;
     }
 
     async login(user : any) {
@@ -170,6 +185,29 @@ export class AuthService {
         const refreshToken = crypto.randomBytes(32).toString('hex');
 
         return {accessToken, refreshToken};
+    }
+
+
+    // used by the 2fa/verify route
+    async verifyTwoFactorLogin(tempToken: string, code: string) {
+      let payload: any;
+      console.log("before")
+      try {
+        payload = this.jwtService.verify(tempToken);
+        console.log("payload");
+        console.log(payload);
+      } catch (e : any) {
+          console.error('TEMP TOKEN ERROR:', e.name, e.message);
+        throw new UnauthorizedException('Session expired, please log in again');
+      }
+      if (payload.purpose !== '2fa') throw new UnauthorizedException();
+
+      console.log("hahaha")
+      const ok = await this.twoFactorAuthService.verifyLoginCode(payload.sub, code);
+      if (!ok) throw new UnauthorizedException('Invalid code');
+
+      const user = await this.usersService.findById(payload.sub);
+      return user;
     }
 
 }

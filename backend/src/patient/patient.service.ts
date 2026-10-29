@@ -42,7 +42,8 @@ export class PatientService {
 
     async updateById(id: string, dto: UpdatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
-
+        console.log('patient');
+        console.log(patient);
         if (!patient) throw new NotFoundException(`Patient profile whit ${id} not found`);
         Object.assign(patient, dto);
         const savedPatient = await this.patientRepository.save(patient);

@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { ButtonBlue, ButtonWhite } from "../components/UI/Button";
 import {
   LuAlignVerticalJustifyEnd,
   LuCalendar,
@@ -14,6 +13,7 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { Title } from "../components/UI/Title";
+import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
 
 export default function LandingPage() {
   const navigate = useNavigate();

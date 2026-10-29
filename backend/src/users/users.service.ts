@@ -42,6 +42,7 @@ export class UsersService {
                 email: true,
                 role: true,
                 password: true, // explicitly asked
+                twoFactorEnabled : true,
             },
         });
     }

@@ -21,8 +21,8 @@ jobs:
       - name: generate temporary .env file
         run: cp .env.example .env
 
-      - name: check the $user
-        run: echo ${USER}
+      - name: create volume directory for CI
+        run: mkdir -p "$HOME/goinfre/data/postgres"
 
       - name: creat volume directory for CI 
         run: sudo mkdir -p /goinfre/runner/data/postgres

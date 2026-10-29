@@ -1,0 +1,54 @@
+export interface User {
+  id: string;
+  email: string;
+  role: string;
+  // Add other fields your backend returns.
+}
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+// must edit this
+export interface RegisterCredentials {
+  firstName : string;
+  lastName : string;
+  email: string;
+  phone? : string;
+  password: string;
+}
+
+export interface ResetPasswordCredentials {
+  token : string;
+  newPassword : string;
+}
+
+export interface TwoFactorResponse {
+  requires2FA: true;
+  tempToken: string;
+}
+
+export interface AuthResponse {
+    msg : string,
+    user : User,
+}
+
+
+export interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+
+  login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;
+
+  register: (credentials: RegisterCredentials) => Promise<void>;
+    // register : (credentials : any) => Promise<void>;
+
+  logout: () => Promise<void>;
+
+  verifyTwoFactor: (code: string, tempToken: string) => Promise<void>;
+
+  forgotPassword: (email: string) => Promise<void>;
+
+  resetPassword: (credentials : ResetPasswordCredentials) => Promise<void>;
+}
