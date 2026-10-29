@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from "@nestjs/common";
 import { CitiesService } from "./cities.service.js";
 import { UpdateCitiesDto } from "./dto/cities-dto/update-cities.dto.js";
 import { CreateCitiesDto } from "./dto/cities-dto/create-cities.dto.js";
@@ -15,6 +24,11 @@ export class CitiesController {
   @Get(":id")
   findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.citiesService.findOne(id);
+  }
+
+  @Get("name/:name")
+  findOneByName(@Param("name") id: string) {
+    return this.citiesService.findOneByName(id);
   }
 
   @Post()

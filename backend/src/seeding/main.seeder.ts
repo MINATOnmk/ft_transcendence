@@ -10,14 +10,18 @@ import { Clinic } from "../clinic/entities/clinic.entity.js";
 // import { WHClinicFactory } from "./woringHours.factory.js";
 import { WorkingHourClinic } from "../working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "../working-hours/entities/working-hour-employee.entity.js";
+import { Cities } from "../clinic/entities/cities.entity.js";
+import { Specialties } from "../specialties/entities/specialty.entity.js";
+import { moroccanCities } from "./cities.factory.js";
+import { doctorSpecialities } from "./specialities.factory.js";
+import { randomInt } from "crypto";
+import { faker } from "@faker-js/faker";
 
 export class MainSeeder implements Seeder {
   public async run(
     dataSource: DataSource,
     factoryManager: SeederFactoryManager,
   ): Promise<any> {
-    // const UserRepo = dataSource.getRepository(User);
-
     const userFactory = factoryManager.get(User);
     const clinicAdminFactory = factoryManager.get(ClinicAdmin);
     const doctorFactory = factoryManager.get(Doctor);
@@ -26,6 +30,28 @@ export class MainSeeder implements Seeder {
     const clinicFactory = factoryManager.get(Clinic);
     const WHClinicFactory = factoryManager.get(WorkingHourClinic);
     const WHEmplyeeFactory = factoryManager.get(WorkingHourEmployee);
+    const citiesFactoy = factoryManager.get(Cities);
+    const specialtiesFactoy = factoryManager.get(Specialties);
+
+    // * Cities
+    const cities: Cities[] = [];
+    for (const city of moroccanCities) {
+      cities.push(
+        await citiesFactoy.save({
+          name: city,
+        }),
+      );
+    }
+
+    // * specialties
+    const specialties: Specialties[] = [];
+    for (const specialty of doctorSpecialities) {
+      specialties.push(
+        await specialtiesFactoy.save({
+          name: specialty,
+        }),
+      );
+    }
 
     // * clinicAdmin
     const clinicAdminUsers = await userFactory.saveMany(20, {
@@ -35,8 +61,15 @@ export class MainSeeder implements Seeder {
     for (const user of clinicAdminUsers) {
       const clinicadmin = await clinicAdminFactory.save({ user_id: user.id });
 
+      const clinicSpecialties = faker.helpers.arrayElements(specialties, {
+        min: 1,
+        max: 4,
+      });
+
       const clinic = await clinicFactory.save({
         clinic_Admin_id: clinicadmin.id,
+        city_id: faker.helpers.arrayElement(cities).id,
+        specialties: clinicSpecialties,
       });
 
       await WHClinicFactory.saveMany(5, { clinic_id: clinic.id });
@@ -49,6 +82,7 @@ export class MainSeeder implements Seeder {
         const doctor = await doctorFactory.save({
           user_id: user.id,
           clinic_id: clinic.id,
+          specialty_id: faker.helpers.arrayElement(clinicSpecialties).id,
         });
         await WHEmplyeeFactory.saveMany(3, {
           clinic_id: clinic.id,

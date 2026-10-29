@@ -22,8 +22,8 @@ import { WHClinicFactory, WHEmplyeeFactory } from './woringHours.factory.js';
 // const files1 = fs.readdirSync('./');
 // console.log(process.cwd(), files1);
 
-const factoriesFilesPath = path.resolve(process.cwd(), "src/seeding/*.factory{.js}");
-console.log(`---------- factories path: ${factoriesFilesPath}`);
+// const factoriesFilesPath = path.resolve(process.cwd(), "src/seeding/*.factory{.js}");
+// console.log(`---------- factories path: ${factoriesFilesPath}`);
 
 // const result = dotenv.config();
 
