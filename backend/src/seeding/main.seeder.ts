@@ -7,14 +7,12 @@ import { Doctor } from "../doctor/entities/doctor.entity.js";
 import { Reception } from "../reception/entities/reception.entity.js";
 import { Patient } from "../patient/entities/patient.entity.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
-// import { WHClinicFactory } from "./woringHours.factory.js";
 import { WorkingHourClinic } from "../working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "../working-hours/entities/working-hour-employee.entity.js";
 import { Cities } from "../clinic/entities/cities.entity.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { moroccanCities } from "./cities.factory.js";
 import { doctorSpecialities } from "./specialities.factory.js";
-import { randomInt } from "crypto";
 import { faker } from "@faker-js/faker";
 
 export class MainSeeder implements Seeder {
@@ -112,28 +110,5 @@ export class MainSeeder implements Seeder {
       await patientFactory.save({ user_id: user.id });
     }
 
-    // const admin = await userFactory.save({
-    //   email: "admin@clinic.com",
-    //   role: UserRole.SUPER_ADMIN,
-    // });
-
-    // const clinic = await clinicFactory.save({
-    //     clinic_Admin_id: admin.id,
-    // });
-
-    // const doctor = await userFactory.save({
-    //   email: "doctor@clinic.com",
-    //   role: UserRole.DOCTOR,
-    // });
-
-    // const reception = await userFactory.save({
-    //   email: "reception@clinic.com",
-    //   role: UserRole.RECEPTION_EMPLOYEE,
-    // });
-
-    // const patient = await userFactory.save({
-    //   email: "patient@clinic.com",
-    //   role: UserRole.PATIENT,
-    // });
   }
 }
