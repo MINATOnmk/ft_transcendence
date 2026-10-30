@@ -1,5 +1,5 @@
 import { setSeederFactory } from "typeorm-extension";
-import { Patient } from "../patient/entities/patient.entity.js";
+import { PatientEntity } from "../patient/entities/patient.entity.js";
 import { faker } from "@faker-js/faker";
 
 export enum Gender {
@@ -7,8 +7,8 @@ export enum Gender {
   FEMALE = 'female',
 }
 
-export const patientFactory = setSeederFactory(Patient, () => {
-  const patient = new Patient();
+export const patientFactory = setSeederFactory(PatientEntity, () => {
+  const patient = new PatientEntity();
 
   patient.user_id = faker.string.uuid();
   patient.firstName = faker.person.firstName();

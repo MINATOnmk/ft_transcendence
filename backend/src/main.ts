@@ -28,7 +28,8 @@ async function bootstrap() {
 }
 await bootstrap();  
 
-function cookieParser(): any {
-  throw new Error('Function not implemented.');
-}
+  function cookieParser(): any {
+    throw new Error('Function not implemented.');
+  }
+
 

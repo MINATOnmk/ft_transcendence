@@ -17,7 +17,7 @@ export enum Gender {
 }
 
 @Entity("patients")
-export class Patient {
+export class PatientEntity {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
@@ -31,10 +31,13 @@ export class Patient {
   user: Relation<User>;
 
 
+  // relationships for medicalaPatient __________________________________________________________
   @OneToOne(() => MedicalEntity, (medical) => medical.patient, {
     cascade: false,
   })
   medicalProfile: MedicalEntity;
+
+  //--------------------------------------------------------------------
 
   // collected at signup
   @Column({ name: "first_name", type: "varchar" })

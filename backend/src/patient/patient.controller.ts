@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Req, UseGuards } from '@nestjs/common';
 import { PatientService } from './patient.service.js';
-import { UpdatePatientDto } from './dto/update-patient.dto.js';
+import { CreatePatientDto } from './dto/update-patient.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -21,7 +21,7 @@ export class PatientController {
 
     @Roles(UserRole.PATIENT)
     @Patch('me')
-    updateMe(@Body() dto: UpdatePatientDto, @Req() req : any) {
+    updateMe(@Body() dto: CreatePatientDto, @Req() req : any) {
         return  this.patientService.updateByUserId(req.user.userId, dto);
     }
 
@@ -39,7 +39,7 @@ export class PatientController {
     
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Patch(':id')
-    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePatientDto) {
+    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreatePatientDto) {
         console.log("gereee");
         console.log(id);
         return this.patientService.updateById(id, dto);

@@ -5,17 +5,30 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToOne,
+  JoinColumn,
+  type Relation,
 } from 'typeorm';
 
-import { Patient } from '../../patient/entities/patient.entity.js';
+import { PatientEntity } from '../../patient/entities/patient.entity.js';
 
 @Entity('patient_medical_profiles')
 export class MedicalEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @OneToOne(() => Patient, (patient) => patient.medicalProfile)
-  patient: Patient;
+  // for OneToOne relationship
+
+  @Column({ type: 'uuid', unique: true })
+  patient_id: string;
+
+  @OneToOne(() => PatientEntity, (patient) => patient.medicalProfile, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'patient_id' }) // foriengKey
+ 
+  patient: Relation<PatientEntity>;
+  //------------------------------------
 
   @Column({ type: 'varchar', nullable: true })
   blood_type: string | null;

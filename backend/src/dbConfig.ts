@@ -6,7 +6,7 @@ import { Reception } from "./reception/entities/reception.entity.js";
 import { WorkingHourClinic } from "./working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "./working-hours/entities/working-hour-employee.entity.js";
 import { User } from "./users/entities/user.entity.js";
-import { Patient } from "./patient/entities/patient.entity.js";
+import { PatientEntity } from "./patient/entities/patient.entity.js";
 import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.js";
 import { SuperUser } from "./super-users/entities/super-user.entity.js";
 import { Session } from "./session/entities/session.entity.js";
@@ -14,6 +14,7 @@ import { ConfigService } from "@nestjs/config";
 import path from "path";
 import { Cities } from "./clinic/entities/cities.entity.js";
 import { Specialties } from "./specialties/entities/specialty.entity.js";
+import { MedicalEntity } from "./patient-medical/entities/medical.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -62,7 +63,8 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       WorkingHourEmployee,
       User,
       Session,
-      Patient,
+      PatientEntity,
+      MedicalEntity,
       SuperUser,
       PasswordResetToken,
       Specialties,

@@ -2,7 +2,7 @@
 import { IsDateString, IsEnum, IsOptional, IsString, Matches } from 'class-validator';
 import { Gender } from '../entities/patient.entity.js';
 
-export class UpdatePatientDto {
+export class CreatePatientDto {
   @IsOptional() @IsString()
   firstName?: string;
 
