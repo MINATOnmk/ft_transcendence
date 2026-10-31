@@ -20,6 +20,7 @@ export class ClinicService {
 
   // * ############################################################
   async create(createClinicDto: CreateClinicDto) {
+    const { clinic_Admin_id, } = createClinicDto;
     await this.ClinicAdminService.findOne(createClinicDto.clinic_Admin_id);
 
     const clinic = await this.clinicRepository.save(
