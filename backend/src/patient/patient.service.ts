@@ -73,6 +73,7 @@ export class PatientService {
     }
 
     async findAll() {
+        console.log("findAll");
         const patients = await this.patientRepository.find();
         return patients;
     }

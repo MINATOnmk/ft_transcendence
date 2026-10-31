@@ -148,7 +148,7 @@ export class DoctorService {
   // this my function for pagination 
 
   async searchDoctors(dto: SearchPagination){
-    console.log("enter");
+    console.log("enter to searchDoctors method ");
     const {
       page = 1,
       limit = 10,
@@ -157,29 +157,33 @@ export class DoctorService {
       city,
     } = dto;
 
-    const query = this.DoctorRepository
+    const Doctorquery = this.DoctorRepository
       .createQueryBuilder("doctor")
       .leftJoinAndSelect("doctor.clinic", "clinic");
 
+      const Clinicquery = this.DoctorRepository
+      .createQueryBuilder("clinic")
+      .leftJoinAndSelect("doctor.clinic", "clinic");
+
       if (name){
-        query.andWhere("doctor.name ILIKE :name",{
+        Doctorquery.andWhere("doctor.first_name ILIKE :name",{
           name: `%${name}`,
         });
       }
 
       if (speciality){
-        query.andWhere("doctor.speciality ILIKE :speciality",{
+        Doctorquery.andWhere("doctor.speciality ILIKE :speciality",{
           speciality: `%${speciality}`,
         });
       }
 
       if (city){
-        query.andWhere("clinic.city ILIKE :city",{
+        Doctorquery.andWhere("clinic.city ILIKE :city",{
           city: `${city}`,
         });
       }
 
-      const [doctor, total] = await query
+      const [doctor, total] = await Doctorquery
         .skip((page - 1) * limit)
         .take(limit)
         .getManyAndCount();
@@ -187,7 +191,7 @@ export class DoctorService {
 
         return {
           success: true,
-          data: DoctorService,
+          data: doctor,
           pagination: {
             total,
             page,

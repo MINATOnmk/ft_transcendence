@@ -23,77 +23,38 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { SpecialtiesModule } from "./specialties/specialties.module.js";
 import { PatientMedicalModule } from './patient-medical/patient-medical.module.js';
 
-// @Module({
-//   imports: [
-//     ConfigModule.forRoot({
-//       isGlobal: true,
-//       envFilePath: path.resolve(process.cwd(), "../.env"),
-//     }),
-//     TypeOrmModule.forRootAsync({
-//       imports: [ConfigModule],
-//       inject: [ConfigService],
-//       useFactory: async (configService: ConfigService) => {
-//         return getDbConfig(configService);
-//       },
-
-//     }),
-//     ClinicModule,
-//     ClinicAdminModule,
-//     DoctorModule,
-//     ClinicSearchModule,
-//     ReceptionModule,
-//     WorkingHoursModule,
-//     AuthModule,
-//     UsersModule,
-//     SessionModule,
-//     PatientModule,
-//     SuperUsersModule,
-//     MailModule, // must selete (just for testing)
-//     ChatModule,
-//     NotificationModule,
-//     SpecialtiesModule,
-//     PatientMedicalModule,
-//   ],
-// })
-// export class AppModule {}
-
-
-
-
 @Module({
-	imports: [
-		ConfigModule.forRoot({
-			isGlobal: true,
-			envFilePath: path.resolve(process.cwd(), "../.env"),
-		}),
-		TypeOrmModule.forRootAsync({
-			imports: [ConfigModule],
-			inject: [ConfigService],
-			useFactory: async (configService: ConfigService) => {
-				return getDbConfig(configService);
-			},
-		}),
-		ClinicModule,
-		ClinicAdminModule,
-		DoctorModule,
-		ClinicSearchModule,
-		ReceptionModule,
-		WorkingHoursModule,
-		AuthModule,
-		UsersModule,
-		SessionModule,
-		PatientModule,
-		SuperUsersModule,
-		MailModule,
-		ChatModule,
-		NotificationModule,
-		SpecialtiesModule,
-		PatientMedicalModule,
-	],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: path.resolve(process.cwd(), "../.env"),
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => {
+        return getDbConfig(configService);
+      },
+
+    }),
+    ClinicModule,
+    ClinicAdminModule,
+    DoctorModule,
+    ClinicSearchModule,
+    ReceptionModule,
+    WorkingHoursModule,
+    AuthModule,
+    UsersModule,
+    SessionModule,
+    PatientModule,
+    SuperUsersModule,
+    MailModule, // must selete (just for testing)
+    ChatModule,
+    NotificationModule,
+    SpecialtiesModule,
+    PatientMedicalModule,
+  ],
 })
 export class AppModule {}
-
-
-
 
 

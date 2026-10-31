@@ -45,7 +45,8 @@ export class ClinicService {
       where: { id },
       relations: {
         created_by: true,
-        city: true
+        city: true,
+        specialties: true
       },
     });
     if (!clinic) {

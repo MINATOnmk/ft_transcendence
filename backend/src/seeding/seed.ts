@@ -13,7 +13,6 @@ import { receptionFactory } from './reception.factory.js';
 import { patientFactory } from './patient.factory.js';
 import { clinicFactory } from './clinic.factory.js';
 import { WHClinicFactory, WHEmplyeeFactory } from './woringHours.factory.js';
-import { MedicalEntity } from "../patient-medical/entities/medical.entity.js";
 import { medicalFactory } from './patientMedical.factory.js';
 
 // const files = fs.readdirSync('./');

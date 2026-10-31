@@ -52,7 +52,8 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: ${HOME}/goinfre/data/postgres
+      # device: ${HOME}/goinfre/data/postgres
+      device: /Users/mohammedali/Desktop/data
 
 networks:
   app_network:
