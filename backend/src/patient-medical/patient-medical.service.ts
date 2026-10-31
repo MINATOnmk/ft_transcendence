@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MedicalEntity } from './entities/medical.entity.js';
 import { CreateMedical } from './dto/create-medical.dto.js';
-import { CreatePatientDto } from '../patient/dto/update-patient.dto.js';
+import { UpdateMedical } from './dto/update-medical.dto.js';
 import { PatientEntity } from '../patient/entities/patient.entity.js';
 
 @Injectable()
@@ -19,15 +19,44 @@ export class PatientMedicalService {
         return medical
     }
 
-    async setMedical(patientId: string, dto: CreateMedical){
-        const patient = await this.patientRepository.findOneBy({id: patientId});
-        if (!patient) throw new NotFoundException("Patient not found");
+    async getMedicalByPatientId(patientId: string): Promise<MedicalEntity> {
+        const medical = await this.medicalRepository.findOneBy({ patient_id: patientId });
+        if (!medical) {
+            throw new NotFoundException('Medical profile not found');
+        }
 
+        return medical;
+    }
+
+    async setMedical(patientId: string, dto: CreateMedical): Promise<MedicalEntity> {
+        const patient = await this.patientRepository.findOneBy({ id: patientId });
+        if (!patient) {
+            throw new NotFoundException('Patient not found');
+        }
 
         const exists = await this.medicalRepository.findOneBy({ patient_id: patientId });
-        if (exists) throw new ConflictException('This patient already has a medical profile');
+        if (exists) {
+            throw new ConflictException('This patient already has a medical profile');
+        }
 
-        const medical = this.medicalRepository.create({ ...dto, patient_id: patientId });
+        const medical = this.medicalRepository.create({
+            ...dto,
+            patient_id: patient.id,
+            patient,
+        });
+        return this.medicalRepository.save(medical);
+    }
+
+    async updateMedical(
+        patientId: string,
+        dto: UpdateMedical,
+    ): Promise<MedicalEntity> {
+        const medical = await this.medicalRepository.findOneBy({ patient_id: patientId });
+        if (!medical) {
+            throw new NotFoundException('Medical profile not found');
+        }
+
+        Object.assign(medical, dto);
         return this.medicalRepository.save(medical);
     }
 
