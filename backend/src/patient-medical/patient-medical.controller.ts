@@ -15,4 +15,6 @@ export class PatientMedicalController {
     setMedical(@Param('patientId') patientId: string, @Body() dto: CreateMedical,) {
         return this.patientMedicalService.setMedical(patientId, dto);
     }
+
+    
 }
