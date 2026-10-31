@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './http-exception/http-exception.filter.js';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -28,7 +29,8 @@ async function bootstrap() {
 }
 await bootstrap();  
 
-function cookieParser(): any {
-  throw new Error('Function not implemented.');
-}
+  // function cookieParser(): any {
+  //   throw new Error('Function not implemented.');
+  // }
+
 

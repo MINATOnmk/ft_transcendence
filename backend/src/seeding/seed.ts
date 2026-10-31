@@ -13,6 +13,7 @@ import { receptionFactory } from './reception.factory.js';
 import { patientFactory } from './patient.factory.js';
 import { clinicFactory } from './clinic.factory.js';
 import { WHClinicFactory, WHEmplyeeFactory } from './woringHours.factory.js';
+import { medicalFactory } from './patientMedical.factory.js';
 
 // const files = fs.readdirSync('./');
 // console.log(process.cwd(), files);
@@ -39,7 +40,7 @@ const dbConfigg = getDbConfig(config);
 
 const seedOption: DataSourceOptions & SeederOptions = {
     ...dbConfigg,
-    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory, WHClinicFactory, WHEmplyeeFactory],
+    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory, WHClinicFactory, WHEmplyeeFactory, medicalFactory],
     seeds: [MainSeeder],
 };
 

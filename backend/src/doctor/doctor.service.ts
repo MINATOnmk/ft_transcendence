@@ -162,7 +162,7 @@ export class DoctorService {
       .leftJoinAndSelect("doctor.clinic", "clinic");
 
       if (name){
-        query.andWhere("doctor.name ILIKE :name",{
+        query.andWhere("doctor.first_name ILIKE :name",{
           name: `%${name}`,
         });
       }
@@ -187,7 +187,7 @@ export class DoctorService {
 
         return {
           success: true,
-          data: DoctorService,
+          data: doctor,
           pagination: {
             total,
             page,

@@ -9,7 +9,7 @@ import {
   OneToOne
 } from 'typeorm';
 import { Session } from '../../session/entities/session.entity.js';
-import { Patient } from '../../patient/entities/patient.entity.js';
+import { PatientEntity } from '../../patient/entities/patient.entity.js';
 import { UserRole } from '../../auth/enums/role.enum.js';
 import { SuperUser } from '../../super-users/entities/super-user.entity.js';
 
@@ -67,8 +67,8 @@ export class User {
   @OneToMany('Session', 'user')
   sessions: Relation<Session>[];
 
-  @OneToOne(() => Patient, (patient) => patient.user)
-  patient: Relation<Patient>;
+  @OneToOne(() => PatientEntity, (patient) => patient.user)
+  patient: Relation<PatientEntity>;
 
   @OneToOne(() => SuperUser, (superUser) => superUser.user)
   superUser: Relation<SuperUser>;

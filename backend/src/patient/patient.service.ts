@@ -1,15 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Patient } from './entities/patient.entity.js';
+import { PatientEntity } from './entities/patient.entity.js';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity.js';
-import { UpdatePatientDto } from './dto/update-patient.dto.js';
+import { CreatePatientDto } from './dto/update-patient.dto.js';
 
 @Injectable()
 export class PatientService {
 
     constructor(
-        @InjectRepository(Patient) private readonly patientRepository : Repository<Patient>,
+        @InjectRepository(PatientEntity) private readonly patientRepository : Repository<PatientEntity>,
         @InjectRepository(User) private readonly usersRepository: Repository<User>,
     ) {}
 
@@ -24,7 +24,7 @@ export class PatientService {
         return this.patientRepository.save(patient);
     }
 
-    async updateByUserId(userId: string, dto: UpdatePatientDto) {
+    async updateByUserId(userId: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({
             where: { user: { id: userId } },
         });
@@ -40,7 +40,7 @@ export class PatientService {
     }
 
 
-    async updateById(id: string, dto: UpdatePatientDto) {
+    async updateById(id: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
         console.log('patient');
         console.log(patient);
@@ -66,13 +66,14 @@ export class PatientService {
         }
     }
 
-    async findById(id: string) : Promise<Patient | null>{
+    async findById(id: string) : Promise<PatientEntity | null>{
         return this.patientRepository.findOne({
             where: { id },
         });
     }
 
     async findAll() {
+        console.log("findAll");
         const patients = await this.patientRepository.find();
         return patients;
     }

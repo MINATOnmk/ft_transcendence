@@ -5,7 +5,7 @@ import { UserRole } from "../auth/enums/role.enum.js";
 import { ClinicAdmin } from "../clinic-admin/entities/clinic-admin.entity.js";
 import { Doctor } from "../doctor/entities/doctor.entity.js";
 import { Reception } from "../reception/entities/reception.entity.js";
-import { Patient } from "../patient/entities/patient.entity.js";
+import { PatientEntity } from "../patient/entities/patient.entity.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { WorkingHourClinic } from "../working-hours/entities/working-hour-clinic.entity.js";
 import { WorkingHourEmployee } from "../working-hours/entities/working-hour-employee.entity.js";
@@ -13,6 +13,7 @@ import { Cities } from "../clinic/entities/cities.entity.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { moroccanCities } from "./cities.factory.js";
 import { doctorSpecialities } from "./specialities.factory.js";
+import { MedicalEntity } from "../patient-medical/entities/medical.entity.js";
 import { faker } from "@faker-js/faker";
 
 export class MainSeeder implements Seeder {
@@ -24,12 +25,13 @@ export class MainSeeder implements Seeder {
     const clinicAdminFactory = factoryManager.get(ClinicAdmin);
     const doctorFactory = factoryManager.get(Doctor);
     const receptionFactory = factoryManager.get(Reception);
-    const patientFactory = factoryManager.get(Patient);
+    const patientFactory = factoryManager.get(PatientEntity);
     const clinicFactory = factoryManager.get(Clinic);
     const WHClinicFactory = factoryManager.get(WorkingHourClinic);
     const WHEmplyeeFactory = factoryManager.get(WorkingHourEmployee);
     const citiesFactoy = factoryManager.get(Cities);
     const specialtiesFactoy = factoryManager.get(Specialties);
+    const medicalFactory = factoryManager.get(MedicalEntity);
 
     // * Cities
     const cities: Cities[] = [];
@@ -107,8 +109,9 @@ export class MainSeeder implements Seeder {
       role: UserRole.PATIENT,
     });
     for (const user of patientUsers) {
-      await patientFactory.save({ user_id: user.id });
-    }
+    const patient = await patientFactory.save({ user_id: user.id });
+    await medicalFactory.save({ patient_id: patient.id });
+  }
 
   }
 }
