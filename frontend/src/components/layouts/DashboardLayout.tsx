@@ -17,20 +17,49 @@ import {
 } from "react-icons/lu";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "../UI/Logo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/useAuth";
+import api from "@/APIs/api.js";
+import { type User } from "@/types/auth.js"
+import type { ClinicAdminType, DoctorType, PatientType, ReceptionType, SuperUserType } from "@/types/UsersTypes.js";
+
+enum UserRole {
+  PATIENT = "patient",
+  DOCTOR = "doctor",
+  CLINIC_ADMIN = "clinic_admin",
+  SUPER_ADMIN = "super_admin",
+  RECEPTION_EMPLOYEE = "reception_employe",
+}
+
+const getUserInfo = async (user: User | null) => {
+    try {
+        if (user?.role === UserRole.CLINIC_ADMIN) {
+            const res = await api.get(`/clinic-admin/${user?.id}`);
+            console.log(res);
+            return res.data;
+        }
+
+    } catch (err) {
+        console.log(err);
+    }
+}
 
 export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
+  const [ userInfo, setUserInfo ] = useState<DoctorType | ClinicAdminType | ReceptionType | PatientType | SuperUserType | null>();
 
-  const user = {
-    name: "nawal tanjawiya",
-    rule: "clinic-admin",
-  };
+  const { user } = useAuth();
+//   let userInfo; 
+
+  useEffect(() => {
+    const res = getUserInfo(user);
+    setUserInfo(res);
+  }, [user]);
 
   const links =
-    user.rule === "reception"
+    user?.role === UserRole.RECEPTION_EMPLOYEE
       ? [
           {
             name: "Overview",
@@ -54,7 +83,7 @@ export default function DashboardLayout() {
             icon: <LuCircleCheckBig />,
           },
         ]
-      : user.rule === "clinic-admin"
+      : user?.role === UserRole.CLINIC_ADMIN
         ? [
             {
               name: "Overview",
@@ -87,7 +116,13 @@ export default function DashboardLayout() {
               icon: <LuSettings />,
             },
           ]
-        : [];
+        : user?.role === UserRole.PATIENT
+          ? []
+          : user?.role === UserRole.SUPER_ADMIN
+            ? []
+            : user?.role === UserRole.DOCTOR
+              ? []
+              : [];
 
   return (
     <>
@@ -105,14 +140,14 @@ export default function DashboardLayout() {
               <LuPanelLeft size={24} />
             </div>
             <div className={`${isSideActive ? "" : "invisible"}`}>
-              <Logo size={"md"} />
+              <Logo />
             </div>
           </div>
 
           <h6
             className={`${isSideActive ? "" : "invisible"} px-6 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500`}
           >
-            Reception
+            {user?.role}
           </h6>
           <nav className="flex-1 overflow-y-auto px-3 py-4">
             <ul className="flex flex-col gap-1 heading-poppins">
@@ -139,7 +174,7 @@ export default function DashboardLayout() {
               <LuUser />
             </div>
             <p className="truncate text-sm font-medium capitalize text-gray-800">
-              {user.name}
+              {userInfo?.name}
             </p>
           </div>
         </aside>
