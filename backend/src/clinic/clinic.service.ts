@@ -9,6 +9,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
 import { Repository } from "typeorm";
 import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
+import { Specialties } from "../specialties/entities/specialty.entity.js";
+import { SpecialtiesService } from "../specialties/specialties.service.js";
+import { CitiesService } from "./cities.service.js";
 
 @Injectable()
 export class ClinicService {
@@ -16,15 +19,21 @@ export class ClinicService {
     @InjectRepository(Clinic)
     private clinicRepository: Repository<Clinic>,
     private ClinicAdminService: ClinicAdminService,
+    private specialtiesService: SpecialtiesService,
+    private citiesService: CitiesService,
   ) {}
 
   // * ############################################################
   async create(createClinicDto: CreateClinicDto) {
-    const { clinic_Admin_id, } = createClinicDto;
-    await this.ClinicAdminService.findOne(createClinicDto.clinic_Admin_id);
+    const { clinic_Admin_id, specialtyIds } = createClinicDto;
+
+    await this.ClinicAdminService.findOne(clinic_Admin_id);
+
+    const specialties: Specialties[] =
+      await this.specialtiesService.findManyByIds(specialtyIds);
 
     const clinic = await this.clinicRepository.save(
-      this.clinicRepository.create(createClinicDto),
+      this.clinicRepository.create({ ...createClinicDto, specialties }),
     );
 
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
@@ -47,7 +56,7 @@ export class ClinicService {
       relations: {
         created_by: true,
         city: true,
-        specialties: true
+        specialties: true,
       },
     });
     if (!clinic) {
@@ -58,24 +67,43 @@ export class ClinicService {
 
   // * ############################################################
   async update(id: string, updateClinicDto: UpdateClinicDto) {
+    const { specialtyIds, city_id ,...dto } = updateClinicDto;
+
     const clinic: Clinic = (await this.findOne(id)).data;
 
     if (
-      updateClinicDto?.clinic_Admin_id !== undefined &&
-      updateClinicDto?.clinic_Admin_id !== null &&
-      updateClinicDto?.clinic_Admin_id !== clinic.clinic_Admin_id
+      dto?.clinic_Admin_id !== undefined &&
+      dto?.clinic_Admin_id !== null &&
+      dto?.clinic_Admin_id !== clinic.clinic_Admin_id
     ) {
       const exist = await this.clinicRepository.findOneBy({
-        clinic_Admin_id: updateClinicDto?.clinic_Admin_id,
+        clinic_Admin_id: dto?.clinic_Admin_id,
       });
       if (exist) {
         throw new ConflictException(
-          `a clinic wit admin ${updateClinicDto?.clinic_Admin_id} already exist in another clinic.`,
+          `a clinic wit admin ${dto?.clinic_Admin_id} already exist in another clinic.`,
         );
       }
     }
 
-    Object.assign(clinic, updateClinicDto);
+    if (
+      specialtyIds !== undefined &&
+      specialtyIds !== null
+    ) {
+        const specialties: Specialties[] = await this.specialtiesService.findManyByIds(specialtyIds);
+        clinic.specialties = specialties;
+    }
+
+    if (
+      city_id !== undefined &&
+      city_id !== null &&
+      city_id !== clinic.city_id
+    ) {
+        const city = (await this.citiesService.findOne(city_id)).data;
+        clinic.city = city;
+    }
+
+    Object.assign(clinic, dto);
     await this.clinicRepository.save(clinic);
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
   }
