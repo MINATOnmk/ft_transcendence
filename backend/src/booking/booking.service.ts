@@ -6,6 +6,7 @@ import { Booking } from './entities/booking.entity.js';
 import { Repository } from 'typeorm';
 import { Slot } from '../slots/entities/slot.entity.js';
 
+
 @Injectable()
 export class BookingService {
 
@@ -19,7 +20,7 @@ export class BookingService {
       const slot = await this.slotRepository.findOneBy({id:createBookingDto.slot_id});
         if(!slot)
         {
-          throw new NotFoundException('slot not available');
+
         }
       return slot;
   }
@@ -28,15 +29,36 @@ export class BookingService {
     return `This action returns all booking`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} booking`;
+  async findOne(id: string) {
+    const booking = await this.bookingRepository.findOneBy({id});
+    if(!booking)
+    {
+      throw new NotFoundException('booking not found');
+    }
+    return booking;
+  }
+                  
+    async update(id: string, updateBookingDto: UpdateBookingDto) {
+    const booking = await this.bookingRepository.findOneBy({id});
+
+    if(!booking)
+    {
+      throw new NotFoundException('booking not found');
+    }
+
+    Object.assign(booking,updateBookingDto);
+    return this.bookingRepository.save(booking);
+    
   }
 
-  update(id: number, updateBookingDto: UpdateBookingDto) {
-    return `This action updates a #${id} booking`;
-  }
+  async remove(id: string) {
 
-  remove(id: number) {
-    return `This action removes a #${id} booking`;
-  }
+    const booking = await this.bookingRepository.findOneBy({id});
+
+    if(!booking)
+    {
+      throw new NotFoundException('booking not found');
+    }
+    return this.bookingRepository.remove(booking);
+}
 }
