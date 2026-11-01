@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { CreateSpecialtyDto } from "./dto/create-specialty.dto.js";
 import { UpdateSpecialtyDto } from "./dto/update-specialty.dto.js";
 import { Specialties } from "./entities/specialty.entity.js";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { ConflictException } from "@nestjs/common";
 
@@ -63,6 +63,17 @@ export class SpecialtiesService {
       data: specialties,
       timestamp: new Date().toISOString(),
     };
+  }
+
+  async findManyByIds(ids: string[]) {
+    const specialties: Specialties[] = await this.specialtiesRepository.find({
+      where: { id: In(ids) },
+    });
+
+    if (specialties.length !== ids.length)
+      throw new NotFoundException("one or more specialties do not exist");
+
+    return specialties;
   }
 
   async update(id: string, updateSpecialtyDto: UpdateSpecialtyDto) {

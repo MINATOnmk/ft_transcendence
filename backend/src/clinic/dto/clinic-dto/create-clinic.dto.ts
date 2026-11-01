@@ -1,4 +1,12 @@
-import { IsDecimal, IsEnum, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsDecimal,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 enum clinicStatus {
   ACTIVE = "active",
@@ -30,19 +38,23 @@ export class CreateClinicDto {
   @IsString()
   @IsNotEmpty()
   phone: string;
-  
 
   @IsString()
   @IsNotEmpty()
   address: string;
 
-  //   @IsDecimal()
-  // //   @IsNotEmpty()
-  //   latitude: number;
+  @IsDecimal()
+  @IsNotEmpty()
+  latitude: number;
 
-  //   @IsDecimal()
-  // //   @IsNotEmpty()
-  //   longitude: number;
+  @IsDecimal()
+  @IsNotEmpty()
+  longitude: number;
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsUUID("4", { each: true })
+  specialtyIds: string[];
 
   @IsString()
   @IsNotEmpty()

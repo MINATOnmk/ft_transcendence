@@ -55,7 +55,7 @@ export class MainSeeder implements Seeder {
 
     // * clinicAdmin
     const clinicAdminUsers = await userFactory.saveMany(20, {
-      role: UserRole.CLINIC_ADMIN, 
+      role: UserRole.CLINIC_ADMIN,
     });
 
     for (const user of clinicAdminUsers) {
@@ -109,9 +109,14 @@ export class MainSeeder implements Seeder {
       role: UserRole.PATIENT,
     });
     for (const user of patientUsers) {
-    const patient = await patientFactory.save({ user_id: user.id });
-    await medicalFactory.save({ patient_id: patient.id });
-  }
+      const patient = await patientFactory.save({ user_id: user.id });
+      await medicalFactory.save({ patient_id: patient.id });
+    }
 
+    const user = await userFactory.save({
+      email: "ynoujoum37@gmail.com",
+      role: UserRole.CLINIC_ADMIN,
+    });
+    console.log(user.id);
   }
 }

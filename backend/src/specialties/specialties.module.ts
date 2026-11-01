@@ -8,5 +8,6 @@ import { TypeOrmModule } from "@nestjs/typeorm";
   imports: [TypeOrmModule.forFeature([Specialties])],
   controllers: [SpecialtiesController],
   providers: [SpecialtiesService],
+  exports: [SpecialtiesService],
 })
 export class SpecialtiesModule {}

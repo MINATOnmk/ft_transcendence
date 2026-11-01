@@ -20,7 +20,7 @@ clean:
 
 fclean: clean
 # 	docker system prune -a --volumes -f
-	@rm -rf /home/$(USER)/goinfre/data/
+	@rm -rf $(DATA_PATH)
 
 re: fclean all
 
