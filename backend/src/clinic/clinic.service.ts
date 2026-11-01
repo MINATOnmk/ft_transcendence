@@ -25,12 +25,14 @@ export class ClinicService {
 
   // * ############################################################
   async create(createClinicDto: CreateClinicDto) {
-    const { clinic_Admin_id, specialtyIds } = createClinicDto;
+    const { clinic_Admin_id, city_id, specialtyIds } = createClinicDto;
 
     await this.ClinicAdminService.findOne(clinic_Admin_id);
+    await this.citiesService.findOne(city_id);
 
     const specialties: Specialties[] =
       await this.specialtiesService.findManyByIds(specialtyIds);
+
 
     const clinic = await this.clinicRepository.save(
       this.clinicRepository.create({ ...createClinicDto, specialties }),
