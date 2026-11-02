@@ -12,7 +12,7 @@ export const receptionFactory = setSeederFactory(Reception, () => {
   reception.phone = faker.phone.number({ style: "international" });
   reception.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
-    faker.helpers.rangeToNumber({ min: 1000, max: 10000 }).toString();
+    faker.number.int({ min: 1000, max: 10000 });
   reception.photo_url = faker.image.url();
   reception.is_active = faker.helpers.arrayElement([true, false]);
 

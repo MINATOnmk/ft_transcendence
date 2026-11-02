@@ -13,7 +13,7 @@ export const DoctorFactory = setSeederFactory(Doctor, () => {
   doctor.phone = faker.phone.number({ style: "international" });
   doctor.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
-    faker.helpers.rangeToNumber({ min: 1000, max: 10000 }).toString();
+    faker.number.int({ min: 1000, max: 10000 });
   doctor.bio = faker.person.bio();
   doctor.photo_url = faker.image.url();
   doctor.is_active = true;

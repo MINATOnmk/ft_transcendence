@@ -17,7 +17,7 @@ export const ClinicAdminFactory = setSeederFactory(ClinicAdmin, () => {
   clinicAdmin.phone = faker.phone.number({ style: "mobile" });
   clinicAdmin.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
-    faker.helpers.rangeToNumber({ min: 1000, max: 10000 }).toString();
+    faker.number.int({ min: 1000, max: 10000 });
   clinicAdmin.photo_url = faker.image.url();
   clinicAdmin.status = register_status.PENDING;
 

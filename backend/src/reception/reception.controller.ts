@@ -1,9 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ReceptionService } from './reception.service.js';
-import { CreateReceptionDto } from './dto/create-reception.dto.js';
-import { UpdateReceptionDto } from './dto/update-reception.dto.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseUUIDPipe,
+} from "@nestjs/common";
+import { ReceptionService } from "./reception.service.js";
+import { CreateReceptionDto } from "./dto/create-reception.dto.js";
+import { UpdateReceptionDto } from "./dto/update-reception.dto.js";
 
-@Controller('reception')
+@Controller("reception")
 export class ReceptionController {
   constructor(private readonly receptionService: ReceptionService) {}
 
@@ -17,18 +26,26 @@ export class ReceptionController {
     return this.receptionService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Get(":id")
+  findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.receptionService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateReceptionDto: UpdateReceptionDto) {
+  @Get("user/:id")
+  findOneByUSerId(@Param("id", ParseUUIDPipe) id: string) {
+    return this.receptionService.findOneByUSerId(id);
+  }
+
+  @Patch(":id")
+  update(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() updateReceptionDto: UpdateReceptionDto,
+  ) {
     return this.receptionService.update(id, updateReceptionDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
+  @Delete(":id")
+  remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.receptionService.remove(id);
   }
 }

@@ -1,7 +1,7 @@
 import { DataSource } from "typeorm";
 import { Seeder, SeederFactoryManager } from "typeorm-extension";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 import { ClinicAdmin } from "../clinic-admin/entities/clinic-admin.entity.js";
 import { Doctor } from "../doctor/entities/doctor.entity.js";
 import { Reception } from "../reception/entities/reception.entity.js";
@@ -113,15 +113,17 @@ export class MainSeeder implements Seeder {
       await medicalFactory.save({ patient_id: patient.id });
     }
 
-    // admin to test in the front 
     const user = await userFactory.save({
       email: "ynoujoum37@gmail.com",
       role: UserRole.CLINIC_ADMIN,
     });
-    const clinicAdminUser = await clinicAdminFactory.save({
-      user_id: user.id,
-    });
-    console.log(user.id);
-    console.log(clinicAdminUser);
+    const admin = await clinicAdminFactory.save({
+        user_id: user.id,
+        first_name: "youssef",
+        last_name: "noujoum",
+
+    })
+    admin.user = user;
+    console.log(admin); 
   }
 }

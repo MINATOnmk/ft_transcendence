@@ -1,6 +1,7 @@
 // patient/dto/update-patient.dto.ts
 import { IsDateString, IsEnum, IsOptional, IsString, Matches } from 'class-validator';
-import { Gender } from '../entities/patient.entity.js';
+import { Gender } from '../../common/enums/gender.enum.js';
+
 
 export class CreatePatientDto {
   @IsOptional() @IsString()

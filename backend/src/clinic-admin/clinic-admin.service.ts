@@ -10,7 +10,7 @@ import { Repository } from "typeorm";
 import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 
 @Injectable()
 export class ClinicAdminService {
@@ -56,6 +56,20 @@ export class ClinicAdminService {
   async findOne(id: string) {
     const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
       where: { id },
+      relations: {
+        clinics: true,
+      },
+    });
+    if (!admin) {
+      throw new NotFoundException(`a admin with id ${id} not found`);
+    }
+    return { success: true, timestamp: new Date().toISOString(), admin };
+  }
+
+  //   * ##############################
+  async findOneByUserId(id: string) {
+    const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
+      where: { user_id: id },
       relations: {
         clinics: true,
       },

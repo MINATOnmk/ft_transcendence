@@ -1,7 +1,7 @@
 import { setSeederFactory } from "typeorm-extension";
 import { faker } from "@faker-js/faker";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 import * as argon2 from 'argon2';
 
 

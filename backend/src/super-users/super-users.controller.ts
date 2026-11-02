@@ -4,10 +4,11 @@ import { CreateSuperUserDto } from './dto/create-super-user.dto.js';
 import { User } from '../users/entities/user.entity.js';
 import { SuperUser } from './entities/super-user.entity.js';
 import { UpdateSuperUserDto } from './dto/update-super-user.dto.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { UserRole } from '../auth/enums/role.enum.js';
+import { Roles } from '../common/decorators/roles.decorator.js';
+// import { UserRole } from '../auth/enums/role.enum.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { UserRole } from '@/common/enums/role.enum.js';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN)

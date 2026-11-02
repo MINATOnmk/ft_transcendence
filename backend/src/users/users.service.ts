@@ -3,7 +3,8 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PatientService } from '../patient/patient.service.js';
-import { UserRole } from '../auth/enums/role.enum.js';
+import { UserRole } from '@/common/enums/role.enum.js';
+// import { UserRole } from '../auth/enums/role.enum.js';
 
 @Injectable()
 export class UsersService {
@@ -41,7 +42,7 @@ export class UsersService {
                 id: true,
                 email: true,
                 role: true,
-                password: true, // explicitly asked
+                password: true, // explicitly asked 
                 twoFactorEnabled : true,
             },
         });

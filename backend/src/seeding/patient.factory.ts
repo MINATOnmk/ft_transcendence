@@ -16,7 +16,7 @@ export const patientFactory = setSeederFactory(PatientEntity, () => {
   patient.phone = faker.phone.number({ style: "international" });
   patient.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
-    faker.helpers.rangeToNumber({ min: 1000, max: 10000 }).toString();
+    faker.number.int({ min: 1000, max: 10000 });
   //   patient.dateOfBirth = faker.date.birthdate();
   patient.gender = faker.helpers.arrayElement(Object.values(Gender));
   patient.address = faker.location.city() + " . " + faker.location.street();

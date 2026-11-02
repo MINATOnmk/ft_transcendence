@@ -18,7 +18,7 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  // 👉 ADD THIS LINE TO ENABLE CORS
+  // enable cors
   app.enableCors({
     origin: 'http://localhost:5173', // Allow your frontend origin
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
