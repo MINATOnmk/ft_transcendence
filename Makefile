@@ -19,7 +19,7 @@ clean:
 	docker compose down -v --rmi all --remove-orphans
 
 fclean: clean
-# 	docker system prune -a --volumes -f
+	docker system prune -a --volumes -f
 	@rm -rf $(DATA_PATH)
 
 re: fclean all

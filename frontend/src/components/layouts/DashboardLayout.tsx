@@ -44,7 +44,7 @@ const getUserInfo = async (user: User | null) => {
   try {
     if (user?.role === UserRole.CLINIC_ADMIN) {
       console.log(`    ${UserRole.CLINIC_ADMIN}:`);
-      const res = await api.get(`/clinic-admin/${user?.userId}`);
+      const res = await api.get(`/clinic-admin/user/${user?.userId}`);
       console.log(res);
       return res.data;
     }
@@ -57,6 +57,10 @@ export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
+  
+  const { user } = useAuth();
+  //   let userInfo;
+  
   const [userInfo, setUserInfo] = useState<
     | DoctorType
     | ClinicAdminType
@@ -64,14 +68,10 @@ export default function DashboardLayout() {
     | PatientType
     | SuperUserType
     | null
-  >();
-
-  const { user } = useAuth();
-  //   let userInfo;
+  >(null);
 
   useEffect(() => {
-    const res = getUserInfo(user);
-    setUserInfo(res);
+    getUserInfo(user).then((res) => setUserInfo(res));
   }, [user]);
 
   const links =
