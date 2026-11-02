@@ -22,13 +22,12 @@ export class AuthService {
         private readonly twoFactorAuthService : TwoFactorAuthService
     ) {}
 
-
     async validateUser(email : string, password : string) {
 
         // verify if email exist
         const user = await this.usersService.findByEmailWithPassword(email);
         if (!user || !user.password)
-            return null;
+            return null; 
 
         // verify that password match
         const isPasswordMatch = await argon2.verify(user.password, password);
