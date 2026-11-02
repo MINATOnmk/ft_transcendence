@@ -10,11 +10,9 @@ import {
 } from "typeorm";
 import { User } from "../../users/entities/user.entity.js";
 import { MedicalEntity } from "../../patient-medical/entities/medical.entity.js";
+import { Gender } from "../../common/enums/gender.enum.js";
 
-export enum Gender {
-  MALE = "male",
-  FEMALE = "female",
-}
+
 
 @Entity("patients")
 export class PatientEntity {

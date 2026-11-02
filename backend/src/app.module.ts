@@ -22,6 +22,8 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { SpecialtiesModule } from "./specialties/specialties.module.js";
 import { PatientMedicalModule } from './patient-medical/patient-medical.module.js';
+import { APP_GUARD } from "@nestjs/core";
+import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
 
 @Module({
   imports: [
@@ -35,8 +37,9 @@ import { PatientMedicalModule } from './patient-medical/patient-medical.module.j
       useFactory: async (configService: ConfigService) => {
         return getDbConfig(configService);
       },
-
+ 
     }),
+
     ClinicModule,
     ClinicAdminModule,
     DoctorModule,
@@ -53,6 +56,7 @@ import { PatientMedicalModule } from './patient-medical/patient-medical.module.j
     NotificationModule,
     SpecialtiesModule,
     PatientMedicalModule,
+    RateLimitModule,
   ],
 })
 export class AppModule {}

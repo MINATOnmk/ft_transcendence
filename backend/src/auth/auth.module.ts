@@ -38,4 +38,4 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js
   controllers: [AuthController],
   providers: [AuthService, PasswordResetService, LocalStrategy, JwtStrategy, GoogleStrategy]
 })
-export class AuthModule {}
+export class AuthModule {} 

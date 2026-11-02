@@ -10,7 +10,7 @@ import { Repository } from "typeorm";
 import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 
 @Injectable()
 export class ClinicAdminService {

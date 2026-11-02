@@ -3,8 +3,8 @@ import { PatientService } from './patient.service.js';
 import { CreatePatientDto } from './dto/update-patient.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { UserRole } from '../auth/enums/role.enum.js';
+import { Roles } from '../common/decorators/roles.decorator.js';
+import { UserRole } from '../common/enums/role.enum.js';
 import { User } from '../users/entities/user.entity.js';
 
 // @UseGuards(JwtAuthGuard, RolesGuard)   // JWT first, then roles

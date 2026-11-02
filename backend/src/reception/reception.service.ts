@@ -13,7 +13,7 @@ import { ClinicService } from "../clinic/clinic.service.js";
 import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 
 @Injectable()
 export class ReceptionService {
