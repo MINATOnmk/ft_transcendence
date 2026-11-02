@@ -117,6 +117,10 @@ export class MainSeeder implements Seeder {
       email: "ynoujoum37@gmail.com",
       role: UserRole.CLINIC_ADMIN,
     });
-    console.log(user.id);
+    const admin = await clinicAdminFactory.save({
+        user_id: user.id,
+    })
+    admin.user = user;
+    console.log(admin);
   }
 }
