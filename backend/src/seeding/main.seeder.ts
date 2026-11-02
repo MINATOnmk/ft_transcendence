@@ -1,7 +1,7 @@
 import { DataSource } from "typeorm";
 import { Seeder, SeederFactoryManager } from "typeorm-extension";
 import { User } from "../users/entities/user.entity.js";
-import { UserRole } from "../auth/enums/role.enum.js";
+import { UserRole } from "../common/enums/role.enum.js";
 import { ClinicAdmin } from "../clinic-admin/entities/clinic-admin.entity.js";
 import { Doctor } from "../doctor/entities/doctor.entity.js";
 import { Reception } from "../reception/entities/reception.entity.js";

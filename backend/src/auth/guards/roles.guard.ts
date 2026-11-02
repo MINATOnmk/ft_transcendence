@@ -1,7 +1,7 @@
 // auth/guards/roles.guard.ts
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { UserRole } from '../enums/role.enum.js';
+import { UserRole } from '../../common/enums/role.enum.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
