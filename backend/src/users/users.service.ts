@@ -3,7 +3,7 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PatientService } from '../patient/patient.service.js';
-import { UserRole } from '../auth/enums/role.enum.js';
+import { UserRole } from '../common/enums/role.enum.js';
 
 @Injectable()
 export class UsersService {

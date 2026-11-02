@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CreateSuperUserDto } from './dto/create-super-user.dto.js';
 import { UpdateSuperUserDto } from './dto/update-super-user.dto.js';
 import { UsersService } from '../users/users.service.js';
-import { UserRole } from '../auth/enums/role.enum.js';
+import { UserRole } from '../common/enums/role.enum.js';
 import * as argon2 from 'argon2';
 
 @Injectable()
