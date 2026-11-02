@@ -10,8 +10,9 @@ import {
 } from 'typeorm';
 import { Session } from '../../session/entities/session.entity.js';
 import { PatientEntity } from '../../patient/entities/patient.entity.js';
-import { UserRole } from '../../auth/enums/role.enum.js';
+// import { UserRole } from '../../auth/enums/role.enum.js';
 import { SuperUser } from '../../super-users/entities/super-user.entity.js';
+import { UserRole } from '@/common/enums/role.enum.js';
 
 @Entity('users')
 export class User {

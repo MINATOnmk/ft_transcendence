@@ -1,5 +1,5 @@
 import {
-    BadRequestException,
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -29,7 +29,7 @@ export class ReceptionService {
     const { clinic_id, cin, user_id } = createReceptionDto;
 
     await this.clinicService.findOne(clinic_id);
-    
+
     const user: User | null = await this.usersService.findById(user_id);
     if (!user || user.role !== UserRole.RECEPTION_EMPLOYEE) {
       throw new BadRequestException("User is not a reception employee");
@@ -74,6 +74,29 @@ export class ReceptionService {
           clinic: true,
           // Specialty: true,
           // user: true
+        },
+      },
+    );
+
+    if (!receptions) {
+      throw new NotFoundException(`a reception with this id ${id} not found`);
+    }
+
+    return {
+      success: true,
+      data: receptions,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  // * ############################################################
+  async findOneByUSerId(id: string) {
+    const receptions: Reception | null = await this.receptionRepository.findOne(
+      {
+        where: { user_id: id },
+        relations: {
+          clinic: true,
+          user: true,
         },
       },
     );

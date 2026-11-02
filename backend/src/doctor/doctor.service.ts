@@ -86,6 +86,27 @@ export class DoctorService {
     };
   }
 
+    async findOneByUSerId(id: string) {
+    const doctors: Doctor | null = await this.DoctorRepository.findOne({
+      where: { user_id: id },
+      relations: {
+        clinic: true,
+        specialty: true,
+        user: true,
+      },
+    });
+
+    if (!doctors) {
+      throw new NotFoundException(`a doctor with this id ${id} not found`);
+    }
+
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   // * ############################################################
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
     const doctor: Doctor = (await this.findOne(id)).data;
