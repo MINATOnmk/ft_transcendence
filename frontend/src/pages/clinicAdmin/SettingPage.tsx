@@ -1,7 +1,10 @@
 import api from "@/APIs/api";
 import { useAuth } from "@/context/useAuth";
 import type { User } from "@/types/auth";
-import { UserRole, type ClinicAdminType } from "@/types/UsersTypes";
+import {
+  UserRole,
+  type ClinicAdminType,
+} from "@/types/UsersTypes";
 import { useEffect, useState } from "react";
 import {
   RiUserLine,
@@ -15,6 +18,9 @@ import {
   RiFileListLine,
   RiDeleteBinLine,
   RiArrowRightLine,
+  RiIdCardLine,
+  RiImageLine,
+  RiCheckboxCircleLine,
 } from "react-icons/ri";
 
 const settingsList = [
@@ -23,7 +29,7 @@ const settingsList = [
     label: "Talk to Staff",
     desc: "Message your team or send announcements",
     icon: RiTeamLine,
-    color: "border-blue-200 bg-blue-50 text-[#1a6cff]",
+    color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
   },
   {
     id: "security",
@@ -53,7 +59,7 @@ const getUserInfo = async (user: User | null) => {
   try {
     if (user.role === UserRole.CLINIC_ADMIN) {
       const res = await api.get(`/clinic-admin/user/${user.userId}`);
-      return res.data;
+      return res;
     }
   } catch (err) {
     console.log(err);
@@ -66,51 +72,89 @@ const inputClass =
   "w-full rounded-xl border border-[#D5DFF0] bg-white px-4 py-2 text-base text-[#172554] outline-none transition-colors placeholder:text-gray-400 focus:border-[#1A6CFE] focus:ring-2 focus:ring-[#1A6CFE]/10";
 
 export default function Settings() {
-  const { user } = useAuth();
-  const [useradmin, setUserInfo] = useState<ClinicAdminType | null>(null);
-  const [editingProfile, setEditingProfile] = useState(false);
+  const { user }: { user: User | null } = useAuth();
 
-  const [profileForm, setProfileForm] = useState({
-    first_name: "",
-    email: "",
-    phone: "",
-  });
+  const [clinicInfo, setClinicInfo] = useState<ClinicAdminType | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [clinicForm, setClinicForm] = useState<ClinicAdminType | null>(null);
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     getUserInfo(user).then((res) => {
-      setUserInfo(res?.data ?? null);
+      setClinicInfo(res?.data);
     });
   }, [user]);
 
   const handleStartEdit = () => {
-    setProfileForm({
-      first_name: useradmin?.first_name ?? "",
-      email: useradmin?.user?.email ?? "",
-      phone: useradmin?.phone ?? "",
-    });
+    if (!clinicInfo) return;
+    setClinicForm({ ...clinicInfo, user: { ...clinicInfo.user } });
+    setError("");
     setEditingProfile(true);
   };
 
-  const handleSaveProfile = () => {
-    // TODO: call your update endpoint here, then update state on success.
-    setUserInfo((prev) =>
-      prev
-        ? {
-            ...prev,
-            first_name: profileForm.first_name,
-            phone: profileForm.phone,
-            user: { ...prev.user, email: profileForm.email },
-          }
-        : prev,
-    );
+  const handleChange = (
+    field:
+      "first_name" | "last_name" | "photo_url" | "phone" | "cin" | "status",
+    value: string,
+  ) => {
+    if (!clinicForm) return;
+    setClinicForm({ ...clinicForm, [field]: value });
+  };
+
+  const handleEmailChange = (value: string) => {
+    if (!clinicForm) return;
+    setClinicForm({
+      ...clinicForm,
+      user: { ...clinicForm.user, email: value },
+    });
+  };
+
+  const handleCancel = () => {
+    setClinicForm(null);
     setEditingProfile(false);
   };
 
-  const profileFields = [
-    { icon: <RiUserLine />, label: "First name", value: useradmin?.first_name },
-    { icon: <RiMailLine />, label: "Email", value: useradmin?.user?.email },
-    { icon: <RiPhoneLine />, label: "Phone", value: useradmin?.phone },
-    { icon: <RiShieldLine />, label: "Role", value: useradmin?.user?.role },
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!clinicForm || !user) return;
+
+    // try {
+    //   setSaving(true);
+    //   setError("");
+    //   const res = await api.put(
+    //     `/clinic-admin/user/${user.userId}`,
+    //     clinicForm,
+    //   );
+    //   setClinicInfo(res.data?.data ?? clinicForm);
+    //   setEditingProfile(false);
+    // } catch (err) {
+    // //   console.log(err);
+    // //   setError("Could not save your changes. Please try again.");
+    // // } finally {
+      setSaving(false);
+    // }
+  };
+
+  const previewFields = [
+    {
+      icon: <RiUserLine />,
+      label: "First name",
+      value: clinicInfo?.first_name,
+    },
+    { icon: <RiUserLine />, label: "Last name", value: clinicInfo?.last_name },
+    { icon: <RiMailLine />, label: "Email", value: clinicInfo?.user?.email },
+    { icon: <RiPhoneLine />, label: "Phone", value: clinicInfo?.phone },
+    { icon: <RiIdCardLine />, label: "CIN", value: clinicInfo?.cin },
+    {
+      icon: <RiCheckboxCircleLine />,
+      label: "Status",
+      value: clinicInfo?.status,
+    },
+    { icon: <RiShieldLine />, label: "Role", value: clinicInfo?.user?.role },
+    { icon: <RiImageLine />, label: "Photo URL", value: clinicInfo?.photo_url },
   ];
 
   return (
@@ -118,7 +162,7 @@ export default function Settings() {
       <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
           <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-            personal <span className="text-[#1a6cff]">Settings</span>
+            personal <span className="text-[#1a6cfe]">Settings</span>
           </h1>
           <p className="max-w-md text-sm text-slate-500 sm:text-base">
             Manage your profile, and preferences.
@@ -130,7 +174,7 @@ export default function Settings() {
         <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-              My <span className="text-[#1a6cff]">profile</span>
+              My <span className="text-[#1a6cfe]">profile</span>
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               Your personal account details
@@ -141,26 +185,30 @@ export default function Settings() {
             <button
               type="button"
               onClick={handleStartEdit}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-[#1a6cff] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              disabled={!clinicInfo}
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-[#1a6cfe] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RiEditLine /> Edit
             </button>
           )}
         </div>
 
-        {editingProfile ? (
-          <div className="w-full space-y-5">
+        {editingProfile && clinicForm ? (
+          <form onSubmit={handleSubmit} className="w-full space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>First name</label>
                 <input
-                  value={profileForm.first_name}
-                  onChange={(e) =>
-                    setProfileForm({
-                      ...profileForm,
-                      first_name: e.target.value,
-                    })
-                  }
+                  value={clinicForm.first_name}
+                  onChange={(e) => handleChange("first_name", e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Last name</label>
+                <input
+                  value={clinicForm.last_name}
+                  onChange={(e) => handleChange("last_name", e.target.value)}
                   className={inputClass}
                 />
               </div>
@@ -168,49 +216,68 @@ export default function Settings() {
                 <label className={labelClass}>Email</label>
                 <input
                   type="email"
-                  value={profileForm.email}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, email: e.target.value })
-                  }
+                  value={clinicForm.user?.email ?? ""}
+                  onChange={(e) => handleEmailChange(e.target.value)}
                   className={inputClass}
                 />
               </div>
               <div>
                 <label className={labelClass}>Phone</label>
                 <input
-                  value={profileForm.phone}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, phone: e.target.value })
-                  }
+                  type="tel"
+                  value={clinicForm.phone}
+                  onChange={(e) => handleChange("phone", e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>CIN</label>
+                <input
+                  value={clinicForm.cin}
+                  onChange={(e) => handleChange("cin", e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Photo URL</label>
+                <input
+                  type="url"
+                  value={clinicForm.photo_url}
+                  onChange={(e) => handleChange("photo_url", e.target.value)}
                   className={inputClass}
                 />
               </div>
             </div>
 
+            {/* Shown only when the API call failed */}
+            {error && (
+              <p className="text-sm font-medium text-red-600">{error}</p>
+            )}
+
             <div className="flex gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setEditingProfile(false)}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                onClick={handleCancel}
+                disabled={saving}
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RiCloseLine /> Cancel
               </button>
+              {/* type="submit" triggers the form's onSubmit (handleSubmit) */}
               <button
-                type="button"
-                onClick={handleSaveProfile}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cff] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                type="submit"
+                disabled={saving}
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RiSaveLine /> Save Changes
+                <RiSaveLine /> {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
-          </div>
+          </form>
         ) : (
           <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-            {/* FIX: the old array had "first name" and "phone" twice (duplicate keys) and a
-                mail icon on phone. Now each field appears once. */}
-            {profileFields.map((item) => (
+            {previewFields.map((item) => (
               <div key={item.label} className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-[#1a6cff]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-[#1a6cfe]">
                   {item.icon}
                 </div>
                 <div className="min-w-0">
@@ -231,7 +298,7 @@ export default function Settings() {
       <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div>
           <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-            Preferences <span className="text-[#1a6cff]">& tools</span>
+            Preferences <span className="text-[#1a6cfe]">& tools</span>
           </h2>
           <p className="mt-1 text-sm text-slate-500">
             Security, billing and team options

@@ -1,5 +1,4 @@
 import {
-  LuBanknote,
   LuBell,
   LuCircleCheckBig,
   LuClock,
@@ -22,7 +21,7 @@ import { useAuth } from "@/context/useAuth";
 import api from "@/APIs/api.js";
 import { type User } from "@/types/auth.js";
 import {
-    UserRole,
+  UserRole,
   type ClinicAdminType,
   type DoctorType,
   type PatientType,
@@ -31,8 +30,9 @@ import {
 } from "@/types/UsersTypes.js";
 
 const getUserInfo = async (user: User | null) => {
-  if (!user) return;
   console.log("dashboard layout --> ");
+  console.log(user);
+  if (!user) return;
   try {
     if (user?.role === UserRole.CLINIC_ADMIN) {
       console.log(`    ${UserRole.CLINIC_ADMIN}:`);
@@ -49,7 +49,7 @@ export default function DashboardLayout() {
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
 
-  const { user } = useAuth();
+  const { user }: { user: User | null } = useAuth();
 
   const [userInfo, setUserInfo] = useState<
     | DoctorType
@@ -62,7 +62,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     getUserInfo(user).then((res) => {
-      setUserInfo(res.data);
+      setUserInfo(res?.data);
     });
   }, [user]);
 
@@ -109,11 +109,6 @@ export default function DashboardLayout() {
               icon: <LuUsers />,
             },
             {
-              name: "finance",
-              href: "/Dashboard/clinic-admin/finance",
-              icon: <LuBanknote />,
-            },
-            {
               name: "working hours",
               href: "/Dashboard/clinic-admin/working-hours",
               icon: <LuClock />,
@@ -155,7 +150,7 @@ export default function DashboardLayout() {
           <h6
             className={`${isSideActive ? "" : "invisible"} px-6 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500`}
           >
-            {user?.role.replace('_', ' ')}
+            {user?.role.replace("_", " ")}
           </h6>
           <nav className="flex-1 overflow-y-auto px-3 py-4">
             <ul className="flex flex-col gap-1 heading-poppins">
@@ -179,13 +174,17 @@ export default function DashboardLayout() {
           </nav>
           {userInfo && (
             <div className="flex min-w-0 items-center gap-3  px-3 py-4">
-                {userInfo.photo_url !== undefined ? (
-                    <img src={userInfo.photo_url} alt="profile picture" className="shrink-0 rounded-full w-8 h-8"/>
-                ) : (
-                    <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
-                        <LuUser />
-                    </div>
-                )}
+              {userInfo.photo_url !== undefined ? (
+                <img
+                  src={userInfo.photo_url}
+                  alt="profile picture"
+                  className="shrink-0 rounded-full w-8 h-8"
+                />
+              ) : (
+                <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
+                  <LuUser />
+                </div>
+              )}
               <p className="truncate text-xs font-bold capitalize text-gray-800">
                 {userInfo.first_name} {userInfo.last_name}
               </p>

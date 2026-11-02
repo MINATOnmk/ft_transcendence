@@ -1,6 +1,6 @@
 import type { User } from "./auth";
 
-enum register_status {
+export enum register_status {
   PENDING = "pending_registration",
   FINISH = "finish_registration",
 }
