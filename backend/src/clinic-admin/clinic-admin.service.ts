@@ -67,6 +67,20 @@ export class ClinicAdminService {
   }
 
   //   * ##############################
+  async findOneByUserId(id: string) {
+    const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
+      where: { user_id: id },
+      relations: {
+        clinics: true,
+      },
+    });
+    if (!admin) {
+      throw new NotFoundException(`a admin with id ${id} not found`);
+    }
+    return { success: true, timestamp: new Date().toISOString(), admin };
+  }
+
+  //   * ##############################
   async update(id: string, updateClinicAdminDto: UpdateClinicAdminDto) {
     const admin = await this.clinicAdminRepository.findOneBy({ id });
     if (!admin) {

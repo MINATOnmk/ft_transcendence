@@ -1,9 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { DoctorService } from './doctor.service.js';
-import { CreateDoctorDto } from './dto/create-doctor.dto.js';
-import { UpdateDoctorDto } from './dto/update-doctor.dto.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseUUIDPipe,
+} from "@nestjs/common";
+import { DoctorService } from "./doctor.service.js";
+import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
+import { UpdateDoctorDto } from "./dto/update-doctor.dto.js";
 
-@Controller('doctor')
+@Controller("doctor")
 export class DoctorController {
   constructor(private readonly doctorService: DoctorService) {}
 
@@ -17,18 +26,26 @@ export class DoctorController {
     return this.doctorService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Get(":id")
+  findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDoctorDto: UpdateDoctorDto) {
+  @Get("user/:id")
+  findOneByUSerId(@Param("id", ParseUUIDPipe) id: string) {
+    return this.doctorService.findOneByUSerId(id);
+  }
+
+  @Patch(":id")
+  update(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() updateDoctorDto: UpdateDoctorDto,
+  ) {
     return this.doctorService.update(id, updateDoctorDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
+  @Delete(":id")
+  remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.remove(id);
   }
 }
