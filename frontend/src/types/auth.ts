@@ -1,7 +1,9 @@
+import type { UserRole } from "./UsersTypes";
+
 export interface User {
   userId: string;
   email: string;
-  role: string;
+  role: UserRole;
   // Add other fields your backend returns.
 }
 

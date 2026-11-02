@@ -15,6 +15,14 @@ enum clinicStatus {
   CLOSED = "closed",
 }
 
+export enum UserRole {
+  PATIENT = "patient",
+  DOCTOR = "doctor",
+  CLINIC_ADMIN = "clinic_admin",
+  SUPER_ADMIN = "super_admin",
+  RECEPTION_EMPLOYEE = "reception_employe",
+}
+
 export interface CitiesTypes {
   id: string;
   clinics: ClinicType[];
@@ -54,81 +62,56 @@ export interface ClinicType {
   created_at: Date;
   updated_at: Date;
 }
-
-export interface DoctorType {
+interface BaseProfile {
   id: string;
   user_id: string;
   user: User;
+  first_name: string;
+  last_name: string;
+  photo_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface DoctorType extends BaseProfile {
   specialty_id: string;
   specialty: SpecialtiesType;
   clinic_id: string;
   clinic?: ClinicType;
-  first_name: string;
-  last_name: string;
   phone: string;
   cin: string;
   bio: string;
-  photo_url: string;
   is_active: boolean;
-  created_at: Date;
-  updated_at: Date;
 }
 
-export interface ReceptionType {
-  id: string;
-  user_id: string;
-  user: User;
+export interface ReceptionType extends BaseProfile{
   clinic_id: string;
   clinic: ClinicType;
-  first_name: string;
-  last_name: string;
   phone: string;
   cin: string;
-  photo_url: string;
   is_active: boolean;
-  created_at: Date;
-  updated_at: Date;
 }
 
-export interface PatientType {
-  id: string;
-  user_id: string;
-  user: User;
+export interface PatientType extends BaseProfile{
 //   medicalProfile: MedicalEntity;
-  firstName: string;
-  lastName: string;
   phone: string | null;
   cin: string | null;
   dateOfBirth: string | null;
   gender: Gender | null;
   address: string | null;
   emergencyContactPhone: string | null;
-  createdAt: Date;
-  updatedAt: Date;
 }
 
-export interface ClinicAdminType {
-  id: string;
-  user_id: string;
-  user: User;
+export interface ClinicAdminType extends BaseProfile{
   clinics?: ClinicAdminType;
-  first_name: string;
-  last_name: string;
   phone: string;
   cin: string;
-  photo_url: string;
   status: register_status;
-  created_at: Date;
-  updated_at: Date;
 }
 
-export interface SuperUserType {
-  id: string;
-  user: User;
-  firstName: string;
-  lastName: string;
-  createdAt: Date;
-  updatedAt: Date;
+export interface SuperUserType extends BaseProfile {
+  idd: string;
 }
 
 

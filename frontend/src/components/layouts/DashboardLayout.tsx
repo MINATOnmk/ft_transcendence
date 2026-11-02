@@ -21,31 +21,22 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/useAuth";
 import api from "@/APIs/api.js";
 import { type User } from "@/types/auth.js";
-import type {
-  ClinicAdminType,
-  DoctorType,
-  PatientType,
-  ReceptionType,
-  SuperUserType,
+import {
+    UserRole,
+  type ClinicAdminType,
+  type DoctorType,
+  type PatientType,
+  type ReceptionType,
+  type SuperUserType,
 } from "@/types/UsersTypes.js";
 
-enum UserRole {
-  PATIENT = "patient",
-  DOCTOR = "doctor",
-  CLINIC_ADMIN = "clinic_admin",
-  SUPER_ADMIN = "super_admin",
-  RECEPTION_EMPLOYEE = "reception_employe",
-}
-
 const getUserInfo = async (user: User | null) => {
-    if (!user)
-        return ;
+  if (!user) return;
   console.log("dashboard layout --> ");
   try {
     if (user?.role === UserRole.CLINIC_ADMIN) {
       console.log(`    ${UserRole.CLINIC_ADMIN}:`);
       const res = await api.get(`/clinic-admin/user/${user?.userId}`);
-      console.log(res);
       return res.data;
     }
   } catch (err) {
@@ -57,10 +48,9 @@ export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
-  
+
   const { user } = useAuth();
-  //   let userInfo;
-  
+
   const [userInfo, setUserInfo] = useState<
     | DoctorType
     | ClinicAdminType
@@ -71,7 +61,9 @@ export default function DashboardLayout() {
   >(null);
 
   useEffect(() => {
-    getUserInfo(user).then((res) => setUserInfo(res));
+    getUserInfo(user).then((res) => {
+      setUserInfo(res.data);
+    });
   }, [user]);
 
   const links =
@@ -163,7 +155,7 @@ export default function DashboardLayout() {
           <h6
             className={`${isSideActive ? "" : "invisible"} px-6 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500`}
           >
-            {user?.role}
+            {user?.role.replace('_', ' ')}
           </h6>
           <nav className="flex-1 overflow-y-auto px-3 py-4">
             <ul className="flex flex-col gap-1 heading-poppins">
@@ -185,14 +177,20 @@ export default function DashboardLayout() {
               ))}
             </ul>
           </nav>
-          <div className="flex min-w-0 items-center gap-3  px-3 py-4">
-            <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
-              <LuUser />
+          {userInfo && (
+            <div className="flex min-w-0 items-center gap-3  px-3 py-4">
+                {userInfo.photo_url !== undefined ? (
+                    <img src={userInfo.photo_url} alt="profile picture" className="shrink-0 rounded-full w-8 h-8"/>
+                ) : (
+                    <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
+                        <LuUser />
+                    </div>
+                )}
+              <p className="truncate text-xs font-bold capitalize text-gray-800">
+                {userInfo.first_name} {userInfo.last_name}
+              </p>
             </div>
-            <p className="truncate text-sm font-medium capitalize text-gray-800">
-              {userInfo?.name}
-            </p>
-          </div>
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col pl-15 lg:pl-0 bg-slate-100">
@@ -204,10 +202,10 @@ export default function DashboardLayout() {
                 return (
                   <div
                     key={idx}
-                    className="flex justify-between items-center gap-1"
+                    className="flex justify-between items-center gap-1 text-stone-600"
                   >
                     <p
-                      className={`${arr.length - 1 === idx && "font-bold"} capitalize`}
+                      className={`${arr.length - 1 === idx ? "font-extrabold" : "font-semibold"} capitalize`}
                     >
                       {ele.replace("-", " ")}
                     </p>

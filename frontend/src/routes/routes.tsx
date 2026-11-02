@@ -14,6 +14,8 @@ import SearchPage from "@/pages/searchDocor/SearchPage.js";
 import ProtectedRoute from "./ProtectedRoute.js";
 import TwoFactorPage from "@/pages/TwoFactorPage.js";
 import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
+import ProtectedClinicAdminRoute from "./ProtectedClinicAdminRoute.tsx";
+import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -85,24 +87,24 @@ const routes = createBrowserRouter([
     ],
   },
   {
-    element : <LoginPage />,
-    path:"/login"
+    element: <LoginPage />,
+    path: "/login",
   },
   {
-    element : <RegisterPage />,
-    path:"/register"
+    element: <RegisterPage />,
+    path: "/register",
   },
   {
-    element : <ForgotPasswordPage />,
-    path:"/forgot-password"
+    element: <ForgotPasswordPage />,
+    path: "/forgot-password",
   },
   {
-    element : <ResetPasswordPage />,
-    path:"/reset-password"
+    element: <ResetPasswordPage />,
+    path: "/reset-password",
   },
   {
-    element : <TwoFactorPage />,
-    path:"/verify-2fa"
+    element: <TwoFactorPage />,
+    path: "/verify-2fa",
   },
   // --- Protected Routes ---
   {
@@ -110,7 +112,7 @@ const routes = createBrowserRouter([
     children: [
       {
         element: <DashboardLayout />,
-        path: '/dashboard',
+        path: "/dashboard",
         errorElement: (
           <div className="h-lvh flex justify-center items-center">
             <p> Oops! Page not found.</p>
@@ -119,9 +121,7 @@ const routes = createBrowserRouter([
         children: [
           {
             index: true,
-            element: (
-              <h1 className="h-[70vh]">HELLO FROM Overview</h1>
-            ),
+            element: <h1 className="h-[70vh]">HELLO FROM Overview</h1>,
           },
           {
             path: "registration",
@@ -131,20 +131,60 @@ const routes = createBrowserRouter([
           },
           {
             path: "online-bookings",
-            element: (
-              <h1 className="h-[70vh]">HELLO FROM online bookings</h1>
-            ),
+            element: <h1 className="h-[70vh]">HELLO FROM online bookings</h1>,
           },
           {
             path: "queue-monitoring",
-            element: (
-              <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>
-            ),
+            element: <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>,
           },
           {
             path: "clinic-status",
+            element: <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <ProtectedClinicAdminRoute />, // Wraps all child routes
+    children: [
+      {
+        element: <DashboardLayout />,
+        path: "/dashboard/clinic-admin",
+        errorElement: (
+          <div className="h-lvh flex justify-center items-center">
+            <p> Oops! Page not found.</p>
+          </div>
+        ),
+        children: [
+          {
+            index: true,
             element: (
-              <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>
+              <OverviewClinicAdmin />
+            ),
+          },
+          {
+            path: "clinic",
+            element: (
+              <ClinicPage />
+            ),
+          },
+          {
+            path: "staff",
+            element: (
+              <StaffPage />
+            ),
+          },
+          {
+            path: "working-hours",
+            element: (
+              <WorkingHours />
+            ),
+          },
+          {
+            path: "setting",
+            element: (
+              <Settings />
             ),
           },
         ],
