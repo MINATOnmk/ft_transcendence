@@ -3,16 +3,18 @@ import { Reception } from "../reception/entities/reception.entity.js";
 import { faker } from "@faker-js/faker";
 
 export const receptionFactory = setSeederFactory(Reception, () => {
-    const reception = new Reception();
+  const reception = new Reception();
 
-    reception.user_id = faker.string.uuid();
-    reception.clinic_id = faker.string.uuid();
-    reception.first_name = faker.person.firstName();
-    reception.last_name = faker.person.lastName();
-    reception.phone = faker.phone.number({ style: 'international' });
-    reception.cin = 'BA' + faker.number.int({ min: 1000, max: 10000 });
-    reception.photo_url = faker.image.url();
-    reception.is_active = faker.helpers.arrayElement([true, false]);
+  reception.user_id = faker.string.uuid();
+  reception.clinic_id = faker.string.uuid();
+  reception.first_name = faker.person.firstName();
+  reception.last_name = faker.person.lastName();
+  reception.phone = faker.phone.number({ style: "international" });
+  reception.cin =
+    faker.string.alpha({ length: 2, casing: "upper" }) +
+    faker.helpers.rangeToNumber({ min: 1000, max: 10000 }).toString();
+  reception.photo_url = faker.image.url();
+  reception.is_active = faker.helpers.arrayElement([true, false]);
 
-    return reception
+  return reception;
 });

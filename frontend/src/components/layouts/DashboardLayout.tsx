@@ -20,8 +20,14 @@ import { Logo } from "../UI/Logo";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/useAuth";
 import api from "@/APIs/api.js";
-import { type User } from "@/types/auth.js"
-import type { ClinicAdminType, DoctorType, PatientType, ReceptionType, SuperUserType } from "@/types/UsersTypes.js";
+import { type User } from "@/types/auth.js";
+import type {
+  ClinicAdminType,
+  DoctorType,
+  PatientType,
+  ReceptionType,
+  SuperUserType,
+} from "@/types/UsersTypes.js";
 
 enum UserRole {
   PATIENT = "patient",
@@ -32,26 +38,36 @@ enum UserRole {
 }
 
 const getUserInfo = async (user: User | null) => {
-    try {
-        if (user?.role === UserRole.CLINIC_ADMIN) {
-            const res = await api.get(`/clinic-admin/${user?.id}`);
-            console.log(res);
-            return res.data;
-        }
-
-    } catch (err) {
-        console.log(err);
+    if (!user)
+        return ;
+  console.log("dashboard layout --> ");
+  try {
+    if (user?.role === UserRole.CLINIC_ADMIN) {
+      console.log(`    ${UserRole.CLINIC_ADMIN}:`);
+      const res = await api.get(`/clinic-admin/${user?.userId}`);
+      console.log(res);
+      return res.data;
     }
-}
+  } catch (err) {
+    console.log(err);
+  }
+};
 
 export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
-  const [ userInfo, setUserInfo ] = useState<DoctorType | ClinicAdminType | ReceptionType | PatientType | SuperUserType | null>();
+  const [userInfo, setUserInfo] = useState<
+    | DoctorType
+    | ClinicAdminType
+    | ReceptionType
+    | PatientType
+    | SuperUserType
+    | null
+  >();
 
   const { user } = useAuth();
-//   let userInfo; 
+  //   let userInfo;
 
   useEffect(() => {
     const res = getUserInfo(user);

@@ -113,10 +113,15 @@ export class MainSeeder implements Seeder {
       await medicalFactory.save({ patient_id: patient.id });
     }
 
+    // admin to test in the front 
     const user = await userFactory.save({
       email: "ynoujoum37@gmail.com",
       role: UserRole.CLINIC_ADMIN,
     });
+    const clinicAdminUser = await clinicAdminFactory.save({
+      user_id: user.id,
+    });
     console.log(user.id);
+    console.log(clinicAdminUser);
   }
 }
