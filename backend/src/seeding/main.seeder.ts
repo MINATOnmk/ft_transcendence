@@ -119,8 +119,11 @@ export class MainSeeder implements Seeder {
     });
     const admin = await clinicAdminFactory.save({
         user_id: user.id,
+        first_name: "youssef",
+        last_name: "noujoum",
+
     })
     admin.user = user;
-    console.log(admin);
+    console.log(admin); 
   }
 }
