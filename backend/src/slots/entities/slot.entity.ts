@@ -1,9 +1,11 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Booking } from "../../booking/entities/booking.entity.js";
 
-
-
-
+@Index(
+  'idx_unique_doctor_slot',
+  ['doctor_id', 'date', 'start_time', 'end_time'],
+  { unique: true },
+)
 @Entity('slots')
 export class Slot {
     

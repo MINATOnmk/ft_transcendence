@@ -16,12 +16,17 @@ export class BookingService {
 
   }
 
-  async create(createBookingDto: CreateBookingDto) {
-      const slot = await this.slotRepository.findOneBy({id:createBookingDto.slot_id});
-        if(!slot)
-        {
-
-        }
+  async create(dto: CreateBookingDto,userId:string) {
+      const slot = await this.slotRepository.findOne({
+    where : {
+      doctor_id: dto.doctor_id,
+      clinic_id: dto.clinic_id,
+      date: dto.date,
+      start_time: dto.start_time,
+      end_time: dto.end_time,
+    }
+    ,});
+        
       return slot;
   }
 
