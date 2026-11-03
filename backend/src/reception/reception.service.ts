@@ -73,7 +73,7 @@ export class ReceptionService {
         relations: {
           clinic: true,
           // Specialty: true,
-          // user: true
+          user: true
         },
       },
     );

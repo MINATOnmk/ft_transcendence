@@ -1,6 +1,6 @@
 NAME = clinicflow
 DATA_PATH = /home/$(USER)/goinfre/data/postgres
-# DATA_PATH = /Users/mohammedali/Desktop/data
+# DATA_PATH = /home/youssef/Project/database
 
 all: up
 
