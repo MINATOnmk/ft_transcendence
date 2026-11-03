@@ -87,6 +87,7 @@ export default function OverviewClinicAdmin() {
           {Staffoverview.map((ele, key) => {
             return (
               <Card
+                key={key}
                 title={ele.title}
                 subtitle={ele.subtitle}
                 number={ele.number}
@@ -99,7 +100,7 @@ export default function OverviewClinicAdmin() {
         </div>
 
 
-        
+
       </div>
     </>
   );

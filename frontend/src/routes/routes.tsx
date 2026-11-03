@@ -14,8 +14,9 @@ import SearchPage from "@/pages/searchDocor/SearchPage.js";
 import ProtectedRoute from "./ProtectedRoute.js";
 import TwoFactorPage from "@/pages/TwoFactorPage.js";
 import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
-import ProtectedClinicAdminRoute from "./ProtectedClinicAdminRoute.tsx";
+import { RoleRoute } from "./RoleRoute.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
+import { UserRole } from "@/types/UsersTypes.ts";
 
 const routes = createBrowserRouter([
   {
@@ -108,130 +109,76 @@ const routes = createBrowserRouter([
   },
   // --- Protected Routes ---
   {
-    element: <ProtectedRoute />, // Wraps all child routes
+    element: <ProtectedRoute />,
     children: [
       {
+        path: "dashboard",
         element: <DashboardLayout />,
-        path: "/dashboard",
-        errorElement: (
-          <div className="h-lvh flex justify-center items-center">
-            <p> Oops! Page not found.</p>
-          </div>
-        ),
         children: [
           {
-            index: true,
-            element: <h1 className="h-[70vh]">HELLO FROM Overview</h1>,
+            element: <RoleRoute allowedRoles={UserRole.RECEPTION_EMPLOYEE} />,
+            children: [
+              {
+                path: "reception",
+                children: [
+                  {
+                    index: true,
+                    element: <h1>hello from reception home</h1>,
+                  },
+                  {
+                    path: "registration",
+                    element: <h1>hello from reception registration</h1>,
+                  },
+                  {
+                    path: "online-bookings",
+                    element: <h1>hello from reception bookings</h1>,
+                  },
+                  {
+                    path: "queue-monitoring",
+                    element: <h1>hello from reception monitoring</h1>,
+                  },
+                  {
+                    path: "clinic-status",
+                    element: <h1>hello from reception status</h1>,
+                  },
+                ],
+              },
+            ],
           },
           {
-            path: "registration",
-            element: (
-              <h1 className="h-[70vh]">HELLO FROM Find a registration</h1>
-            ),
-          },
-          {
-            path: "online-bookings",
-            element: <h1 className="h-[70vh]">HELLO FROM online bookings</h1>,
-          },
-          {
-            path: "queue-monitoring",
-            element: <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>,
-          },
-          {
-            path: "clinic-status",
-            element: <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>,
+            element: <RoleRoute allowedRoles={UserRole.CLINIC_ADMIN} />,
+            children: [
+              {
+                path: "clinic-admin",
+                children: [
+                  {
+                    index: true,
+                    element: <OverviewClinicAdmin />,
+                  },
+                  {
+                    path: "clinic",
+                    element: <ClinicPage />,
+                  },
+                  {
+                    path: "staff",
+                    element: <StaffPage />,
+                  },
+                  {
+                    path: "working-hours",
+                    element: <WorkingHours />,
+                  },
+                  {
+                    path: "setting",
+                    element: <Settings />,
+                  },
+                ],
+              },
+            ],
           },
         ],
       },
     ],
   },
-  {
-    element: <ProtectedClinicAdminRoute />, // Wraps all child routes
-    children: [
-      {
-        element: <DashboardLayout />,
-        path: "/dashboard/clinic-admin",
-        errorElement: (
-          <div className="h-lvh flex justify-center items-center">
-            <p> Oops! Page not found.</p>
-          </div>
-        ),
-        children: [
-          {
-            index: true,
-            element: (
-              <OverviewClinicAdmin />
-            ),
-          },
-          {
-            path: "clinic",
-            element: (
-              <ClinicPage />
-            ),
-          },
-          {
-            path: "staff",
-            element: (
-              <StaffPage />
-            ),
-          },
-          {
-            path: "working-hours",
-            element: (
-              <WorkingHours />
-            ),
-          },
-          {
-            path: "setting",
-            element: (
-              <Settings />
-            ),
-          },
-        ],
-      },
-    ],
-  },
-  //   {
-  //   element: <DashboardLayout />,
-  //   path: '/dashboard',
-  //   errorElement: (
-  //     <div className="h-lvh flex justify-center items-center">
-  //       <p> Oops! Page not found.</p>
-  //     </div>
-  //   ),
-  //   children: [
-  //     {
-  //       index: true,
-  //       element: (
-  //         <h1 className="h-[70vh]">HELLO FROM Overview</h1>
-  //       ),
-  //     },
-  //     {
-  //       path: "registration",
-  //       element: (
-  //         <h1 className="h-[70vh]">HELLO FROM Find a registration</h1>
-  //       ),
-  //     },
-  //     {
-  //       path: "online-bookings",
-  //       element: (
-  //         <h1 className="h-[70vh]">HELLO FROM online bookings</h1>
-  //       ),
-  //     },
-  //     {
-  //       path: "queue-monitoring",
-  //       element: (
-  //         <h1 className="h-[70vh]">HELLO FROM queue-monitoring</h1>
-  //       ),
-  //     },
-  //     {
-  //       path: "clinic-status",
-  //       element: (
-  //         <h1 className="h-[70vh]">HELLO FROM clinic-status</h1>
-  //       ),
-  //     },
-  //   ],
-  // },
 ]);
 
 export default routes;

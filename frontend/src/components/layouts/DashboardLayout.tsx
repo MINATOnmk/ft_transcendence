@@ -2,7 +2,6 @@ import {
   LuBell,
   LuCircleCheckBig,
   LuClock,
-  //   LuConciergeBell,
   LuHospital,
   LuLayoutDashboard,
   LuLogOut,
@@ -29,18 +28,31 @@ import {
   type SuperUserType,
 } from "@/types/UsersTypes.js";
 
+// Map each role to its endpoint. Only CLINIC_ADMIN is confirmed from your code;
+// the others are guesses, so adjust them to your real backend routes.
+const USER_ENDPOINTS: Partial<Record<UserRole, string>> = {
+  [UserRole.CLINIC_ADMIN]: "/clinic-admin/user",
+  [UserRole.RECEPTION_EMPLOYEE]: "/reception/user",
+  [UserRole.DOCTOR]: "/doctor/user",
+  [UserRole.PATIENT]: "/patient/user",
+  [UserRole.SUPER_ADMIN]: "/super-admin/user",
+};
+
 const getUserInfo = async (user: User | null) => {
-  console.log("dashboard layout --> ");
-  console.log(user);
-  if (!user) return;
+  if (!user) return null;
+
+  const id = user.id ?? user.userId;
+  if (!id) return null;
+
+  const endpoint = USER_ENDPOINTS[user.role];
+  if (!endpoint) return null;
+
   try {
-    if (user?.role === UserRole.CLINIC_ADMIN) {
-      console.log(`    ${UserRole.CLINIC_ADMIN}:`);
-      const res = await api.get(`/clinic-admin/user/${user?.userId}`);
-      return res.data;
-    }
+    const res = await api.get(`${endpoint}/${id}`);
+    return res.data?.data ?? res.data;
   } catch (err) {
-    console.log(err);
+    console.error("Failed to load user info:", err);
+    return null;
   }
 };
 
@@ -61,9 +73,15 @@ export default function DashboardLayout() {
   >(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     getUserInfo(user).then((res) => {
-      setUserInfo(res?.data);
+      if (!cancelled) setUserInfo(res);
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const links =
@@ -174,7 +192,7 @@ export default function DashboardLayout() {
           </nav>
           {userInfo && (
             <div className="flex min-w-0 items-center gap-3  px-3 py-4">
-              {userInfo.photo_url !== undefined ? (
+              {userInfo.photo_url ? (
                 <img
                   src={userInfo.photo_url}
                   alt="profile picture"

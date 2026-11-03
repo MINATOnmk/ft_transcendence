@@ -56,9 +56,11 @@ const settingsList = [
 
 const getUserInfo = async (user: User | null) => {
   if (!user) return;
+
+  const id = user.id ?? user.userId;
   try {
     if (user.role === UserRole.CLINIC_ADMIN) {
-      const res = await api.get(`/clinic-admin/user/${user.userId}`);
+      const res = await api.get(`/clinic-admin/user/${id}`);
       return res;
     }
   } catch (err) {

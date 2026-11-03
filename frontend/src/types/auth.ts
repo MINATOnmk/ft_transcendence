@@ -1,7 +1,8 @@
 import type { UserRole } from "./UsersTypes";
 
 export interface User {
-  userId: string;
+  id?: string;
+  userId?: string;
   email: string;
   role: UserRole;
   // Add other fields your backend returns.
@@ -14,16 +15,16 @@ export interface LoginCredentials {
 
 // must edit this
 export interface RegisterCredentials {
-  firstName : string;
-  lastName : string;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone? : string;
+  phone?: string;
   password: string;
 }
 
 export interface ResetPasswordCredentials {
-  token : string;
-  newPassword : string;
+  token: string;
+  newPassword: string;
 }
 
 export interface TwoFactorResponse {
@@ -32,10 +33,9 @@ export interface TwoFactorResponse {
 }
 
 export interface AuthResponse {
-    msg : string,
-    user : User,
+  msg: string;
+  user: User;
 }
-
 
 export interface AuthContextType {
   user: User | null;
@@ -44,7 +44,7 @@ export interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;
 
   register: (credentials: RegisterCredentials) => Promise<void>;
-    // register : (credentials : any) => Promise<void>;
+  // register : (credentials : any) => Promise<void>;
 
   logout: () => Promise<void>;
 
@@ -52,5 +52,5 @@ export interface AuthContextType {
 
   forgotPassword: (email: string) => Promise<void>;
 
-  resetPassword: (credentials : ResetPasswordCredentials) => Promise<void>;
+  resetPassword: (credentials: ResetPasswordCredentials) => Promise<void>;
 }
