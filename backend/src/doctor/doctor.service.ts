@@ -70,8 +70,8 @@ export class DoctorService {
       where: { id },
       relations: {
         clinic: true,
-        // Specialty: true,
-        // user: true
+        specialty: true,
+        user: true
       },
     });
 
