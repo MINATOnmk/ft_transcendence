@@ -68,6 +68,7 @@ export class WorkingHoursService {
         where: { id },
         relations: {
           clinic: true,
+          employee: true
         },
       });
 
