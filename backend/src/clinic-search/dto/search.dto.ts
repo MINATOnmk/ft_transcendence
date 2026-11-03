@@ -11,12 +11,14 @@ export class SearchPagination{
     @IsInt()
     @IsOptional()
     @Min(1)
+    @Type(() => Number)
     page = 1;
 
     @IsInt()
     @IsOptional()
     @Min(10)
     @Max(100)
+    @Type(() => Number)
     limit = 10;
 
     @IsString()

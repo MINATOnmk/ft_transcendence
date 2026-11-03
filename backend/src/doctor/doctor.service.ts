@@ -7,11 +7,9 @@ import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
 import { UpdateDoctorDto } from "./dto/update-doctor.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Doctor } from "./entities/doctor.entity.js";
-import { Repository } from "typeorm";
+import { Brackets, Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
-import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { SearchPagination } from "../clinic-search/dto/search.dto.js";
-import { timestamp } from "rxjs";
 import { UsersService } from "../users/users.service.js";
 
 @Injectable()
@@ -141,60 +139,59 @@ export class DoctorService {
   }
 
 
-
-
-
-
-  // this my function for pagination 
-
-  async searchDoctors(dto: SearchPagination){
-    console.log("enter");
-    const {
-      page = 1,
-      limit = 10,
-      name,
-      speciality,
-      city,
-    } = dto;
+  async searchDoctors(dto: SearchPagination) {
+    const { page = 1, limit = 10 } = dto;
+    const name = dto.name?.trim();
+    const speciality = dto.speciality?.trim();
+    const city = dto.city?.trim();
 
     const query = this.DoctorRepository
       .createQueryBuilder("doctor")
-      .leftJoinAndSelect("doctor.clinic", "clinic");
+      .leftJoinAndSelect("doctor.clinic", "clinic")
+      .leftJoinAndSelect("doctor.specialty", "specialty")
+      .leftJoinAndSelect("clinic.city", "city");
 
-      if (name){
-        query.andWhere("doctor.first_name ILIKE :name",{
-          name: `%${name}`,
-        });
-      }
+    if (name) {
+      query.andWhere(
+        new Brackets((nameQuery) => {
+          nameQuery
+            .where("doctor.first_name ILIKE :name")
+            .orWhere("doctor.last_name ILIKE :name")
+            .orWhere(
+              "CONCAT(doctor.first_name, ' ', doctor.last_name) ILIKE :name",
+            );
+        }),
+        { name: `%${name}%` },
+      );
+    }
 
-      if (speciality){
-        query.andWhere("doctor.speciality ILIKE :speciality",{
-          speciality: `%${speciality}`,
-        });
-      }
+    if (speciality) {
+      query.andWhere("specialty.name ILIKE :speciality", {
+        speciality: `%${speciality}%`,
+      });
+    }
 
-      if (city){
-        query.andWhere("clinic.city ILIKE :city",{
-          city: `${city}`,
-        });
-      }
+    if (city) {
+      query.andWhere("city.name ILIKE :city", {
+        city: `%${city}%`,
+      });
+    }
 
-      const [doctor, total] = await query
-        .skip((page - 1) * limit)
-        .take(limit)
-        .getManyAndCount();
+    const [doctors, total] = await query
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
 
-
-        return {
-          success: true,
-          data: doctor,
-          pagination: {
-            total,
-            page,
-            limit,
-            totalPages: Math.ceil(total / limit),
-          },
-          timestamp: new Date().toISOString(),
-        };
+    return {
+      success: true,
+      data: doctors,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+      timestamp: new Date().toISOString(),
+    };
   }
 }
