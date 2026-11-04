@@ -44,6 +44,15 @@ export class DoctorController {
     return this.doctorService.update(id, updateDoctorDto);
   }
 
+  // my method endpoint for doctor profile
+
+  @Get("Profile/:id")
+  findProfile(@Param("id", ParseUUIDPipe) id: string) {
+    return this.doctorService.findDocProfile(id);
+  }
+
+  //------------------------------------------------
+
   @Delete(":id")
   remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.remove(id);

@@ -8,7 +8,7 @@ import type { ApiDoctor, Pagination, SearchResponse } from "@/APIs/doctorSearchA
 const pageBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const pageBtnIdle = "border-brand-line bg-white text-brand hover:bg-brand-soft";
 const pageBtnActive = "border-brand bg-brand text-white";
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 function getPageItems(current: number, total: number): (number | "…")[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -30,16 +30,23 @@ function getPageItems(current: number, total: number): (number | "…")[] {
 
 
 function mapDoctor(doctor: ApiDoctor): Doctor {
+  const city =
+    typeof doctor.clinic?.city === "string"
+      ? doctor.clinic.city
+      : doctor.clinic?.city?.name ?? doctor.city ?? "";
+
   return {
     id: doctor.id,
     name:
       doctor.name ??
       `${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),
-    speciality: doctor.speciality ?? "",
+    speciality: doctor.speciality ?? doctor.specialty?.name ?? "",
     languages: doctor.languages ?? doctor.language ?? [],
-    education: doctor.education,
-    services: doctor.services,
-    city: doctor.clinic?.city ?? doctor.city ?? "",
+    education: doctor.education ?? [],
+    services: doctor.services ?? [],
+    phone: doctor.phone ?? null,
+    isActive: doctor.is_active,
+    city,
     nextAvailable: doctor.nextAvailable ?? null,
     experienceYears: doctor.experienceYears,
   };
@@ -92,7 +99,11 @@ function MainSearch() {
   });
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { doctors, pagination, status } = useDoctorSearch( filters, currentPage, PAGE_SIZE);
+  const { doctors, pagination, status } = useDoctorSearch(
+    filters,
+    currentPage,
+    PAGE_SIZE,
+  );
   const isLoading = status === "loading";
   const totalPages = pagination?.totalPages ?? 0;
 

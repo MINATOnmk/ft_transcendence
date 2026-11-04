@@ -1,11 +1,11 @@
-import { api } from "./api";
-
-
+import api from "./api";
 
 export interface DoctorSearchParams {
   name?: string;
-  specialty?: string;
+  speciality?: string;
   city?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface DoctorSearchOptions {
@@ -13,31 +13,32 @@ export interface DoctorSearchOptions {
   specialities: string[];
 }
 
-//  Original API implementation kept here for easy restoration.
-
-
-
-
-  export interface DoctorSearchParams {
-  name?: string;
-  speciality?: string;
-  city?: string;
-}
 export type ApiDoctor = {
   id: string;
   name?: string;
   first_name?: string;
   last_name?: string;
   speciality?: string;
+  specialty?: {
+    name?: string;
+  } | null;
   languages?: string[];
+  language?: string | string[];
+  about?: string;
+  bio?: string;
+  photo_url?: string;
   experienceYears?: string;
-  education: string[];
-  services: string[];
+  education?: string | string[];
+  services?: string[];
   city?: string;
   clinic?: {
-    city?: string;
+    city?: string | {
+      name?: string;
+    };
   } | null;
-  // nextAvailable?: string | null;
+  nextAvailable?: string | null;
+  phone?: string | null;
+  is_active?: boolean;
 };
 
 export type Pagination = {
@@ -54,21 +55,28 @@ export type SearchResponse = {
   timestamp: string;
 };
 
-export const searchDoctors = async (filters: DoctorSearchParams, signal?: AbortSignal) => {
-  const response = await api.get("/clinic-search/doctors", {
+export const searchDoctors = async (
+  filters: DoctorSearchParams,
+  signal?: AbortSignal,
+): Promise<SearchResponse> => {
+  const response = await api.get<SearchResponse>("/clinic-search/doctors", {
     params: {
-      name: filters.name?.trim() || undefined,
-      speciality: filters.speciality?.trim() || undefined,
-      city: filters.city?.trim() || undefined,
-      page,
-      limit,
+      ...(filters.name?.trim() ? { name: filters.name.trim() } : {}),
+      ...(filters.speciality?.trim()
+        ? { speciality: filters.speciality.trim() }
+        : {}),
+      ...(filters.city?.trim() ? { city: filters.city.trim() } : {}),
+      page: filters.page ?? 1,
+      limit: filters.limit ?? 10,
     },
     signal,
   });
 
-  return response.data;
+  return {
+    ...response.data,
+    data: response.data.data.map(normalizeDoctor),
+  };
 };
-
 
 export interface DoctorSearchOptions {
   cities: string[];
@@ -90,17 +98,68 @@ interface ApiListResponse<T> {
 export const getDoctorSearchOptions =
   async (): Promise<DoctorSearchOptions> => {
     const [citiesResponse, specialitiesResponse] = await Promise.all([
-      api.get<ApiListResponse<CityResponse>>("http://localhost:3000/cities"),
-      api.get<ApiListResponse<SpecialtyResponse>>("http://localhost:3000/specialties"),
+      api.get<ApiListResponse<CityResponse>>("/cities"),
+      api.get<ApiListResponse<SpecialtyResponse>>(
+        "/specialties",
+      ),
     ]);
 
     return {
-      cities: citiesResponse.data.data.map((city) => city.name),
+      cities: citiesResponse.data.data.map(
+        (city: CityResponse): string => city.name,
+      ),
       specialities: specialitiesResponse.data.data.map(
-        (speciality) => speciality.name,
+        (speciality: SpecialtyResponse): string => speciality.name,
       ),
     };
   };
 
 
 
+
+type DoctorProfileResponse = {
+  data: ApiDoctor;
+  timestamp: string;
+  success: boolean;
+};
+
+function parseLanguages(language?: string | string[]): string[] {
+  if (Array.isArray(language)) return language;
+
+  return language
+    ?.split("|")
+    .map((item) => item.trim())
+    .filter(Boolean) ?? [];
+}
+
+function parseValues(value?: string | string[]): string[] {
+  if (Array.isArray(value)) return value.filter(Boolean);
+
+  return value
+    ?.split("|")
+    .map((item) => item.trim())
+    .filter(Boolean) ?? [];
+}
+
+function normalizeDoctor(doctor: ApiDoctor): ApiDoctor {
+  return {
+    ...doctor,
+    languages: doctor.languages?.length
+      ? doctor.languages
+      : parseLanguages(doctor.language),
+    education: parseValues(doctor.education),
+  };
+}
+
+export const getProfileDoctor = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<ApiDoctor> => {
+  const response = await api.get<DoctorProfileResponse>(
+    `/doctor/Profile/${encodeURIComponent(id)}`,
+    { signal },
+  );
+  const doctor = response.data.data;
+
+  return normalizeDoctor(doctor);
+};

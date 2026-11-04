@@ -168,54 +168,120 @@ export class DoctorService {
 
   // this my function for pagination 
 
-  async searchDoctors(dto: SearchPagination){
+//   async searchDoctors(dto: SearchPagination) {
+//     const page = Math.max(Number(dto.page) || 1, 1);
+//     const limit = Math.max(Number(dto.limit) || 10, 1);
+//     const { name, speciality, city } = dto;
+
+//     const query = this.DoctorRepository
+//       .createQueryBuilder("doctor")
+//       .leftJoinAndSelect("doctor.clinic", "clinic")
+//       .leftJoinAndSelect("clinic.city", "city")
+//       .leftJoinAndSelect("doctor.specialty", "specialty")
+//       .leftJoinAndSelect("doctor.user", "user");
+
+//     if (name) {
+//       query.andWhere(
+//         "(doctor.first_name ILIKE :name OR doctor.last_name ILIKE :name)",
+//         { name: `%${name}%` },
+//       );
+//     }
+
+//     if (speciality) {
+//       query.andWhere("specialty.name ILIKE :speciality", {
+//         speciality: `%${speciality}%`,
+//       });
+//     }
+
+//     if (city) {
+//       query.andWhere("city.name ILIKE :cityName", {
+//         cityName: `%${city.trim()}%`,
+//       });
+//     }
+
+//     const [doctors, total] = await query
+//       .skip((page - 1) * limit)
+//       .take(limit)
+//       .getManyAndCount();
+
+//     return {
+//       success: true,
+//       data: doctors,
+//       pagination: {
+//         total,
+//         page,
+//         limit,
+//         totalPages: Math.ceil(total / limit),
+//       },
+//       timestamp: new Date().toISOString(),
+//     };
+//   }
+// }
+
+
+  async searchDoctors(dto: SearchPagination) {
     console.log("enter");
-    const {
-      page = 1,
-      limit = 10,
-      name,
-      speciality,
-      city,
-    } = dto;
+    const { page = 1, limit = 10, name, speciality, city } = dto;
 
-    const query = this.DoctorRepository
-      .createQueryBuilder("doctor")
-      .leftJoinAndSelect("doctor.clinic", "clinic");
+    const query = this.DoctorRepository.createQueryBuilder("doctor")
+      .innerJoinAndSelect("doctor.clinic", "clinic")
+      .innerJoinAndSelect("clinic.city", "city")
+      .innerJoinAndSelect("doctor.specialty", "specialty");
 
-      if (name){
-        query.andWhere("doctor.first_name ILIKE :name",{
-          name: `%${name}`,
-        });
-      }
+    if (name) {
+      query.andWhere("doctor.first_name ILIKE :name", {
+        name: `%${name}`,
+      });
+    }
 
-      if (speciality){
-        query.andWhere("doctor.speciality ILIKE :speciality",{
-          speciality: `%${speciality}`,
-        });
-      }
+    if (speciality) {
+      query.andWhere("specialty.name ILIKE :speciality", {
+        speciality: `%${speciality}%`,
+      });
+    }
 
-      if (city){
-        query.andWhere("clinic.city ILIKE :city",{
-          city: `${city}`,
-        });
-      }
+    if (city) {
+      query.andWhere("city.name ILIKE :city", { city });
+    }
 
-      const [doctor, total] = await query
-        .skip((page - 1) * limit)
-        .take(limit)
-        .getManyAndCount();
+    const [doctor, total] = await query
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
 
-
-        return {
-          success: true,
-          data: doctor,
-          pagination: {
-            total,
-            page,
-            limit,
-            totalPages: Math.ceil(total / limit),
-          },
-          timestamp: new Date().toISOString(),
-        };
+    return {
+      success: true,
+      data: doctor,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+      timestamp: new Date().toISOString(),
+    };
   }
+  
+  async findDocProfile(id: string) {
+    const doctors: Doctor | null = await this.DoctorRepository.findOne({
+      where: { id },
+      relations: {
+        clinic: true,
+        specialty: true,
+        user: true
+      },
+    });
+    
+    if (!doctors) {
+      throw new NotFoundException(`a doctor with this id ${id} not found`);
+    }
+    
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  
 }

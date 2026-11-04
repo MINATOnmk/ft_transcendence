@@ -6,6 +6,8 @@ export interface Doctor {
   languages: string[];
   education: string[];
   services: string[];
+  phone?: string | null;
+  isActive?: boolean;
   experienceYears?: string;
   nextAvailable?: string | null;
 }
