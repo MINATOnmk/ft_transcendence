@@ -1,4 +1,11 @@
-import type { UserRole } from "./UsersTypes";
+import type {
+  ClinicAdminType,
+  DoctorType,
+  PatientType,
+  ReceptionType,
+  SuperUserType,
+  UserRole,
+} from "./UsersTypes";
 
 export interface User {
   id?: string;
@@ -39,6 +46,13 @@ export interface AuthResponse {
 
 export interface AuthContextType {
   user: User | null;
+  profile:
+    | DoctorType
+    | ClinicAdminType
+    | ReceptionType
+    | PatientType
+    | SuperUserType
+    | null;
   loading: boolean;
 
   login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;

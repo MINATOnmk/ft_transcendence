@@ -15,9 +15,9 @@ import {
 } from "react-icons/lu";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "../UI/Logo";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "@/context/useAuth";
-import api from "@/APIs/api.js";
+// import api from "@/APIs/api.js";
 import { type User } from "@/types/auth.js";
 import {
   UserRole,
@@ -28,61 +28,26 @@ import {
   type SuperUserType,
 } from "@/types/UsersTypes.js";
 
-// Map each role to its endpoint. Only CLINIC_ADMIN is confirmed from your code;
-// the others are guesses, so adjust them to your real backend routes.
-const USER_ENDPOINTS: Partial<Record<UserRole, string>> = {
-  [UserRole.CLINIC_ADMIN]: "/clinic-admin/user",
-  [UserRole.RECEPTION_EMPLOYEE]: "/reception/user",
-  [UserRole.DOCTOR]: "/doctor/user",
-  [UserRole.PATIENT]: "/patient/user",
-  [UserRole.SUPER_ADMIN]: "/super-admin/user",
-};
-
-const getUserInfo = async (user: User | null) => {
-  if (!user) return null;
-
-  const id = user.id ?? user.userId;
-  if (!id) return null;
-
-  const endpoint = USER_ENDPOINTS[user.role];
-  if (!endpoint) return null;
-
-  try {
-    const res = await api.get(`${endpoint}/${id}`);
-    return res.data?.data ?? res.data;
-  } catch (err) {
-    console.error("Failed to load user info:", err);
-    return null;
-  }
-};
-
 export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
 
-  const { user }: { user: User | null } = useAuth();
-
-  const [userInfo, setUserInfo] = useState<
-    | DoctorType
-    | ClinicAdminType
-    | ReceptionType
-    | PatientType
-    | SuperUserType
-    | null
-  >(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    getUserInfo(user).then((res) => {
-      if (!cancelled) setUserInfo(res);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+  const {
+    user,
+    profile,
+    logout,
+  }: {
+    user: User | null;
+    profile:
+      | DoctorType
+      | ClinicAdminType
+      | ReceptionType
+      | PatientType
+      | SuperUserType
+      | null;
+    logout: () => Promise<void>;
+  } = useAuth();
 
   const links =
     user?.role === UserRole.RECEPTION_EMPLOYEE
@@ -190,11 +155,11 @@ export default function DashboardLayout() {
               ))}
             </ul>
           </nav>
-          {userInfo && (
+          {profile && (
             <div className="flex min-w-0 items-center gap-3  px-3 py-4">
-              {userInfo.photo_url ? (
+              {profile.photo_url ? (
                 <img
-                  src={userInfo.photo_url}
+                  src={profile.photo_url}
                   alt="profile picture"
                   className="shrink-0 rounded-full w-8 h-8"
                 />
@@ -204,7 +169,7 @@ export default function DashboardLayout() {
                 </div>
               )}
               <p className="truncate text-xs font-bold capitalize text-gray-800">
-                {userInfo.first_name} {userInfo.last_name}
+                {profile.first_name} {profile.last_name}
               </p>
             </div>
           )}
@@ -245,7 +210,7 @@ export default function DashboardLayout() {
               <button
                 type="button"
                 aria-label="Log out"
-                // onClick={handleLogout}
+                onClick={logout}
                 className="cursor-pointer rounded-full bg-red-100 p-2 text-lg text-red-600 transition-colors hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
               >
                 <LuLogOut />
@@ -254,9 +219,7 @@ export default function DashboardLayout() {
           </nav>
 
           <main className="min-w-0 flex-1 overflow-y-auto p-1">
-            {/* <div className="p-3 sm:p-5 w-full h-full rounded-2xl bg-white"> */}
             <Outlet />
-            {/* </div> */}
           </main>
         </div>
       </div>

@@ -7,7 +7,16 @@ import type {
   TwoFactorResponse,
   AuthContextType,
   ResetPasswordCredentials,
-} from '../types/auth'
+} from "../types/auth";
+import api from "@/APIs/api";
+import {
+  UserRole,
+  type ClinicAdminType,
+  type DoctorType,
+  type PatientType,
+  type ReceptionType,
+  type SuperUserType,
+} from "@/types/UsersTypes";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -19,6 +28,48 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null); // null = nobody is logged in
   const [loading, setLoading] = useState(true); // true while we check the session
+  const [profile, setProfile] = useState<
+    | DoctorType
+    | ClinicAdminType
+    | ReceptionType
+    | PatientType
+    | SuperUserType
+    | null
+  >(null);
+
+  const setProfileData = async (user: User | null) => {
+    console.log("Setting profile data for user:", user);
+    if (!user) return null;
+
+    const id = user.id ?? user.userId;
+    if (!id) return null;
+
+    try {
+      if (user.role === UserRole.DOCTOR) {
+        const doctorData = await api
+          .get(`/doctor/user/${id}`)
+          .then((response) => response.data);
+        setProfile(doctorData.data);
+      } else if (user.role === UserRole.CLINIC_ADMIN) {
+        const clinicAdminData = await api
+          .get(`/clinic-admin/user/${id}`)
+          .then((response) => response.data);
+        setProfile(clinicAdminData.data);
+      } else if (user.role === UserRole.RECEPTION_EMPLOYEE) {
+        const receptionData = await api.get(`/reception/user/${id}`).then((response) => response.data);
+        setProfile(receptionData.data);
+      } else if (user.role === UserRole.PATIENT) {
+        const patientData = await api.get(`/patient/user/${id}`).then((response) => response.data);
+        setProfile(patientData.data);
+      } else if (user.role === UserRole.SUPER_ADMIN) {
+        const superAdminData = await api.get(`/super-admin/user/${id}`).then((response) => response.data);
+        setProfile(superAdminData.data);
+      }
+    } catch (err) {
+      console.error("Failed to load user info:", err);
+      setProfile(null);
+    }
+  };
 
   // When the app opens, ask the backend: "is someone logged in?"
   useEffect(() => {
@@ -26,6 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const user = await authService.me();
         setUser(user);
+        await setProfileData(user);
       } catch {
         setUser(null);
       }
@@ -37,43 +89,49 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (
     credentials: LoginCredentials,
   ): Promise<void | TwoFactorResponse> => {
-    const data  = await authService.login(credentials); // backend sets the cookies
+    const data = await authService.login(credentials); // backend sets the cookies
 
     if (data.requires2FA) {
       return data;
     }
-    if (data.user)
+    if (data.user) {
       setUser(data.user);
+      await setProfileData(data.user);
+    }
   };
 
-  const register = async (credentials : RegisterCredentials) => {
+  const register = async (credentials: RegisterCredentials) => {
     const data = await authService.register(credentials); // backend sets the cookies
     setUser(data.user ?? data);
+    await setProfileData(data.user ?? data);
   };
 
-  const forgotPassword = async (email : string) => {
+  const forgotPassword = async (email: string) => {
     await authService.forgotPassword(email); // backend sets the cookies
   };
 
-  const resetPassword = async (credentials : ResetPasswordCredentials) => {
+  const resetPassword = async (credentials: ResetPasswordCredentials) => {
     const data = await authService.resetPassword(credentials);
     console.log(data);
   };
 
-  const logout = async () : Promise<void> => {
+  const logout = async (): Promise<void> => {
     await authService.logout(); // backend deletes the cookies
     setUser(null);
+    setProfile(null);
   };
 
-  const verifyTwoFactor = async (code : string, tempToken : string) => {
+  const verifyTwoFactor = async (code: string, tempToken: string) => {
     const data = await authService.verifyTwoFactor({ tempToken, code }); // backend sets the cookies
     setUser(data.user ?? data);
+    await setProfileData(data.user ?? data);
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        profile,
         register,
         verifyTwoFactor,
         forgotPassword,
