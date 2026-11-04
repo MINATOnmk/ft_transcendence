@@ -54,15 +54,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const clinicAdminData = await api
           .get(`/clinic-admin/user/${id}`)
           .then((response) => response.data);
+        console.log("Clinic Admin data:", clinicAdminData.data);
         setProfile(clinicAdminData.data);
       } else if (user.role === UserRole.RECEPTION_EMPLOYEE) {
-        const receptionData = await api.get(`/reception/user/${id}`).then((response) => response.data);
+        const receptionData = await api
+          .get(`/reception/user/${id}`)
+          .then((response) => response.data);
         setProfile(receptionData.data);
       } else if (user.role === UserRole.PATIENT) {
-        const patientData = await api.get(`/patient/user/${id}`).then((response) => response.data);
+        const patientData = await api
+          .get(`/patient/user/${id}`)
+          .then((response) => response.data);
         setProfile(patientData.data);
       } else if (user.role === UserRole.SUPER_ADMIN) {
-        const superAdminData = await api.get(`/super-admin/user/${id}`).then((response) => response.data);
+        const superAdminData = await api
+          .get(`/super-admin/user/${id}`)
+          .then((response) => response.data);
         setProfile(superAdminData.data);
       }
     } catch (err) {

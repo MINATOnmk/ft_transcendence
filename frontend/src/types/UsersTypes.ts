@@ -43,8 +43,8 @@ export interface ClinicType {
   id: string;
   clinic_Admin_id: string;
   created_by: ClinicAdminType;
-//   working_hours: WorkingHourClinic[];
-//   working_hours_employee: WorkingHourEmployee[];
+  working_hours: WorkingHourClinic[];
+  working_hours_employee: WorkingHourEmployee[];
   doctors: DoctorType[];
   receptions: ReceptionType[];
   specialties: SpecialtiesType[];
@@ -104,7 +104,7 @@ export interface PatientType extends BaseProfile{
 }
 
 export interface ClinicAdminType extends BaseProfile{
-  clinics?: ClinicAdminType;
+  clinic?: ClinicAdminType;
   phone: string;
   cin: string;
   status: register_status;
@@ -114,4 +114,33 @@ export interface SuperUserType extends BaseProfile {
   idd: string;
 }
 
+export enum weekDays {
+    MONDAY="Monday",
+    TUESDAY="Tuesday",
+    WEDNESDAY="Wednesday",
+    THURSDAY="Thursday",
+    FRIDAY="Friday",
+    SATURDAY="Saturday",
+    SUNDAY="Sunday",
+}
 
+export interface WorkingHourClinic {
+  id: string;
+  clinic_id: string;
+  day_of_week: weekDays;
+  start_time: string;
+  end_time: string;
+  is_working: boolean;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface WorkingHourEmployee {
+  id: string;
+  employee_id: string;
+  day_of_week: weekDays;
+  start_time: string;
+  end_time: string;
+  created_at: Date;
+  updated_at: Date;
+}

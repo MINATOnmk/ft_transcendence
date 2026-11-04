@@ -57,7 +57,8 @@ export class ClinicAdminService {
     const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
       where: { id },
       relations: {
-        clinics: true,
+        clinic: true,
+        user: true,
       },
     });
     if (!admin) {
@@ -71,7 +72,8 @@ export class ClinicAdminService {
     const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
       where: { user_id: id },
       relations: {
-        clinics: true,
+        clinic: true,
+        user: true,
       },
     });
     if (!admin) {
