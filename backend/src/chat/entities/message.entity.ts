@@ -1,10 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
-// import { User } from '../../users/entities/user.entity'; 
+import type { Relation } from 'typeorm';
 import { Chat } from './chat.entity.js';
-import { User } from '@/users/entities/user.entity.js';
-// import { User } from '@/users/entities/user.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
-// Chat
 @Entity('messages') 
 export class Message {
   
@@ -13,7 +11,6 @@ export class Message {
 
   @Column({ type: 'text' })
   message: string;
-
   
   @CreateDateColumn()
   created_at: Date;
@@ -21,12 +18,11 @@ export class Message {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @ManyToOne(()=>Chat,chat => chat.messages , {onDelete : 'CASCADE'})
+  @ManyToOne(() => Chat, (chat) => chat.messages, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'chat_id' })
-  chat: Chat;
+  chat: Relation<Chat>;
 
   @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
   sender: User;
-  
-} 
+}
