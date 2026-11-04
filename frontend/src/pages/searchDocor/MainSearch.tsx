@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { DoctorRow } from "@/components/layouts/DoctorRow";
 import type { Doctor, DoctorSearchFilters } from "@/types/doctor";
 import { searchDoctors } from "@/APIs/doctorSearchApi";
+import type { ApiDoctor, Pagination, SearchResponse } from "@/APIs/doctorSearchApi";
 
 const pageBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const pageBtnIdle = "border-brand-line bg-white text-brand hover:bg-brand-soft";
@@ -26,37 +27,7 @@ function getPageItems(current: number, total: number): (number | "…")[] {
   return items;
 }
 
-type ApiDoctor = {
-  id: string;
-  name?: string;
-  first_name?: string;
-  last_name?: string;
-  speciality?: string;
-  languages?: string[];
-  language?: string[];
-  experienceYears?: string;
-  education: string[];
-  services: string[];
-  city?: string;
-  clinic?: {
-    city?: string;
-  } | null;
-  nextAvailable?: string | null;
-};
 
-type Pagination = {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-};
-
-type SearchResponse = {
-  success: boolean;
-  data: ApiDoctor[];
-  pagination: Pagination;
-  timestamp: string;
-};
 
 function mapDoctor(doctor: ApiDoctor): Doctor {
   return {
@@ -74,11 +45,7 @@ function mapDoctor(doctor: ApiDoctor): Doctor {
   };
 }
 
-function useDoctorSearch(
-  query: DoctorSearchFilters,
-  page: number,
-  limit: number,
-) {
+function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [status, setStatus] = useState<
@@ -93,11 +60,8 @@ function useDoctorSearch(
       setStatus("loading");
 
       try {
-        const searchParams = { name, specialty: speciality, city, page, limit };
-        const response: SearchResponse = await searchDoctors(
-          searchParams,
-          controller.signal,
-        );
+        const searchParams = { name, speciality, city, page, limit };
+        const response: SearchResponse = await searchDoctors(searchParams, controller.signal);
 
         setDoctors(response.data.map(mapDoctor));
         setPagination(response.pagination);
@@ -128,11 +92,7 @@ function MainSearch() {
   });
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { doctors, pagination, status } = useDoctorSearch(
-    filters,
-    currentPage,
-    PAGE_SIZE,
-  );
+  const { doctors, pagination, status } = useDoctorSearch( filters, currentPage, PAGE_SIZE);
   const isLoading = status === "loading";
   const totalPages = pagination?.totalPages ?? 0;
 
