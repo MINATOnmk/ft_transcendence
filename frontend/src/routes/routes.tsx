@@ -175,6 +175,18 @@ const routes = createBrowserRouter([
               },
             ],
           },
+          {
+            element: <RoleRoute allowedRoles={UserRole.SUPER_ADMIN} />,
+            children: [],
+          },
+          {
+            element: <RoleRoute allowedRoles={UserRole.DOCTOR} />,
+            children: [],
+          },
+          {
+            element: <RoleRoute allowedRoles={UserRole.PATIENT} />,
+            children: [],
+          },
         ],
       },
     ],

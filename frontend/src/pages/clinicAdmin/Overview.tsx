@@ -1,14 +1,15 @@
 import api from "@/APIs/api";
 import { useAuth } from "@/context/useAuth";
-import type {
-  ClinicAdminType,
-  ClinicType,
-  DoctorType,
-  PatientType,
-  ReceptionType,
-  SuperUserType,
-  weekDays,
-  WorkingHourClinic,
+import {
+    UserRole,
+  type ClinicAdminType,
+  type ClinicType,
+  type DoctorType,
+  type PatientType,
+  type ReceptionType,
+  type SuperUserType,
+  type weekDays,
+  type WorkingHourClinic,
 } from "@/types/UsersTypes";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
@@ -124,7 +125,7 @@ export default function OverviewClinicAdmin() {
 
   useEffect(() => {
     const getSchedule = async () => {
-      if (!profile) {
+      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
         console.error("Profile not found");
         return;
       }
