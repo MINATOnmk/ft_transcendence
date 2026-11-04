@@ -1,1 +1,29 @@
-export class Chat {}
+
+import { CreateDateColumn, Entity , JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { User } from '../../users/entities/user.entity.js';
+import { Message } from "./message.entity.js";
+
+@Entity('chats')
+
+export class Chat {
+    @PrimaryGeneratedColumn()
+    id : number;
+
+    @ManyToOne(()=> User)
+    @JoinColumn({name : 'user_id_1'})
+    user_1 : User;
+    
+
+    @ManyToOne(()=> User)
+    @JoinColumn({name : 'user_id_2'})
+    user_2 : User;
+
+    @OneToMany(() => Message, msg => msg.chat)
+    messages: Message[];
+    
+    @CreateDateColumn()
+    created_at: Date;
+    
+    @UpdateDateColumn()
+    updated_at: Date;
+}
