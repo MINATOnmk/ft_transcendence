@@ -25,11 +25,11 @@ export enum UserRole {
 
 export interface CitiesTypes {
   id: string;
-  clinics: ClinicType[];
+  clinics?: ClinicType[];
   name: string;
   region: string;
-  created_at: Date;
-  updated_at: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 export interface SpecialtiesType {
@@ -45,15 +45,15 @@ export interface ClinicType {
   created_by: ClinicAdminType;
   working_hours: WorkingHourClinic[];
   working_hours_employee: WorkingHourEmployee[];
-  doctors: DoctorType[];
-  receptions: ReceptionType[];
-  specialties: SpecialtiesType[];
+  doctors?: DoctorType[];
+  receptions?: ReceptionType[];
+  specialties?: SpecialtiesType[];
   name: string;
   description: string;
   logo_url: string;
   phone: string;
   city_id: string;
-  city: CitiesTypes;
+  city?: CitiesTypes;
   address: string;
   latitude: number;
   longitude: number;

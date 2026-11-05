@@ -48,7 +48,7 @@ export const FileUpload = ({
         className="hidden"
       />
 
-      <div className="flex w-full items-center gap-3 rounded-xl border border-[#D5DFF0] bg-white px-2 py-2">
+      <div className="flex w-full items-center gap-3 rounded-xl border border-[#D5DFF0] bg-white px-1 py-1">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
