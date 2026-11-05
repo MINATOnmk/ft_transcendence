@@ -17,6 +17,10 @@ import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 import { RoleRoute } from "./RoleRoute.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
+import SuperUserLayout from "@/pages/super-user/SuperUserLauout.tsx";
+import Overview from "@/pages/super-user/Overview.tsx";
+import Admins from "@/pages/super-user/Admins.tsx";
+import Clinics from "@/pages/super-user/clinics.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -106,6 +110,29 @@ const routes = createBrowserRouter([
   {
     element: <TwoFactorPage />,
     path: "/verify-2fa",
+  },
+  {
+    path: "/super-user",
+    element: <SuperUserLayout />, // <--- This layout stays locked on screen
+    children: [
+      {
+        index: true,
+        element: <Overview />, // Renders at /super-user
+      },
+      {
+        path: "admins",
+        element: <Admins />,
+      },
+      {
+        path: "clinics",
+        element: <Clinics />,
+      },
+      {
+        path: "profile",
+        // element: <SuperUserSettingPage />, // Renders at /super-user/settings
+        element: <h1>Profile</h1>,
+      },
+    ],
   },
   // --- Protected Routes ---
   {
