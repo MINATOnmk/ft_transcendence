@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import DoctorProfile, { type DoctorProfileData } from './DoctorProfile.tsx'
-import { searchDoctors } from '@/APIs/doctorSearchApi'
+import { getProfileDoctor } from '@/APIs/doctorSearchApi'
 
 function DoctorProfilePage() {
   const { id } = useParams()
@@ -18,24 +18,31 @@ function DoctorProfilePage() {
       }
 
       try {
-        const response = await searchDoctors({}, controller.signal)
-        const matchingDoctor = response.data.find((candidate) => candidate.id === id)
+        const matchingDoctor = await getProfileDoctor(id, controller.signal)
 
         setDoctor(
-          matchingDoctor
-            ? {
-                id: matchingDoctor.id,
-                name: matchingDoctor.name,
-                speciality: matchingDoctor.specialty,
-                city: matchingDoctor.clinic?.city ?? matchingDoctor.city,
-                languages: matchingDoctor.languages,
-                education: matchingDoctor.education,
-                services: matchingDoctor.services,
-                experienceYears: matchingDoctor.experienceYears,
-                nextAvailable: matchingDoctor.nextAvailable,
-                about: matchingDoctor.about,
-              }
-            : null,
+          {
+            id: matchingDoctor.id,
+            name:
+              matchingDoctor.name ??
+              `${matchingDoctor.first_name ?? ''} ${matchingDoctor.last_name ?? ''}`.trim(),
+            speciality:
+              matchingDoctor.speciality ??
+              matchingDoctor.specialty?.name ??
+              '',
+            city:
+              typeof matchingDoctor.clinic?.city === 'string'
+                ? matchingDoctor.clinic.city
+                : matchingDoctor.city,
+            languages: matchingDoctor.languages ?? [],
+            education: matchingDoctor.education ?? [],
+            services: matchingDoctor.services ?? [],
+            experienceYears: matchingDoctor.experienceYears,
+            about: matchingDoctor.about ?? matchingDoctor.bio,
+            photoUrl: matchingDoctor.photo_url,
+            phone: matchingDoctor.phone,
+            isActive: matchingDoctor.is_active,
+          },
         )
       } catch (error) {
         if (!controller.signal.aborted) {

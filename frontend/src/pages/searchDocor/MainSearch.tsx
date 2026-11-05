@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { DoctorRow } from "@/components/layouts/DoctorRow";
 import type { Doctor, DoctorSearchFilters } from "@/types/doctor";
 import { searchDoctors } from "@/APIs/doctorSearchApi";
+import type { ApiDoctor, Pagination, SearchResponse } from "@/APIs/doctorSearchApi";
 
 const pageBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const pageBtnIdle = "border-brand-line bg-white text-brand hover:bg-brand-soft";
 const pageBtnActive = "border-brand bg-brand text-white";
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 function getPageItems(current: number, total: number): (number | "…")[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -26,59 +27,36 @@ function getPageItems(current: number, total: number): (number | "…")[] {
   return items;
 }
 
-type ApiDoctor = {
-  id: string;
-  name?: string;
-  first_name?: string;
-  last_name?: string;
-  speciality?: string;
-  languages?: string[];
-  language?: string[];
-  experienceYears?: string;
-  education: string[];
-  services: string[];
-  city?: string;
-  clinic?: {
-    city?: string;
-  } | null;
-  nextAvailable?: string | null;
-};
-
-type Pagination = {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-};
-
-type SearchResponse = {
-  success: boolean;
-  data: ApiDoctor[];
-  pagination: Pagination;
-  timestamp: string;
-};
+function toStringArray(value: string | string[] | null | undefined): string[] {
+  if (Array.isArray(value)) return value;
+  return value ? [value] : [];
+}
 
 function mapDoctor(doctor: ApiDoctor): Doctor {
+  const city =
+    typeof doctor.clinic?.city === "string"
+      ? doctor.clinic.city
+      : doctor.clinic?.city?.name ?? doctor.city ?? "";
+
   return {
     id: doctor.id,
     name:
       doctor.name ??
       `${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),
-    speciality: doctor.speciality ?? "",
-    languages: doctor.languages ?? doctor.language ?? [],
-    education: doctor.education,
-    services: doctor.services,
-    city: doctor.clinic?.city ?? doctor.city ?? "",
+    speciality: doctor.speciality ?? doctor.specialty?.name ?? "",
+    languages: toStringArray(doctor.languages ?? doctor.language),
+    education: toStringArray(doctor.education),
+    services: toStringArray(doctor.services),
+    phone: doctor.phone ?? null,
+    isActive: doctor.is_active,
+    photoUrl: doctor.photo_url,
+    city,
     nextAvailable: doctor.nextAvailable ?? null,
     experienceYears: doctor.experienceYears,
   };
 }
 
-function useDoctorSearch(
-  query: DoctorSearchFilters,
-  page: number,
-  limit: number,
-) {
+function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [status, setStatus] = useState<
@@ -93,11 +71,8 @@ function useDoctorSearch(
       setStatus("loading");
 
       try {
-        const searchParams = { name, specialty: speciality, city, page, limit };
-        const response: SearchResponse = await searchDoctors(
-          searchParams,
-          controller.signal,
-        );
+        const searchParams = { name, speciality, city, page, limit };
+        const response: SearchResponse = await searchDoctors(searchParams, controller.signal);
 
         setDoctors(response.data.map(mapDoctor));
         setPagination(response.pagination);
@@ -173,7 +148,7 @@ function MainSearch() {
         </div>
       </section>
 
-      <section className="-m-12">
+      <section className="-mt-12 px-6 md:px-5">
         <SearchBarPatient filters={filters} onSearch={handleSearch} />
       </section>
 
@@ -192,24 +167,31 @@ function MainSearch() {
               <DoctorRow key={doctor.id} doctor={doctor} />
             ))}
           </div>
-
         </div>
         {totalPages > 1 && (
           <nav
             aria-label="Pagination"
-            className="mx-auto mt-20 flex max-w-275 flex-wrap items-center justify-center gap-4"
+            className="mx-auto mt-10 flex max-w-275 flex-wrap items-center justify-center gap-2 sm:mt-20"
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={goToPrevPage}
-                disabled={currentPage === 1}
-                aria-label="Previous page"
-                className={`${pageBtn} ${pageBtnIdle}`}
-              >
-                <span aria-hidden="true">‹</span> Previous
-              </button>
+            <button
+              type="button"
+              onClick={goToPrevPage}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+              className={`${pageBtn} ${pageBtnIdle}`}
+            >
+              <span aria-hidden="true">‹</span>
+              <span className="hidden sm:inline">Previous</span>
+            </button>
 
+            <span
+              className="px-3 text-sm font-semibold text-ink-soft sm:hidden"
+              aria-live="polite"
+            >
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
               {getPageItems(currentPage, totalPages).map((item, index) =>
                 item === "…" ? (
                   <span
@@ -220,29 +202,30 @@ function MainSearch() {
                     …
                   </span>
                 ) : (
-                  <button
-                    type="button"
-                    key={item}
-                    onClick={() => goToSpecificPage(item)}
-                    aria-label={`Page ${item}`}
-                    aria-current={item === currentPage ? "page" : undefined}
-                    className={`${pageBtn} ${item === currentPage ? pageBtnActive : pageBtnIdle}`}
-                  >
-                    {item}
-                  </button>
+          <button
+            type="button"
+            key={item}
+            onClick={() => goToSpecificPage(item)}
+            aria-label={`Page ${item}`}
+            aria-current={item === currentPage ? "page" : undefined}
+            className={`${pageBtn} ${item === currentPage ? pageBtnActive : pageBtnIdle}`}
+          >
+            {item}
+          </button>
                 ),
               )}
-
-              <button
-                type="button"
-                onClick={goToNextPage}
-                disabled={currentPage === totalPages}
-                aria-label="Next page"
-                className={`${pageBtn} ${pageBtnIdle}`}
-              >
-                Next <span aria-hidden="true">›</span>
-              </button>
             </div>
+
+            <button
+              type="button"
+              onClick={goToNextPage}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+              className={`${pageBtn} ${pageBtnIdle}`}
+            >
+              <span className="hidden sm:inline">Next</span>
+              <span aria-hidden="true">›</span>
+            </button>
           </nav>
         )}
       </section>

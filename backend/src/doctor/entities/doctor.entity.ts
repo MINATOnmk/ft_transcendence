@@ -48,6 +48,18 @@ export class Doctor {
   @Column({ type: "varchar", unique: true })
   cin: string;
 
+
+  // hadchi li zedt---------------------------------------------------------------
+  @Column({ type: "varchar" })
+  language: string;
+
+  @Column({ type: "varchar" })
+  education: string;
+
+  @Column({type: "varchar"})
+  about: string;
+  //------------------------------------------------------------------------------
+
   @Column({ type: "text" })
   bio: string;
 

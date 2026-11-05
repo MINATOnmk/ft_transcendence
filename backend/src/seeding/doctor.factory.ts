@@ -15,6 +15,17 @@ export const DoctorFactory = setSeederFactory(Doctor, () => {
     faker.string.alpha({ length: 2, casing: "upper" }) +
     faker.number.int({ min: 1000, max: 10000 });
   doctor.bio = faker.person.bio();
+  doctor.language = faker.helpers
+    .arrayElements(["English", "Arabic", "French"], { min: 1, max: 3 })
+    .join("|");
+  doctor.education = faker.helpers
+    .arrayElement([
+      "Doctor of Medicine",
+      "Master of Clinical Medicine",
+      "Board-certified specialist",
+      "PhD in Medical Sciences",
+    ]);
+  doctor.about = faker.lorem.paragraphs({ min: 3, max: 6 });
   doctor.photo_url = faker.image.url();
   doctor.is_active = true;
 
