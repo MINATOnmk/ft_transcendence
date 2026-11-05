@@ -6,7 +6,7 @@ import { User } from '../../users/entities/user.entity.js';
 @Entity('messages') 
 export class Message {
   
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn("uuid")
   id: number;
 
   @Column({ type: 'text' })
