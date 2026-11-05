@@ -1,16 +1,43 @@
 import { LuEye, LuHospital, LuNotepadText, LuSave, LuX } from "react-icons/lu";
 // import logo from "../../assets/images/logo.png";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "../../components/UI/Inputs";
 import { Textarea } from "../../components/UI/Textarea";
 // import { Select } from "../../components/UI/SelcetOption";
-import { ImageUpload } from "../../components/UI/Imageload";
+import { FileUpload } from "../../components/UI/Imageload";
 import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
+import type { ClinicType, SpecialtiesType } from "@/types/UsersTypes";
+import api from "@/APIs/api";
+import { toast } from "react-toastify";
+
+// interface  {
+//     id: number;
+//     name: string;
+// };
 
 export default function ClinicPage() {
   const [name, setName] = useState("");
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [picture, setPicture] = useState<File | null>(null);
+
+  const [clinicData, setClinicData] = useState<ClinicType | null>(null);
+  const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
+
+  useEffect(() => {
+    const getSpecialties = async () => {
+      try {
+        const resSpecialties = await api
+          .get("/specialties")
+          .then((res) => res.data);
+        setSpecialtiesData(resSpecialties.data);
+      } catch (error) {
+        console.error("Error fetching specialties:", error);
+        toast.error("Error fetching specialties");
+      }
+    };
+
+    getSpecialties();
+  }, []);
 
   const isIn = (target: string) => {
     return specialties.find((ele) => ele === target);
@@ -23,11 +50,11 @@ export default function ClinicPage() {
     }
   };
 
-  const specialtiesAvailable = [
-    { label: "Cardiology", value: "cardiology" },
-    { label: "Dentistry", value: "dentistry" },
-    { label: "Dermatology", value: "dermatology" },
-  ];
+  //   const specialtiesAvailable = [
+  //     { label: "Cardiology", value: "cardiology" },
+  //     { label: "Dentistry", value: "dentistry" },
+  //     { label: "Dermatology", value: "dermatology" },
+  //   ];
 
   const clinic = {
     id: 1,
@@ -52,12 +79,12 @@ export default function ClinicPage() {
         <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
           <div className="flex w-full flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex min-w-0 items-center gap-4 sm:items-start sm:gap-5">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cff] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-20">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cfe] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-20">
                 <LuHospital size={36} />
               </div>
               <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
                 <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-                  Clinic <span className="text-[#1a6cff]">profile</span>
+                  Clinic <span className="text-[#1a6cfe]">profile</span>
                 </h1>
                 <p className="max-w-md text-sm text-slate-500 sm:text-base">
                   What patients see when they find and book your clinic online.
@@ -90,7 +117,7 @@ export default function ClinicPage() {
 
             <div className="flex w-full flex-col items-start justify-between gap-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:p-6 lg:max-w-xl">
               <div className="flex min-w-0 items-center justify-between gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cff] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-16">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cfe] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-16">
                   <LuHospital size={30} />
                 </div>
                 <div className="flex min-w-0 flex-col items-start justify-between gap-1">
@@ -128,7 +155,7 @@ export default function ClinicPage() {
 
           <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-4">
-              <div className="flex size-18 shrink-0 items-center justify-center rounded-full border-4 border-[#1a6cff] bg-blue-50 text-lg font-bold text-[#1a6cff] shadow-md shadow-blue-500/20 sm:size-20 sm:text-xl">
+              <div className="flex size-18 shrink-0 items-center justify-center rounded-full border-4 border-[#1a6cfe] bg-blue-50 text-lg font-bold text-[#1a6cfe] shadow-md shadow-blue-500/20 sm:size-20 sm:text-xl">
                 100%
               </div>
               <div className="flex flex-col items-start justify-between gap-1">
@@ -165,14 +192,14 @@ export default function ClinicPage() {
         <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div>
             <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-              General <span className="text-[#1a6cff]">information</span>
+              General <span className="text-[#1a6cfe]">information</span>
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               The name and legal details of your clinic.
             </p>
           </div>
           <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-            <div className="w-full sm:col-span-2">
+            <div className="w-full sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
               <Input
                 id="Clinic-name"
                 label="Clinic name"
@@ -180,31 +207,13 @@ export default function ClinicPage() {
                 value={name}
                 placeholder="Enter your name"
               />
-            </div>
-            <div className="w-full sm:col-span-2">
-              <div className="flex flex-col items-start justify-between gap-2">
-                <p className="text-sm font-semibold text-[#34446A]">
-                  Specialities offered
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {specialtiesAvailable.map((ele, key) => {
-                    return (
-                      <div
-                        key={key}
-                        className={`flex cursor-pointer select-none items-center justify-between gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${isIn(ele.value) ? "border-blue-400 bg-blue-100 text-blue-700 hover:bg-blue-200" : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
-                        onClick={() => handleSpecialties(ele.value)}
-                      >
-                        <p>{ele.label}</p>
-                        <div
-                          className={`${isIn(ele.value) ? "visible" : "invisible"} transition duration-300`}
-                        >
-                          <LuX />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <FileUpload
+                id="logo"
+                label="Logo"
+                accept="image/*"
+                value={picture}
+                setValue={setPicture}
+              />
             </div>
             <div className="w-full sm:col-span-2">
               <Textarea
@@ -215,13 +224,31 @@ export default function ClinicPage() {
                 placeholder="Two or three sentences patients read on your public page."
               />
             </div>
-            <div className="w-full">
-              <ImageUpload
-                id="image"
-                label="clinic pictur"
-                setValue={setPicture}
-                value={picture}
-              />
+            <div className="w-full sm:col-span-2">
+              <div className="flex flex-col items-start justify-between gap-2">
+                <p className="text-sm font-semibold text-[#34446A]">
+                  Specialities offered
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {specialtiesData &&
+                    specialtiesData.map((ele, key) => {
+                      return (
+                        <div
+                          key={key}
+                          className={`flex cursor-pointer select-none items-center justify-between gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${isIn(ele.name) ? "border-blue-400 bg-blue-100 text-blue-700 hover:bg-blue-200" : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+                          onClick={() => handleSpecialties(ele.name)}
+                        >
+                          <p>{ele.name}</p>
+                          <div
+                            className={`${isIn(ele.name) ? "visible" : "invisible"} transition duration-300`}
+                          >
+                            <LuX />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -229,7 +256,7 @@ export default function ClinicPage() {
         <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div>
             <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-              Contact <span className="text-[#1a6cff]">location</span>
+              Contact <span className="text-[#1a6cfe]">location</span>
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               How patients reach and find you.

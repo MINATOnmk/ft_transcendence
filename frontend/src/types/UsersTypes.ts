@@ -35,8 +35,8 @@ export interface CitiesTypes {
 export interface SpecialtiesType {
   id: string;
   name: string;
-  doctors: DoctorType[];
-  clinics: ClinicType[];
+  doctors?: DoctorType[];
+  clinics?: ClinicType[];
 }
 
 export interface ClinicType {

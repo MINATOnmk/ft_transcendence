@@ -1,81 +1,77 @@
+import { useRef } from "react";
+import { FiUpload, FiX } from "react-icons/fi";
 
-import { useRef, useState } from "react";
-import { FiUpload } from "react-icons/fi";
-
-type ImageUploadProps = {
+type FileUploadProps = {
   id: string;
   label?: string;
+  accept?: string; // e.g. "image/*" or ".pdf". Empty means any file.
   value: File | null;
   setValue: React.Dispatch<React.SetStateAction<File | null>>;
 };
 
-export const ImageUpload = ({
+export const FileUpload = ({
   id,
-  label = "Logo",
+  label = "File",
+  accept = "image/*",
   value,
   setValue,
-}: ImageUploadProps) => {
+}: FileUploadProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      e.target.value = "";
-      return;
-    }
-
     setValue(file);
-    setPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemove = () => {
+    setValue(null);
+    if (inputRef.current) inputRef.current.value = "";
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
+      <label
+        htmlFor={id}
+        className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500"
+      >
+        {label}
+      </label>
+
       <input
         ref={inputRef}
         id={id}
         type="file"
-        accept="image/*"
+        accept={accept}
         onChange={handleChange}
         className="hidden"
       />
 
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="w-56 h-56 rounded-4xl border-2 border-dashed border-[#B9CCF9] bg-[#F5F8FF] flex flex-col items-center justify-center gap-3 text-[#2059D6] transition hover:bg-[#EDF3FF] hover:border-[#1A6CFE] overflow-hidden"
-        aria-label={`Upload ${label}`}
-      >
-        {preview ? (
-          <img
-            src={preview}
-            alt={`${label} preview`}
-            className="w-full h-full object-contain p-3"
-          />
-        ) : (
-          <>
-            <FiUpload size={34} strokeWidth={2.5} />
-            <span className="text-2xl font-semibold">{label}</span>
-          </>
-        )}
-      </button>
-
-      {value && (
+      <div className="flex w-full items-center gap-3 rounded-xl border border-[#D5DFF0] bg-white px-2 py-2">
         <button
           type="button"
-          onClick={() => {
-            setValue(null);
-            setPreview(null);
-            if (inputRef.current) inputRef.current.value = "";
-          }}
-          className="text-sm text-red-600 hover:underline"
+          onClick={() => inputRef.current?.click()}
+          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#1a6cff] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         >
-          Remove image
+          <FiUpload /> Choose file
         </button>
-      )}
+
+        <span className="min-w-0 flex-1 truncate text-sm text-slate-500">
+          {value ? value.name : "No file selected"}
+        </span>
+
+        {value && (
+          <button
+            type="button"
+            onClick={handleRemove}
+            aria-label={`Remove ${label}`}
+            className="shrink-0 cursor-pointer rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+          >
+            <FiX />
+          </button>
+        )}
+      </div>
     </div>
   );
 };
