@@ -32,6 +32,11 @@ export class WorkingHoursController {
     return this.workingHoursService.findOneWorkingHourClinic(id);
   }
 
+    @Get("clinic/byClinic/:id")
+  findOneByClinic(@Param("id") id: string) {
+    return this.workingHoursService.findOneWorkingHourByClinic(id);
+  }
+
   @Patch("clinic/:id")
   updateClinic(
     @Param("id") id: string,
@@ -58,6 +63,11 @@ export class WorkingHoursController {
   @Get("employee/:id")
   findOneEmployee(@Param("id") id: string) {
     return this.workingHoursService.findOneWorkingHourEmployee(id);
+  }
+
+    @Get("employee/:id")
+  findAllByEmployee(@Param("id") id: string) {
+    return this.workingHoursService.findAllWorkingHourByEmployee(id);
   }
 
   @Patch("employee/:id")

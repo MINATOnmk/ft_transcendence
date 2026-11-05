@@ -62,6 +62,28 @@ export class WorkingHoursService {
     };
   }
 
+    async findAllWorkingHourByEmployee(id: string) {
+//         // await this.empl
+//     const whEmplyee: WorkingHourEmployee | null =
+//       await this.repositoryWHEmployee.findOne({
+//         where: { id },
+//         relations: {
+//           clinic: true,
+//           employee: true
+//         },
+//       });
+
+//     if (!whEmplyee) {
+//       throw new NotFoundException(`a Working Hours with id ${id} not found!`);
+//     }
+
+//     return {
+//       success: true,
+//       data: whEmplyee,
+//       timestamp: new Date().toISOString(),
+//     };
+  }
+
   async findOneWorkingHourEmployee(id: string) {
     const whEmplyee: WorkingHourEmployee | null =
       await this.repositoryWHEmployee.findOne({
@@ -175,6 +197,23 @@ export class WorkingHoursService {
     if (!whClinic) {
       throw new NotFoundException(`a Working Hours with id ${id} not found!`);
     }
+
+    return {
+      success: true,
+      data: whClinic,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+    async findOneWorkingHourByClinic(id: string) {
+
+        await this.clinicService.findOne(id);
+
+    const whClinic: WorkingHourClinic[] =
+      await this.repositoryWHClinic.find({
+        where: { clinic_id: id },
+      });
+
 
     return {
       success: true,

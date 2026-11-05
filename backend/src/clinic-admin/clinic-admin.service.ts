@@ -43,13 +43,13 @@ export class ClinicAdminService {
     const admin: ClinicAdmin =
       this.clinicAdminRepository.create(createClinicAdminDto);
     await this.clinicAdminRepository.save(admin);
-    return { success: true, timestamp: new Date().toISOString(), admin };
+    return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 
   //   * ##############################
   async findAll() {
     const admins: ClinicAdmin[] = await this.clinicAdminRepository.find();
-    return { success: true, timestamp: new Date().toISOString(), admins };
+    return { success: true, timestamp: new Date().toISOString(), data: admins };
   }
 
   //   * ##############################
@@ -57,13 +57,14 @@ export class ClinicAdminService {
     const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
       where: { id },
       relations: {
-        clinics: true,
+        clinic: true,
+        user: true,
       },
     });
     if (!admin) {
       throw new NotFoundException(`a admin with id ${id} not found`);
     }
-    return { success: true, timestamp: new Date().toISOString(), admin };
+    return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 
   //   * ##############################
@@ -71,13 +72,14 @@ export class ClinicAdminService {
     const admin: ClinicAdmin | null = await this.clinicAdminRepository.findOne({
       where: { user_id: id },
       relations: {
-        clinics: true,
+        clinic: true,
+        user: true,
       },
     });
     if (!admin) {
       throw new NotFoundException(`a admin with id ${id} not found`);
     }
-    return { success: true, timestamp: new Date().toISOString(), admin };
+    return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 
   //   * ##############################
@@ -112,12 +114,12 @@ export class ClinicAdminService {
 
     Object.assign(admin, updateClinicAdminDto);
     await this.clinicAdminRepository.save(admin);
-    return { success: true, timestamp: new Date().toISOString(), admin };
+    return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 
   //   * ##############################
   async remove(id: string) {
-    const admins: ClinicAdmin = (await this.findOne(id)).admin;
+    const admins: ClinicAdmin = (await this.findOne(id)).data;
 
     await this.clinicAdminRepository.delete(id);
     await this.usersService.deleteUserById(admins.user_id);

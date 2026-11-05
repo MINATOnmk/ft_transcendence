@@ -1,9 +1,7 @@
 import {
-  LuBanknote,
   LuBell,
   LuCircleCheckBig,
   LuClock,
-  //   LuConciergeBell,
   LuHospital,
   LuLayoutDashboard,
   LuLogOut,
@@ -18,19 +16,41 @@ import {
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "../UI/Logo";
 import { useState } from "react";
+import { useAuth } from "@/context/useAuth";
+// import api from "@/APIs/api.js";
+import { type User } from "@/types/auth.js";
+import {
+  UserRole,
+  type ClinicAdminType,
+  type DoctorType,
+  type PatientType,
+  type ReceptionType,
+  type SuperUserType,
+} from "@/types/UsersTypes.js";
 
 export default function DashboardLayout() {
   const [isSideActive, setisSideActive] = useState(true);
   const { pathname } = useLocation();
   const splitLink = pathname.split("/").filter(Boolean);
 
-  const user = {
-    name: "nawal tanjawiya",
-    rule: "clinic-admin",
-  };
+  const {
+    user,
+    profile,
+    logout,
+  }: {
+    user: User | null;
+    profile:
+      | DoctorType
+      | ClinicAdminType
+      | ReceptionType
+      | PatientType
+      | SuperUserType
+      | null;
+    logout: () => Promise<void>;
+  } = useAuth();
 
   const links =
-    user.rule === "reception"
+    user?.role === UserRole.RECEPTION_EMPLOYEE
       ? [
           {
             name: "Overview",
@@ -54,7 +74,7 @@ export default function DashboardLayout() {
             icon: <LuCircleCheckBig />,
           },
         ]
-      : user.rule === "clinic-admin"
+      : user?.role === UserRole.CLINIC_ADMIN
         ? [
             {
               name: "Overview",
@@ -72,11 +92,6 @@ export default function DashboardLayout() {
               icon: <LuUsers />,
             },
             {
-              name: "finance",
-              href: "/Dashboard/clinic-admin/finance",
-              icon: <LuBanknote />,
-            },
-            {
               name: "working hours",
               href: "/Dashboard/clinic-admin/working-hours",
               icon: <LuClock />,
@@ -87,7 +102,13 @@ export default function DashboardLayout() {
               icon: <LuSettings />,
             },
           ]
-        : [];
+        : user?.role === UserRole.PATIENT
+          ? []
+          : user?.role === UserRole.SUPER_ADMIN
+            ? []
+            : user?.role === UserRole.DOCTOR
+              ? []
+              : [];
 
   return (
     <>
@@ -105,14 +126,14 @@ export default function DashboardLayout() {
               <LuPanelLeft size={24} />
             </div>
             <div className={`${isSideActive ? "" : "invisible"}`}>
-              <Logo size={"md"} />
+              <Logo />
             </div>
           </div>
 
           <h6
             className={`${isSideActive ? "" : "invisible"} px-6 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500`}
           >
-            Reception
+            {user?.role.replace("_", " ")}
           </h6>
           <nav className="flex-1 overflow-y-auto px-3 py-4">
             <ul className="flex flex-col gap-1 heading-poppins">
@@ -134,14 +155,24 @@ export default function DashboardLayout() {
               ))}
             </ul>
           </nav>
-          <div className="flex min-w-0 items-center gap-3  px-3 py-4">
-            <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
-              <LuUser />
+          {profile && (
+            <div className="flex min-w-0 items-center gap-3  px-3 py-4">
+              {profile.photo_url ? (
+                <img
+                  src={profile.photo_url}
+                  alt="profile picture"
+                  className="shrink-0 rounded-full w-8 h-8"
+                />
+              ) : (
+                <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
+                  <LuUser />
+                </div>
+              )}
+              <p className="truncate text-xs font-bold capitalize text-gray-800">
+                {profile.first_name} {profile.last_name}
+              </p>
             </div>
-            <p className="truncate text-sm font-medium capitalize text-gray-800">
-              {user.name}
-            </p>
-          </div>
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col pl-15 lg:pl-0 bg-slate-100">
@@ -153,10 +184,10 @@ export default function DashboardLayout() {
                 return (
                   <div
                     key={idx}
-                    className="flex justify-between items-center gap-1"
+                    className="flex justify-between items-center gap-1 text-stone-600"
                   >
                     <p
-                      className={`${arr.length - 1 === idx && "font-bold"} capitalize`}
+                      className={`${arr.length - 1 === idx ? "font-extrabold" : "font-semibold"} capitalize`}
                     >
                       {ele.replace("-", " ")}
                     </p>
@@ -179,7 +210,7 @@ export default function DashboardLayout() {
               <button
                 type="button"
                 aria-label="Log out"
-                // onClick={handleLogout}
+                onClick={logout}
                 className="cursor-pointer rounded-full bg-red-100 p-2 text-lg text-red-600 transition-colors hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
               >
                 <LuLogOut />
@@ -188,9 +219,7 @@ export default function DashboardLayout() {
           </nav>
 
           <main className="min-w-0 flex-1 overflow-y-auto p-1">
-            {/* <div className="p-3 sm:p-5 w-full h-full rounded-2xl bg-white"> */}
             <Outlet />
-            {/* </div> */}
           </main>
         </div>
       </div>
