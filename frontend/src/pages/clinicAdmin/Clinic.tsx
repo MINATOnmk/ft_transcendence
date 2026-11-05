@@ -1,24 +1,25 @@
 import {
-    LuAward,
   LuBuilding,
   LuFileText,
+  LuGlobe,
   LuHospital,
   LuLocate,
+  LuLocateFixed,
   LuNetwork,
-  LuNotepadText,
   LuPhone,
   LuX,
+  //   LuFileEdit,
 } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import { Input } from "../../components/UI/Inputs";
 import { Textarea } from "../../components/UI/Textarea";
 import { FileUpload } from "../../components/UI/FileUpload";
-import { ButtonBlue } from "@/components/UI/Buttons";
 import type { ClinicType, SpecialtiesType } from "@/types/UsersTypes";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
-import { LucideBuildingComplex, LucideEdit } from "lucide-react";
+import { LucideEdit } from "lucide-react";
 import type { IconType } from "react-icons";
+import { useAuth } from "@/context/useAuth";
 
 // interface  {
 //     id: number;
@@ -38,6 +39,7 @@ export default function ClinicPage() {
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [picture, setPicture] = useState<File | null>(null);
 
+  const { user, profile } = useAuth();
   const [clinicData, setClinicData] = useState<ClinicType | null>(null);
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
   const [editingClinic, setEditingClinic] = useState<boolean>(false);
@@ -51,20 +53,40 @@ export default function ClinicPage() {
       try {
         const resSpecialties = await api
           .get("/specialties")
-          .then((res) => res.data);
+          .then((res) => res.data)
+          .catch((err) => {
+            console.log(err.response?.data.statusCode);
+            throw err;
+          });
         setSpecialtiesData(resSpecialties.data);
+
+        const resClinic = await api
+          .get(`/clinic/byAdmin/${profile?.id}`)
+          .then((res) => res.data)
+          .catch((err) => {
+            const statusCode = err.response?.data.statusCode || 400;
+            console.log(err.response?.data.statusCode);
+            console.log(err);
+            if (statusCode === 404) {
+              toast.info("You don't have a clinic yet, please create one.");
+            } else {
+              throw err;
+            }
+          });
+
+        setClinicData(resClinic.data);
 
         if (!clinicData) {
           setEditingClinic(true);
         }
       } catch (error) {
-        console.error("Error fetching specialties:", error);
-        toast.error("Error fetching specialties");
+        console.error("Error fetching data. Please try again later.", error);
+        // toast.error("Error fetching data. Please try again later.");
       }
     };
 
     getSpecialties();
-  }, []);
+  }, [clinicData]);
 
   const isIn = (target: string) => {
     return specialties.find((ele) => ele === target);
@@ -77,74 +99,42 @@ export default function ClinicPage() {
     }
   };
 
-  //   const specialtiesAvailable = [
-  //     { label: "Cardiology", value: "cardiology" },
-  //     { label: "Dentistry", value: "dentistry" },
-  //     { label: "Dermatology", value: "dermatology" },
-  //   ];
-
   const clinic: ClinicType = {
     id: "1",
     clinic_Admin_id: "1",
     name: "clinic sir lcasa",
     description: "sir lcasa a wldi",
-    logo_url: ",",
+    logo_url: "https://picsum.photos/seed/iPICw/2165/3645",
     phone: "+212 5 00 00 00 00",
     city_id: "1",
     city: {
-        id: "",
-        name: "",
-        region: "",
+      id: "",
+      name: "khouribga",
+      region: "",
     },
     address: "firdaws bd.142",
     latitude: 9,
     longitude: 9,
     website: "https://google.com",
     specialties: [
-        { id: "string",
-  name: "string" },
-    ]
-    // status: "open",
-    // branch: ["Cardiology", "General Practice"],
+      {
+        id: "868ed6df-f943-41d7-a6f9-bf13286eeac5",
+        name: "Palliative Care",
+      },
+      {
+        id: "1d8ffeb7-676b-4a12-97ec-671d1a39b77e",
+        name: "Cardiothoracic Surgery",
+      },
+      {
+        id: "d2d5cb8e-2db8-438b-a2aa-8c3f675fdf25",
+        name: "Infectious Disease",
+      },
+      {
+        id: "16f711ca-bca4-4c19-a46d-299b488cfbac",
+        name: "Occupational Medicine",
+      },
+    ],
   };
-
-  const clinicpreview: clinicpreview[] = [
-    {
-      icon: LuHospital,
-      label: "clinic name",
-      name: clinic.name,
-    },
-    {
-      icon: LuFileText,
-      label: "description",
-      name: clinic.description,
-    },
-    {
-      icon: LuPhone,
-      label: "phone",
-      name: clinic.phone,
-    },
-    {
-      icon: LuLocate,
-      label: "city",
-      name: clinic.city?.name || "",
-    },
-    {
-      icon: LuBuilding,
-      label: "address",
-      name: clinic.address,
-    },
-    {
-      icon: LuNetwork,
-      label: "website",
-      name: clinic.website,
-    },
-    // {
-    //   icon: LuAward,
-    //   label: "specialties",
-    //   name: clinic?.specialties || "",
-    // },
-  ];
 
   const steelMissing = ["ICE number", "Description"];
   return (
@@ -434,21 +424,66 @@ export default function ClinicPage() {
             </form>
           ) : (
             <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-              {clinicpreview.map((item) => (
-                <div key={item.label} className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-[#1a6cfe]">
-                    {<item.icon />}
+              <div className="flex w-full justify-start items-center gap-8 col-span-2">
+                <div>
+                  <img
+                    className="size-36 sm:size-44 rounded-xl"
+                    src={clinic.logo_url}
+                    alt="clinic logo"
+                  />
+                </div>
+                <div className="flex flex-col items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="capitalize text-xl font-bold text-slate-900">
+                      {clinic.name || "—"}
+                    </p>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      {item.label}
+                    <p className="text-xs font-semibold uppercase text-slate-500">
+                      clinic description:
                     </p>
-                    <p className="truncate text-sm font-bold text-slate-900">
-                      {item.name || "—"}
+                    <p className="capitalize text-base font-bold text-slate-900">
+                      {clinic.description || "—"}
+                    </p>
+                  </div>
+                  <div className="min-w-0 flex items-center justify-evenly gap-10">
+                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuLocateFixed /> {clinic.city?.name || "—"}
+                    </p>
+                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuBuilding /> {clinic.address || "—"}
+                    </p>
+                  </div>
+                  <div className="min-w-0 flex items-center justify-evenly gap-10">
+                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuPhone /> {clinic.phone || "—"}
+                    </p>
+                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuGlobe /> {clinic.website || "—"}
                     </p>
                   </div>
                 </div>
-              ))}
+              </div>
+              <div className="flex flex-col items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="capitalize text-base font-bold text-slate-900">
+                    Specialties:
+                  </p>
+                  <div className="flex flex-wrap items-start justify-start gap-2">
+                    {clinic.specialties &&
+                      clinic.specialties.map((ele, key) => {
+                        return (
+                          <p
+                            key={key}
+                            className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+                          >
+                            {ele.name}
+                          </p>
+                        );
+                      })}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

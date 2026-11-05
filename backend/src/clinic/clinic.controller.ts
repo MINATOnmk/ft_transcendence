@@ -36,6 +36,11 @@ export class ClinicController {
     return this.clinicService.findOne(id);
   }
 
+  @Get("byAdmin/:id")
+  findOneByAdminId(@Param("id") id: string) {
+    return this.clinicService.findOneByAdminId(id);
+  }
+
   @Patch(":id")
   update(@Param("id") id: string, @Body() updateClinicDto: UpdateClinicDto) {
     return this.clinicService.update(id, updateClinicDto);
@@ -44,45 +49,5 @@ export class ClinicController {
   @Delete(":id")
   remove(@Param("id") id: string) {
     return this.clinicService.remove(id);
-  }
-
-  // * #################################
-
-  @Post('cities')
-  createCity(@Body() createCitiesDto: CreateCitiesDto) {
-    return this.citiesService.create(createCitiesDto);
-  }
-
-  @Get('cities')
-  findAllCity() {
-    return this.citiesService.findAll();
-  }
-
-  @Get("cities/:id")
-  findOneCity(@Param("id") id: string) {
-    return this.citiesService.findOne(id);
-  }
-
-  @Get("cities/:name")
-  findOneCityByName(@Param("name") name: string) {
-    return this.citiesService.findOneByName(name);
-  }
-
-  @Patch("cities/:id")
-  updateCity(
-    @Param("id") id: string,
-    @Body() updateCitiesDto: UpdateCitiesDto,
-  ) {
-    return this.citiesService.update(id, updateCitiesDto);
-  }
-
-  @Delete("cities/:id")
-  removeCity(@Param("id") id: string) {
-    return this.citiesService.remove(id);
-  }
-
-  @Delete("cities/:name")
-  removeCityByname(@Param("name") name: string) {
-    return this.citiesService.remove(name);
   }
 }
