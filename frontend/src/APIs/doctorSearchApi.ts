@@ -36,6 +36,7 @@ export type ApiDoctor = {
       name?: string;
     };
   } | null;
+  photoUrl?: string
   nextAvailable?: string | null;
   phone?: string | null;
   is_active?: boolean;

@@ -27,7 +27,10 @@ function getPageItems(current: number, total: number): (number | "…")[] {
   return items;
 }
 
-
+function toStringArray(value: string | string[] | null | undefined): string[] {
+  if (Array.isArray(value)) return value;
+  return value ? [value] : [];
+}
 
 function mapDoctor(doctor: ApiDoctor): Doctor {
   const city =
@@ -41,11 +44,12 @@ function mapDoctor(doctor: ApiDoctor): Doctor {
       doctor.name ??
       `${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),
     speciality: doctor.speciality ?? doctor.specialty?.name ?? "",
-    languages: doctor.languages ?? doctor.language ?? [],
-    education: doctor.education ?? [],
-    services: doctor.services ?? [],
+    languages: toStringArray(doctor.languages ?? doctor.language),
+    education: toStringArray(doctor.education),
+    services: toStringArray(doctor.services),
     phone: doctor.phone ?? null,
     isActive: doctor.is_active,
+    photoUrl: doctor.photo_url,
     city,
     nextAvailable: doctor.nextAvailable ?? null,
     experienceYears: doctor.experienceYears,
@@ -144,7 +148,7 @@ function MainSearch() {
         </div>
       </section>
 
-      <section className="-m-12">
+      <section className="-mt-12 px-6 md:px-5">
         <SearchBarPatient filters={filters} onSearch={handleSearch} />
       </section>
 
@@ -163,24 +167,31 @@ function MainSearch() {
               <DoctorRow key={doctor.id} doctor={doctor} />
             ))}
           </div>
-
         </div>
         {totalPages > 1 && (
           <nav
             aria-label="Pagination"
-            className="mx-auto mt-20 flex max-w-275 flex-wrap items-center justify-center gap-4"
+            className="mx-auto mt-10 flex max-w-275 flex-wrap items-center justify-center gap-2 sm:mt-20"
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={goToPrevPage}
-                disabled={currentPage === 1}
-                aria-label="Previous page"
-                className={`${pageBtn} ${pageBtnIdle}`}
-              >
-                <span aria-hidden="true">‹</span> Previous
-              </button>
+            <button
+              type="button"
+              onClick={goToPrevPage}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+              className={`${pageBtn} ${pageBtnIdle}`}
+            >
+              <span aria-hidden="true">‹</span>
+              <span className="hidden sm:inline">Previous</span>
+            </button>
 
+            <span
+              className="px-3 text-sm font-semibold text-ink-soft sm:hidden"
+              aria-live="polite"
+            >
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
               {getPageItems(currentPage, totalPages).map((item, index) =>
                 item === "…" ? (
                   <span
@@ -191,29 +202,30 @@ function MainSearch() {
                     …
                   </span>
                 ) : (
-                  <button
-                    type="button"
-                    key={item}
-                    onClick={() => goToSpecificPage(item)}
-                    aria-label={`Page ${item}`}
-                    aria-current={item === currentPage ? "page" : undefined}
-                    className={`${pageBtn} ${item === currentPage ? pageBtnActive : pageBtnIdle}`}
-                  >
-                    {item}
-                  </button>
+          <button
+            type="button"
+            key={item}
+            onClick={() => goToSpecificPage(item)}
+            aria-label={`Page ${item}`}
+            aria-current={item === currentPage ? "page" : undefined}
+            className={`${pageBtn} ${item === currentPage ? pageBtnActive : pageBtnIdle}`}
+          >
+            {item}
+          </button>
                 ),
               )}
-
-              <button
-                type="button"
-                onClick={goToNextPage}
-                disabled={currentPage === totalPages}
-                aria-label="Next page"
-                className={`${pageBtn} ${pageBtnIdle}`}
-              >
-                Next <span aria-hidden="true">›</span>
-              </button>
             </div>
+
+            <button
+              type="button"
+              onClick={goToNextPage}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+              className={`${pageBtn} ${pageBtnIdle}`}
+            >
+              <span className="hidden sm:inline">Next</span>
+              <span aria-hidden="true">›</span>
+            </button>
           </nav>
         )}
       </section>
