@@ -22,19 +22,13 @@ export const Navbare = () => {
           <NavLink to="/search" className={linkClass}>
             Find a Doctor
           </NavLink>
-          <NavLink to="/features" className={linkClass}>
-            Features
-          </NavLink>
-          <NavLink to="/appointments" className={linkClass}>
-            About
-          </NavLink>
           <NavLink to="/appointments" className={linkClass}>
             Contact
           </NavLink>
         </nav>
         <div className="flex justify-between items-center gap-2">
-          <ButtonWhite text={"Log In"} action={() => navigate("/login-up")} />
-          <ButtonBlue text={"Sign Up"} action={() => navigate("/sign-up")} />
+          <ButtonWhite text={"Log In"} action={() => navigate("/login")} />
+          <ButtonBlue text={"Sign Up"} action={() => navigate("/register")} />
         </div>
       </header>
     </>

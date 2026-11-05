@@ -30,7 +30,7 @@ export class ClinicAdmin {
   user: Relation<User>;
 
   @OneToOne(() => Clinic, (clinic) => clinic.created_by)
-  clinics: Relation<Clinic>;
+  clinic: Relation<Clinic>;
 
   @Column({ type: "varchar" })
   first_name: string;

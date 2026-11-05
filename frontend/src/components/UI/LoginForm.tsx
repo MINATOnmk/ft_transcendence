@@ -45,7 +45,7 @@ export default function LoginForm() {
         return;
       }
       toast.success("login successfly");
-      navigate("/dashboard", { replace: true });
+      navigate("/dashboard/clinic-admin/", { replace: true });
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
