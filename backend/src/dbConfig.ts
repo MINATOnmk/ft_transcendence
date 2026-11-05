@@ -15,6 +15,8 @@ import path from "path";
 import { Cities } from "./clinic/entities/cities.entity.js";
 import { Specialties } from "./specialties/entities/specialty.entity.js";
 import { MedicalEntity } from "./patient-medical/entities/medical.entity.js";
+import { Chat } from "./chat/entities/chat.entity.js";
+import { Message } from "./chat/entities/message.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -64,6 +66,8 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       User,
       Session,
       PatientEntity,
+      Chat,
+      Message,
       MedicalEntity,
       SuperUser,
       PasswordResetToken,
