@@ -14,6 +14,8 @@ import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";
+import { RegisterReceptionDto } from "./dto/register-reception.dto.js";
+import * as argon2 from "argon2";
 
 @Injectable()
 export class ReceptionService {
@@ -56,6 +58,40 @@ export class ReceptionService {
   }
 
   // * ############################################################
+  async register(dto: RegisterReceptionDto) {
+    const { first_name, last_name, email, password, clinic_id } = dto;
+
+    const existingUser = await this.usersService.findByEmail(email);
+    if (existingUser) {
+      throw new ConflictException("A user with this email already exists");
+    }
+
+    await this.clinicService.findOne(clinic_id);
+
+    const hashedPassword = await argon2.hash(password);
+
+    const user = await this.usersService.create({
+      email,
+      password: hashedPassword,
+      role: UserRole.RECEPTION_EMPLOYEE,
+    });
+
+    const reception: Reception = this.receptionRepository.create({
+      user_id: user.id,
+      clinic_id,
+      first_name,
+      last_name,
+    });
+    await this.receptionRepository.save(reception);
+
+    return {
+      success: true,
+      timestamp: new Date().toISOString(),
+      data: { reception, user },
+    };
+  }
+
+  // * ############################################################
   async findAll() {
     const reception: Reception[] = await this.receptionRepository.find();
     return {
@@ -73,7 +109,7 @@ export class ReceptionService {
         relations: {
           clinic: true,
           // Specialty: true,
-          user: true
+          user: true,
         },
       },
     );

@@ -11,6 +11,7 @@ import {
 import { DoctorService } from "./doctor.service.js";
 import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
 import { UpdateDoctorDto } from "./dto/update-doctor.dto.js";
+import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 
 @Controller("doctor")
 export class DoctorController {
@@ -19,6 +20,11 @@ export class DoctorController {
   @Post()
   create(@Body() createDoctorDto: CreateDoctorDto) {
     return this.doctorService.create(createDoctorDto);
+  }
+
+  @Post("register")
+  register(@Body() dto: RegisterDoctorDto) {
+    return this.doctorService.register(dto);
   }
 
   @Get()
