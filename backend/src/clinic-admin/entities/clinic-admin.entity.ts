@@ -32,19 +32,19 @@ export class ClinicAdmin {
   @OneToOne(() => Clinic, (clinic) => clinic.created_by)
   clinic: Relation<Clinic>;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   first_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   last_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   phone: string;
 
-  @Column({ type: "varchar", unique: true })
+  @Column({ type: "varchar", unique: true, nullable: true  })
   cin: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   photo_url: string;
 
   @Column({
