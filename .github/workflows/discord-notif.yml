@@ -2,7 +2,8 @@ name: Discord Push Alert
 on:
   push:
     branches:
-      - main
+      - main 
+      - chore/add-discord-push-notif
   pull_request:
     branches:
       - main
@@ -26,4 +27,4 @@ jobs:
         run: |
           curl -H "Content-Type: application/json" -X POST \
           -d "{\"content\": \"@everyone 🟠🟠🟠🟠🟠🟠🟠 👀 **${{ github.actor }}** opened a new Pull Request!\n⚠️ **Needs your review and approval.**\n📌 **PR:** ${{ github.event.pull_request.title }}\n🔗 **Review here:** ${{ github.event.pull_request.html_url }}\"}" \
-          $DISCORD_WEBHOOK
+          $DISCORD_WEBHOOK 
