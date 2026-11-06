@@ -2,7 +2,7 @@ name: Discord Push Alert
 on:
   push:
     branches:
-      - chore/add-discord-push-notif
+      - main
 jobs:
   notify:
     runs-on: ubuntu-latest
