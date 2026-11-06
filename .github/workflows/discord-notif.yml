@@ -1,0 +1,16 @@
+name: Discord Push Alert
+on:
+  push:
+    branches:
+      - chore/add-discord-push-notif
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord Message
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          curl -H "Content-Type: application/json" -X POST \
+          -d "{\"content\": \"🚀 **${{ github.actor }}** pushed to main!\n **Commit:** ${{ github.event.head_commit.message }}\n🔗 **Link:** ${{ github.event.compare }}\"}" \
+          $DISCORD_WEBHOOK
