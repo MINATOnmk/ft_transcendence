@@ -3,9 +3,7 @@ import {
   LuFileText,
   LuGlobe,
   LuHospital,
-  LuLocate,
   LuLocateFixed,
-  LuNetwork,
   LuPhone,
   LuX,
   //   LuFileEdit,
@@ -14,126 +12,179 @@ import { useEffect, useState } from "react";
 import { Input } from "../../components/UI/Inputs";
 import { Textarea } from "../../components/UI/Textarea";
 import { FileUpload } from "../../components/UI/FileUpload";
-import type { ClinicType, SpecialtiesType } from "@/types/UsersTypes";
+import type {
+  CitiesTypes,
+  ClinicType,
+  SpecialtiesType,
+} from "@/types/UsersTypes";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
 import { LucideEdit } from "lucide-react";
-import type { IconType } from "react-icons";
 import { useAuth } from "@/context/useAuth";
-
-// interface  {
-//     id: number;
-//     name: string;
-// };
-
-interface clinicpreview {
-  icon: IconType;
-  label: string;
-  name: string;
-}
-
-const handleSubmit = () => {};
+import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
 
 export default function ClinicPage() {
-  const [name, setName] = useState("");
-  const [specialties, setSpecialties] = useState<string[]>([]);
-  const [picture, setPicture] = useState<File | null>(null);
+  //   const [name, setName] = useState("");
+  //   const [specialties, setSpecialties] = useState<string[]>([]);
+  //   const [picture, setPicture] = useState<File | null>(null);
 
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const [clinicData, setClinicData] = useState<ClinicType | null>(null);
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
+  const [citiesData, setCitiesData] = useState<CitiesTypes[]>([]);
   const [editingClinic, setEditingClinic] = useState<boolean>(false);
+
+  const [clinicname, setClinicName] = useState<string>("");
+  const [clinicdescription, setClinicDescription] = useState<string>("");
+  const [clinicphone, setClinicPhone] = useState<string>("");
+  const [cliniccity, setClinicCity] = useState<string>("");
+  const [clinicaddress, setClinicAddress] = useState<string>("");
+  const [clinicspecialties, setClinicSpecialties] = useState<SpecialtiesType[]>(
+    [],
+  );
+  const [clinicwebsite, setClinicWebsite] = useState<string>("");
+  const [clinicLogo, setClinicLogo] = useState<File | null>(null);
 
   const handleStartEdit = () => {
     setEditingClinic(true);
+
+    if (clinicData) {
+      setClinicName(clinicData.name);
+      setClinicDescription(clinicData.description);
+      setClinicPhone(clinicData.phone);
+      setClinicCity(clinicData.city_id);
+      setClinicAddress(clinicData.address);
+      setClinicSpecialties(clinicData?.specialties || []);
+      setClinicWebsite(clinicData.website);
+      setClinicLogo(null);
+    }
+  };
+
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    // Handle form submission logic here
+
+    const formData = new FormData();
+    formData.append("clinic_Admin_id", profile?.id || "");
+    formData.append("name", clinicname);
+    formData.append("specialties", JSON.stringify(clinicspecialties));
+    formData.append("description", clinicdescription);
+    formData.append("phone", clinicphone);
+    formData.append("city_id", cliniccity);
+    formData.append("address", clinicaddress);
+    formData.append("website", clinicwebsite);
+    formData.append("status", "active");
+
+    clinicspecialties.forEach((s) =>
+      formData.append("clinicspecialties", s.id),
+    );
+
+    if (clinicLogo) {
+      formData.append("logo", clinicLogo);
+    }
+
+    try {
+      const res = clinicData
+        ? await api
+            .put(`/clinic/${clinicData.id}`, formData)
+            .then((res) => res.data)
+            .catch((err) => {
+              console.log(err.response);
+              throw err;
+            })
+        : await api
+            .post("/clinic", formData)
+            .then((res) => res.data)
+            .catch((err) => {
+              console.log(err.response);
+              throw err;
+            });
+
+      setClinicData(res.data || null);
+      setEditingClinic(false);
+      toast.success(clinicData ? "Clinic updated." : "Clinic created.");
+    } catch (error) {
+      if (error.response?.data?.message) {
+        toast.error(error.response.data.message);
+        toast.error("An error occurred. Please try again later.");
+      } else {
+        toast.error("An error occurred. Please try again later.");
+      }
+      console.error(error);
+    }
+
   };
 
   useEffect(() => {
-    const getSpecialties = async () => {
+    const getData = async () => {
       try {
         const resSpecialties = await api
           .get("/specialties")
           .then((res) => res.data)
           .catch((err) => {
-            console.log(err.response?.data.statusCode);
+            console.log(err.response);
             throw err;
           });
         setSpecialtiesData(resSpecialties.data);
+      } catch (error) {
+        console.log("Error fetching specialties. Please try again later.");
+        console.error(error);
+      }
 
+      try {
+        const resCities = await api
+          .get("/cities")
+          .then((res) => res.data)
+          .catch((err) => {
+            console.log(err.response);
+            throw err;
+          });
+        setCitiesData(resCities.data);
+      } catch (error) {
+        console.log("Error fetching cities. Please try again later.");
+        console.error(error);
+      }
+
+      try {
         const resClinic = await api
           .get(`/clinic/byAdmin/${profile?.id}`)
           .then((res) => res.data)
           .catch((err) => {
             const statusCode = err.response?.data.statusCode || 400;
-            console.log(err.response?.data.statusCode);
-            console.log(err);
             if (statusCode === 404) {
               toast.info("You don't have a clinic yet, please create one.");
+              setClinicData(null);
+              return;
             } else {
               throw err;
             }
           });
 
-        setClinicData(resClinic.data);
+        setClinicData(resClinic?.data || null);
 
-        if (!clinicData) {
+        if (!resClinic || !resClinic.data) {
           setEditingClinic(true);
         }
       } catch (error) {
-        console.error("Error fetching data. Please try again later.", error);
-        // toast.error("Error fetching data. Please try again later.");
+        console.log("Error fetching clinic data. Please try again later.");
+        console.error(error);
       }
     };
 
-    getSpecialties();
-  }, [clinicData]);
+    getData();
+  }, [profile?.id]);
 
   const isIn = (target: string) => {
-    return specialties.find((ele) => ele === target);
+    return clinicspecialties.find((ele) => ele.name === target);
   };
-  const handleSpecialties = (target: string) => {
-    if (isIn(target)) {
-      setSpecialties(specialties.filter((ele) => ele !== target));
+  const handleSpecialties = (target: SpecialtiesType) => {
+    if (isIn(target.name)) {
+      setClinicSpecialties(
+        clinicspecialties.filter((ele) => ele.name !== target.name),
+      );
     } else {
-      setSpecialties((prev) => [...prev, target]);
+      setClinicSpecialties((prev) => [...prev, target]);
     }
-  };
-
-  const clinic: ClinicType = {
-    id: "1",
-    clinic_Admin_id: "1",
-    name: "clinic sir lcasa",
-    description: "sir lcasa a wldi",
-    logo_url: "https://picsum.photos/seed/iPICw/2165/3645",
-    phone: "+212 5 00 00 00 00",
-    city_id: "1",
-    city: {
-      id: "",
-      name: "khouribga",
-      region: "",
-    },
-    address: "firdaws bd.142",
-    latitude: 9,
-    longitude: 9,
-    website: "https://google.com",
-    specialties: [
-      {
-        id: "868ed6df-f943-41d7-a6f9-bf13286eeac5",
-        name: "Palliative Care",
-      },
-      {
-        id: "1d8ffeb7-676b-4a12-97ec-671d1a39b77e",
-        name: "Cardiothoracic Surgery",
-      },
-      {
-        id: "d2d5cb8e-2db8-438b-a2aa-8c3f675fdf25",
-        name: "Infectious Disease",
-      },
-      {
-        id: "16f711ca-bca4-4c19-a46d-299b488cfbac",
-        name: "Occupational Medicine",
-      },
-    ],
   };
 
   const steelMissing = ["ICE number", "Description"];
@@ -157,86 +208,6 @@ export default function ClinicPage() {
             </div>
           </div>
         </div>
-
-        {/* <div className="flex w-full flex-col items-start justify-between gap-5 lg:flex-row lg:items-start">
-          <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-              How patients see it
-            </h2>
-
-            <div className="flex w-full flex-col items-start justify-between gap-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:p-6 lg:max-w-xl">
-              <div className="flex min-w-0 items-center justify-between gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cfe] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-16">
-                  <LuHospital size={30} />
-                </div>
-                <div className="flex min-w-0 flex-col items-start justify-between gap-1">
-                  <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                    {clinic.name}
-                  </h2>
-                  <p className="text-sm text-slate-500">
-                    {clinic.city} . {clinic.address}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                {clinic.branch.map((ele, key) => {
-                  return (
-                    <p
-                      key={key}
-                      className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
-                    >
-                      {ele}
-                    </p>
-                  );
-                })}
-              </div>
-
-              <div className="w-full border-t border-slate-200 pt-5 sm:w-auto sm:border-t-0 sm:pt-0">
-                <ButtonBlue
-                  text="Book an appointment"
-                  action={() => {}}
-                  Icon={LuNotepadText}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex size-18 shrink-0 items-center justify-center rounded-full border-4 border-[#1a6cfe] bg-blue-50 text-lg font-bold text-[#1a6cfe] shadow-md shadow-blue-500/20 sm:size-20 sm:text-xl">
-                100%
-              </div>
-              <div className="flex flex-col items-start justify-between gap-1">
-                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                  Profile completeness
-                </h2>
-                <p className="text-sm text-slate-500">
-                  Complete profiles get more online bookings.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex w-full flex-col items-start justify-between gap-2.5 lg:w-auto lg:border-l lg:border-slate-200 lg:pl-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                STILL MISSING
-              </p>
-              <div className="flex w-full flex-col items-start justify-between">
-                {steelMissing.map((ele, key) => {
-                  return (
-                    <p
-                      key={key}
-                      className="flex items-center justify-between gap-2 text-sm font-medium capitalize"
-                    >
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-                      {ele}
-                    </p>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div> */}
 
         <div className="flex w-full flex-col sm:flex-row items-start justify-start gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-4">
@@ -287,15 +258,18 @@ export default function ClinicPage() {
               <button
                 type="button"
                 onClick={handleStartEdit}
-                disabled={!clinicData}
+                // disabled={!clinicData}
                 className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 p-1.5 text-xs font-medium text-[#1a6cfe] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <LucideEdit /> Edit
               </button>
             )}
           </div>
-          {!editingClinic ? (
-            <form onSubmit={handleSubmit} className="w-full space-y-5">
+          {editingClinic ? (
+            <form
+              onSubmit={(e) => handleSubmit(e)}
+              className="w-full space-y-5"
+            >
               <div className="flex w-full flex-col items-start justify-between gap-5">
                 <div>
                   <h4 className="text-base font-semibold text-slate-900">
@@ -307,25 +281,25 @@ export default function ClinicPage() {
                     <Input
                       id="Clinic-name"
                       label="Clinic name"
-                      setValue={setName}
-                      value={name}
+                      setValue={setClinicName}
+                      value={clinicname}
                       placeholder="Enter your name"
                     />
                     <FileUpload
                       id="logo"
                       label="Logo"
                       accept="image/*"
-                      value={picture}
-                      setValue={setPicture}
+                      value={clinicLogo}
+                      setValue={setClinicLogo}
                     />
                   </div>
                   <div className="w-full sm:col-span-2">
                     <Textarea
                       id="description"
                       label="About the clinic"
-                      setValue={setName}
-                      value={name}
                       placeholder="Two or three sentences patients read on your public page."
+                      value={clinicdescription}
+                      setValue={setClinicDescription}
                     />
                   </div>
                   <div className="w-full sm:col-span-2">
@@ -340,7 +314,7 @@ export default function ClinicPage() {
                               <div
                                 key={key}
                                 className={`flex cursor-pointer select-none items-center justify-between gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${isIn(ele.name) ? "border-blue-400 bg-blue-100 text-blue-700 hover:bg-blue-200" : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
-                                onClick={() => handleSpecialties(ele.name)}
+                                onClick={() => handleSpecialties(ele)}
                               >
                                 <p>{ele.name}</p>
                                 <div
@@ -368,40 +342,48 @@ export default function ClinicPage() {
                     <Input
                       id="Phoner"
                       label="Phone number"
-                      setValue={setName}
-                      value={name}
+                      setValue={setClinicPhone}
+                      value={clinicphone}
                       placeholder="Enter your Phone number"
                     />
                     <Input
-                      id="Email"
-                      label="Email"
-                      setValue={setName}
-                      value={name}
-                      placeholder="ex: contact@alamal-clinic.ma"
-                    />
-                  </div>
-                  <div className="w-full sm:col-span-2">
-                    <Input
                       id="Website"
                       label="Website (optional)"
-                      setValue={setName}
-                      value={name}
-                      placeholder="www."
+                      setValue={setClinicWebsite}
+                      value={clinicwebsite}
+                      placeholder="ex: https://www.clinic.ma"
                     />
                   </div>
                   <div className="grid w-full grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 sm:gap-5">
-                    <Input
-                      id="city"
-                      label="City:"
-                      setValue={setName}
-                      value={name}
-                      placeholder="city"
-                    />
+                    <label
+                      htmlFor={"city"}
+                      className="text-sm font-semibold text-[#34446A]"
+                    >
+                      {"City:"}
+                    </label>
+
+                    <select
+                      id={"city"}
+                      value={cliniccity}
+                      onChange={(e) => setClinicCity(e.currentTarget.value)}
+                      className="w-full py-1.5 px-4 rounded-xl border border-[#D5DFF0] bg-white text-base text-[#172554] outline-none transition-colors focus:border-[#1A6CFE] focus:ring-2 focus:ring-[#1A6CFE]/10"
+                    >
+                      <option value="" disabled>
+                        {"Select a city"}
+                      </option>
+
+                      {citiesData.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.name}
+                        </option>
+                      ))}
+                    </select>
+
                     <Input
                       id="address"
                       label="Street address:"
-                      setValue={setName}
-                      value={name}
+                      setValue={setClinicAddress}
+                      value={clinicaddress}
                       placeholder="ex: 12 Rue Ibn Sina, Maarif"
                     />
                   </div>
@@ -420,46 +402,69 @@ export default function ClinicPage() {
                     ></iframe>
                   </div>
                 </div>
+
+                <div className="flex w-full flex-row items-center justify-end gap-5">
+                  <ButtonWhite
+                    text="Cancel"
+                    action={() => {
+                      setEditingClinic(false);
+                    }}
+                    Icon={LuX}
+                    type="button"
+                  />
+                  <ButtonBlue
+                    text="Save changes"
+                    action={() => {}}
+                    Icon={LuFileText}
+                    type="submit"
+                  />
+                </div>
               </div>
             </form>
           ) : (
             <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
               <div className="flex w-full justify-start items-center gap-8 col-span-2">
                 <div>
-                  <img
-                    className="size-36 sm:size-44 rounded-xl"
-                    src={clinic.logo_url}
-                    alt="clinic logo"
-                  />
+                  {clinicData?.logo_url ? (
+                    <img
+                      className="size-36 sm:size-44 rounded-xl"
+                      src={clinicData?.logo_url}
+                      alt="clinic logo"
+                    />
+                  ) : (
+                    <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1a6cfe] to-blue-500 text-white shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 sm:size-20">
+                      <LuHospital size={36} />
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-col items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="capitalize text-xl font-bold text-slate-900">
-                      {clinic.name || "—"}
+                      {clinicData?.name || "—"}
                     </p>
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase text-slate-500">
                       clinic description:
                     </p>
-                    <p className="capitalize text-base font-bold text-slate-900">
-                      {clinic.description || "—"}
+                    <p className="text-base font-bold text-slate-900">
+                      {clinicData?.description || "—"}
                     </p>
                   </div>
                   <div className="min-w-0 flex items-center justify-evenly gap-10">
                     <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
-                      <LuLocateFixed /> {clinic.city?.name || "—"}
+                      <LuLocateFixed /> {clinicData?.city?.name || "—"}
                     </p>
                     <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
-                      <LuBuilding /> {clinic.address || "—"}
+                      <LuBuilding /> {clinicData?.address || "—"}
                     </p>
                   </div>
                   <div className="min-w-0 flex items-center justify-evenly gap-10">
-                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
-                      <LuPhone /> {clinic.phone || "—"}
+                    <p className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuPhone /> {clinicData?.phone || "—"}
                     </p>
-                    <p className="capitalize text-base font-bold text-slate-900 flex items-center gap-2">
-                      <LuGlobe /> {clinic.website || "—"}
+                    <p className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <LuGlobe /> {clinicData?.website || "—"}
                     </p>
                   </div>
                 </div>
@@ -470,8 +475,9 @@ export default function ClinicPage() {
                     Specialties:
                   </p>
                   <div className="flex flex-wrap items-start justify-start gap-2">
-                    {clinic.specialties &&
-                      clinic.specialties.map((ele, key) => {
+                    {clinicData &&
+                      clinicData?.specialties &&
+                      clinicData?.specialties.map((ele, key) => {
                         return (
                           <p
                             key={key}
