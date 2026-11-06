@@ -125,5 +125,62 @@ export class MainSeeder implements Seeder {
     })
     admin.user = user;
     console.log(admin); 
+
+
+        // * Casablanca clinic
+    const casablanca = cities.find((c) => c.name === "Casablanca") ?? cities[0];
+
+    const casaAdminUsers = await userFactory.saveMany(10, {
+      role: UserRole.CLINIC_ADMIN,
+    });
+
+    for (const adminUser of casaAdminUsers) {
+      const casaAdmin = await clinicAdminFactory.save({
+        user_id: adminUser.id,
+      });
+
+      const casaSpecialties = faker.helpers.arrayElements(specialties, {
+        min: 1,
+        max: 4,
+      });
+
+      const casaClinic = await clinicFactory.save({
+        clinic_Admin_id: casaAdmin.id,
+        city_id: casablanca.id, // fixed city instead of random
+        specialties: casaSpecialties,
+      });
+
+      await WHClinicFactory.saveMany(5, { clinic_id: casaClinic.id });
+
+      // doctors
+      const casaDoctorUsers = await userFactory.saveMany(2, {
+        role: UserRole.DOCTOR,
+      });
+      for (const doctorUser of casaDoctorUsers) {
+        const doctor = await doctorFactory.save({
+          user_id: doctorUser.id,
+          clinic_id: casaClinic.id,
+          specialty_id: faker.helpers.arrayElement(casaSpecialties).id,
+        });
+        await WHEmplyeeFactory.saveMany(3, {
+          clinic_id: casaClinic.id,
+          user_id: doctor.user_id,
+        });
+      }
+
+      // reception
+      const casaReceptionUser = await userFactory.save({
+        role: UserRole.RECEPTION_EMPLOYEE,
+      });
+      const casaReception = await receptionFactory.save({
+        user_id: casaReceptionUser.id,
+        clinic_id: casaClinic.id,
+      });
+      await WHEmplyeeFactory.saveMany(4, {
+        clinic_id: casaClinic.id,
+        user_id: casaReception.user_id,
+      });
+    }
+
   }
 }

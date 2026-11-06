@@ -11,6 +11,7 @@ export type DoctorProfileData = Doctor & {
   languages?: string[]
   education?: string[]
   services?: string[]
+  phone?: string
 }
 
 function Section({ title, children, className = '' }: {
@@ -32,20 +33,20 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
-      <Link
+      {/* <Link
         to="/search"
         className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4.5 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft hover:-translate-y-0.2 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]"
       >
         <span aria-hidden="true">←</span> Back to all doctors
-      </Link>
+      </Link> */}
 
       {/* Header card */}
-      <header className="mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 shadow-[0_16px_44px_rgba(26,108,255,0.08)] md:flex-row md:items-center md:p-8 transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
+      <header className="relative mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 shadow-[0_16px_44px_rgba(26,108,255,0.08)] md:flex-row md:items-center md:p-8 transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
         {doctor.photoUrl ? (
           <img
             src={doctor.photoUrl}
             alt={doctor.name}
-            className="h-28 w-28 flex-none rounded-full object-cover"
+            className="h-30 w-30 flex-none rounded-full object-cover"
           />
         ) : (
           <span
@@ -57,20 +58,27 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Dr. {doctor.name}</h1>
+            <span
+                title={doctor.isActive ? 'Active' : 'Inactive'}
+                aria-label={doctor.isActive ? 'Active' : 'Inactive'}
+                className={`absolute left-6 top-6 h-3 w-3 animate-pulse rounded-full md:left-8 md:top-8 ${
+                  doctor.isActive
+                    ? 'bg-emerald-500 shadow-[0_0_10px_3px_rgba(16,185,129,0.55)]'
+                    : 'bg-red-500 shadow-[0_0_10px_3px_rgba(239,68,68,0.55)]'
+                }`}
+              />
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Dr. {doctor.name}</h1>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className=" bg-blue-50 rounded-full bg-brand-soft px-3 py-1 font-semibold text-brand">
+          <div className="mt-3 flex flex-col items-start gap-2 text-sm">
+            <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-brand">
               {doctor.speciality}
             </span>
-            <span className="rounded-full  border-brand-line px-3 py-1 font-light text-ink-soft">
-              {doctor.experienceYears} years of experience
-            </span>
-            {/* {doctor.city && (
-              <span className="rounded-full  border-brand-line px-3 py-1 font-medium text-ink-soft">
-                {doctor.city}
+            {doctor.phone && (
+              <span className="rounded-full border-brand-line px-3 py-1 font-light text-ink-soft">
+                Phone: {doctor.phone}
               </span>
-            )} */}
+            )}
+            
           </div>
 
           {doctor.nextAvailable && (
