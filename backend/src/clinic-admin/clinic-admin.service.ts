@@ -11,6 +11,8 @@ import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";
+import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
+import * as argon2 from "argon2";
 
 @Injectable()
 export class ClinicAdminService {
@@ -44,6 +46,38 @@ export class ClinicAdminService {
       this.clinicAdminRepository.create(createClinicAdminDto);
     await this.clinicAdminRepository.save(admin);
     return { success: true, timestamp: new Date().toISOString(), data: admin };
+  }
+
+  //   * ##############################
+  async register(dto: RegisterClinicAdminDto) {
+    const { first_name, last_name, email, password } = dto;
+
+    const existingUser: User | null =
+      await this.usersService.findByEmail(email);
+    if (existingUser) {
+      throw new ConflictException("A user with this email already exists");
+    }
+
+    const hashedPassord = await argon2.hash(password);
+
+    const user: User = await this.usersService.create({
+      email,
+      password: hashedPassord,
+      role: UserRole.CLINIC_ADMIN,
+    });
+
+    const admin: ClinicAdmin = this.clinicAdminRepository.create({
+      first_name,
+      last_name,
+      user_id: user.id,
+    });
+
+    await this.clinicAdminRepository.save(admin);
+    return {
+      success: true,
+      timestamp: new Date().toISOString(),
+      data: { admin, user },
+    };
   }
 
   //   * ##############################

@@ -27,7 +27,7 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-await bootstrap();  
+await bootstrap();   
 
   // function cookieParser(): any {
   //   throw new Error('Function not implemented.');

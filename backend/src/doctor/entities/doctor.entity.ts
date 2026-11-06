@@ -24,46 +24,46 @@ export class Doctor {
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
-  @Column({ type: "uuid" })
+  @Column({ type: "uuid", nullable: true })
   specialty_id: string;
   @ManyToOne(() => Specialties, (specialty) => specialty.doctors)
   @JoinColumn({ name: "specialty_id" })
   specialty: Relation<Specialties>;
 
-  @Column({ type: "uuid" })
+  @Column({ type: "uuid", nullable: false })
   clinic_id: string;
   @ManyToOne(() => Clinic, (clinic) => clinic.doctors)
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   first_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   last_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   phone: string;
 
-  @Column({ type: "varchar", unique: true })
+  @Column({ type: "varchar", unique: true, nullable: true  })
   cin: string;
 
 
   // hadchi li zedt---------------------------------------------------------------
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   language: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   education: string;
 
-  @Column({type: "varchar"})
+  @Column({type: "varchar", nullable: true })
   about: string;
   //------------------------------------------------------------------------------
 
-  @Column({ type: "text" })
+  @Column({ type: "text", nullable: true  })
   bio: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true  })
   photo_url: string;
 
   @Column({ type: "boolean", default: true })
