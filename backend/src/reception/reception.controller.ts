@@ -11,6 +11,7 @@ import {
 import { ReceptionService } from "./reception.service.js";
 import { CreateReceptionDto } from "./dto/create-reception.dto.js";
 import { UpdateReceptionDto } from "./dto/update-reception.dto.js";
+import { RegisterReceptionDto } from "./dto/register-reception.dto.js";
 
 @Controller("reception")
 export class ReceptionController {
@@ -19,6 +20,11 @@ export class ReceptionController {
   @Post()
   create(@Body() createReceptionDto: CreateReceptionDto) {
     return this.receptionService.create(createReceptionDto);
+  }
+
+  @Post("register")
+  register(@Body() dto: RegisterReceptionDto) {
+    return this.receptionService.register(dto);
   }
 
   @Get()

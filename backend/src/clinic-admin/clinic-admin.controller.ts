@@ -11,6 +11,7 @@ import {
 import { ClinicAdminService } from "./clinic-admin.service.js";
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
+import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
 
 @Controller("clinic-admin")
 export class ClinicAdminController {
@@ -19,6 +20,11 @@ export class ClinicAdminController {
   @Post()
   create(@Body() createClinicAdminDto: CreateClinicAdminDto) {
     return this.clinicAdminService.create(createClinicAdminDto);
+  }
+
+  @Post("register")
+  register(@Body() dto: RegisterClinicAdminDto) {
+    return this.clinicAdminService.register(dto);
   }
 
   @Get()
