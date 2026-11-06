@@ -8,11 +8,13 @@ import {
 } from 'class-validator';
 
 export class SearchPagination{
+    @Type(() => Number)
     @IsInt()
     @IsOptional()
     @Min(1)
     page = 1;
 
+    @Type(() => Number)
     @IsInt()
     @IsOptional()
     @Min(10)

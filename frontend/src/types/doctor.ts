@@ -3,9 +3,12 @@ export interface Doctor {
   name: string;
   speciality: string;
   city: string;
+  photoUrl?: string
   languages: string[];
   education: string[];
   services: string[];
+  phone?: string | null;
+  isActive?: boolean;
   experienceYears?: string;
   nextAvailable?: string | null;
 }

@@ -15,19 +15,27 @@ export function DoctorRow({ doctor }: { doctor: Doctor }) {
 
       {/* Doctor information */}
       <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
-        <span
-          className={`flex h-14 w-14 flex-none items-center justify-center rounded-full text-lg font-extrabold ${avatarTint(doctor.id)}`}
-          aria-hidden="true"
-        >
-          {initialsOf(doctor.name)}
-        </span>
+        {doctor.photoUrl ? (
+          <img
+            src={doctor.photoUrl}
+            alt={doctor.name}
+            className="h-24 w-24 flex-none rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={`flex h-28 w-28 flex-none items-center justify-center rounded-full text-3xl font-extrabold ${avatarTint(doctor.id)}`}
+          >
+            {initialsOf(doctor.name)}
+          </span>
+        )}
 
         <div className="min-w-0">
-          <h3 className="m-0 text-lg font-bold tracking-tight">
+          <Link to={profile} className="m-0 text-lg font-bold tracking-tight">
             Dr. {doctor.name}
-          </h3>
+          </Link>
 
-          <div className="mt-0.5 text-sm font-semibold text-brand">
+          <div className="mt-2 bg-blue-50 rounded-full py-2 px-4  text-sm font-semibold text-brand w-max">
             {doctor.speciality}
           </div>
         </div>
