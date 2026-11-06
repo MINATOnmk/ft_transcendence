@@ -12,5 +12,5 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           curl -H "Content-Type: application/json" -X POST \
-          -d "{\"content\": \"@everyone 🚀 **${{ github.actor }}** pushed to main!\n **Commit:** ${{ github.event.head_commit.message }}\n🔗 **Link:** ${{ github.event.compare }}\"}" \
+          -d "{\"content\": \"@everyone 🚀 **${{ github.actor }}** pushed to **main!**\n **Commit:** ${{ github.event.head_commit.message }}\n🔗 **Link:** ${{ github.event.compare }}\"}" \
           $DISCORD_WEBHOOK
