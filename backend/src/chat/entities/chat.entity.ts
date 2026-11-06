@@ -5,8 +5,8 @@ import { Message } from "./message.entity.js";
 
 @Entity('chats')
 export class Chat {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
     @ManyToOne(() => User)
     @JoinColumn({ name: 'user_id_1' })
