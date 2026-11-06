@@ -62,12 +62,10 @@ export default function ClinicPage() {
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission logic here
 
     const formData = new FormData();
     formData.append("clinic_Admin_id", profile?.id || "");
     formData.append("name", clinicname);
-    formData.append("specialties", JSON.stringify(clinicspecialties));
     formData.append("description", clinicdescription);
     formData.append("phone", clinicphone);
     formData.append("city_id", cliniccity);
@@ -75,18 +73,17 @@ export default function ClinicPage() {
     formData.append("website", clinicwebsite);
     formData.append("status", "active");
 
-    clinicspecialties.forEach((s) =>
-      formData.append("clinicspecialties", s.id),
-    );
-
-    if (clinicLogo) {
+    if (clinicLogo !== null) {
+      console.log(clinicLogo);
       formData.append("logo", clinicLogo);
     }
+
+    clinicspecialties.forEach((s) => formData.append("specialtyIds", s.id));
 
     try {
       const res = clinicData
         ? await api
-            .put(`/clinic/${clinicData.id}`, formData)
+            .patch(`/clinic/${clinicData.id}`, formData)
             .then((res) => res.data)
             .catch((err) => {
               console.log(err.response);
@@ -112,7 +109,6 @@ export default function ClinicPage() {
       }
       console.error(error);
     }
-
   };
 
   useEffect(() => {
@@ -165,6 +161,8 @@ export default function ClinicPage() {
         if (!resClinic || !resClinic.data) {
           setEditingClinic(true);
         }
+
+        console.log("clinicData:", resClinic?.data);
       } catch (error) {
         console.log("Error fetching clinic data. Please try again later.");
         console.error(error);
@@ -387,20 +385,6 @@ export default function ClinicPage() {
                       placeholder="ex: 12 Rue Ibn Sina, Maarif"
                     />
                   </div>
-                  <div className="w-full sm:col-span-2">
-                    <iframe
-                      className="h-64 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm sm:h-80 lg:h-96"
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1662.4267417707533!2d-7.556201676399537!3d33.557182899031744!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda633302fdaaaab%3A0x5c416efa72c15d10!2z2K3Yr9mK2YLYqSDYrdmKINmE2KfZhNipINmF2LHZitmF!5e0!3m2!1sen!2sma!4v1792428684296!5m2!1sen!2sma"
-                      width="600"
-                      height="450"
-                      style={{
-                        border: 0,
-                        //   allowfullscreen: "",
-                        //   loading: "lazy",
-                        //   referrerpolicy: "strict-origin-when-cross-origin",
-                      }}
-                    ></iframe>
-                  </div>
                 </div>
 
                 <div className="flex w-full flex-row items-center justify-end gap-5">
@@ -428,7 +412,7 @@ export default function ClinicPage() {
                   {clinicData?.logo_url ? (
                     <img
                       className="size-36 sm:size-44 rounded-xl"
-                      src={clinicData?.logo_url}
+                      src={`http://localhost:3000${clinicData?.logo_url}`}
                       alt="clinic logo"
                     />
                   ) : (
@@ -489,6 +473,20 @@ export default function ClinicPage() {
                       })}
                   </div>
                 </div>
+              </div>
+              <div className="w-full sm:col-span-2">
+                <iframe
+                  className="h-64 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm sm:h-80 lg:h-96"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1662.4267417707533!2d-7.556201676399537!3d33.557182899031744!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda633302fdaaaab%3A0x5c416efa72c15d10!2z2K3Yr9mK2YLYqSDYrdmKINmE2KfZhNipINmF2LHZitmF!5e0!3m2!1sen!2sma!4v1792428684296!5m2!1sen!2sma"
+                  width="600"
+                  height="450"
+                  style={{
+                    border: 0,
+                    //   allowfullscreen: "",
+                    //   loading: "lazy",
+                    //   referrerpolicy: "strict-origin-when-cross-origin",
+                  }}
+                ></iframe>
               </div>
             </div>
           )}

@@ -12,7 +12,6 @@ type FileUploadProps = {
 export const FileUpload = ({
   id,
   label = "File",
-  accept = "image/*",
   value,
   setValue,
 }: FileUploadProps) => {
@@ -23,6 +22,7 @@ export const FileUpload = ({
     if (!file) return;
 
     setValue(file);
+    console.log("Selected file:", file);
   };
 
   const handleRemove = () => {
@@ -43,7 +43,6 @@ export const FileUpload = ({
         ref={inputRef}
         id={id}
         type="file"
-        accept={accept}
         onChange={handleChange}
         className="hidden"
       />

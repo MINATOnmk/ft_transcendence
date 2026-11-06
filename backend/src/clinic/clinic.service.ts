@@ -24,8 +24,8 @@ export class ClinicService {
   ) {}
 
   // * ############################################################
-  async create(createClinicDto: CreateClinicDto) {
-    const { clinic_Admin_id, city_id, specialtyIds } = createClinicDto;
+  async create(dto: CreateClinicDto) {
+    const { clinic_Admin_id, city_id, specialtyIds } = dto;
 
     await this.ClinicAdminService.findOne(clinic_Admin_id);
     await this.citiesService.findOne(city_id);
@@ -34,7 +34,7 @@ export class ClinicService {
       await this.specialtiesService.findManyByIds(specialtyIds);
 
     const clinic = await this.clinicRepository.save(
-      this.clinicRepository.create({ ...createClinicDto, specialties }),
+      this.clinicRepository.create({ ...dto, specialties }),
     );
 
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
