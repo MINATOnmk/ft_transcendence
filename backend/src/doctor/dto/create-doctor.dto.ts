@@ -35,6 +35,18 @@ export class CreateDoctorDto {
 
   @IsNotEmpty()
   @IsString()
+  language: string;
+
+  @IsNotEmpty()
+  @IsString()
+  education: string;
+
+  @IsNotEmpty()
+  @IsString()
+  about: string;
+
+  @IsNotEmpty()
+  @IsString()
   photo_url: string;
 
   @IsNotEmpty()

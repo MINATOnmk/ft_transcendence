@@ -17,34 +17,34 @@ export class Reception {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: "uuid" })
+  @Column({ type: "uuid", unique: true, nullable: false })
   user_id: string;
   @OneToOne(() => User)
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
-  @Column({ type: "uuid" })
+  @Column({ type: "uuid", nullable: false })
   clinic_id: string;
   @ManyToOne(() => Clinic, (clinic) => clinic.receptions)
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   first_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   last_name: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   phone: string;
 
-  @Column({ type: "varchar", unique: true })
+  @Column({ type: "varchar", unique: true, nullable: true })
   cin: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   photo_url: string;
 
-  @Column({ type: "boolean" })
+  @Column({ type: "boolean", nullable: true, default: true })
   is_active: boolean;
 
   @CreateDateColumn()
