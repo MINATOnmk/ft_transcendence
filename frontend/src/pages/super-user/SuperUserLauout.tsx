@@ -33,7 +33,7 @@ export default function SuperUserLayout() {
   return (
     <>
       <div className="w-full min-h-screen flex flex-col lg:flex-row ">
-        <aside className="hidden lg:block w-64 h-screen bg-white px-4 py-6">
+        {/* <aside className="hidden lg:block w-64 h-screen bg-white px-4 py-6">
           <div className="flex gap-3 items-center">
             <div className="h-8 w-8 rounded-[11px] bg-[#1D6BF3] flex justify-center items-center">
               <Plus size={16} color="white" />
@@ -66,7 +66,53 @@ export default function SuperUserLayout() {
               </>)
             })}</ul>
           </div>
-        </aside>
+        </aside> */}
+        <aside className="hidden lg:flex lg:flex-col w-64 h-screen sticky top-0 bg-white border-r border-slate-100 px-5 py-7">
+
+  {/* Logo */}
+  <div className="flex gap-3 items-center px-2">
+    <div className="h-9 w-9 rounded-xl bg-[#1D6BF3] flex justify-center items-center shadow-sm shadow-blue-200">
+      <Plus size={19} color="white" strokeWidth={2.5} />
+    </div>
+
+    <h3 className="text-[20px] font-extrabold tracking-tight text-[#0B1B3F]">
+      Clinic <span className="text-[#1D6BF3]">Flow</span>
+    </h3>
+  </div>
+
+  {/* Section label */}
+  <p className="uppercase text-[10px] tracking-[1.5px] text-slate-400 font-bold mt-10 mb-3 px-3">
+    Super Admin
+  </p>
+
+  {/* Navigation */}
+  <div className="mt-1 flex-1">
+    <ul className="space-y-1.5">
+      {links.map((link) => {
+        return (
+          <NavLink
+            key={link.id}
+            to={link.path}
+            end
+            className={({ isActive }) =>
+              `relative flex items-center gap-3 h-11 font-semibold rounded-xl px-3 text-[13px] transition-all duration-200
+              [&>svg]:shrink-0
+              ${
+                isActive
+                  ? "bg-[#EAF1FE] text-[#1D6BF3] [&>svg]:text-[#1D6BF3]"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-[#0B1B3F] [&>svg]:text-slate-400"
+              }`
+            }
+          >
+            {link.icon}
+            <span>{link.title}</span>
+          </NavLink>
+        );
+      })}
+    </ul>
+  </div>
+
+</aside>
         <header className="w-full h-16 px-4 py-3  flex justify-between items-center lg:hidden">
           <div className="text-[18px] font-extrabold">
             Clinic<span className="text-[#1D6BF3] ">Flow</span>
