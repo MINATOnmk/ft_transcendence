@@ -117,23 +117,19 @@ export default function OverviewClinicAdmin() {
   >;
 
   schedule.forEach((slot) => {
-    // if (!byDay[slot.day_of_week]) byDay[slot.day_of_week] = [];
-    // byDay[slot.day_of_week].push(slot);
-    // byDay[slot.day_of_week] = byDay[slot.day_of_week] || [];
     byDay[slot.day_of_week].push(slot);
   });
 
   useEffect(() => {
     const getSchedule = async () => {
       if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
-        console.error("Profile not found");
         return;
       }
 
       const clinicId = profile.clinic?.id;
       if (!clinicId) {
         console.error("Clinic ID not found in profile");
-        toast.warning("you have to complete your clinic profile first");
+        toast.info("You don't have a clinic yet, please create one.");
         return;
       }
 
