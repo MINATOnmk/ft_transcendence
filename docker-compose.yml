@@ -27,6 +27,7 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+      # - assets:/app/assets
     networks:
       - app_network
 

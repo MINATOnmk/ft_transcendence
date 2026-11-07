@@ -64,7 +64,7 @@ const getUserInfo = async (user: User | null) => {
       return res;
     }
   } catch (err) {
-    console.log(err);
+    console.error("Error fetching user info:", err);
   }
 };
 
