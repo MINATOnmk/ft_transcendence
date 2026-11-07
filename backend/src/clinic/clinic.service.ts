@@ -24,8 +24,8 @@ export class ClinicService {
   ) {}
 
   // * ############################################################
-  async create(createClinicDto: CreateClinicDto) {
-    const { clinic_Admin_id, city_id, specialtyIds } = createClinicDto;
+  async create(dto: CreateClinicDto) {
+    const { clinic_Admin_id, city_id, specialtyIds } = dto;
 
     await this.ClinicAdminService.findOne(clinic_Admin_id);
     await this.citiesService.findOne(city_id);
@@ -33,9 +33,8 @@ export class ClinicService {
     const specialties: Specialties[] =
       await this.specialtiesService.findManyByIds(specialtyIds);
 
-
     const clinic = await this.clinicRepository.save(
-      this.clinicRepository.create({ ...createClinicDto, specialties }),
+      this.clinicRepository.create({ ...dto, specialties }),
     );
 
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
@@ -67,9 +66,26 @@ export class ClinicService {
     return { success: true, data: clinic, timestamp: new Date().toISOString() };
   }
 
+  async findOneByAdminId(id: string) {
+    await this.ClinicAdminService.findOne(id);
+
+    const clinic: Clinic | null = await this.clinicRepository.findOne({
+      where: { clinic_Admin_id: id },
+      relations: {
+        // created_by: true,
+        city: true,
+        specialties: true,
+      },
+    });
+    if (!clinic) {
+      throw new NotFoundException(`a clinic with admin id ${id} not found!`);
+    }
+    return { success: true, data: clinic, timestamp: new Date().toISOString() };
+  }
+
   // * ############################################################
   async update(id: string, updateClinicDto: UpdateClinicDto) {
-    const { specialtyIds, city_id ,...dto } = updateClinicDto;
+    const { specialtyIds, city_id, ...dto } = updateClinicDto;
 
     const clinic: Clinic = (await this.findOne(id)).data;
 
@@ -88,12 +104,10 @@ export class ClinicService {
       }
     }
 
-    if (
-      specialtyIds !== undefined &&
-      specialtyIds !== null
-    ) {
-        const specialties: Specialties[] = await this.specialtiesService.findManyByIds(specialtyIds);
-        clinic.specialties = specialties;
+    if (specialtyIds !== undefined && specialtyIds !== null) {
+      const specialties: Specialties[] =
+        await this.specialtiesService.findManyByIds(specialtyIds);
+      clinic.specialties = specialties;
     }
 
     if (
@@ -101,8 +115,8 @@ export class ClinicService {
       city_id !== null &&
       city_id !== clinic.city_id
     ) {
-        const city = (await this.citiesService.findOne(city_id)).data;
-        clinic.city = city;
+      const city = (await this.citiesService.findOne(city_id)).data;
+      clinic.city = city;
     }
 
     Object.assign(clinic, dto);

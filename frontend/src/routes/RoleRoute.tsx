@@ -13,8 +13,8 @@ export const RoleRoute = ({ allowedRoles }: RoleRouteProps) => {
     return <Navigate to="/unauthorized" replace />;
   }
   
-  console.log("     Protected Route --> ");
-  console.log(user);
+//   console.log("     Protected Route --> ");
+//   console.log(user);
 
   return <Outlet />;
 };
