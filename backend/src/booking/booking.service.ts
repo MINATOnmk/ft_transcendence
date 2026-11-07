@@ -3,52 +3,27 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { UpdateBookingDto } from './dto/update-booking.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from './entities/booking.entity.js';
-import { Repository } from 'typeorm';
-import { Slot } from '../slots/entities/slot.entity.js';
-import { BookingStatus } from './enums/booking-status.enum.js';
-
+import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import { FilterBookingDto } from './dto/filter-booking.dto.js';
+import { SlotsService } from '@/slots/slots.service.js';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class BookingService {
 
   constructor(@InjectRepository(Booking) private readonly bookingRepository: Repository<Booking>,
-              @InjectRepository(Slot) private readonly slotRepository: Repository<Slot>)
+              private readonly slotService:SlotsService,
+              private readonly dataSource:DataSource)
   {
-
   }
 
   async create(dto: CreateBookingDto,userId:string) {
-      const existingSlot = await this.slotRepository.findOne({
-    where : {
-      doctor_id: dto.doctor_id,
-      clinic_id: dto.clinic_id,
-      date: dto.date,
-      start_time: dto.start_time,
-      end_time: dto.end_time,
-    }
-    ,});
-    if(existingSlot)
-    {
-      const activeBooking = existingSlot.booking.find(booking => booking.slot_id !== BookingStatus.CANCELLED);
-      if(activeBooking)
-      {
-        throw new ConflictException('this slot is already booked');
+    return this.dataSource.transaction(async (manager) => {
+      const slot = await this.slotService.getSlotAvailability(dto, manager);
+      if (!slot) {
+        throw new NotFoundException('slot not found');
       }
-    }
-        const slot = existingSlot ?? this.slotRepository.create(
-          {
-            doctor_id: dto.doctor_id,
-            clinic_id: dto.clinic_id,
-            date: dto.date,
-            start_time: dto.start_time,
-            end_time: dto.end_time,
-          }
-        )
-        if(!existingSlot)
-        {
-          await this.slotRepository.save(slot);
-        }
-        const booking = this.bookingRepository.create({
+        const booking = manager.getRepository(Booking).create({
           patient_id: dto.patient_id,
           reason:dto.reason,
           notes:dto.notes,
@@ -57,10 +32,40 @@ export class BookingService {
           slot_id:slot.id
         });
       return this.bookingRepository.save(booking);
+    });
   }
 
-  findAll() {
-    return `This action returns all booking`;
+  async getBookingByPatientId(patientId:string)
+  {
+    return await this.bookingRepository.find({where : {patient_id: patientId}})
+  }
+
+  async findAll(filter:FilterBookingDto): Promise<Booking[]> {
+    const {clinic_id,doctor_id,date,patient_id,status,created_by} = filter;
+    const where:FindOptionsWhere<Booking> = {};
+    if(patient_id) 
+      where.patient_id = patient_id;
+    if (created_by) 
+      where.created_by = created_by; 
+    if (status) 
+      where.status = status;
+    if(clinic_id || doctor_id || date) 
+    { 
+      where.slot = {}; 
+      if (clinic_id) where.slot.clinic_id = clinic_id; 
+      if (doctor_id) where.slot.doctor_id = doctor_id; 
+      if (date) where.slot.date = date; 
+    }
+    return await this.bookingRepository.find({
+      where,
+      relations: {
+        slot: {
+          doctor: true,
+          clinic: true,
+        },
+        patient: true,
+      },
+    });
   }
 
   async findOne(id: string) {
@@ -82,7 +87,6 @@ export class BookingService {
 
     Object.assign(booking,updateBookingDto);
     return this.bookingRepository.save(booking);
-    
   }
 
   async remove(id: string) {

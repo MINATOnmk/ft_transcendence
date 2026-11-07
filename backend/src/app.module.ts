@@ -27,6 +27,7 @@ import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
 import { BookingModule } from './booking/booking.module.js';
 import { SlotsModule } from './slots/slots.module.js';
 
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -64,5 +65,4 @@ import { SlotsModule } from './slots/slots.module.js';
   ],
 })
 export class AppModule {}
-
 

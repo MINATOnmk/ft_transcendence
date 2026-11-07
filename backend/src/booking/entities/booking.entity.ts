@@ -1,6 +1,8 @@
 import { Column, CreateDateColumn, Entity, JoinColumn,ManyToMany,ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn,Index } from "typeorm";
 import { BookingStatus } from "../enums/booking-status.enum.js";
 import { Slot } from "../../slots/entities/slot.entity.js";
+import { PatientEntity } from "@/patient/entities/patient.entity.js";
+
 
 @Entity('bookings')
 @Index('idx_unique_active_slot',
@@ -10,6 +12,10 @@ export class Booking {
     @PrimaryGeneratedColumn('uuid')
     id:string;
     
+    @ManyToOne(() => PatientEntity) 
+    @JoinColumn({ name: 'patient_id' }) 
+    patient: PatientEntity;
+
     @Column({type:'uuid'})
     patient_id:string;
     
@@ -38,7 +44,7 @@ export class Booking {
     @Column({type:'uuid',nullable:true})
     cancelled_by:string | null;
 
-    @Column({nullable:true})
+    @Column({type:'text',nullable:true})
     cancellation_reason:string;
 
     @CreateDateColumn({name:'created_at',type:'timestamp'})
