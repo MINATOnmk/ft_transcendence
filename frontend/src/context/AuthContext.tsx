@@ -38,7 +38,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   >(null);
 
   const setProfileData = async (user: User | null) => {
-    console.log("Setting profile data for user:", user);
+    // console.log("Setting profile data for user:", user);
     if (!user) return null;
 
     const id = user.id ?? user.userId;
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const clinicAdminData = await api
           .get(`/clinic-admin/user/${id}`)
           .then((response) => response.data);
-        console.log("Clinic Admin data:", clinicAdminData.data);
+        // console.log("Clinic Admin data:", clinicAdminData.data);
         setProfile(clinicAdminData.data);
       } else if (user.role === UserRole.RECEPTION_EMPLOYEE) {
         const receptionData = await api
