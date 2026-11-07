@@ -6,7 +6,6 @@ import {
   LuLocateFixed,
   LuPhone,
   LuX,
-  //   LuFileEdit,
 } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import { Input } from "../../components/UI/Inputs";
@@ -24,10 +23,6 @@ import { useAuth } from "@/context/useAuth";
 import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
 
 export default function ClinicPage() {
-  //   const [name, setName] = useState("");
-  //   const [specialties, setSpecialties] = useState<string[]>([]);
-  //   const [picture, setPicture] = useState<File | null>(null);
-
   const { profile } = useAuth();
   const [clinicData, setClinicData] = useState<ClinicType | null>(null);
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
@@ -44,7 +39,9 @@ export default function ClinicPage() {
   );
   const [clinicwebsite, setClinicWebsite] = useState<string>("");
   const [clinicLogo, setClinicLogo] = useState<File | null>(null);
-
+  const [profileCompleteness, setProfileCompleteness] = useState<number>(0);
+  const [steelMissing, setSteelMissing] = useState<string[]>([]);
+  
   const handleStartEdit = () => {
     setEditingClinic(true);
 
@@ -60,6 +57,39 @@ export default function ClinicPage() {
     }
   };
 
+  const unfilledFields = (clinicData: ClinicType | null) => {
+    if (clinicData?.name === null || clinicData?.name === "") setSteelMissing((prev) => [...prev, "Name"]);
+    if (clinicData?.description === null || clinicData?.description === "") setSteelMissing((prev) => [...prev, "Description"]);
+    if (clinicData?.phone === null || clinicData?.phone === "") setSteelMissing((prev) => [...prev, "Phone"]);
+    if (clinicData?.city_id === null || clinicData?.city_id === "") setSteelMissing((prev) => [...prev, "City"]);
+    if (clinicData?.address === null || clinicData?.address === "") setSteelMissing((prev) => [...prev, "Address"]);
+    if (clinicData?.specialties === null || clinicData?.specialties?.length === 0)
+      setSteelMissing((prev) => [...prev, "Specialties"]);
+    if (clinicData?.website === null || clinicData?.website === "") setSteelMissing((prev) => [...prev, "Website"]);
+  };
+
+  const calculateProfileCompleteness = (clinicData: ClinicType | null) => {
+    const totalFields = 7;
+    let filledFields = 0;
+
+    if (clinicData === null) {
+        setProfileCompleteness(0);
+        return;
+    };
+
+    if (clinicData?.name !== null && clinicData?.name !== "") filledFields++;
+    if (clinicData?.description !== null && clinicData?.description !== "") filledFields++;
+    if (clinicData?.phone !== null && clinicData?.phone !== "") filledFields++;
+    if (clinicData?.city_id !== null && clinicData?.city_id !== "") filledFields++;
+    if (clinicData?.address !== null && clinicData?.address !== "") filledFields++;
+    if (clinicData?.specialties !== null && clinicData?.specialties?.length > 0)
+      filledFields++;
+    if (clinicData?.website !== null && clinicData?.website !== "") filledFields++;
+    if (clinicData?.logo_url !== null && clinicData?.logo_url !== "") filledFields++;
+
+    setProfileCompleteness(Math.round((filledFields / totalFields) * 100));
+  };
+
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -72,9 +102,9 @@ export default function ClinicPage() {
     formData.append("address", clinicaddress);
     formData.append("website", clinicwebsite);
     formData.append("status", "active");
+    // formData.append("logo_url", clinicLogo?.name || "");
 
     if (clinicLogo !== null) {
-      console.log(clinicLogo);
       formData.append("logo", clinicLogo);
     }
 
@@ -103,7 +133,7 @@ export default function ClinicPage() {
     } catch (error) {
       if (error.response?.data?.message) {
         toast.error(error.response.data.message);
-        toast.error("An error occurred. Please try again later.");
+        // toast.error("An error occurred. Please try again later.");
       } else {
         toast.error("An error occurred. Please try again later.");
       }
@@ -136,6 +166,8 @@ export default function ClinicPage() {
             throw err;
           });
         setCitiesData(resCities.data);
+        calculateProfileCompleteness(resCities.data);
+        unfilledFields(resCities.data);
       } catch (error) {
         console.log("Error fetching cities. Please try again later.");
         console.error(error);
@@ -162,7 +194,6 @@ export default function ClinicPage() {
           setEditingClinic(true);
         }
 
-        console.log("clinicData:", resClinic?.data);
       } catch (error) {
         console.log("Error fetching clinic data. Please try again later.");
         console.error(error);
@@ -185,7 +216,6 @@ export default function ClinicPage() {
     }
   };
 
-  const steelMissing = ["ICE number", "Description"];
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
@@ -207,10 +237,11 @@ export default function ClinicPage() {
           </div>
         </div>
 
-        <div className="flex w-full flex-col sm:flex-row items-start justify-start gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="flex w-full flex-col sm:flex-row items-center justify-start gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+
           <div className="flex items-center justify-between gap-4">
             <div className="flex size-18 shrink-0 items-center justify-center rounded-full border-4 border-[#1a6cfe] bg-blue-50 text-lg font-bold text-[#1a6cfe] shadow-md shadow-blue-500/20 sm:size-20 sm:text-xl">
-              100%
+              {profileCompleteness}%
             </div>
             <div className="flex flex-col items-start justify-between gap-1">
               <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
@@ -226,18 +257,18 @@ export default function ClinicPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               STILL MISSING
             </p>
-            <div className="flex w-full flex-col items-start justify-between">
-              {steelMissing.map((ele, key) => {
-                return (
-                  <p
-                    key={key}
-                    className="flex items-center justify-between gap-2 text-sm font-medium capitalize"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-                    {ele}
-                  </p>
-                );
-              })}
+            <div className="grid w-full grid-cols-1 gap-x-10 sm:grid-cols-2 md:grid-cols-3">
+                {steelMissing.map((ele, key) => {
+                    return (
+                    <p
+                        key={key}
+                        className="flex items-center justify-start gap-2 text-sm font-medium capitalize"
+                    >
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                        {ele}
+                    </p>
+                    );
+                })}
             </div>
           </div>
         </div>
@@ -263,6 +294,7 @@ export default function ClinicPage() {
               </button>
             )}
           </div>
+
           {editingClinic ? (
             <form
               onSubmit={(e) => handleSubmit(e)}
