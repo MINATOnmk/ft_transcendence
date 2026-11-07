@@ -65,7 +65,7 @@ export class WorkingHoursController {
     return this.workingHoursService.findOneWorkingHourEmployee(id);
   }
 
-    @Get("employee/:id")
+    @Get("employee/ByEmpoyee/:id")
   findAllByEmployee(@Param("id") id: string) {
     return this.workingHoursService.findAllWorkingHourByEmployee(id);
   }
