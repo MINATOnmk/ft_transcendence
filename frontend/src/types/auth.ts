@@ -1,3 +1,4 @@
+import React from "react";
 import type {
   ClinicAdminType,
   DoctorType,
@@ -46,6 +47,7 @@ export interface AuthResponse {
 
 export interface AuthContextType {
   user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   profile:
     | DoctorType
     | ClinicAdminType
@@ -53,6 +55,16 @@ export interface AuthContextType {
     | PatientType
     | SuperUserType
     | null;
+  setProfile: React.Dispatch<
+    React.SetStateAction<
+      | DoctorType
+      | ClinicAdminType
+      | ReceptionType
+      | PatientType
+      | SuperUserType
+      | null
+    >
+  >;
   loading: boolean;
 
   login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;

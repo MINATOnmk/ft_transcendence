@@ -26,7 +26,7 @@ const logoUpload = FileInterceptor("logo", {
     filename: (_req, file, cb) =>
       cb(null, `${randomUUID()}${extname(file.originalname)}`),
   }),
-//   fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")), // images only
+  //   fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")), // images only
 });
 
 @Controller("clinic")
@@ -44,7 +44,7 @@ export class ClinicController {
   ) {
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
     console.log(dto);
-    return this.clinicService.create(dto); 
+    return this.clinicService.create(dto);
   }
 
   @Get()
@@ -64,7 +64,11 @@ export class ClinicController {
 
   @Patch(":id")
   @UseInterceptors(logoUpload)
-  update(@Param("id") id: string, @Body() dto: UpdateClinicDto, @UploadedFile() logo?: Express.Multer.File) {
+  update(
+    @Param("id") id: string,
+    @Body() dto: UpdateClinicDto,
+    @UploadedFile() logo?: Express.Multer.File,
+  ) {
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
     return this.clinicService.update(id, dto);
   }
