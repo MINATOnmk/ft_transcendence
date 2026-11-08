@@ -21,6 +21,7 @@ import SuperUserLayout from "@/pages/super-user/SuperUserLauout.tsx";
 import Overview from "@/pages/super-user/Overview.tsx";
 import Admins from "@/pages/super-user/Admins.tsx";
 import Clinics from "@/pages/super-user/clinics.tsx";
+import Profile from "@/pages/super-user/Profile.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -129,8 +130,7 @@ const routes = createBrowserRouter([
       },
       {
         path: "profile",
-        // element: <SuperUserSettingPage />, // Renders at /super-user/settings
-        element: <h1>Profile</h1>,
+        element: <Profile />, 
       },
     ],
   },
