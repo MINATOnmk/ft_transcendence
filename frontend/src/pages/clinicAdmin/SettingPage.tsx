@@ -2,57 +2,99 @@ import api from "@/APIs/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 // import { Input } from "@/components/UI/Inputs";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
-import type { User } from "@/types/auth";
-import { UserRole, type ClinicAdminType } from "@/types/UsersTypes";
 import { useEffect, useState } from "react";
-import { LuIdCard, LuPhone, LuMail, LuUserRoundPen } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import {
+  LuIdCard,
+  LuPhone,
+  LuMail,
+  LuUserRoundPen,
+  LuArrowRightToLine,
+} from "react-icons/lu";
 import {
   RiEditLine,
   RiSaveLine,
   RiCloseLine,
   RiTeamLine,
   RiShieldLine,
-  RiFileListLine,
   RiDeleteBinLine,
-  RiArrowRightLine,
 } from "react-icons/ri";
 import { toast } from "react-toastify";
 
-const settingsList = [
+interface SettingType {
+  title: string;
+  description: string;
+  Icon: IconType;
+  color: string;
+  action: () => void;
+}
+
+const SETTINGLIST: SettingType[] = [
   {
-    id: "staff",
-    label: "Talk to Staff",
-    desc: "Message your team or send announcements",
-    icon: RiTeamLine,
+    title: "Talk to Staff",
+    description: "Message your team or send announcements",
+    Icon: RiTeamLine,
     color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
+    action: () => {
+      console.log("Navigating to Talk to Staff");
+    },
   },
   {
-    id: "security",
-    label: "Security",
-    desc: "Password, 2FA, sessions",
-    icon: RiShieldLine,
-    color: "border-rose-200 bg-rose-50 text-rose-600",
+    title: "Security",
+    description: "Password, 2FA, sessions",
+    Icon: RiShieldLine,
+    color: "border-green-200 bg-green-50 text-green-600",
+    action: () => {
+      console.log("Navigating to Security");
+    },
   },
   {
-    id: "billing",
-    label: "Billing & Plan",
-    desc: "Pro Plan · Renews Oct 12",
-    icon: RiFileListLine,
-    color: "border-violet-200 bg-violet-50 text-violet-600",
-  },
-  {
-    id: "delete",
-    label: "Delete Account",
-    desc: "Permanently remove all data and access",
-    icon: RiDeleteBinLine,
+    title: "Delete Account",
+    description: "Permanently remove all data and access",
+    Icon: RiDeleteBinLine,
     color: "border-red-200 bg-red-50 text-red-600",
+    action: () => {
+      console.log("Navigating to Delete Account");
+    },
   },
 ];
+
+const SettingCard = ({
+  title,
+  description,
+  action,
+  color,
+  Icon,
+}: SettingType) => {
+  return (
+    <Card className={`cursor-pointer ${color}`} onClick={() => action()}>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-sm font-bold capitalize text-slate-900">
+          <Icon />
+          {title}
+        </CardTitle>
+        <CardDescription>{description}</CardDescription>
+        <CardAction>
+          <Button variant="link">
+            <LuArrowRightToLine />
+          </Button>
+        </CardAction>
+      </CardHeader>
+    </Card>
+  );
+};
 
 export default function Settings() {
   const { user, setUser, setProfile, profile } = useAuth();
@@ -138,12 +180,12 @@ export default function Settings() {
           throw err;
         });
 
-        if (!resProfile) {
-          console.error("Profile update failed.");
-          setError("Profile update failed.");
-          setSaving(false);
-          return;
-        }
+      if (!resProfile) {
+        console.error("Profile update failed.");
+        setError("Profile update failed.");
+        setSaving(false);
+        return;
+      }
 
       //   const resUser = await api
       //     .patch(`/user/${profile?.user_id}`, userFormData)
@@ -212,7 +254,6 @@ export default function Settings() {
               type="button"
               onClick={handleStartEdit}
               disabled={!profile}
-              //   className="cursor-pointer border border-blue-200 bg-blue-50 text-[#1a6cfe] "
             >
               <RiEditLine /> Edit
             </Button>
@@ -343,7 +384,6 @@ export default function Settings() {
           </form>
         ) : (
           <div className="flex w-full flex-col gap-6">
-            {/* Header: avatar + name + role, always on one row */}
             <div className="flex items-center gap-4">
               <Avatar size="lg" className="h-20 w-20 shrink-0">
                 <AvatarImage
@@ -356,15 +396,15 @@ export default function Settings() {
               </Avatar>
 
               <div className="flex min-w-0 flex-col items-start gap-1.5">
-                {/* text-base instead of text-sm so the name reads as the title */}
                 <p className="max-w-full truncate text-base font-bold text-slate-900">
                   {profile?.first_name} {profile?.last_name}
                 </p>
-                <Badge variant="secondary">{user?.role ?? "N/A"}</Badge>
+                <Badge variant="secondary" className="uppercase">
+                  {profile?.user?.role === "clinic_admin" ? "Clinic Admin" : "N/A"}
+                </Badge>
               </div>
             </div>
 
-            {/* Details: one cell per field, label stacked above value */}
             <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
               <div className="min-w-0 sm:col-span-3">
                 <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
@@ -406,7 +446,6 @@ export default function Settings() {
         )}
       </div>
 
-      {/* PREFERENCES & TOOLS: now a card with the same header pattern as the others */}
       <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div>
           <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
@@ -418,30 +457,15 @@ export default function Settings() {
         </div>
 
         <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {settingsList.map((setting) => (
-            <button
-              key={setting.id}
-              type="button"
-              onClick={() => console.log(`Navigate to ${setting.id}`)}
-              className="group flex cursor-pointer items-start gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-            >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border ${setting.color}`}
-              >
-                <setting.icon className="text-lg" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-900">
-                    {setting.label}
-                  </span>
-                  <RiArrowRightLine className="text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-slate-500" />
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  {setting.desc}
-                </p>
-              </div>
-            </button>
+          {SETTINGLIST.map((setting, index) => (
+            <SettingCard
+              key={index}
+              title={setting.title}
+              description={setting.description}
+              action={setting.action}
+              color={setting.color}
+              Icon={setting.Icon}
+            />
           ))}
         </div>
       </div>
