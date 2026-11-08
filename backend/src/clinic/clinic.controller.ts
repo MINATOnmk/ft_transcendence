@@ -44,7 +44,7 @@ export class ClinicController {
   ) {
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
     console.log(dto);
-    return this.clinicService.create(dto);
+    return this.clinicService.create(dto); 
   }
 
   @Get()
