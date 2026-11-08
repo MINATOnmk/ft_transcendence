@@ -1,7 +1,7 @@
 import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service.js';
-// import { ChatService } from './chat.service.ts';
+import { JoinRoomDto, SendMessageDto, TypingDto } from './dto/gateway.dto.js';
 
 // this for the server websocket bind the socket.io server to the node procces
 @WebSocketGateway({ namespace: 'chat', cors: { origin: 'http://localhost:5173' } }) // separated form the boking
@@ -38,38 +38,59 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect
     if (userId)
     {
       this.activeUsers.delete(userId);
-      this.server.emit('greenDotUpdate', {userId , status: 'offonline'})
+      this.server.emit('greenDotUpdate', {userId , status: 'offline'})
     }
   }
   
   // logic of join the rom and leaving the rom
   @SubscribeMessage('joinRoom')
-  handleJoin(@ConnectedSocket() client: Socket, @MessageBody() chatID: string) {
+  async handleJoin(@ConnectedSocket() client: Socket, @MessageBody() {chatID}: JoinRoomDto)
+  {
+    const clientId = client.handshake.query.userId as string;
+    const hasAccess = await this.chatService.verifyChatAccess(chatID,clientId);
+    
+    if (!hasAccess) return;
+    
     client.join(chatID);
   }
 
   @SubscribeMessage('leaveRoom')
-  handleLeave(@ConnectedSocket() client: Socket, @MessageBody() chatID: string) {
+  handleLeave(@ConnectedSocket() client: Socket, @MessageBody() {chatID}: JoinRoomDto) 
+  {
     client.leave(chatID);
   }
   
   // the core messaging 
   @SubscribeMessage('sendMessage')
-  async handleSend(@ConnectedSocket() client: Socket, @MessageBody() payload: any) { // dto lateer
+  async handleSend(@ConnectedSocket() client: Socket, @MessageBody() {chatID, text}: SendMessageDto) { 
+    const senderId = client.handshake.query.userId as string;
+
+    const hasAccess = await this.chatService.verifyChatAccess(chatID,senderId);
+    
+    if (!hasAccess) return;
+
+    const savedMsg = await this.chatService.saveMessage(
+      chatID,
+      senderId,
+      text
+    );
+    this.server.to(chatID).emit('receiveNewMessage', savedMsg);
   }
 
   // is typing 
   @SubscribeMessage('isTyping')
-  handletyping(@ConnectedSocket() client: Socket, @MessageBody() payload: any) // dto lateer
+  async handletyping(@ConnectedSocket() client: Socket, @MessageBody() {chatID , isTyping}: TypingDto) // dto lateer
   {
-    client.to(payload.chatID).emit('userTyping', 
+    const senderId = client.handshake.query.userId as string;
+
+    const hasAccess = await this.chatService.verifyChatAccess(chatID, senderId);
+    if (!hasAccess) return;
+    
+    client.to(chatID).emit('userTyping', 
       {
-        userId : client.handshake.auth.query,
-        isTyping : payload.isTyping
+        userId : senderId,
+        isTyping : isTyping
       }
     );
-
   }
-
-
 }
