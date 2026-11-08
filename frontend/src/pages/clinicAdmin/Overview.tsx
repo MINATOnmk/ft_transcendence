@@ -69,44 +69,48 @@ const Card = ({
   );
 };
 
-const Staffoverview: CardList[] = [
-  {
-    title: "Appointments today",
-    subtitle: "14 seen, 40 stell to come.",
-    number: 54,
-    Icon: LuBookUser,
-    primary: true,
-  },
-  {
-    title: "Stuff on duty",
-    subtitle: "2 Doctor, 3 Reception",
-    number: 4,
-    Icon: LuUsers,
-    primary: false,
-  },
-  {
-    title: "Reception",
-    subtitle: "Front desk and billing",
-    number: 1,
-    Icon: LuConciergeBell,
-    primary: false,
-  },
-];
 
 export default function OverviewClinicAdmin() {
-  const [schedule, setSchedule] = useState<WorkingHourClinic[]>([]);
-  const [clinic, setClinic] = useState<ClinicType | null>(null);
-  const {
-    profile,
-  }: {
-    profile:
-      | DoctorType
-      | ClinicAdminType
-      | ReceptionType
-      | PatientType
-      | SuperUserType
-      | null;
-  } = useAuth();
+    const [schedule, setSchedule] = useState<WorkingHourClinic[]>([]);
+    const [clinic, setClinic] = useState<ClinicType | null>(null);
+    const {
+        profile,
+    }: {
+        profile:
+        | DoctorType
+        | ClinicAdminType
+        | ReceptionType
+        | PatientType
+        | SuperUserType
+        | null;
+    } = useAuth();
+    
+    const [doctors, setDoctors] = useState<DoctorType[]>([]);
+    const [receptions, setReceptions] = useState<ReceptionType[]>([]);
+    
+    const Staffoverview: CardList[] = [
+      {
+        title: "Appointments today",
+        subtitle: "14 seen, 40 stell to come.",
+        number: 54,
+        Icon: LuBookUser,
+        primary: true,
+      },
+      {
+        title: "Stuff on duty",
+        subtitle: `${doctors.length} Doctor, ${receptions.length} Reception`,
+        number: doctors.length + receptions.length,
+        Icon: LuUsers,
+        primary: false,
+      },
+      {
+        title: "Reception",
+        subtitle: "Front desk and billing",
+        number: receptions.length,
+        Icon: LuConciergeBell,
+        primary: false,
+      },
+    ];
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 

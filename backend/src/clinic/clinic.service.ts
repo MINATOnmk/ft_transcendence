@@ -12,6 +12,8 @@ import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { SpecialtiesService } from "../specialties/specialties.service.js";
 import { CitiesService } from "./cities.service.js";
+import { DoctorService } from "@/doctor/doctor.service.js";
+import { Doctor } from "@/doctor/entities/doctor.entity.js";
 
 @Injectable()
 export class ClinicService {
