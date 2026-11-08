@@ -8,6 +8,7 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import { ClinicService } from "./clinic.service.js";
 import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
