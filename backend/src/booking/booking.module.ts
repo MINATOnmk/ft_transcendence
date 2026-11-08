@@ -3,12 +3,11 @@ import { BookingService } from './booking.service.js';
 import { BookingController } from './booking.controller.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Booking } from './entities/booking.entity.js';
-import { Slot } from '../slots/entities/slot.entity.js';
-import { SlotsService } from '@/slots/slots.service.js';
+import { SlotsModule } from '@/slots/slots.module.js';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Booking,Slot])],
+  imports:[TypeOrmModule.forFeature([Booking]), SlotsModule],
   controllers: [BookingController],
-  providers: [BookingService,SlotsService],
+  providers: [BookingService],
 })
 export class BookingModule {}

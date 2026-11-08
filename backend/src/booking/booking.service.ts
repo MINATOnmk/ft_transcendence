@@ -1,38 +1,35 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { UpdateBookingDto } from './dto/update-booking.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from './entities/booking.entity.js';
-import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { FilterBookingDto } from './dto/filter-booking.dto.js';
 import { SlotsService } from '@/slots/slots.service.js';
-import { DataSource } from 'typeorm';
 
 @Injectable()
 export class BookingService {
 
-  constructor(@InjectRepository(Booking) private readonly bookingRepository: Repository<Booking>,
-              private readonly slotService:SlotsService,
-              private readonly dataSource:DataSource)
-  {
-  }
+  constructor(
+    @InjectRepository(Booking)
+    private readonly bookingRepository: Repository<Booking>,
+    private readonly slotService: SlotsService,
+  ) {}
 
   async create(dto: CreateBookingDto,userId:string) {
-    return this.dataSource.transaction(async (manager) => {
-      const slot = await this.slotService.getSlotAvailability(dto, manager);
-      if (!slot) {
-        throw new NotFoundException('slot not found');
-      }
-        const booking = manager.getRepository(Booking).create({
-          patient_id: dto.patient_id,
-          reason:dto.reason,
-          notes:dto.notes,
-          created_by:userId,
-          slot,
-          slot_id:slot.id
-        });
-      return this.bookingRepository.save(booking);
+    const slot = await this.slotService.getSlotAvailability(dto);
+    if (!slot) {
+      throw new NotFoundException('slot not found');
+    }
+    const booking = this.bookingRepository.create({
+      patient_id: dto.patient_id,
+      reason: dto.reason,
+      notes: dto.notes,
+      created_by: userId,
+      slot,
+      slot_id: slot.id,
     });
+    return this.bookingRepository.save(booking);
   }
 
   async getBookingByPatientId(patientId:string)

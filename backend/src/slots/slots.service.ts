@@ -1,11 +1,11 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager, LessThan, LessThanOrEqual, MoreThan, MoreThanOrEqual, Not } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { LessThan, LessThanOrEqual, MoreThan, MoreThanOrEqual, Not, Repository } from 'typeorm';
 import { Slot } from './entities/slot.entity.js';
 import { Doctor } from '@/doctor/entities/doctor.entity.js';
 import { WorkingHourClinic } from '@/working-hours/entities/working-hour-clinic.entity.js';
 import { Booking } from '@/booking/entities/booking.entity.js';
 import { BookingStatus } from '@/booking/enums/booking-status.enum.js';
-import { hours } from '@nestjs/throttler';
 
 type hourString = `${string}:${string}`;
 interface SlotRequest
@@ -29,80 +29,91 @@ enum weekDays {
 
 @Injectable()
 export class SlotsService {
+  constructor(
+    @InjectRepository(Slot)
+    private readonly slotRepository: Repository<Slot>,
+    @InjectRepository(Doctor)
+    private readonly doctorRepository: Repository<Doctor>,
+    @InjectRepository(WorkingHourClinic)
+    private readonly workingHourClinicRepository: Repository<WorkingHourClinic>,
+    @InjectRepository(Booking)
+    private readonly bookingRepository: Repository<Booking>,
+  ) {}
+
   checkInterval(start:hourString,end:hourString) : boolean
   {
-   let startTime = start.split(':')[1]; 
-   let endTime = end.split(':')[1];
-   if((startTime != '00' && startTime != '30') || (endTime != '00' && endTime != '30') )
+   const [startHours,startMinutes] = start.split(':').map(Number);
+   const [endHours,endMinutes] = end.split(':').map(Number);
+
+   if((startMinutes !== 0 && startMinutes !== 30) || (endMinutes !== 0 && endMinutes !== 30))
      return false;
-   return true;
+
+    const totalStart = startHours * 60 + startMinutes;
+    const totalEnd = endHours * 60 + endMinutes;
+
+   return (totalEnd - totalStart + 1440) % 1440 === 30;
   }
-  async getSlotAvailability(dto:SlotRequest,manager:EntityManager,) : Promise<Slot | null>
+  async getSlotAvailability(dto:SlotRequest) : Promise<Slot | null>
   {
-    if(dto.start_time >= dto.end_time || !this.checkInterval(dto.start_time,dto.end_time))
+    if(!this.checkInterval(dto.start_time,dto.end_time))
         throw new BadRequestException('invalid time interval');
-    const doctor = await manager.getRepository(Doctor).findOne({
+    const doctor = await this.doctorRepository.findOne({
       where :{
-        id:dto.doctor_id
-      },
-      lock:{
-        mode:'pessimistic_write'
+        id:dto.doctor_id,
+        clinic_id:dto.clinic_id
       }
     });
     if(!doctor || !doctor.is_active)
     {
-      throw new NotFoundException('doctor not found or inactive');
+      throw new NotFoundException('doctor not found or inactive in the selected clinic');
     }
     
-    let numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
-    numDay++;
+    const numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
     const day = Object.values(weekDays)[(numDay + 6) % 7];
 
 
-    const clinicAvailable = await manager.getRepository(WorkingHourClinic).findOne({
+    const clinicAvailable = await this.workingHourClinicRepository.findOne({
       where:{
         clinic_id:dto.clinic_id,
         day_of_week:day,
-        start_time:MoreThanOrEqual(dto.start_time),
-        end_time:LessThanOrEqual(dto.end_time)
+        is_working:true,
+        start_time:LessThanOrEqual(dto.start_time),
+        end_time:MoreThanOrEqual(dto.end_time)
       }
     });
 
     if(!clinicAvailable)
       throw new BadRequestException('clinic not opened in the selected time');
-    const alreadyBooked = await manager
-      .getRepository(Booking)
-      .exists({
-        where: {
-          status: Not(BookingStatus.CANCELLED),
-          slot: {
-            doctor_id: dto.doctor_id,
-            date: dto.date,
-            start_time: LessThan(dto.end_time),
-            end_time: MoreThan(dto.start_time),
-          },
-        },
-      });
 
-      if(alreadyBooked)
-      {
-        throw new ConflictException('slot alredy booked');
+    const alreadyBooked = await this.bookingRepository.exists({
+      where: {
+        status: Not(BookingStatus.CANCELLED),
+        slot: {
+          doctor_id: dto.doctor_id,
+          date: dto.date,
+          start_time: LessThan(dto.end_time),
+          end_time: MoreThan(dto.start_time),
+        },
+      },
+    });
+
+    if(alreadyBooked)
+    {
+      throw new ConflictException('slot alredy booked');
+    }
+    const existingSlot = await this.slotRepository.findOne({
+      where:{
+        doctor_id:dto.doctor_id,
+        clinic_id:dto.clinic_id,
+        start_time:dto.start_time,
+        end_time:dto.end_time,
+        date:dto.date
       }
-      const slotRepository = manager.getRepository(Slot);
-      const existingSlot = slotRepository.findOne({
-        where:{
-          doctor_id:dto.doctor_id,
-          clinic_id:dto.clinic_id,
-          start_time:dto.start_time,
-          end_time:dto.end_time,
-          date:dto.date
-        }
-      });
-      if(existingSlot){
-        return existingSlot;
-      }
-      const slot = slotRepository.create(dto);
-      console.log('here');
-      return slotRepository.save(slot);
+    });
+    if(existingSlot){
+      return existingSlot;
+    }
+    const slot = this.slotRepository.create(dto);
+    return this.slotRepository.save(slot);
   }
 } 
