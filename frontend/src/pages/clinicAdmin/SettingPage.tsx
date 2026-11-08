@@ -1,15 +1,17 @@
 import api from "@/APIs/api";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+// import { Input } from "@/components/UI/Inputs";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
 import type { User } from "@/types/auth";
-import {
-  UserRole,
-  type ClinicAdminType,
-} from "@/types/UsersTypes";
+import { UserRole, type ClinicAdminType } from "@/types/UsersTypes";
 import { useEffect, useState } from "react";
+import { LuIdCard, LuPhone, LuMail, LuUserRoundPen } from "react-icons/lu";
 import {
-  RiUserLine,
-  RiMailLine,
-  RiPhoneLine,
   RiEditLine,
   RiSaveLine,
   RiCloseLine,
@@ -18,10 +20,8 @@ import {
   RiFileListLine,
   RiDeleteBinLine,
   RiArrowRightLine,
-  RiIdCardLine,
-  RiImageLine,
-  RiCheckboxCircleLine,
 } from "react-icons/ri";
+import { toast } from "react-toastify";
 
 const settingsList = [
   {
@@ -54,110 +54,132 @@ const settingsList = [
   },
 ];
 
-const getUserInfo = async (user: User | null) => {
-  if (!user) return;
-
-  const id = user.id ?? user.userId;
-  try {
-    if (user.role === UserRole.CLINIC_ADMIN) {
-      const res = await api.get(`/clinic-admin/user/${id}`);
-      return res;
-    }
-  } catch (err) {
-    console.error("Error fetching user info:", err);
-  }
-};
-
-const labelClass =
-  "mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500";
-const inputClass =
-  "w-full rounded-xl border border-[#D5DFF0] bg-white px-4 py-2 text-base text-[#172554] outline-none transition-colors placeholder:text-gray-400 focus:border-[#1A6CFE] focus:ring-2 focus:ring-[#1A6CFE]/10";
-
 export default function Settings() {
-  const { user }: { user: User | null } = useAuth();
+  const { user, setUser, setProfile, profile } = useAuth();
 
-  const [clinicInfo, setClinicInfo] = useState<ClinicAdminType | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [cin, setCin] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+
   const [editingProfile, setEditingProfile] = useState(false);
-  const [clinicForm, setClinicForm] = useState<ClinicAdminType | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    getUserInfo(user).then((res) => {
-      setClinicInfo(res?.data);
-    });
-  }, [user]);
+  useEffect(() => {}, [user]);
 
   const handleStartEdit = () => {
-    if (!clinicInfo) return;
-    setClinicForm({ ...clinicInfo, user: { ...clinicInfo.user } });
     setError("");
+    setFirstName(profile?.first_name ?? "");
+    setLastName(profile?.last_name ?? "");
+    setEmail(profile?.user?.email ?? "");
+    setPhone(profile?.phone ?? "");
+    setCin(profile?.cin ?? "");
     setEditingProfile(true);
   };
 
-  const handleChange = (
-    field:
-      "first_name" | "last_name" | "photo_url" | "phone" | "cin" | "status",
-    value: string,
-  ) => {
-    if (!clinicForm) return;
-    setClinicForm({ ...clinicForm, [field]: value });
-  };
-
-  const handleEmailChange = (value: string) => {
-    if (!clinicForm) return;
-    setClinicForm({
-      ...clinicForm,
-      user: { ...clinicForm.user, email: value },
-    });
-  };
-
   const handleCancel = () => {
-    setClinicForm(null);
     setEditingProfile(false);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!clinicForm || !user) return;
+    console.log("Submitting profile update with data:", {
+      firstName,
+      lastName,
+      email,
+      phone,
+      cin,
+      photo,
+    });
 
-    // try {
-    //   setSaving(true);
-    //   setError("");
-    //   const res = await api.put(
-    //     `/clinic-admin/user/${user.userId}`,
-    //     clinicForm,
-    //   );
-    //   setClinicInfo(res.data?.data ?? clinicForm);
-    //   setEditingProfile(false);
-    // } catch (err) {
-    // //   console.log(err);
-    // //   setError("Could not save your changes. Please try again.");
-    // // } finally {
+    if (!profile) {
+      console.error("No profile data available for update.");
+      setError("No profile data available for update.");
+      return;
+    }
+
+    const profileformData = new FormData();
+    const userFormData = new FormData();
+
+    profileformData.append("first_name", firstName);
+    profileformData.append("last_name", lastName);
+    profileformData.append("phone", phone);
+    profileformData.append("cin", cin);
+    if (photo) {
+      profileformData.append("picture", photo);
+    }
+
+    userFormData.append("email", email);
+    setSaving(true);
+    setError("");
+
+    try {
+      const resProfile = await api
+        .patch(`/clinic-admin/${profile?.id}`, profileformData)
+        .then((res) => res.data)
+        .catch((err) => {
+          if (
+            err &&
+            err.response &&
+            err.response.status >= 400 &&
+            err.response.status < 500
+          ) {
+            toast.error("Invalid input. Please check your data.");
+            setError("Invalid input. Please check your data.");
+            console.error("Client error:", err.response?.data ?? err);
+            setSaving(false);
+            return null;
+          }
+          throw err;
+        });
+
+        if (!resProfile) {
+          console.error("Profile update failed.");
+          setError("Profile update failed.");
+          setSaving(false);
+          return;
+        }
+
+      //   const resUser = await api
+      //     .patch(`/user/${profile?.user_id}`, userFormData)
+      //     .then((res) => res.data)
+      //     .catch((err) => {
+      //       if (
+      //         err &&
+      //         err.response &&
+      //         err.response.status >= 400 &&
+      //         err.response.status < 500
+      //       ) {
+      //         toast.error("Invalid input. Please check your data.");
+      //         setError("Invalid input. Please check your data.");
+      //         console.error("Client error:", err.response?.data ?? err);
+      //         setSaving(false);
+      //         return null;
+      //       }
+      //       throw err;
+      //     });
+
+      console.log("Profile updated successfully:", resProfile);
+
+      setProfile(resProfile?.data);
+      //   setUser(resUser?.data);
+
+      setEditingProfile(false);
       setSaving(false);
-    // }
+    } catch (error) {
+      toast.error("An error occurred while updating your profile.");
+      setError("An error occurred while updating your profile.");
+      setSaving(false);
+      console.error("Error updating profile:", error);
+    } finally {
+      setSaving(false);
+    }
   };
-
-  const previewFields = [
-    {
-      icon: <RiUserLine />,
-      label: "First name",
-      value: clinicInfo?.first_name,
-    },
-    { icon: <RiUserLine />, label: "Last name", value: clinicInfo?.last_name },
-    { icon: <RiMailLine />, label: "Email", value: clinicInfo?.user?.email },
-    { icon: <RiPhoneLine />, label: "Phone", value: clinicInfo?.phone },
-    { icon: <RiIdCardLine />, label: "CIN", value: clinicInfo?.cin },
-    {
-      icon: <RiCheckboxCircleLine />,
-      label: "Status",
-      value: clinicInfo?.status,
-    },
-    { icon: <RiShieldLine />, label: "Role", value: clinicInfo?.user?.role },
-    { icon: <RiImageLine />, label: "Photo URL", value: clinicInfo?.photo_url },
-  ];
 
   return (
     <div className="flex flex-col items-center justify-between gap-5 p-3 sm:p-5">
@@ -184,114 +206,202 @@ export default function Settings() {
           </div>
 
           {!editingProfile && (
-            <button
+            <Button
+              about="Edit profile"
+              variant={"outline"}
               type="button"
               onClick={handleStartEdit}
-              disabled={!clinicInfo}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-[#1a6cfe] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!profile}
+              //   className="cursor-pointer border border-blue-200 bg-blue-50 text-[#1a6cfe] "
             >
               <RiEditLine /> Edit
-            </button>
+            </Button>
           )}
         </div>
 
-        {editingProfile && clinicForm ? (
+        {editingProfile && profile ? (
           <form onSubmit={handleSubmit} className="w-full space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className={labelClass}>First name</label>
-                <input
-                  value={clinicForm.first_name}
-                  onChange={(e) => handleChange("first_name", e.target.value)}
-                  className={inputClass}
+              <Field>
+                <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                <Input
+                  id="first-name"
+                  type="text"
+                  placeholder="Enter your first name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>Last name</label>
-                <input
-                  value={clinicForm.last_name}
-                  onChange={(e) => handleChange("last_name", e.target.value)}
-                  className={inputClass}
+                <FieldDescription>
+                  Choose a first name that represents you. It will be visible to
+                  others.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="last-name">last Name</FieldLabel>
+                <Input
+                  id="last-name"
+                  type="text"
+                  placeholder="Enter your last name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>Email</label>
-                <input
-                  type="email"
-                  value={clinicForm.user?.email ?? ""}
-                  onChange={(e) => handleEmailChange(e.target.value)}
-                  className={inputClass}
+                <FieldDescription>
+                  Choose a last name that represents you. It will be visible to
+                  others.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="email">email</FieldLabel>
+                <Input
+                  id="email"
+                  type="text"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>Phone</label>
-                <input
-                  type="tel"
-                  value={clinicForm.phone}
-                  onChange={(e) => handleChange("phone", e.target.value)}
-                  className={inputClass}
+                <FieldDescription>
+                  Choose an email that represents you. It will be visible to
+                  others.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="phone">Phone</FieldLabel>
+                <Input
+                  id="phone"
+                  type="text"
+                  placeholder="Enter your phone number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>CIN</label>
-                <input
-                  value={clinicForm.cin}
-                  onChange={(e) => handleChange("cin", e.target.value)}
-                  className={inputClass}
+                <FieldDescription>
+                  Choose a phone number that represents you. It will be visible
+                  to others.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="cin">CIN</FieldLabel>
+                <Input
+                  id="cin"
+                  type="text"
+                  placeholder="Enter your CIN"
+                  value={cin}
+                  onChange={(e) => setCin(e.target.value)}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>Photo URL</label>
-                <input
-                  type="url"
-                  value={clinicForm.photo_url}
-                  onChange={(e) => handleChange("photo_url", e.target.value)}
-                  className={inputClass}
+                <FieldDescription>
+                  Choose a CIN that represents you. It will be visible to
+                  others.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="photo">Photo</FieldLabel>
+                <Input
+                  id="photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      setPhoto(e.target.files[0]);
+                    }
+                  }}
                 />
-              </div>
+                <FieldDescription>
+                  Upload a photo that represents you. It will be visible to
+                  others.
+                </FieldDescription>
+              </Field>
             </div>
 
-            {/* Shown only when the API call failed */}
             {error && (
               <p className="text-sm font-medium text-red-600">{error}</p>
             )}
 
             <div className="flex gap-3 pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={handleCancel}
                 disabled={saving}
                 className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RiCloseLine /> Cancel
-              </button>
-              {/* type="submit" triggers the form's onSubmit (handleSubmit) */}
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={saving}
                 className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RiSaveLine /> {saving ? "Saving..." : "Save Changes"}
-              </button>
+                {saving ? (
+                  <>
+                    <Spinner className="mr-2 h-4 w-4" /> saving...
+                  </>
+                ) : (
+                  <>
+                    <RiSaveLine className="mr-2 h-4 w-4" /> save changes
+                  </>
+                )}
+              </Button>
             </div>
           </form>
         ) : (
-          <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-            {previewFields.map((item) => (
-              <div key={item.label} className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-[#1a6cfe]">
-                  {item.icon}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    {item.label}
-                  </p>
-                  <p className="truncate text-sm font-bold text-slate-900">
-                    {item.value || "—"}
-                  </p>
-                </div>
+          <div className="flex w-full flex-col gap-6">
+            {/* Header: avatar + name + role, always on one row */}
+            <div className="flex items-center gap-4">
+              <Avatar size="lg" className="h-20 w-20 shrink-0">
+                <AvatarImage
+                  src={`http://localhost:3000${profile?.photo_url}`}
+                  alt="Profile picture"
+                />
+                <AvatarFallback>
+                  {profile?.first_name[0] ?? ""} {profile?.last_name[0] ?? ""}
+                </AvatarFallback>
+              </Avatar>
+
+              <div className="flex min-w-0 flex-col items-start gap-1.5">
+                {/* text-base instead of text-sm so the name reads as the title */}
+                <p className="max-w-full truncate text-base font-bold text-slate-900">
+                  {profile?.first_name} {profile?.last_name}
+                </p>
+                <Badge variant="secondary">{user?.role ?? "N/A"}</Badge>
               </div>
-            ))}
+            </div>
+
+            {/* Details: one cell per field, label stacked above value */}
+            <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
+              <div className="min-w-0 sm:col-span-3">
+                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                  <LuUserRoundPen /> Bio
+                </p>
+                <p className="text-sm font-medium text-slate-900">
+                  {profile?.bio ?? "N/A"}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                  <LuMail /> Email
+                </p>
+                <p className="break-all text-sm font-medium text-slate-900">
+                  {user?.email ?? "N/A"}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                  <LuPhone /> Phone
+                </p>
+                <p className="text-sm font-medium text-slate-900">
+                  {profile?.phone ?? "N/A"}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                  <LuIdCard /> CIN
+                </p>
+                <p className="text-sm font-medium text-slate-900">
+                  {profile?.cin ?? "N/A"}
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </div>
