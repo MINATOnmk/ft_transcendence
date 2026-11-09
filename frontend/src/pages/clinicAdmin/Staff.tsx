@@ -1,17 +1,13 @@
 import {
-  LuBanknote,
+  LuBriefcaseMedical,
   LuConciergeBell,
   LuInfo,
   LuSave,
-  LuSquarePen,
   LuTrash,
   LuUserPlus,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
 import { useEffect, useState } from "react";
-import { Input } from "../../components/UI/Inputs";
-import { RadioInput } from "../../components/UI/RadioInput";
-import { ButtonBlue } from "@/components/UI/Buttons";
 import {
   UserRole,
   type DoctorType,
@@ -20,15 +16,28 @@ import {
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
-
-type CardPropes = {
-  title: string;
-  subtitle: string;
-  number: number;
-  Icon: IconType;
-  primary: boolean;
-  idx: number;
-};
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Spinner } from "@/components/ui/spinner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type CardList = {
   title: string;
@@ -38,42 +47,10 @@ type CardList = {
   primary: boolean;
 };
 
-type EmplyeesList = {
-  name: string;
-  email: string;
-  role: "Doctor" | "Reception";
-  status: "Acitve" | "On leave";
-};
-
-const Card = ({
-  title,
-  subtitle,
-  number,
-  Icon,
-  primary = false,
-  idx,
-}: CardPropes) => {
-  return (
-    <div
-      key={idx}
-      className={`w-full py-5 px-3 rounded-2xl shadow-sm ${primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} flex-col items-start justify-between gap-5`}
-    >
-      <div className={`flex items-start justify-between gap-5`}>
-        <p className="font-bold text-lg">{title}</p>
-        <div className="bg-blue-100 text-[#1a6cfe] p-2 rounded-2xl">
-          {<Icon />}
-        </div>
-      </div>
-      <h2 className="font-extrabold text-4xl">{number}</h2>
-      <p className="text-sm">{subtitle}</p>
-    </div>
-  );
-};
-
 export default function StaffPage() {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const [filterBy, setFilterBy] = useState("All");
-  const [searchbyname, setSearchbyname] = useState("");
+  const [saved, setSaved] = useState(false);
 
   const [doctors, setDoctors] = useState<DoctorType[]>([]);
   const [receptions, setReceptions] = useState<ReceptionType[]>([]);
@@ -86,7 +63,7 @@ export default function StaffPage() {
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission
+    setSaved(true);
 
     console.log("Form submitted with values:", {
       fisrtName,
@@ -98,11 +75,13 @@ export default function StaffPage() {
 
     if (profile && profile.clinic && profile.clinic?.id === null) {
       toast.info("you don't have a clinic yet, please create one first");
+      setSaved(false);
       return;
     }
 
     if (!fisrtName || !lastName || !email || !password || !role) {
       toast.error("Please fill in all required fields.");
+      setSaved(false);
       return;
     }
 
@@ -155,6 +134,7 @@ export default function StaffPage() {
       console.error("Error submitting form:", error.response?.data || error);
       toast.error("An error occurred while submitting the form.");
     }
+    setSaved(false);
   };
 
   useEffect(() => {
@@ -194,9 +174,9 @@ export default function StaffPage() {
     };
 
     getStaff();
-  }, []);
+  }, [profile]);
 
-  const Staffoverview: CardList[] = [
+  const staffOverview: CardList[] = [
     {
       title: "Total staff",
       subtitle: "4 active right now",
@@ -208,7 +188,7 @@ export default function StaffPage() {
       title: "Doctors",
       subtitle: "Each doctor has a room and a private account",
       number: doctors.length,
-      Icon: LuBanknote,
+      Icon: LuBriefcaseMedical,
       primary: false,
     },
     {
@@ -223,83 +203,88 @@ export default function StaffPage() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
-          <div className="flex w-full flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex min-w-0 items-center gap-4 sm:items-start sm:gap-5">
-              <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
-                <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-                  Clinic <span className="text-[#1a6cfe]">staff</span>
-                </h1>
-                <p className="max-w-md text-sm text-slate-500 sm:text-base">
-                  Register doctors and reception staff, and control who can sign
-                  in.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+              Clinic <span className="text-[#1a6cfe]">staff</span>
+            </CardTitle>
+            <CardDescription>
+              Register doctors and reception staff, and control who can sign in.
+            </CardDescription>
+          </CardHeader>
+        </Card>
 
         <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
-          {Staffoverview.map((ele, key) => {
+          {staffOverview.map((ele, key) => {
             return (
               <Card
                 key={key}
-                title={ele.title}
-                subtitle={ele.subtitle}
-                number={ele.number}
-                Icon={ele.Icon}
-                primary={ele.primary}
-                idx={key}
-              />
+                className={`w-full ${ele.primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} rounded-2xl shadow-sm`}
+              >
+                <CardHeader>
+                  <CardTitle
+                    className={`flex items-center gap-2 text-sm font-bold capitalize text-slate-900 ${ele.primary ? "text-white" : "text-slate-900"}`}
+                  >
+                    {ele.Icon && (
+                      <ele.Icon
+                        className={`${ele.primary ? "text-white" : "text-slate-900"}`}
+                      />
+                    )}
+                    {ele.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <h2 className="text-3xl font-extrabold capitalize">
+                    {ele.number}
+                  </h2>
+                  <p>{ele.subtitle}</p>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
 
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex w-full flex-col items-start justify-between gap-5">
-            <div className="flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-              <div>
-                <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-                  Team <span className="text-[#1a6cfe]">members</span>
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Everyone who can sign in to Al Amal Clinic.
-                </p>
-              </div>
-              <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center xl:w-auto">
-                <div className="flex w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:w-auto">
-                  <span
-                    className={`flex-1 cursor-pointer select-none rounded-lg px-3 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none ${filterBy == "All" ? "bg-[#1a6cfe] text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}
-                    onClick={() => setFilterBy("All")}
-                  >
-                    All
-                  </span>
-                  <span
-                    className={`flex-1 cursor-pointer select-none rounded-lg px-3 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none ${filterBy == "Doctors" ? "bg-[#1a6cfe] text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}
-                    onClick={() => setFilterBy("Doctors")}
-                  >
-                    Doctors
-                  </span>
-                  <span
-                    className={`flex-1 cursor-pointer select-none rounded-lg px-3 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none ${filterBy == "Reception" ? "bg-[#1a6cfe] text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}
-                    onClick={() => setFilterBy("Receptions")}
-                  >
-                    Reception
-                  </span>
-                </div>
-
-                <div className="w-full sm:w-64">
-                  <input
-                    type={"search"}
-                    placeholder={"search by name"}
-                    value={searchbyname}
-                    onChange={(e) => setSearchbyname(e.currentTarget.value)}
-                    className="w-full rounded-xl border border-[#D5DFF0] bg-white px-4 py-2 text-base text-[#172554] outline-none transition-colors placeholder:text-gray-400 focus:border-[#1A6CFE] focus:ring-2 focus:ring-[#1A6CFE]/10"
-                  />
-                </div>
-              </div>
+        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+          <CardHeader className="flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div>
+              <CardTitle className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
+                Team <span className="text-[#1a6cfe]">members</span>
+              </CardTitle>
+              <CardDescription className="mt-1 text-sm text-slate-500">
+                Everyone who can sign in to Al Amal Clinic.
+              </CardDescription>
             </div>
 
+            {/* Tabs replaces the three clickable spans (toggle only, so no TabsContent) */}
+            <Tabs
+              value={filterBy}
+              onValueChange={(v) => setFilterBy(v as typeof filterBy)}
+              className="w-full sm:w-auto"
+            >
+              <TabsList className="w-full sm:w-auto">
+                <TabsTrigger
+                  value="All"
+                  className="cursor-pointer"
+                >
+                  All
+                </TabsTrigger>
+                <TabsTrigger
+                  value={UserRole.DOCTOR}
+                  className="cursor-pointer"
+                >
+                  Doctors
+                </TabsTrigger>
+                <TabsTrigger
+                  value={UserRole.RECEPTION_EMPLOYEE}
+                  className="cursor-pointer"
+                >
+                  Reception
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </CardHeader>
+
+          <CardContent>
             <div className="w-full overflow-x-auto rounded-xl">
               <table className="w-full">
                 <thead>
@@ -313,111 +298,84 @@ export default function StaffPage() {
                     <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
                       STATUS
                     </th>
-                    {/* text-end: the actions column is aligned to the right, same as its buttons */}
                     <th className="px-4 py-3 text-end text-xs font-bold uppercase tracking-wider text-slate-500">
-                      actiens
+                      ACTIONS
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {doctors.length + receptions.length !== 0 ? (
                     <>
-                      {(filterBy === 'All' || filterBy === 'Doctors') && doctors.map((ele, idx) => {
+                      {[...doctors, ...receptions].map((ele, idx) => {
+                        if (
+                          filterBy !== "All" &&
+                          ele?.user?.role.toString() !== filterBy
+                        )
+                          return null;
+
                         return (
                           <tr
                             key={idx}
                             className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
                           >
-                            <td className="px-4 py-3 text-sm font-medium capitalize text-slate-900 flex justify-baseline items-start gap-2">
-                              <div className="w-10 h-10 bg-amber-200 rounded-2xl border border-amber-600 text-center p-2">
-                                {ele.photo_url ? (
-                                  <img
+                            <td className="px-4 py-3">
+                              {/* flex moved to an inner div: display:flex on a <td> breaks table layout */}
+                              <div className="flex items-start gap-2 text-sm font-medium capitalize text-slate-900">
+                                <Avatar>
+                                  <AvatarImage
                                     src={`http://localhost:3000${ele.photo_url}`}
                                     alt="profile"
-                                    className="w-full h-full rounded-2xl object-cover"
                                   />
-                                ) : (
-                                  <span key={idx} className="text-amber-700">
+                                  <AvatarFallback>
                                     {ele?.first_name[0].toUpperCase()}
                                     {ele?.last_name[0].toUpperCase()}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex flex-col justify-between items-start">
-                                <p className="text-sm font-bold">
-                                  {ele?.user?.role === UserRole.DOCTOR && "Dr."}{" "}
-                                  {ele.last_name} {ele.first_name}
-                                </p>
-                                <p className="text-xs text-slate-600">
-                                  {ele?.user?.email}
-                                </p>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                              {ele?.user?.role === UserRole.DOCTOR && "Doctor"}
-                            </td>
-                            <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                              {ele.is_active ? "Active" : "On leave"}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-end">
-                              <button
-                                type="button"
-                                className="mr-1.5 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-                              >
-                                <LuInfo />
-                              </button>
-                              <button
-                                type="button"
-                                className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                              >
-                                <LuTrash />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {(filterBy === 'All' || filterBy === 'Receptions') && receptions.map((ele, idx) => {
-                        return (
-                          <tr
-                            key={idx}
-                            className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
-                          >
-                            <td className="px-4 py-3 text-sm font-medium capitalize text-slate-900 flex justify-baseline items-start gap-2">
-                              <div className="w-10 h-10 bg-amber-200 rounded-2xl border border-amber-600 text-center p-2">
-                                <span key={idx} className="text-amber-700">
-                                  {ele?.first_name[0].toUpperCase()}
-                                  {ele?.last_name[0].toUpperCase()}
-                                </span>
-                              </div>
-                              <div className="flex flex-col justify-between items-start">
-                                <p className="text-sm font-bold">
-                                  {ele?.user?.role === UserRole.DOCTOR && "Dr."}{" "}
-                                  {ele.last_name} {ele.first_name}
-                                </p>
-                                <p className="text-xs text-slate-600">
-                                  {ele?.user?.email}
-                                </p>
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col items-start justify-between">
+                                  <p className="text-sm font-bold">
+                                    {ele?.user?.role === UserRole.DOCTOR &&
+                                      "Dr."}{" "}
+                                    {ele.last_name} {ele.first_name}
+                                  </p>
+                                  <p className="text-xs text-slate-600">
+                                    {ele?.user?.email}
+                                  </p>
+                                </div>
                               </div>
                             </td>
                             <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                              {ele?.user?.role === UserRole.RECEPTION_EMPLOYEE && "Reception"}
+                              {ele?.user?.role === UserRole.DOCTOR ? (
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-blue-100 text-blue-800"
+                                >
+                                  Doctor
+                                </Badge>
+                              ) : (
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-green-100 text-green-800"
+                                >
+                                  Reception
+                                </Badge>
+                              )}
                             </td>
                             <td className="px-4 py-3 text-sm capitalize text-slate-600">
                               {ele.is_active ? "Active" : "On leave"}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-end">
-                              <button
-                                type="button"
-                                className="mr-1.5 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                              <Button
+                                variant="secondary"
+                                className="cursor-pointer bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
                               >
                                 <LuInfo />
-                              </button>
-                              <button
-                                type="button"
-                                className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                className="cursor-pointer bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-800"
                               >
                                 <LuTrash />
-                              </button>
+                              </Button>
                             </td>
                           </tr>
                         );
@@ -436,84 +394,141 @@ export default function StaffPage() {
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="w-full border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
               Register <span className="text-[#1a6cfe]">employee</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            </CardTitle>
+            <CardDescription className="mt-1 text-sm text-slate-500">
               Create an account for emplyee.
-            </p>
-          </div>
+            </CardDescription>
+          </CardHeader>
 
-          <div className="w-full">
-            <form
-              onSubmit={(e) => handleSubmit(e)}
-              className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
-            >
-              <div className="grid w-full grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 sm:gap-5">
-                <Input
-                  id="name"
-                  label="First Name"
-                  setValue={setFirstName}
-                  value={fisrtName}
-                  placeholder="First and Last name"
-                />
-                <Input
-                  id="name"
-                  label="Last Name"
-                  setValue={setLastName}
-                  value={lastName}
-                  placeholder="First and Last name"
-                />
-              </div>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="w-full">
+              <FieldGroup>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                  <Field>
+                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                    <Input
+                      id="first-name"
+                      type="text"
+                      placeholder="Enter your first name"
+                      value={fisrtName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                    />
+                    <FieldDescription>
+                      Choose a first name that represents you. It will be
+                      visible to others.
+                    </FieldDescription>
+                  </Field>
 
-              <div className="grid w-full grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 sm:gap-5">
-                <Input
-                  id="Email"
-                  label="Email"
-                  setValue={setEmail}
-                  value={email}
-                  placeholder="ex: contact@alamal-clinic.ma"
-                />
-                <Input
-                  id="password"
-                  label="Password"
-                  setValue={setPassword}
-                  type={"password"}
-                  value={password}
-                  placeholder="Enter your password"
-                />
-              </div>
+                  <Field>
+                    <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
+                    <Input
+                      id="last-name"
+                      type="text"
+                      placeholder="Enter your last name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                    />
+                    <FieldDescription>
+                      Your family name, as it appears on official documents.
+                    </FieldDescription>
+                  </Field>
+                </div>
 
-              <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
-                <RadioInput
-                  id="role"
-                  label="Employee Role"
-                  value={role}
-                  setValue={setRole}
-                  options={[
-                    { label: "reception employee", value: "Reception" },
-                    { label: "doctor employee", value: "Doctor" },
-                  ]}
-                  direction="row"
-                />
-              </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                  <Field>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="ex: contact@alamal-clinic.ma"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                    <FieldDescription>
+                      The employee will use this email to sign in.
+                    </FieldDescription>
+                  </Field>
 
-              <div className="flex w-full flex-col border-t border-slate-100 pt-5 sm:col-span-2 sm:flex-row sm:justify-end">
-                <ButtonBlue
-                  text="Save"
-                  action={() => {}}
-                  Icon={LuSave}
-                  type="submit"
-                />
-              </div>
+                  <Field>
+                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <FieldDescription>
+                      Use at least 8 characters. The employee can change it
+                      later.
+                    </FieldDescription>
+                  </Field>
+                </div>
+
+                <FieldSet className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <FieldLegend variant="label">Employee Role</FieldLegend>
+                  <RadioGroup
+                    value={role}
+                    onValueChange={setRole}
+                    className="flex flex-row gap-6"
+                  >
+                    <Field orientation="horizontal" className="w-auto">
+                      <RadioGroupItem
+                        value={UserRole.RECEPTION_EMPLOYEE}
+                        id="role-reception"
+                      />
+                      <FieldLabel
+                        htmlFor="role-reception"
+                        className="font-normal"
+                      >
+                        Reception employee
+                      </FieldLabel>
+                    </Field>
+                    <Field orientation="horizontal" className="w-auto">
+                      <RadioGroupItem
+                        value={UserRole.DOCTOR}
+                        id="role-doctor"
+                      />
+                      <FieldLabel htmlFor="role-doctor" className="font-normal">
+                        Doctor employee
+                      </FieldLabel>
+                    </Field>
+                  </RadioGroup>
+                </FieldSet>
+
+                <Field
+                  orientation="horizontal"
+                  className="justify-end border-t border-slate-100 pt-5"
+                >
+                  <Button
+                    type="submit"
+                    className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                    disabled={saved}
+                  >
+                    {saved ? (
+                      <span className="flex items-center gap-2">
+                        <Spinner />
+                        Saving...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <LuSave />
+                        Save
+                      </span>
+                    )}
+                  </Button>
+                </Field>
+              </FieldGroup>
             </form>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </>
   );

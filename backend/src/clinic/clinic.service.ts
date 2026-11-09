@@ -60,6 +60,9 @@ export class ClinicService {
         created_by: true,
         city: true,
         specialties: true,
+        doctors: true,
+        receptions: true,
+        working_hours: true,
       },
     });
     if (!clinic) {
