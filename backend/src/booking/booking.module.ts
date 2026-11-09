@@ -9,5 +9,6 @@ import { SlotsModule } from '@/slots/slots.module.js';
   imports:[TypeOrmModule.forFeature([Booking]), SlotsModule],
   controllers: [BookingController],
   providers: [BookingService],
+  exports:[BookingService]
 })
 export class BookingModule {}
