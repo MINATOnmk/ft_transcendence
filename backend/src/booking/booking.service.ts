@@ -44,7 +44,7 @@ export class BookingService {
   async getBookingByPatientId(patientId: string) {
     return await this.bookingRepository.find({
       where: { patient_id: patientId },
-      relations: {
+      relations: { 
         slot: true,
       },
     });
