@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -14,6 +15,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
+import { LucideEdit } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import {
@@ -225,238 +227,239 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col items-center justify-between gap-5 p-3 sm:p-5">
-      <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
-        <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
-          <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
+      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
             personal <span className="text-[#1a6cfe]">Settings</span>
-          </h1>
-          <p className="max-w-md text-sm text-slate-500 sm:text-base">
+          </CardTitle>
+          <CardDescription>
             Manage your profile, and preferences.
-          </p>
-        </div>
-      </div>
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
-      <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-              My <span className="text-[#1a6cfe]">profile</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Your personal account details
-            </p>
-          </div>
-
+      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
+            My <span className="text-[#1a6cfe]">profile</span>
+          </CardTitle>
+          <CardDescription>Your personal account details</CardDescription>
           {!editingProfile && (
-            <Button
-              about="Edit profile"
-              variant={"outline"}
-              type="button"
-              onClick={handleStartEdit}
-              disabled={!profile}
-            >
-              <RiEditLine /> Edit
-            </Button>
-          )}
-        </div>
-
-        {editingProfile && profile ? (
-          <form onSubmit={handleSubmit} className="w-full space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="first-name">First Name</FieldLabel>
-                <Input
-                  id="first-name"
-                  type="text"
-                  placeholder="Enter your first name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                />
-                <FieldDescription>
-                  Choose a first name that represents you. It will be visible to
-                  others.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="last-name">last Name</FieldLabel>
-                <Input
-                  id="last-name"
-                  type="text"
-                  placeholder="Enter your last name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                />
-                <FieldDescription>
-                  Choose a last name that represents you. It will be visible to
-                  others.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="email">email</FieldLabel>
-                <Input
-                  id="email"
-                  type="text"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <FieldDescription>
-                  Choose an email that represents you. It will be visible to
-                  others.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                <Input
-                  id="phone"
-                  type="text"
-                  placeholder="Enter your phone number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-                <FieldDescription>
-                  Choose a phone number that represents you. It will be visible
-                  to others.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="cin">CIN</FieldLabel>
-                <Input
-                  id="cin"
-                  type="text"
-                  placeholder="Enter your CIN"
-                  value={cin}
-                  onChange={(e) => setCin(e.target.value)}
-                />
-                <FieldDescription>
-                  Choose a CIN that represents you. It will be visible to
-                  others.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="photo">Photo</FieldLabel>
-                <Input
-                  id="photo"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      setPhoto(e.target.files[0]);
-                    }
-                  }}
-                />
-                <FieldDescription>
-                  Upload a photo that represents you. It will be visible to
-                  others.
-                </FieldDescription>
-              </Field>
-            </div>
-
-            {error && (
-              <p className="text-sm font-medium text-red-600">{error}</p>
-            )}
-
-            <div className="flex gap-3 pt-2">
+            <CardAction>
               <Button
                 type="button"
-                onClick={handleCancel}
-                disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline"
+                size="sm"
+                onClick={handleStartEdit}
+                className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100"
               >
-                <RiCloseLine /> Cancel
+                <LucideEdit /> Edit
               </Button>
-              <Button
-                type="submit"
-                disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {saving ? (
-                  <>
-                    <Spinner className="mr-2 h-4 w-4" /> saving...
-                  </>
-                ) : (
-                  <>
-                    <RiSaveLine className="mr-2 h-4 w-4" /> save changes
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <div className="flex w-full flex-col gap-6">
-            <div className="flex items-center gap-4">
-              <Avatar size="lg" className="h-20 w-20 shrink-0">
-                <AvatarImage
-                  src={`http://localhost:3000${profile?.photo_url}`}
-                  alt="Profile picture"
-                />
-                <AvatarFallback>
-                  {profile?.first_name[0] ?? ""} {profile?.last_name[0] ?? ""}
-                </AvatarFallback>
-              </Avatar>
+            </CardAction>
+          )}
+        </CardHeader>
 
-              <div className="flex min-w-0 flex-col items-start gap-1.5">
-                <p className="max-w-full truncate text-base font-bold text-slate-900">
-                  {profile?.first_name} {profile?.last_name}
-                </p>
-                <Badge variant="secondary" className="uppercase">
-                  {profile?.user?.role === "clinic_admin" ? "Clinic Admin" : "N/A"}
-                </Badge>
+        <CardContent>
+          {editingProfile && profile ? (
+            <form onSubmit={handleSubmit} className="w-full space-y-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                  <Input
+                    id="first-name"
+                    type="text"
+                    placeholder="Enter your first name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                  />
+                  <FieldDescription>
+                    Choose a first name that represents you. It will be visible
+                    to others.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="last-name">last Name</FieldLabel>
+                  <Input
+                    id="last-name"
+                    type="text"
+                    placeholder="Enter your last name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                  />
+                  <FieldDescription>
+                    Choose a last name that represents you. It will be visible
+                    to others.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="email">email</FieldLabel>
+                  <Input
+                    id="email"
+                    type="text"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <FieldDescription>
+                    Choose an email that represents you. It will be visible to
+                    others.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="phone">Phone</FieldLabel>
+                  <Input
+                    id="phone"
+                    type="text"
+                    placeholder="Enter your phone number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                  <FieldDescription>
+                    Choose a phone number that represents you. It will be
+                    visible to others.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cin">CIN</FieldLabel>
+                  <Input
+                    id="cin"
+                    type="text"
+                    placeholder="Enter your CIN"
+                    value={cin}
+                    onChange={(e) => setCin(e.target.value)}
+                  />
+                  <FieldDescription>
+                    Choose a CIN that represents you. It will be visible to
+                    others.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="photo">Photo</FieldLabel>
+                  <Input
+                    id="photo"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files.length > 0) {
+                        setPhoto(e.target.files[0]);
+                      }
+                    }}
+                  />
+                  <FieldDescription>
+                    Upload a photo that represents you. It will be visible to
+                    others.
+                  </FieldDescription>
+                </Field>
+              </div>
+
+              {error && (
+                <p className="text-sm font-medium text-red-600">{error}</p>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <Button
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={saving}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RiCloseLine /> Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {saving ? (
+                    <>
+                      <Spinner className="mr-2 h-4 w-4" /> saving...
+                    </>
+                  ) : (
+                    <>
+                      <RiSaveLine className="mr-2 h-4 w-4" /> save changes
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex w-full flex-col gap-6">
+              <div className="flex items-center gap-4">
+                <Avatar size="lg" className="h-20 w-20 shrink-0">
+                  <AvatarImage
+                    src={`http://localhost:3000${profile?.photo_url}`}
+                    alt="Profile picture"
+                  />
+                  <AvatarFallback>
+                    {profile?.first_name[0] ?? ""} {profile?.last_name[0] ?? ""}
+                  </AvatarFallback>
+                </Avatar>
+
+                <div className="flex min-w-0 flex-col items-start gap-1.5">
+                  <p className="max-w-full truncate text-base font-bold text-slate-900">
+                    {profile?.first_name} {profile?.last_name}
+                  </p>
+                  <Badge variant="secondary" className="uppercase">
+                    {profile?.user?.role === "clinic_admin"
+                      ? "Clinic Admin"
+                      : "N/A"}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
+                <div className="min-w-0 sm:col-span-3">
+                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                    <LuUserRoundPen /> Bio
+                  </p>
+                  <p className="text-sm font-medium text-slate-900">
+                    {profile?.bio ?? "N/A"}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                    <LuMail /> Email
+                  </p>
+                  <p className="break-all text-sm font-medium text-slate-900">
+                    {user?.email ?? "N/A"}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                    <LuPhone /> Phone
+                  </p>
+                  <p className="text-sm font-medium text-slate-900">
+                    {profile?.phone ?? "N/A"}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                    <LuIdCard /> CIN
+                  </p>
+                  <p className="text-sm font-medium text-slate-900">
+                    {profile?.cin ?? "N/A"}
+                  </p>
+                </div>
               </div>
             </div>
+          )}
+        </CardContent>
+      </Card>
 
-            <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-              <div className="min-w-0 sm:col-span-3">
-                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                  <LuUserRoundPen /> Bio
-                </p>
-                <p className="text-sm font-medium text-slate-900">
-                  {profile?.bio ?? "N/A"}
-                </p>
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                  <LuMail /> Email
-                </p>
-                <p className="break-all text-sm font-medium text-slate-900">
-                  {user?.email ?? "N/A"}
-                </p>
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                  <LuPhone /> Phone
-                </p>
-                <p className="text-sm font-medium text-slate-900">
-                  {profile?.phone ?? "N/A"}
-                </p>
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                  <LuIdCard /> CIN
-                </p>
-                <p className="text-sm font-medium text-slate-900">
-                  {profile?.cin ?? "N/A"}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div>
+      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <CardHeader>
           <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
             Preferences <span className="text-[#1a6cfe]">& tools</span>
           </h2>
           <p className="mt-1 text-sm text-slate-500">
             Security, billing and team options
           </p>
-        </div>
+        </CardHeader>
 
-        <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SETTINGLIST.map((setting, index) => (
             <SettingCard
               key={index}
@@ -467,8 +470,8 @@ export default function Settings() {
               Icon={setting.Icon}
             />
           ))}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
