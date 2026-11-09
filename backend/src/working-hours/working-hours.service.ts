@@ -62,20 +62,20 @@ export class WorkingHoursService {
     };
   }
 
-    async findAllWorkingHourByEmployee(id: string) {
-        // await this.empl
-    const whEmplyee: WorkingHourEmployee | null =
-      await this.repositoryWHEmployee.findOne({
-        where: { user_id: id },
+  async findAllWorkingHourByEmployee(id: string) {
+    const user: User | null = await this.usersService.findById(id);
+
+    if (!user)
+      throw new NotFoundException(`user with this id ${id} not found!`);
+
+    const whEmplyee: WorkingHourEmployee[] =
+      await this.repositoryWHEmployee.find({
+        where: { user_id: user.id },
         relations: {
-          clinic: true,
-          employee: true,
+          //   clinic: true,
+          //   employee: true,
         },
       });
-
-    if (!whEmplyee) {
-      throw new NotFoundException(`a Working Hours with id ${id} not found!`);
-    }
 
     return {
       success: true,
@@ -90,7 +90,7 @@ export class WorkingHoursService {
         where: { id },
         relations: {
           clinic: true,
-          employee: true
+          employee: true,
         },
       });
 
@@ -205,15 +205,12 @@ export class WorkingHoursService {
     };
   }
 
-    async findOneWorkingHourByClinic(id: string) {
+  async findOneWorkingHourByClinic(id: string) {
+    await this.clinicService.findOne(id);
 
-        await this.clinicService.findOne(id);
-
-    const whClinic: WorkingHourClinic[] =
-      await this.repositoryWHClinic.find({
-        where: { clinic_id: id },
-      });
-
+    const whClinic: WorkingHourClinic[] = await this.repositoryWHClinic.find({
+      where: { clinic_id: id },
+    });
 
     return {
       success: true,
@@ -249,6 +246,56 @@ export class WorkingHoursService {
 
     return {
       success: true,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  async findAllEmployeeByClinic(id: string) {
+    const clinic: Clinic | null = (await this.clinicService.findOne(id)).data;
+
+    const whEmployees: WorkingHourEmployee[] =
+      await this.repositoryWHEmployee.find({
+        where: { clinic_id: clinic.id },
+        order: { day_of_week: "ASC", start_time: "ASC" },
+        relations: { employee: true },
+      });
+
+    const grouped = new Map<
+      string,
+      {
+        user: User & {
+          WorkingHours: {
+            id: string;
+            clinic_id: string;
+            clinic: Clinic;
+            user_id: string;
+            day_of_week: string;
+            start_time: `${string}:${string}`;
+            end_time: `${string}:${string}`;
+            is_working: boolean;
+            created_at: Date;
+            updated_at: Date;
+          }[];
+        };
+      }
+    >();
+
+    whEmployees.forEach((wh) => {
+      const { employee, ...hours } = wh;
+
+      const entry = grouped.get(wh.user_id);
+      if (entry) {
+        entry.user.WorkingHours.push(hours);
+      } else {
+        grouped.set(wh.user_id, {
+          user: { ...employee, WorkingHours: [hours] },
+        });
+      }
+    });
+
+    return {
+      success: true,
+      data: Array.from(grouped.values()),
       timestamp: new Date().toISOString(),
     };
   }

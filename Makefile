@@ -21,7 +21,7 @@ clean:
 fclean: clean
 	docker system prune -a --volumes -f
 # 	docker run --rm -v /home/mboulagh/goinfre/data/postgres:/data alpine sh -c "rm -rf /data/*"
-	@rm -rf $(DATA_PATH)
+	rm -rf $(DATA_PATH)
 
 re: fclean all
 

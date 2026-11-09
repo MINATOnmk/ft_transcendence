@@ -164,6 +164,8 @@ export default function ClinicPage() {
             });
 
       setClinicData(res.data || null);
+    //   if (profile && "clinic" in profile && profile.clinic)
+    //     profile.clinic = res.data || null;
       setEditingClinic(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (error) {
@@ -256,12 +258,12 @@ export default function ClinicPage() {
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
         <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
           <CardHeader>
-              <CardTitle className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-                Clinic <span className="text-[#1a6cfe]">profile</span>
-              </CardTitle>
-              <CardDescription>
-                What patients see when they find and book your clinic online.
-              </CardDescription>
+            <CardTitle className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              Clinic <span className="text-[#1a6cfe]">profile</span>
+            </CardTitle>
+            <CardDescription>
+              What patients see when they find and book your clinic online.
+            </CardDescription>
           </CardHeader>
         </Card>
 

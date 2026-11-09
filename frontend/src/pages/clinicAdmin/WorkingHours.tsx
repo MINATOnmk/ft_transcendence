@@ -1,8 +1,26 @@
-import { LuSave } from "react-icons/lu";
-import { Toggle } from "../../components/UI/Toggle";
+import { Switch } from "@/components/ui/switch";
 import { TimeInput } from "../../components/UI/TimeInput";
 import { useState } from "react";
-import { ButtonBlue } from "@/components/UI/Buttons";
+import { useAuth } from "@/context/useAuth";
+import { Link } from "react-router-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type DayHours = {
   day: string;
@@ -11,8 +29,19 @@ type DayHours = {
   isActive: boolean;
 };
 
+const DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
 export default function WorkingHours() {
-  //   const [startTime, setStartTime] = useState("09:00");
+  const { profile } = useAuth();
+  const [checked, setChecked] = useState(true);
 
   const [clinicWeek, setClinicWeek] = useState<DayHours[]>([
     { day: "Monday", startTime: "09:00", endTime: "17:00", isActive: true },
@@ -29,439 +58,405 @@ export default function WorkingHours() {
       prev.map((d, i) => (i === idx ? { ...d, ...changes } : d)),
     );
 
-  const employees = [
+  const workingHoursClinic = [
     {
-      role: "Clinic",
-      name: "clinic sir lcasa",
-      working: [
-        { day: "Monday", startTime: "08:30", endTime: "17:30" },
-        { day: "Tuesday", startTime: "09:00", endTime: "18:00" },
-        { day: "Wednesday", startTime: "09:00", endTime: "17:00" },
-        { day: "Thursday", startTime: "10:00", endTime: "18:00" },
-        { day: "Friday", startTime: "08:30", endTime: "16:00" },
-        { day: "Saturday", startTime: "09:00", endTime: "13:00" },
-      ],
+      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
+      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
+      day_of_week: "Monday",
+      start_time: "09:00",
+      end_time: "17:00",
+      is_working: true,
+      created_at: "2026-11-09T11:47:07.132Z",
+      updated_at: "2026-11-09T11:47:07.132Z",
     },
     {
-      role: "Reception",
-      name: "Nawal Tangawiya",
-      working: [
-        { day: "Monday", startTime: "08:30", endTime: "16:30" },
-        { day: "Tuesday", startTime: "09:00", endTime: "17:00" },
-        { day: "Wednesday", startTime: "10:00", endTime: "18:00" },
-        { day: "Thursday", startTime: "09:00", endTime: "17:00" },
-        { day: "Friday", startTime: "08:30", endTime: "15:30" },
-        { day: "Saturday", startTime: "09:00", endTime: "13:00" },
-      ],
+      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
+      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
+      day_of_week: "Tuesday",
+      start_time: "09:00",
+      end_time: "17:00",
+      is_working: true,
+      created_at: "2026-11-09T11:47:07.132Z",
+      updated_at: "2026-11-09T11:47:07.132Z",
     },
     {
-      role: "Reception",
-      name: "Salma Idrissi",
-      working: [
-        { day: "Monday", startTime: "10:00", endTime: "18:00" },
-        { day: "Tuesday", startTime: "08:30", endTime: "16:30" },
-        { day: "Wednesday", startTime: "09:00", endTime: "17:00" },
-        { day: "Thursday", startTime: "10:00", endTime: "18:00" },
-        { day: "Saturday", startTime: "09:00", endTime: "14:00" },
-      ],
+      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
+      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
+      day_of_week: "Wednesday",
+      start_time: "09:00",
+      end_time: "17:00",
+      is_working: true,
+      created_at: "2026-11-09T11:47:07.132Z",
+      updated_at: "2026-11-09T11:47:07.132Z",
     },
     {
-      role: "Doctor",
-      name: "Youssef Benali",
-      working: [
-        { day: "Monday", startTime: "10:00", endTime: "16:00" },
-        { day: "Tuesday", startTime: "09:00", endTime: "17:00" },
-        { day: "Wednesday", startTime: "09:30", endTime: "17:30" },
-        { day: "Thursday", startTime: "09:00", endTime: "13:00" },
-        { day: "Friday", startTime: "09:00", endTime: "16:00" },
-      ],
+      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
+      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
+      day_of_week: "Thursday",
+      start_time: "09:00",
+      end_time: "17:00",
+      is_working: true,
+      created_at: "2026-11-09T11:47:07.132Z",
+      updated_at: "2026-11-09T11:47:07.132Z",
     },
     {
-      role: "Doctor",
-      name: "Amine El Mansouri",
-      working: [
-        { day: "Monday", startTime: "09:00", endTime: "15:00" },
-        { day: "Tuesday", startTime: "10:00", endTime: "18:00" },
-        { day: "Wednesday", startTime: "09:00", endTime: "14:00" },
-        { day: "Thursday", startTime: "09:00", endTime: "17:00" },
-        { day: "Saturday", startTime: "09:00", endTime: "13:00" },
-      ],
+      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
+      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
+      day_of_week: "Saturday",
+      start_time: "09:00",
+      end_time: "17:00",
+      is_working: true,
+      created_at: "2026-11-09T11:47:07.132Z",
+      updated_at: "2026-11-09T11:47:07.132Z",
+    },
+  ];
+
+  const members = [
+    {
+      user: {
+        id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
+        email: "jailyn_cremin5@gmail.com",
+        role: "reception_employe",
+        twoFactorEnabled: false,
+        createdAt: "2026-11-09T11:48:26.728Z",
+        updatedAt: "2026-11-09T11:48:26.728Z",
+        WorkingHours: [
+          {
+            id: "70fe53ef-d6b9-4de7-9a7e-d2b82e66ceff",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
+            day_of_week: "Monday",
+            start_time: "1:52",
+            end_time: "9:57",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.736Z",
+            updated_at: "2026-11-09T11:48:26.736Z",
+          },
+          {
+            id: "664d0a72-786a-435b-afa1-63d64721e181",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
+            day_of_week: "Thursday",
+            start_time: "8:22",
+            end_time: "8:26",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.736Z",
+            updated_at: "2026-11-09T11:48:26.736Z",
+          },
+          {
+            id: "083ed7b7-f76c-4d45-95e6-c9b69485a641",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
+            day_of_week: "Friday",
+            start_time: "4:20",
+            end_time: "0:36",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.736Z",
+            updated_at: "2026-11-09T11:48:26.736Z",
+          },
+          {
+            id: "c6ad7556-ee31-4084-beb5-a7af4555f5c1",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
+            day_of_week: "Sunday",
+            start_time: "8:31",
+            end_time: "0:51",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.736Z",
+            updated_at: "2026-11-09T11:48:26.736Z",
+          },
+        ],
+      },
     },
     {
-      role: "Doctor",
-      name: "Sara Bennani",
-      working: [
-        { day: "Monday", startTime: "09:00", endTime: "17:00" },
-        { day: "Wednesday", startTime: "10:00", endTime: "18:00" },
-        { day: "Thursday", startTime: "09:00", endTime: "16:00" },
-        { day: "Friday", startTime: "09:00", endTime: "15:00" },
-        { day: "Saturday", startTime: "09:00", endTime: "13:00" },
-      ],
+      user: {
+        id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
+        email: "griffin_rempel@yahoo.com",
+        role: "doctor",
+        twoFactorEnabled: false,
+        createdAt: "2026-11-09T11:48:26.649Z",
+        updatedAt: "2026-11-09T11:48:26.649Z",
+        WorkingHours: [
+          {
+            id: "3f43fd51-99d8-4251-b981-a5ee12b3c9bc",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
+            day_of_week: "Tuesday",
+            start_time: "11:38",
+            end_time: "7:0",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.673Z",
+            updated_at: "2026-11-09T11:48:26.673Z",
+          },
+          {
+            id: "eae33488-8b2b-4251-8ec6-94b4d7dea39a",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
+            day_of_week: "Wednesday",
+            start_time: "10:33",
+            end_time: "2:58",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.673Z",
+            updated_at: "2026-11-09T11:48:26.673Z",
+          },
+          {
+            id: "707e6aa3-4d65-4257-be46-117c07ee1506",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
+            day_of_week: "Wednesday",
+            start_time: "1:8",
+            end_time: "11:49",
+            is_working: false,
+            created_at: "2026-11-09T11:48:26.673Z",
+            updated_at: "2026-11-09T11:48:26.673Z",
+          },
+        ],
+      },
+    },
+    {
+      user: {
+        id: "6b77c040-558a-47af-b324-de9c447bae2b",
+        email: "ari_walter73@hotmail.com",
+        role: "doctor",
+        twoFactorEnabled: false,
+        createdAt: "2026-11-09T11:48:26.657Z",
+        updatedAt: "2026-11-09T11:48:26.657Z",
+        WorkingHours: [
+          {
+            id: "10fb8469-e1e5-4481-9275-72cad5891e1a",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
+            day_of_week: "Wednesday",
+            start_time: "5:30",
+            end_time: "6:13",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.663Z",
+            updated_at: "2026-11-09T11:48:26.663Z",
+          },
+          {
+            id: "730d471a-ec9c-4d06-b547-2f645ce59ab3",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
+            day_of_week: "Thursday",
+            start_time: "4:25",
+            end_time: "2:25",
+            is_working: true,
+            created_at: "2026-11-09T11:48:26.663Z",
+            updated_at: "2026-11-09T11:48:26.663Z",
+          },
+          {
+            id: "7d4aaf45-caf3-4807-abfc-1d8a2c9f9c37",
+            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
+            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
+            day_of_week: "Friday",
+            start_time: "4:19",
+            end_time: "10:57",
+            is_working: false,
+            created_at: "2026-11-09T11:48:26.663Z",
+            updated_at: "2026-11-09T11:48:26.663Z",
+          },
+        ],
+      },
     },
   ];
 
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
-            <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-              Working <span className="text-[#1a6cff]">hours</span>
-            </h1>
-            <p className="w-full text-sm text-slate-500 sm:text-base">
+        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+              Working <span className="text-[#1a6cfe]">hours</span>
+            </CardTitle>
+            <CardDescription>
               Set when the clinic is open and when each employee works. Patients
               can only book inside these hours.
-            </p>
-          </div>
-          <div>
-            <ButtonBlue text="Save Changes" action={() => {}} Icon={LuSave} />
-          </div>
-        </div>
+            </CardDescription>
+          </CardHeader>
+        </Card>
 
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="w-full">
-            <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-              clinic <span className="text-[#1a6cff]">working hours</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              The default week. Employees can only work inside these hours.
-            </p>
-          </div>
-        </div>
+        {profile && "clinic" in profile && profile.clinic ? (
+          <>
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
+                  Clinic <span className="text-[#1a6cfe]">schedules</span>
+                </CardTitle>
+                <CardDescription>
+                  see when the clinic is open and closed. Patients can only book
+                  inside these hours.
+                </CardDescription>
+              </CardHeader>
 
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="w-full">
-            <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-              Employee <span className="text-[#1a6cff]">schedules</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Pick an employee to set their weekly hours and time off. Doctors'
-              hours decide which slots patients can book.
-            </p>
-          </div>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-y-2 border-slate-200">
+                      <TableHead>EMPLOYEE</TableHead>
+                      <TableHead>MON</TableHead>
+                      <TableHead>TUE</TableHead>
+                      <TableHead>WED</TableHead>
+                      <TableHead>TableHeadU</TableHead>
+                      <TableHead>FRI</TableHead>
+                      <TableHead>SAT</TableHead>
+                      <TableHead>SUN</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="w-full">
+                    {workingHoursClinic && (
+                      <TableRow>
+                        <TableCell>
+                          {workingHoursClinic?.clinic_id ?? "Clinic Name"}
+                        </TableCell>
 
-          <div className="w-full overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-y-2 border-slate-200">
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    EMPLOYEE
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    MON
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    TUE
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    WED
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    THU
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    FRI
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    SAT
-                  </th>
-                  <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                    SUN
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((ele, idx) => {
+                        {DAYS.map((day) => {
+                          const slotOfDay = workingHoursClinic.find(
+                            (ele) => ele.day_of_week === day,
+                          );
+                          return (
+                            <TableCell key={day}>
+                              {slotOfDay ? (
+                                <Badge
+                                  variant="default"
+                                  className="capitalize bg-slate-300 text-slate-700"
+                                >
+                                  {slotOfDay.start_time} - {slotOfDay.end_time}
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline">Day OFF</Badge>
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    )}
+
+                    {members &&
+                      members.map((ele) => {
+                        return (
+                          <TableRow>
+                            <TableCell>{ele.user.id && "user Name"}</TableCell>
+
+                            {DAYS.map((day) => {
+                              const slotOfDay = ele.user.WorkingHours.find(
+                                (ele) => ele.day_of_week === day,
+                              );
+                              return (
+                                <TableCell key={day}>
+                                  {slotOfDay ? (
+                                    <Badge
+                                      variant="default"
+                                      className={`capitalize ${ele.user.role === "doctor" ? "bg-blue-300 text-blue-700" : "bg-green-300 text-green-700"}`}
+                                    >
+                                      {slotOfDay.start_time} -{" "}
+                                      {slotOfDay.end_time}
+                                    </Badge>
+                                  ) : (
+                                    <Badge variant="outline">Day OFF</Badge>
+                                  )}
+                                </TableCell>
+                              );
+                            })}
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
+                  Employee <span className="text-[#1a6cfe]">schedules</span>
+                </CardTitle>
+                <CardDescription className="mt-1 text-sm text-slate-500">
+                  Pick an employee to set their weekly hours and time off.
+                  Doctors' hours decide which slots patients can book.
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></CardContent>
+            </Card>
+
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
+                  Week <span className="text-[#1a6cfe]">at a glance</span>
+                </CardTitle>
+                <CardDescription>
+                  Who works when. Amber cells fall outside the clinic's opening
+                  hours.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {clinicWeek.map((ele, idx) => {
                   return (
-                    <tr
-                      key={idx}
-                      className="group border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
+                    <div
+                      className={`
+                        flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 transition-colors sm:gap-4",
+                        value.is_working
+                          ? "border-green-200 bg-green-50"
+                          : "border-slate-200 bg-slate-50",
+                      `}
                     >
-                      <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-3 text-sm font-semibold capitalize text-slate-900 transition-colors group-hover:bg-slate-50">
-                        {ele.role === "Doctor" && 'Dr. ' }{ele.name}
-                      </td>
+                      <Switch
+                        id={idx.toString()}
+                        checked={checked}
+                        onCheckedChange={(checked) => setChecked(checked)}
+                        className="data-[state=checked]:bg-[#1a6cff]"
+                      />
 
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("MON") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("MON") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("MON") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
+                      <Label
+                        htmlFor={idx.toString()}
+                        className="w-24 cursor-pointer text-sm font-bold text-slate-900"
+                      >
+                        {ele.day}
+                      </Label>
 
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("TUE") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("TUE") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("TUE") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
+                      <div className="flex justify-between items-center gap-2">
+                        <Input
+                          type="time"
+                          aria-label={`${ele.day} start time`}
+                          value={ele.startTime}
+                          disabled={!ele.isActive}
+                          // onChange={}
+                          // className="h-10 min-w-32 flex-1 rounded-xl border-green-200 bg-white text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                        />
 
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("WED") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("WED") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("WED") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
+                        <span className="text-sm text-slate-500">to</span>
 
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("THU") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("THU") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("THU") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("FRI") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("FRI") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("FRI") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("SAT") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("SAT") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("SAT") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-3 text-sm text-slate-600">
-                        {ele.working.find(
-                          (ele) =>
-                            ele.day.toUpperCase().startsWith("SUN") == true,
-                        ) !== undefined ? (
-                          <div
-                            className={`w-full whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-semibold ${ele.role === "Clinic" ? "bg-slate-100 text-slate-700" : ele.role === "Doctor" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}
-                          >
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("SUN") ==
-                                  true,
-                              )?.startTime
-                            }
-                            {"-"}
-                            {
-                              ele.working.find(
-                                (ele) =>
-                                  ele.day.toUpperCase().startsWith("SUN") ==
-                                  true,
-                              )?.endTime
-                            }
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-medium text-slate-400">
-                            Day OFF
-                          </div>
-                        )}
-                      </td>
-                    </tr>
+                        <Input
+                          type="time"
+                          aria-label={`${ele.day} end time`}
+                          value={ele.endTime}
+                          disabled={!ele.isActive}
+                          // onChange={}
+                          // className="h-10 min-w-32 flex-1 rounded-xl border-green-200 bg-white text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                        />
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="w-full border-b border-slate-100 pb-4">
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <div className="w-full flex flex-col items-center justify-center gap-5">
             <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-              Week <span className="text-[#1a6cff]">at a glance</span>
+              You don't have a clinic yet.
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Who works when. Amber cells fall outside the clinic's opening
-              hours.
+            <p className="text-sm text-gray-500">
+              Please create a clinic to manage your staff and working hours.
             </p>
+            <Link
+              to="clinic"
+              className="text-sm font-medium text-blue-600 hover:underline"
+            >
+              Create a clinic
+            </Link>
           </div>
-          <div className="flex w-full flex-col items-stretch justify-start gap-3">
-            {clinicWeek.map((ele, idx) => {
-              return (
-                <div
-                  key={ele.day}
-                  className={`flex w-full flex-nowrap items-center justify-start gap-3 rounded-xl border px-4 py-3 transition-colors sm:gap-5 ${ele.isActive ? "border-slate-200 bg-white" : "border-slate-100 bg-slate-50"}`}
-                >
-                  <Toggle
-                    value={ele.isActive}
-                    setValue={(val: boolean) =>
-                      updateDay(idx, { isActive: val })
-                    }
-                  />
-                  <p className="w-24 shrink-0 text-sm font-semibold text-slate-900">
-                    {ele.day}
-                  </p>
-                  {ele.isActive ? (
-                    <div className="flex flex-1 flex-nowrap items-center justify-start gap-3 sm:gap-5">
-                      <TimeInput
-                        id={`start-time-${ele.day}`}
-                        label=""
-                        value={ele.startTime}
-                        setValue={(val: string) =>
-                          updateDay(idx, { startTime: val })
-                        }
-                        required
-                      />
-                      <p className="text-sm text-slate-500">to</p>
-                      <TimeInput
-                        id={`end-time-${ele.day}`}
-                        label=""
-                        value={ele.endTime}
-                        setValue={(val: string) =>
-                          updateDay(idx, { endTime: val })
-                        }
-                        required
-                      />
-                    </div>
-                  ) : (
-                    <p className="text-sm font-bold text-slate-400">Closed</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
     </>
   );
