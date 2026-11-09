@@ -194,4 +194,23 @@ export class ReceptionService {
 
     return { success: true, timestamp: new Date().toISOString() };
   }
+
+  // * ############################################################
+  async getReceptionClinic(id: string) {
+
+    await this.clinicService.findOne(id);
+
+    const reception: Reception[] = await this.receptionRepository.find({
+      where: { clinic_id: id },
+      relations: {
+        user: true,
+      },
+    });
+
+    return {
+      success: true,
+      data: reception,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }

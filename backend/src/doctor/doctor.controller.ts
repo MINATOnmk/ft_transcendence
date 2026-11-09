@@ -12,6 +12,7 @@ import { DoctorService } from "./doctor.service.js";
 import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
 import { UpdateDoctorDto } from "./dto/update-doctor.dto.js";
 import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
+import { get } from "http";
 
 @Controller("doctor")
 export class DoctorController {
@@ -62,5 +63,10 @@ export class DoctorController {
   @Delete(":id")
   remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.remove(id);
+  }
+
+  @Get("clinic/:id")
+  getDoctorClinic(@Param("id", ParseUUIDPipe) id: string) {
+    return this.doctorService.getDoctorClinic(id);
   }
 }

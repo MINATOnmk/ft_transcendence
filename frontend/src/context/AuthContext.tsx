@@ -139,6 +139,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       value={{
         user,
         profile,
+        setProfile,
+        setUser,
         register,
         verifyTwoFactor,
         forgotPassword,

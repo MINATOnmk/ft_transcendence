@@ -54,4 +54,9 @@ export class ReceptionController {
   remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.receptionService.remove(id);
   }
+
+  @Get("clinic/:id")
+  getReceptionClinic(@Param("id", ParseUUIDPipe) id: string) {
+    return this.receptionService.getReceptionClinic(id);
+  }
 }
