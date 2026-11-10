@@ -58,7 +58,15 @@ export class User {
   })
   twoFactorPendingSecret: string | null;
 
-
+  // pinned contact array
+  @Column({
+    name : 'pinned_contacts',
+    type : 'text',
+    array: true,
+    default : [],
+  })
+  pinnedContacts: string[];
+  
   @CreateDateColumn()
   createdAt: Date;
 
