@@ -4,13 +4,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import {
-
-  Repository,
-} from "typeorm";
+import { Repository } from "typeorm";
 import { Slot } from "./entities/slot.entity.js";
 import { DoctorService } from "@/doctor/doctor.service.js";
 import { WorkingHoursService } from "@/working-hours/working-hours.service.js";
+import { SlotRequestDto } from "./dto/slot-request.dto.js";
+import { BookingStatus } from "@/booking/enums/booking-status.enum.js";
 
 type hourString = `${string}:${string}`;
 interface SlotRequest {
@@ -20,7 +19,11 @@ interface SlotRequest {
   start_time: hourString;
   end_time: hourString;
 }
-
+export interface SlotResponse {
+  start_time: hourString;
+  end_time: hourString;
+  isAvailable: boolean;
+}
 enum weekDays {
   MONDAY = "Monday",
   TUESDAY = "Tuesday",
@@ -55,11 +58,11 @@ export class SlotsService {
 
     return (totalEnd - totalStart + 1440) % 1440 === 30;
   }
-  async getSlotAvailability(dto: SlotRequest): Promise<Slot | null> {
+  async getOrCreateSlot(dto: SlotRequest): Promise<Slot | null> {
     if (!this.checkInterval(dto.start_time, dto.end_time))
       throw new BadRequestException("invalid time interval");
     const doctor = (await this.doctorService.findOne(dto.doctor_id)).data;
-    
+
     if (!doctor || !doctor.is_active) {
       throw new NotFoundException(
         "doctor not found or inactive in the selected clinic",
@@ -74,13 +77,21 @@ export class SlotsService {
         doctor.user_id,
       )
     ).data;
-    
+
     const slotsOfDay = doctorSlots.filter((ele) => ele.day_of_week === day);
+    if (slotsOfDay.length === 0)
+      throw new BadRequestException(
+        "doctor is not working in the selected date",
+      );
 
-    if(slotsOfDay[0].start_time > dto.start_time || slotsOfDay[0].end_time < dto.end_time)
-        throw new BadRequestException('doctor is not available in the selected time');
+    if (
+      slotsOfDay[0].start_time > dto.start_time ||
+      slotsOfDay[0].end_time < dto.end_time
+    )
+      throw new BadRequestException(
+        "doctor is not available in the selected time",
+      );
 
-   
     const existingSlot = await this.slotRepository.findOne({
       where: {
         doctor_id: dto.doctor_id,
@@ -95,5 +106,76 @@ export class SlotsService {
     }
     const slot = this.slotRepository.create(dto);
     return await this.slotRepository.save(slot);
+  }
+  async checkAvailability(
+    dto: SlotRequestDto,
+    start_time: hourString,
+    end_time: hourString,
+  ): Promise<boolean> {
+    const slot = await this.slotRepository.findOne({
+      where: {
+        date: dto.date,
+        doctor_id: dto.doctor_id,
+        clinic_id: dto.clinic_id,
+        start_time: start_time,
+        end_time: end_time,
+      },
+      relations: { booking: true },
+    });
+    if (!slot) return true;
+
+    for (const booking of slot.booking) {
+      if (booking.status !== BookingStatus.CANCELLED) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async getDailyAvailability(
+    dto: SlotRequestDto,
+  ): Promise<SlotResponse[] | null> {
+
+    const toMinutes = (time: hourString): number => {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
+    };
+
+    const toTime = (minutes: number): hourString => {
+      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    };
+
+    const doctor = (await this.doctorService.findOne(dto.doctor_id)).data;
+    if (!doctor) throw new BadRequestException("doctor do not exist");
+    const allSlots = (
+      await this.workingHoursEmployeeService.findAllWorkingHourByEmployee(
+        doctor.user_id,
+      )
+    ).data;
+
+    const numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
+    const day = Object.values(weekDays)[(numDay + 6) % 7];
+    const daySlots = allSlots.filter((ele) => ele.day_of_week === day);
+
+
+    if (daySlots.length <= 0)
+      throw new BadRequestException(
+        "doctor is not working in the selected date moew",
+      );
+    
+    const start = toMinutes(daySlots[0].start_time);
+    const end = toMinutes(daySlots[0].end_time);
+    const slots: SlotResponse[] = [];
+
+    for (let i = start; i <= end - 30; i += 30) {
+      const start = toTime(i);
+      const end = toTime(i + 30);
+      slots.push({
+        start_time: start,
+        end_time: end,
+        isAvailable: await this.checkAvailability(dto, start, end),
+      });
+    }
+    return slots;
   }
 }

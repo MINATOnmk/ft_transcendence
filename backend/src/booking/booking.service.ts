@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { CreateBookingDto } from "./dto/create-booking.dto.js";
 import { UpdateBookingDto } from "./dto/update-booking.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -17,7 +21,7 @@ export class BookingService {
   ) {}
 
   async create(dto: CreateBookingDto, userId: string) {
-    const slot = await this.slotService.getSlotAvailability(dto);
+    const slot = await this.slotService.getOrCreateSlot(dto);
     if (!slot) {
       throw new NotFoundException("slot not found");
     }
@@ -44,7 +48,7 @@ export class BookingService {
   async getBookingByPatientId(patientId: string) {
     return await this.bookingRepository.find({
       where: { patient_id: patientId },
-      relations: { 
+      relations: {
         slot: true,
       },
     });
@@ -75,7 +79,7 @@ export class BookingService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string) { 
     const booking = await this.bookingRepository.findOneBy({ id });
     if (!booking) {
       throw new NotFoundException("booking not found");
