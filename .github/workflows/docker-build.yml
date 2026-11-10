@@ -22,10 +22,7 @@ jobs:
         run: cp .env.example .env
 
       - name: create volume directory for CI
-        run: mkdir -p "$HOME/goinfre/data/postgres"
-
-      - name: creat volume directory for CI 
-        run: sudo mkdir -p /goinfre/runner/data/postgres
+        run: mkdir -p "$HOME/data/postgres"
 
       - name: build containers
         run: docker compose build
@@ -47,4 +44,3 @@ jobs:
             docker compose logs
             exit 1
           fi
-          

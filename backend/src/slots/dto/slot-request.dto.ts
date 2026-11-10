@@ -2,10 +2,10 @@ import { IsDateString, IsUUID, Matches } from "class-validator";
 
 export class SlotRequestDto {
 
-  @IsUUID('4')
+  @IsUUID()
   doctor_id: string;
 
-  @IsUUID('4')
+  @IsUUID()
   clinic_id: string;
 
   @IsDateString({ strict: true })
