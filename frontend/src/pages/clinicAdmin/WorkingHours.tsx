@@ -1,6 +1,5 @@
 import { Switch } from "@/components/ui/switch";
-import { TimeInput } from "../../components/UI/TimeInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/useAuth";
 import { Link } from "react-router-dom";
 import {
@@ -21,6 +20,20 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Doctor } from "@/types/doctor";
+import type {
+  DoctorType,
+  ReceptionType,
+  WorkingHourEmployee,
+} from "@/types/UsersTypes";
+import api from "@/APIs/api";
+import { toast } from "react-toastify";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { User } from "@/types/auth";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { LuSave } from "react-icons/lu";
+import { Spinner } from "@/components/ui/spinner";
 
 type DayHours = {
   day: string;
@@ -40,8 +53,89 @@ const DAYS = [
 ];
 
 export default function WorkingHours() {
-  const { profile } = useAuth();
-  const [checked, setChecked] = useState(true);
+  const { profile, setProfile } = useAuth();
+
+  const [clinicDoctors, setClinicDoctors] = useState<DoctorType[]>([]);
+  const [clinicreceptions, setClinicreceptions] = useState<ReceptionType[]>([]);
+  const [selectedEmployee, setSelectedEmployee] = useState<
+    DoctorType | ReceptionType | null
+  >(null);
+
+  const [selectdEmployeeWorkingHours, setSelectedEmployeeWorkingHours] =
+    useState<WorkingHourEmployee[]>([]);
+
+  const handleSelectEmployee = (employee: DoctorType | ReceptionType) => {
+    console.log("Selected employee:", employee);
+    setSelectedEmployee(employee);
+    setSelectedEmployeeWorkingHours(null);
+    if (employee && !employee.user_id) return;
+
+    const userId = employee?.user_id;
+
+    try {
+      const res = api
+        .get(`/working-hours/employee/ByEmpoyee/${userId}`)
+        .then((res) => res.data)
+        .catch((err) => {
+          toast.error("Error fetching employee working hours");
+          throw err;
+        });
+
+      setSelectedEmployeeWorkingHours(res?.data || null);
+    } catch (error) {
+      if (error?.response)
+        console.error("Error fetching employee working hours:", error.response);
+      else console.error("Error fetching employee working hours:", error);
+    }
+    setSelectedEmployee(employee);
+    setSelectedEmployeeWorkingHours(null);
+  };
+
+  useEffect(() => {
+    const getClinic = async () => {
+      if (!profile) return;
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) return;
+
+      try {
+        const res = await api
+          .get(`/clinic/${clinicId}`)
+          .then((res) => res.data)
+          .catch((err) => {
+            toast.error("Error fetching clinic data");
+            console.error("Error fetching clinic data:", err);
+            return null;
+          });
+
+        const { doctors, receptions, created_by, ...restClinicData } =
+          res?.data || {};
+
+        console.log("Clinic data fetched:", restClinicData);
+        console.log("Doctors:", doctors);
+        console.log("Receptions:", receptions);
+        console.log("Created by:", created_by);
+
+        setProfile((prevProfile) => {
+          if (!prevProfile) return prevProfile;
+
+          return {
+            ...prevProfile,
+            clinic: restClinicData || null,
+          };
+        });
+
+        setClinicDoctors(doctors || []);
+        setClinicreceptions(receptions || []);
+      } catch (error) {
+        if (error?.response)
+          console.error("Error in getClinic:", error.response);
+        else console.error("Error in getClinic:", error);
+      }
+    };
+
+    getClinic();
+  }, []);
 
   const [clinicWeek, setClinicWeek] = useState<DayHours[]>([
     { day: "Monday", startTime: "09:00", endTime: "17:00", isActive: true },
@@ -52,11 +146,6 @@ export default function WorkingHours() {
     { day: "Saturday", startTime: "09:00", endTime: "13:00", isActive: false },
     { day: "Sunday", startTime: "09:00", endTime: "13:00", isActive: false },
   ]);
-
-  const updateDay = (idx: number, changes: Partial<DayHours>) =>
-    setClinicWeek((prev) =>
-      prev.map((d, i) => (i === idx ? { ...d, ...changes } : d)),
-    );
 
   const workingHoursClinic = [
     {
@@ -318,12 +407,17 @@ export default function WorkingHours() {
                               {slotOfDay ? (
                                 <Badge
                                   variant="default"
-                                  className="capitalize bg-slate-300 text-slate-700"
+                                  className="capitalize bg-slate-300 text-slate-700 w-full text-center mx-auto"
                                 >
                                   {slotOfDay.start_time} - {slotOfDay.end_time}
                                 </Badge>
                               ) : (
-                                <Badge variant="outline">Day OFF</Badge>
+                                <Badge
+                                  variant="outline"
+                                  className="capitalize text-slate-700 w-full text-center mx-auto"
+                                >
+                                  Day OFF
+                                </Badge>
                               )}
                             </TableCell>
                           );
@@ -332,9 +426,9 @@ export default function WorkingHours() {
                     )}
 
                     {members &&
-                      members.map((ele) => {
+                      members.map((ele, index) => {
                         return (
-                          <TableRow>
+                          <TableRow key={index}>
                             <TableCell>{ele.user.id && "user Name"}</TableCell>
 
                             {DAYS.map((day) => {
@@ -346,13 +440,18 @@ export default function WorkingHours() {
                                   {slotOfDay ? (
                                     <Badge
                                       variant="default"
-                                      className={`capitalize ${ele.user.role === "doctor" ? "bg-blue-300 text-blue-700" : "bg-green-300 text-green-700"}`}
+                                      className={`capitalize ${ele.user.role === "doctor" ? "bg-blue-300 text-blue-700" : "bg-green-300 text-green-700"} w-full text-center mx-auto`}
                                     >
                                       {slotOfDay.start_time} -{" "}
                                       {slotOfDay.end_time}
                                     </Badge>
                                   ) : (
-                                    <Badge variant="outline">Day OFF</Badge>
+                                    <Badge
+                                      variant="outline"
+                                      className="capitalize text-slate-700 w-full text-center mx-auto"
+                                    >
+                                      Day OFF
+                                    </Badge>
                                   )}
                                 </TableCell>
                               );
@@ -368,6 +467,103 @@ export default function WorkingHours() {
             <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
+                  Week <span className="text-[#1a6cfe]">at a glance</span>
+                </CardTitle>
+                <CardDescription>
+                  Who works when. Amber cells fall outside the clinic's opening
+                  hours.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-slate-100">
+                  {clinicWeek.map((ele, idx) => {
+                    const updateDay = (changes: Partial<typeof ele>) =>
+                      setClinicWeek((prev) =>
+                        prev.map((d, i) =>
+                          i === idx ? { ...d, ...changes } : d,
+                        ),
+                      );
+
+                    return (
+                      <div
+                        key={ele.day}
+                        className="flex flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-6"
+                      >
+                        <div className="flex w-36 shrink-0 items-center gap-3">
+                          <Switch
+                            id={`day-${idx}`}
+                            checked={ele.isActive}
+                            onCheckedChange={(checked) =>
+                              updateDay({ isActive: checked })
+                            }
+                            className="data-[state=checked]:bg-[#1a6cff]"
+                          />
+                          <Label
+                            htmlFor={`day-${idx}`}
+                            className={`cursor-pointer text-sm font-bold ${
+                              ele.isActive ? "text-slate-900" : "text-slate-400"
+                            }`}
+                          >
+                            {ele.day}
+                          </Label>
+                        </div>
+
+                        {ele.isActive ? (
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <Input
+                              type="time"
+                              aria-label={`${ele.day} start time`}
+                              value={ele.startTime}
+                              onChange={(e) =>
+                                updateDay({ startTime: e.target.value })
+                              }
+                              className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                            />
+                            <span className="text-xs font-medium text-slate-400">
+                              to
+                            </span>
+                            <Input
+                              type="time"
+                              aria-label={`${ele.day} end time`}
+                              value={ele.endTime}
+                              onChange={(e) =>
+                                updateDay({ endTime: e.target.value })
+                              }
+                              className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                            />
+                            <Button
+                              type="submit"
+                              className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                              disabled={true}
+                            >
+                              {false ? (
+                                <span className="flex items-center gap-2">
+                                  <Spinner />
+                                  Saving...
+                                </span>
+                              ) : (
+                                <span className="flex items-center gap-2">
+                                  <LuSave />
+                                  Save
+                                </span>
+                              )}
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="text-xs font-medium text-slate-400">
+                            Closed
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
                   Employee <span className="text-[#1a6cfe]">schedules</span>
                 </CardTitle>
                 <CardDescription className="mt-1 text-sm text-slate-500">
@@ -376,68 +572,169 @@ export default function WorkingHours() {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></CardContent>
-            </Card>
+              <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="col-span-1 flex flex-col gap-2">
+                  {[...clinicDoctors, ...clinicreceptions].map(
+                    (employee, idx) => {
+                      return (
+                        <Card
+                          key={idx}
+                          className="w-full cursor-pointer hover:shadow-md hover:border-blue-300"
+                          onClick={() => handleSelectEmployee(employee)}
+                        >
+                          <CardContent className="flex items-center gap-4">
+                            <Avatar size="sm" className="h-20 w-20 shrink-0">
+                              <AvatarImage
+                                src={`http://localhost:3000${employee?.photo_url}`}
+                                alt="Profile picture"
+                              />
+                              <AvatarFallback>
+                                {employee?.first_name[0] ?? ""}{" "}
+                                {employee?.last_name[0] ?? ""}
+                              </AvatarFallback>
+                            </Avatar>
+                            {employee.first_name} {employee.last_name}
+                          </CardContent>
+                        </Card>
+                      );
+                    },
+                  )}
+                </div>
+                <div className="col-span-2">
+                  {selectedEmployee ? (
+                    <div className="flex flex-col gap-4">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center justify-start flex-row gap-0">
+                            <Avatar
+                              size="default"
+                              className="h-20 w-20 shrink-0"
+                            >
+                              <AvatarImage
+                                src={`http://localhost:3000${selectedEmployee?.photo_url}`}
+                                alt="Profile picture"
+                              />
+                              <AvatarFallback>
+                                {selectedEmployee?.first_name[0] ?? ""}{" "}
+                                {selectedEmployee?.last_name[0] ?? ""}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="ml-4 flex flex-col">
+                              <span className="text-lg font-bold text-slate-900">
+                                {selectedEmployee?.first_name}{" "}
+                                {selectedEmployee?.last_name}
+                              </span>
+                              <span className="text-sm text-slate-500">
+                                {selectedEmployee?.user?.email}
+                              </span>
+                            </div>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <form className="divide-y divide-slate-100">
+                            {clinicWeek.map((ele, idx) => {
+                              const updateDay = (
+                                changes: Partial<typeof ele>,
+                              ) =>
+                                setClinicWeek((prev) =>
+                                  prev.map((d, i) =>
+                                    i === idx ? { ...d, ...changes } : d,
+                                  ),
+                                );
 
-            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
-                  Week <span className="text-[#1a6cfe]">at a glance</span>
-                </CardTitle>
-                <CardDescription>
-                  Who works when. Amber cells fall outside the clinic's opening
-                  hours.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {clinicWeek.map((ele, idx) => {
-                  return (
-                    <div
-                      className={`
-                        flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 transition-colors sm:gap-4",
-                        value.is_working
-                          ? "border-green-200 bg-green-50"
-                          : "border-slate-200 bg-slate-50",
-                      `}
-                    >
-                      <Switch
-                        id={idx.toString()}
-                        checked={checked}
-                        onCheckedChange={(checked) => setChecked(checked)}
-                        className="data-[state=checked]:bg-[#1a6cff]"
-                      />
+                              return (
+                                <div
+                                  key={ele.day}
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    // Handle form submission logic here
+                                  }}
+                                  className="flex flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-6"
+                                >
+                                  <div className="flex w-36 shrink-0 items-center gap-3">
+                                    <Switch
+                                      id={`day-${idx}`}
+                                      checked={ele.isActive}
+                                      onCheckedChange={(checked) =>
+                                        updateDay({ isActive: checked })
+                                      }
+                                      className="data-[state=checked]:bg-[#1a6cff]"
+                                    />
+                                    <Label
+                                      htmlFor={`day-${idx}`}
+                                      className={`cursor-pointer text-sm font-bold ${
+                                        ele.isActive
+                                          ? "text-slate-900"
+                                          : "text-slate-400"
+                                      }`}
+                                    >
+                                      {ele.day}
+                                    </Label>
+                                  </div>
 
-                      <Label
-                        htmlFor={idx.toString()}
-                        className="w-24 cursor-pointer text-sm font-bold text-slate-900"
-                      >
-                        {ele.day}
-                      </Label>
-
-                      <div className="flex justify-between items-center gap-2">
-                        <Input
-                          type="time"
-                          aria-label={`${ele.day} start time`}
-                          value={ele.startTime}
-                          disabled={!ele.isActive}
-                          // onChange={}
-                          // className="h-10 min-w-32 flex-1 rounded-xl border-green-200 bg-white text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                        />
-
-                        <span className="text-sm text-slate-500">to</span>
-
-                        <Input
-                          type="time"
-                          aria-label={`${ele.day} end time`}
-                          value={ele.endTime}
-                          disabled={!ele.isActive}
-                          // onChange={}
-                          // className="h-10 min-w-32 flex-1 rounded-xl border-green-200 bg-white text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                        />
-                      </div>
+                                  {ele.isActive ? (
+                                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                                      <Input
+                                        type="time"
+                                        aria-label={`${ele.day} start time`}
+                                        value={ele.startTime}
+                                        onChange={(e) =>
+                                          updateDay({
+                                            startTime: e.target.value,
+                                          })
+                                        }
+                                        className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                                      />
+                                      <span className="text-xs font-medium text-slate-400">
+                                        to
+                                      </span>
+                                      <Input
+                                        type="time"
+                                        aria-label={`${ele.day} end time`}
+                                        value={ele.endTime}
+                                        onChange={(e) =>
+                                          updateDay({ endTime: e.target.value })
+                                        }
+                                        className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                                      />
+                                      <Button
+                                        type="submit"
+                                        className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                                        disabled={true}
+                                      >
+                                        {false ? (
+                                          <span className="flex items-center gap-2">
+                                            <Spinner />
+                                            Saving...
+                                          </span>
+                                        ) : (
+                                          <span className="flex items-center gap-2">
+                                            <LuSave />
+                                            Save
+                                          </span>
+                                        )}
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs font-medium text-slate-400">
+                                      Closed
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </form>
+                        </CardContent>
+                      </Card>
                     </div>
-                  );
-                })}
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <p className="text-sm text-gray-500">
+                        Please select an employee to view their schedule.
+                      </p>
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </>

@@ -96,7 +96,7 @@ export default function StaffPage() {
 
     try {
       const response =
-        (role as "Doctor" | "Reception") === "Doctor"
+        role === UserRole.DOCTOR
           ? await api
               .post(`/doctor/register`, data)
               .then((res) => res.data)
@@ -122,7 +122,7 @@ export default function StaffPage() {
       setEmail("");
       setPassword("");
       setRole("");
-      if ((role as "Doctor" | "Reception") === "Doctor") {
+      if (role === UserRole.DOCTOR) {
         const newDoctor: DoctorType = response.data.doctor;
         newDoctor.user = response.data.user;
         setDoctors((prev) => [...prev, newDoctor]);

@@ -385,7 +385,7 @@ export default function Settings() {
           ) : (
             <div className="flex w-full flex-col gap-6">
               <div className="flex items-center gap-4">
-                <Avatar size="lg" className="h-20 w-20 shrink-0">
+                <Avatar size="default" className="h-20 w-20 shrink-0">
                   <AvatarImage
                     src={`http://localhost:3000${profile?.photo_url}`}
                     alt="Profile picture"
