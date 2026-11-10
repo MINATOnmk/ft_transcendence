@@ -33,9 +33,9 @@ export class BookingController {
     return this.bookingService.findAll(filter);
   }
   @Get("me")
-  getMybookings(@Param("patientId") patientId: string) {
-    return this.bookingService.getBookingByPatientId(patientId);
-  }
+getMyBookings(@Req() req: { user: { userId: string } }) {
+  return this.bookingService.getBookingsByUserId(req.user.userId);
+}
   @Get(":id")
   findOne(@Param("id",ParseUUIDPipe) id: string) {
     return this.bookingService.findOne(id);
