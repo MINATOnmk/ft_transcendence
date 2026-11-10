@@ -1,21 +1,12 @@
 NAME = clinicflow
-
-# Let Compose parse .env so both tools use the same storage path.
-define resolve_data_path
-compose_env="$$(docker compose config --environment)" && \
-data_path="$$(printf '%s\n' "$$compose_env" | sed -n 's/^DATA_PATH=//p')" && \
-compose_home="$$(printf '%s\n' "$$compose_env" | sed -n 's/^HOME=//p')" && \
-data_path="$${data_path:-$$compose_home/data/postgres}"
-endef
+DATA_PATH = /home/$(USER)/goinfre/data/postgres
+# DATA_PATH = /Users/$(USER)/data/postgres
 
 all: up
 
 up:
-	@$(resolve_data_path) && mkdir -p "$$data_path"
+	@mkdir -p $(DATA_PATH)
 	docker compose up -d --build
-
-data-path:
-	@$(resolve_data_path) && printf '%s\n' "$$data_path"
 
 down:
 	docker compose down
@@ -29,8 +20,9 @@ clean:
 
 fclean: clean
 	docker system prune -a --volumes -f
-	@$(resolve_data_path) && rm -rf -- "$$data_path"
+# 	docker run --rm -v /home/mboulagh/goinfre/data/postgres:/data alpine sh -c "rm -rf /data/*"
+	@rm -rf $(DATA_PATH)
 
 re: fclean all
 
-.PHONY: all up data-path down logs clean fclean re
+.PHONY: all up down logs clean fclean re
