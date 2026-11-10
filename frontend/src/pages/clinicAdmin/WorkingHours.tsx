@@ -20,27 +20,32 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Doctor } from "@/types/doctor";
-import type {
-  DoctorType,
-  ReceptionType,
-  WorkingHourEmployee,
+import {
+  UserRole,
+  type DoctorType,
+  type ReceptionType,
+  type WorkingHourClinic,
+  type WorkingHourEmployee,
 } from "@/types/UsersTypes";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { User } from "@/types/auth";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
 import { LuSave } from "react-icons/lu";
 import { Spinner } from "@/components/ui/spinner";
+import type { User } from "@/types/auth";
 
 type DayHours = {
+  id?: string;
   day: string;
   startTime: string;
   endTime: string;
   isActive: boolean;
 };
+
+interface EmployeeWorkingHours extends User {
+  WorkingHours: WorkingHourEmployee[];
+}
 
 const DAYS = [
   "Monday",
@@ -54,6 +59,13 @@ const DAYS = [
 
 export default function WorkingHours() {
   const { profile, setProfile } = useAuth();
+
+  const [ClinicSchedules, setClinicSchedules] = useState<WorkingHourClinic[]>(
+    [],
+  );
+  const [employeeSchedules, setEmployeeSchedules] = useState<
+    EmployeeWorkingHours[]
+  >([]);
 
   const [clinicDoctors, setClinicDoctors] = useState<DoctorType[]>([]);
   const [clinicreceptions, setClinicreceptions] = useState<ReceptionType[]>([]);
@@ -92,6 +104,41 @@ export default function WorkingHours() {
   };
 
   useEffect(() => {
+    const getSchedules = async () => {
+      if (!profile) return;
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) return;
+
+      try {
+        const resClinic = await api
+          .get(`/working-hours/clinic/byClinic/${clinicId}`)
+          .then((res) => res.data)
+          .catch((err) => {
+            toast.error("Error fetching clinic schedules");
+            throw err;
+          });
+
+        setClinicSchedules(resClinic?.data || []);
+        console.log("Clinic schedules fetched:", resClinic?.data);
+
+        const resEmployee = await api
+          .get(`/working-hours/employee/clinic/${clinicId}`)
+          .then((res) => res.data)
+          .catch((err) => {
+            toast.error("Error fetching employee schedules");
+            throw err;
+          });
+
+        setEmployeeSchedules(resEmployee?.data || []);
+        console.log("Employee schedules fetched:", resEmployee?.data);
+      } catch (error) {
+        if (error?.response)
+          console.error("Error in getSchedules:", error.response);
+        else console.error("Error in getSchedules:", error);
+      }
+    };
+
     const getClinic = async () => {
       if (!profile) return;
 
@@ -135,219 +182,60 @@ export default function WorkingHours() {
     };
 
     getClinic();
+    getSchedules();
   }, []);
 
   const [clinicWeek, setClinicWeek] = useState<DayHours[]>([
-    { day: "Monday", startTime: "09:00", endTime: "17:00", isActive: true },
-    { day: "Tuesday", startTime: "09:00", endTime: "17:00", isActive: true },
-    { day: "Wednesday", startTime: "09:00", endTime: "17:00", isActive: true },
-    { day: "Thursday", startTime: "09:00", endTime: "17:00", isActive: true },
-    { day: "Friday", startTime: "09:00", endTime: "17:00", isActive: true },
-    { day: "Saturday", startTime: "09:00", endTime: "13:00", isActive: false },
-    { day: "Sunday", startTime: "09:00", endTime: "13:00", isActive: false },
+    {
+      clinic_id: "",
+      day: "Monday",
+      startTime: "",
+      endTime: "",
+      isActive: true,
+    },
+    {
+      clinic_id: "",
+      day: "Tuesday",
+      startTime: "",
+      endTime: "",
+      isActive: true,
+    },
+    {
+      clinic_id: "",
+      day: "Wednesday",
+      startTime: "",
+      endTime: "",
+      isActive: true,
+    },
+    {
+      clinic_id: "",
+      day: "Thursday",
+      startTime: "",
+      endTime: "",
+      isActive: true,
+    },
+    {
+      clinic_id: "",
+      day: "Friday",
+      startTime: "",
+      endTime: "",
+      isActive: true,
+    },
+    {
+      clinic_id: "",
+      day: "Saturday",
+      startTime: "",
+      endTime: "",
+      isActive: false,
+    },
+    {
+      clinic_id: "",
+      day: "Sunday",
+      startTime: "",
+      endTime: "",
+      isActive: false,
+    },
   ]);
-
-  const workingHoursClinic = [
-    {
-      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
-      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
-      day_of_week: "Monday",
-      start_time: "09:00",
-      end_time: "17:00",
-      is_working: true,
-      created_at: "2026-11-09T11:47:07.132Z",
-      updated_at: "2026-11-09T11:47:07.132Z",
-    },
-    {
-      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
-      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
-      day_of_week: "Tuesday",
-      start_time: "09:00",
-      end_time: "17:00",
-      is_working: true,
-      created_at: "2026-11-09T11:47:07.132Z",
-      updated_at: "2026-11-09T11:47:07.132Z",
-    },
-    {
-      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
-      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
-      day_of_week: "Wednesday",
-      start_time: "09:00",
-      end_time: "17:00",
-      is_working: true,
-      created_at: "2026-11-09T11:47:07.132Z",
-      updated_at: "2026-11-09T11:47:07.132Z",
-    },
-    {
-      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
-      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
-      day_of_week: "Thursday",
-      start_time: "09:00",
-      end_time: "17:00",
-      is_working: true,
-      created_at: "2026-11-09T11:47:07.132Z",
-      updated_at: "2026-11-09T11:47:07.132Z",
-    },
-    {
-      id: "1abe4d97-2185-4cb3-b9f1-191a6dbdd45f",
-      clinic_id: "4117e623-72b2-45e7-b263-1237723167b5",
-      day_of_week: "Saturday",
-      start_time: "09:00",
-      end_time: "17:00",
-      is_working: true,
-      created_at: "2026-11-09T11:47:07.132Z",
-      updated_at: "2026-11-09T11:47:07.132Z",
-    },
-  ];
-
-  const members = [
-    {
-      user: {
-        id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
-        email: "jailyn_cremin5@gmail.com",
-        role: "reception_employe",
-        twoFactorEnabled: false,
-        createdAt: "2026-11-09T11:48:26.728Z",
-        updatedAt: "2026-11-09T11:48:26.728Z",
-        WorkingHours: [
-          {
-            id: "70fe53ef-d6b9-4de7-9a7e-d2b82e66ceff",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
-            day_of_week: "Monday",
-            start_time: "1:52",
-            end_time: "9:57",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.736Z",
-            updated_at: "2026-11-09T11:48:26.736Z",
-          },
-          {
-            id: "664d0a72-786a-435b-afa1-63d64721e181",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
-            day_of_week: "Thursday",
-            start_time: "8:22",
-            end_time: "8:26",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.736Z",
-            updated_at: "2026-11-09T11:48:26.736Z",
-          },
-          {
-            id: "083ed7b7-f76c-4d45-95e6-c9b69485a641",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
-            day_of_week: "Friday",
-            start_time: "4:20",
-            end_time: "0:36",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.736Z",
-            updated_at: "2026-11-09T11:48:26.736Z",
-          },
-          {
-            id: "c6ad7556-ee31-4084-beb5-a7af4555f5c1",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "c4f94f76-0e91-48b4-9654-6b6b7bde7587",
-            day_of_week: "Sunday",
-            start_time: "8:31",
-            end_time: "0:51",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.736Z",
-            updated_at: "2026-11-09T11:48:26.736Z",
-          },
-        ],
-      },
-    },
-    {
-      user: {
-        id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
-        email: "griffin_rempel@yahoo.com",
-        role: "doctor",
-        twoFactorEnabled: false,
-        createdAt: "2026-11-09T11:48:26.649Z",
-        updatedAt: "2026-11-09T11:48:26.649Z",
-        WorkingHours: [
-          {
-            id: "3f43fd51-99d8-4251-b981-a5ee12b3c9bc",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
-            day_of_week: "Tuesday",
-            start_time: "11:38",
-            end_time: "7:0",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.673Z",
-            updated_at: "2026-11-09T11:48:26.673Z",
-          },
-          {
-            id: "eae33488-8b2b-4251-8ec6-94b4d7dea39a",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
-            day_of_week: "Wednesday",
-            start_time: "10:33",
-            end_time: "2:58",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.673Z",
-            updated_at: "2026-11-09T11:48:26.673Z",
-          },
-          {
-            id: "707e6aa3-4d65-4257-be46-117c07ee1506",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "4ca64f96-26ab-4e4d-a43a-7e3d4264cb6e",
-            day_of_week: "Wednesday",
-            start_time: "1:8",
-            end_time: "11:49",
-            is_working: false,
-            created_at: "2026-11-09T11:48:26.673Z",
-            updated_at: "2026-11-09T11:48:26.673Z",
-          },
-        ],
-      },
-    },
-    {
-      user: {
-        id: "6b77c040-558a-47af-b324-de9c447bae2b",
-        email: "ari_walter73@hotmail.com",
-        role: "doctor",
-        twoFactorEnabled: false,
-        createdAt: "2026-11-09T11:48:26.657Z",
-        updatedAt: "2026-11-09T11:48:26.657Z",
-        WorkingHours: [
-          {
-            id: "10fb8469-e1e5-4481-9275-72cad5891e1a",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
-            day_of_week: "Wednesday",
-            start_time: "5:30",
-            end_time: "6:13",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.663Z",
-            updated_at: "2026-11-09T11:48:26.663Z",
-          },
-          {
-            id: "730d471a-ec9c-4d06-b547-2f645ce59ab3",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
-            day_of_week: "Thursday",
-            start_time: "4:25",
-            end_time: "2:25",
-            is_working: true,
-            created_at: "2026-11-09T11:48:26.663Z",
-            updated_at: "2026-11-09T11:48:26.663Z",
-          },
-          {
-            id: "7d4aaf45-caf3-4807-abfc-1d8a2c9f9c37",
-            clinic_id: "d4d335d9-c0af-4f1a-8d5c-0032bc3d13d7",
-            user_id: "6b77c040-558a-47af-b324-de9c447bae2b",
-            day_of_week: "Friday",
-            start_time: "4:19",
-            end_time: "10:57",
-            is_working: false,
-            created_at: "2026-11-09T11:48:26.663Z",
-            updated_at: "2026-11-09T11:48:26.663Z",
-          },
-        ],
-      },
-    },
-  ];
 
   return (
     <>
@@ -392,14 +280,14 @@ export default function WorkingHours() {
                     </TableRow>
                   </TableHeader>
                   <TableBody className="w-full">
-                    {workingHoursClinic && (
+                    {ClinicSchedules && (
                       <TableRow>
                         <TableCell>
-                          {workingHoursClinic?.clinic_id ?? "Clinic Name"}
+                          {profile?.clinic?.name ?? "Clinic Name"}
                         </TableCell>
 
                         {DAYS.map((day) => {
-                          const slotOfDay = workingHoursClinic.find(
+                          const slotOfDay = ClinicSchedules.find(
                             (ele) => ele.day_of_week === day,
                           );
                           return (
@@ -425,14 +313,21 @@ export default function WorkingHours() {
                       </TableRow>
                     )}
 
-                    {members &&
-                      members.map((ele, index) => {
+                    {employeeSchedules.length > 0 ? (
+                      employeeSchedules.map((ele, index) => {
                         return (
                           <TableRow key={index}>
-                            <TableCell>{ele.user.id && "user Name"}</TableCell>
+                            <TableCell>
+                              {clinicDoctors.find((doc) => doc.id === ele.id)
+                                ?.name ||
+                                clinicreceptions.find(
+                                  (rec) => rec.id === ele.id,
+                                )?.name ||
+                                "Unknown"}
+                            </TableCell>
 
                             {DAYS.map((day) => {
-                              const slotOfDay = ele.user.WorkingHours.find(
+                              const slotOfDay = ele.WorkingHours.find(
                                 (ele) => ele.day_of_week === day,
                               );
                               return (
@@ -440,7 +335,7 @@ export default function WorkingHours() {
                                   {slotOfDay ? (
                                     <Badge
                                       variant="default"
-                                      className={`capitalize ${ele.user.role === "doctor" ? "bg-blue-300 text-blue-700" : "bg-green-300 text-green-700"} w-full text-center mx-auto`}
+                                      className={`capitalize ${ele.role === UserRole.DOCTOR ? "bg-blue-300 text-blue-700" : "bg-green-300 text-green-700"} w-full text-center mx-auto`}
                                     >
                                       {slotOfDay.start_time} -{" "}
                                       {slotOfDay.end_time}
@@ -458,7 +353,14 @@ export default function WorkingHours() {
                             })}
                           </TableRow>
                         );
-                      })}
+                      })
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center">
+                          No employee schedules available.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -496,7 +398,7 @@ export default function WorkingHours() {
                             onCheckedChange={(checked) =>
                               updateDay({ isActive: checked })
                             }
-                            className="data-[state=checked]:bg-[#1a6cff]"
+                            className="data-[state=checked]:bg-[#1a6cfe]"
                           />
                           <Label
                             htmlFor={`day-${idx}`}
@@ -517,7 +419,7 @@ export default function WorkingHours() {
                               onChange={(e) =>
                                 updateDay({ startTime: e.target.value })
                               }
-                              className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                              className="h-9.5 min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
                             />
                             <span className="text-xs font-medium text-slate-400">
                               to
@@ -529,7 +431,7 @@ export default function WorkingHours() {
                               onChange={(e) =>
                                 updateDay({ endTime: e.target.value })
                               }
-                              className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                              className="h-9.5 min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
                             />
                             <Button
                               type="submit"
@@ -658,7 +560,7 @@ export default function WorkingHours() {
                                       onCheckedChange={(checked) =>
                                         updateDay({ isActive: checked })
                                       }
-                                      className="data-[state=checked]:bg-[#1a6cff]"
+                                      className="data-[state=checked]:bg-[#1a6cfe]"
                                     />
                                     <Label
                                       htmlFor={`day-${idx}`}
@@ -683,7 +585,7 @@ export default function WorkingHours() {
                                             startTime: e.target.value,
                                           })
                                         }
-                                        className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                                        className="h-9.5 min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
                                       />
                                       <span className="text-xs font-medium text-slate-400">
                                         to
@@ -695,7 +597,7 @@ export default function WorkingHours() {
                                         onChange={(e) =>
                                           updateDay({ endTime: e.target.value })
                                         }
-                                        className="h-[38px] min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
+                                        className="h-9.5 min-w-0 flex-1 rounded-xl border-slate-200 bg-[#F5F8FF] text-[13px] text-slate-800 transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-100"
                                       />
                                       <Button
                                         type="submit"

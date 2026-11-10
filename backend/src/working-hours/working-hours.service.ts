@@ -71,6 +71,7 @@ export class WorkingHoursService {
     const whEmplyee: WorkingHourEmployee[] =
       await this.repositoryWHEmployee.find({
         where: { user_id: user.id },
+        order: { day_of_week: "ASC" },
         relations: {
           //   clinic: true,
           //   employee: true,
@@ -210,6 +211,7 @@ export class WorkingHoursService {
 
     const whClinic: WorkingHourClinic[] = await this.repositoryWHClinic.find({
       where: { clinic_id: id },
+      order: { day_of_week: "ASC" },
     });
 
     return {
@@ -256,7 +258,7 @@ export class WorkingHoursService {
     const whEmployees: WorkingHourEmployee[] =
       await this.repositoryWHEmployee.find({
         where: { clinic_id: clinic.id },
-        order: { day_of_week: "ASC", start_time: "ASC" },
+        order: { day_of_week: "ASC" },
         relations: { employee: true },
       });
 
