@@ -1,4 +1,5 @@
-import { Input } from "@/components/UI/Inputs";
+import api from "@/APIs/api";
+import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -13,7 +14,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Avatar, TableSkeleton } from "./Overview";
 
 // Temporary clinic admin data
 const clinicAdmins = [
@@ -21,8 +23,8 @@ const clinicAdmins = [
     id: 1,
     clinic_name: "Atlas Medical Center",
     first_name: "Amine",
-    doctors : 12,
-    reception : 22,
+    doctors: 12,
+    reception: 22,
     last_name: "Khalid",
     phone: "+212 612 345 678",
     cin: "AB123456",
@@ -33,8 +35,8 @@ const clinicAdmins = [
   {
     id: 2,
     clinic_name: "Atlas Medical Center",
-    doctors : 27,
-    reception : 36,
+    doctors: 27,
+    reception: 36,
     first_name: "Sarah",
     last_name: "Benali",
     phone: "+212 622 456 789",
@@ -46,8 +48,8 @@ const clinicAdmins = [
   {
     id: 3,
     clinic_name: "Atlas Medical Center",
-    doctors : 46,
-    reception : 84,
+    doctors: 46,
+    reception: 84,
     first_name: "Leila",
     last_name: "Bennani",
     phone: "+212 633 567 890",
@@ -59,8 +61,8 @@ const clinicAdmins = [
   {
     id: 4,
     clinic_name: "Atlas Medical Center",
-    doctors : 128,
-    reception : 298,
+    doctors: 128,
+    reception: 298,
     first_name: "Youssef",
     last_name: "Rami",
     phone: "+212 644 678 901",
@@ -72,8 +74,8 @@ const clinicAdmins = [
   {
     id: 5,
     clinic_name: "Atlas Medical Center",
-    doctors : 201,
-    reception : 321,
+    doctors: 201,
+    reception: 321,
     first_name: "Hanane",
     last_name: "Nouri",
     phone: "+212 655 789 012",
@@ -85,8 +87,8 @@ const clinicAdmins = [
   {
     id: 6,
     clinic_name: "Atlas Medical Center",
-    doctors : 5,
-    reception : 123,
+    doctors: 5,
+    reception: 123,
     first_name: "Kamal",
     last_name: "Nawili",
     phone: "+212 655 789 012",
@@ -98,8 +100,8 @@ const clinicAdmins = [
   {
     id: 7,
     clinic_name: "Atlas Medical Center",
-    doctors : 55,
-    reception : 103,
+    doctors: 55,
+    reception: 103,
     first_name: "Rayan",
     last_name: "Lwdriri",
     phone: "+212 635 739 019",
@@ -111,8 +113,8 @@ const clinicAdmins = [
   {
     id: 8,
     clinic_name: "Atlas Medical Center",
-    doctors : 309,
-    reception : 503,
+    doctors: 309,
+    reception: 503,
     first_name: "Samir",
     last_name: "Rafii",
     phone: "+212 439 039 039",
@@ -135,18 +137,92 @@ const formatDate = (date: string) => {
   });
 };
 
+// "id": "36c395d7-e20a-4532-9d62-b0c381a91ab5",
+// "clinic_Admin_id": "55be48d1-959b-463e-a82c-54fea973b9c4",
+// "created_by": {
+//     "id": "55be48d1-959b-463e-a82c-54fea973b9c4",
+//     "user_id": "ad8bf922-041b-4ba7-b81a-6617ee20edc2",
+//     "first_name": "Jordan",
+//     "last_name": "Kayden",
+//     "phone": "3058102439",
+//     "cin": "LJ9561",
+//     "photo_url": "https://picsum.photos/seed/m7kMqMO8x/367/2137",
+//     "status": "pending_registration",
+//     "created_at": "2026-11-08T09:26:39.830Z",
+//     "updated_at": "2026-11-08T09:26:39.830Z"
+// },
+// "name": "Heaney, Kirlin and Mohr",
+// "description": "creature fan, engineer 🐙",
+// "logo_url": "https://picsum.photos/seed/qKaEnWTg/1443/1039",
+// "phone": "+13495195731",
+// "city_id": "0e069755-5e8f-4e4b-93ae-47f7a8a79d52",
+// "city": {
+//     "id": "0e069755-5e8f-4e4b-93ae-47f7a8a79d52",
+//     "name": "Al Hoceima",
+//     "region": "Utah",
+//     "created_at": "2026-11-08T09:26:35.801Z",
+//     "updated_at": "2026-11-08T09:26:35.801Z"
+// },
+// "address": "6609 Wolff Forks\nWest Marshall\nMissouri\n87289",
+// "latitude": "70.8346",
+// "longitude": "32.9498",
+// "website": "https://smart-kit.info",
+// "status": "active",
+// "created_at": "2026-11-08T09:26:39.850Z",
+// "updated_at": "2026-11-08T09:26:39.850Z"
+
+type Clinic = {
+  id: string;
+  name: string;
+  logo_url: string | null;
+  phone: string;
+  address: string;
+  status: string;
+  created_at: string;
+  doctorsCount: number;
+  city: {
+    name: string;
+  };
+
+  created_by: {
+    first_name: string;
+    last_name: string;
+    photo_url: string;
+  };
+};
+
 export default function Clinics() {
   const [search, setSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [clinics, setClinics] = useState<Clinic[]>([]);
 
-  const filteredAdmins = clinicAdmins.filter((admin) => {
-    const fullName = `${admin.first_name} ${admin.last_name}`.toLowerCase();
+  const itemPerPage = 8;
 
-    return (
-      fullName.includes(search.toLowerCase()) ||
-      admin.phone.includes(search) ||
-      admin.cin.toLowerCase().includes(search.toLowerCase())
-    );
-  });
+  const filteredClinics = clinics.filter((clinic) =>
+    clinic.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  useEffect(() => {
+    const getClinics = async () => {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const response = await api
+        .get("clinic/pagination", {
+          params: {
+            page: 1,
+            limit: itemPerPage,
+          },
+        })
+        .then((res) => res.data);
+      console.log(response);
+      setClinics(response);
+      setIsLoading(false);
+    };
+    getClinics();
+  }, []);
+
+    //pagination
+    // const pages = getPaginationPages(currentPage, meta?.totalPages ?? 0);
 
   return (
     <>
@@ -162,6 +238,8 @@ export default function Clinics() {
             <Input
               placeholder="Search doctors, clinics..."
               type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className="h-11 rounded-[12px] bg-white pl-9 "
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -199,9 +277,6 @@ export default function Clinics() {
                   Docrors
                 </th>
                 <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  Reception
-                </th>
-                <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Status
                 </th>
                 <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -211,73 +286,87 @@ export default function Clinics() {
             </thead>
 
             <tbody>
-              {filteredAdmins.map((admin) => (
-                <tr
-                  key={admin.id}
-                  className="border-b border-[#EEF2F8] last:border-0 transition-colors hover:bg-[#F8FAFF]"
-                >
-                  {/* Admin name and avatar */}
-                  <td>
-                    <div className="text-sm font-semibold">
-                      {admin.clinic_name}
-                    </div>
-                    <div className="text-[13px] text-[#5B6B80] ">{"Casablanca"}</div>
-                  </td>
-                  <td className=" py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
-                        {admin.photo_url ? (
-                          <img
-                            src={admin.photo_url}
-                            alt={`${admin.first_name} ${admin.last_name}`}
-                            className="h-full w-full object-cover"
-                          />
+              {isLoading ? (
+                <TableSkeleton rows={itemPerPage} />
+              ) : (
+                filteredClinics.map((clinic) => (
+                  <tr
+                    key={clinic.id}
+                    className="border-b border-[#EEF2F8] last:border-0 transition-colors hover:bg-[#F8FAFF]"
+                  >
+                    {/* Admin name and avatar */}
+                    <td className=" flex items-center gap-3">
+                      <div className="flex h-9 w-9  items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
+                        {clinic.logo_url ? (
+                          <img src={clinic.logo_url} alt="" />
                         ) : (
-                          getInitials(admin.first_name, admin.last_name)
+                          clinic.name[0].toUpperCase()
                         )}
                       </div>
+                      <div>
+                        <div className="text-sm font-semibold">
+                          {clinic.name}
+                        </div>
+                        <div className="text-[13px] text-[#5B6B80] ">
+                          {clinic.city.name}
+                        </div>
+                      </div>
+                    </td>
+                    <td className=" py-4">
+                      <div className="flex items-center gap-3">
+                        {/* <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
+                          {
+                            // admin.photo_url ? (
+                            //   <img
+                            //     src={admin.photo_url}
+                            //     alt={`${admin.first_name} ${admin.last_name}`}
+                            //     className="h-full w-full object-cover"
+                            //   />
+                            // )
+                            // : (
+                            getInitials(
+                              clinic.created_by.first_name,
+                              clinic.created_by.last_name,
+                            )
+                            // )
+                          }
+                        </div> */}
+                        <Avatar
+                          photoUrl={clinic.created_by.photo_url}
+                          firstName={clinic.created_by.first_name}
+                          lastName={clinic.created_by.last_name}
+                        />
+                      </div>
+                    </td>
 
-                      <span className="whitespace-nowrap text-[13px] font-semibold text-[#0B1B3F]">
-                        {admin.first_name} {admin.last_name}
-                      </span>
-                    </div>
-                  </td>
+                    <td className=" px-4 py-4 text-[12px] text-[#475569]">
+                      {clinic.doctorsCount || "—"}
+                    </td>
 
-                  <td className="whitespace-nowrap  py-4 text-[12px] text-[#475569]">
-                    {admin.doctors || "—"}
-                  </td>
 
-                  <td className=" py-4 text-[12px] text-[#475569]">
-                    {admin.reception || "—"}
-                  </td>
-
-                  {/* Status */}
-                  <td className=" py-4">
-                    <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                        admin.status === "active"
-                          ? "bg-[#DCFCE7] text-[#166534]"
-                          : admin.status === "pending_registration"
-                            ? "bg-[#FFEDD5] text-[#C2410C]"
-                            : admin.status === "suspended"
+                    {/* Status */}
+                    <td className=" py-4">
+                      <span
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                          clinic.status === "active"
+                            ? "bg-[#DCFCE7] text-[#166534]"
+                            : clinic.status === "closed"
                               ? "bg-[#FEE2E2] text-[#B91C1C]"
                               : "bg-[#F1F5F9] text-[#475569]"
-                      }`}
-                    >
-                      {admin.status === "pending_registration"
-                        ? "Pending"
-                        : admin.status.charAt(0).toUpperCase() +
-                          admin.status.slice(1)}
-                    </span>
-                  </td>
+                        }`}
+                      >
+                        {clinic.status === "active" ? "Active" : "Closed"}
+                      </span>
+                    </td>
 
-                  <td className="whitespace-nowrap py-4 text-[12px] text-[#64748B]">
-                    {formatDate(admin.created_at)}
-                  </td>
-                </tr>
-              ))}
+                    <td className="whitespace-nowrap py-4 text-[12px] text-[#64748B]">
+                      {formatDate(clinic.created_at)}
+                    </td>
+                  </tr>
+                ))
+              )}
 
-              {filteredAdmins.length === 0 && (
+              {clinicAdmins.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}

@@ -1,7 +1,48 @@
+import api from "@/APIs/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/services/authService";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export default function Profile() {
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  
+
+
+  useEffect(() => {
+
+    const getSuperUserProfile = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const res = await api.get("super-users/me").then((r) => r.data)
+      console.log(res);
+      setFirstName(res.firstName);
+      setLastName(res.lastName);
+    }
+    getSuperUserProfile();
+  }, [])
+
+  const onSaveChanges = async () => {
+    try {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await api.patch("super-users/me", {
+        firstName,
+        lastName
+      })
+      toast.success("Profile update successfly")
+    }
+    catch(error) {
+      toast.error(getErrorMessage(error));
+    }finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <>
       <div>
@@ -16,7 +57,7 @@ export default function Profile() {
             KA
           </div>
           <div>
-            <div className="text-[26px] font-extrabold">Karim Alaoui</div>
+            <div className="text-[26px] font-extrabold">{firstName ? firstName : "..."} {lastName ? lastName : "..."}</div>
             <div className="flex items-center gap-3">
               <div className="text-[12px] bg-[#E8F0FD] w-fit text-[#1D4ED8] py-1 px-3 rounded-full">
                 super admin
@@ -37,14 +78,16 @@ export default function Profile() {
               <div className="flex-1">
                 <label className="text-sm text-[#0B1B3F]">First name</label>
                 <Input
-                  value={"Karim"}
+                  value={firstName ? firstName : "..."}
+                  onChange={(e) => setFirstName(e.target.value)}
                   className="h-11 bg-[#F5F8FF] border border-[#E2E8F0]"
                 />
               </div>
               <div className="flex-1">
                 <label className="text-sm text-[#0B1B3F]">Last name</label>
                 <Input
-                  value={"Alaoui"}
+                  value={lastName ? lastName : "..."}
+                  onChange={(e) => setLastName(e.target.value)}
                   className="h-11 bg-[#F5F8FF] border border-[#E2E8F0]"
                 />
               </div>
@@ -56,8 +99,8 @@ export default function Profile() {
               >
                 cancel
               </Button>
-              <Button className="text-sm h-11 font-semibold rounded-[14px] bg-[#1D6BF3] px-4.5">
-                Save changes
+              <Button onClick={onSaveChanges} className="min-w-32 text-sm h-11 font-semibold rounded-[14px] bg-[#1D6BF3] hover:bg-blue-700 px-4.5">
+                {isLoading ? <Spinner fontSize={15} /> : "Save changes "}
               </Button>
             </div>
           </div>

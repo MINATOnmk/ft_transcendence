@@ -109,4 +109,7 @@ export class PatientService {
         await this.usersRepository.delete({ id: patient.user.id });  // remove the user in user table
     }
 
+    async countPatients(): Promise<number> {
+        return this.patientRepository.count();
+    }
 }

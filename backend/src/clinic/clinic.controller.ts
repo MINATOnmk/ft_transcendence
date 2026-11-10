@@ -8,6 +8,7 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
+  Query,
 } from "@nestjs/common";
 import { ClinicService } from "./clinic.service.js";
 import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
@@ -18,6 +19,8 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { randomUUID } from "crypto";
+import { PaginationDto } from "@/common/dtos/pagination.dto.js";
+import { Clinic } from "./entities/clinic.entity.js";
 
 const logoUpload = FileInterceptor("logo", {
   storage: diskStorage({
@@ -51,6 +54,11 @@ export class ClinicController {
     return this.clinicService.findAll();
   }
 
+  @Get("pagination")
+  findWhitPagination(@Query() dto : PaginationDto) : Promise<Clinic[]>  {
+    return this.clinicService.findWhitPagination(dto);
+  }
+    
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.clinicService.findOne(id);

@@ -25,11 +25,18 @@ export class SuperUsersController {
         return superUsers;
     }
     
+    @Get("me")
+    getCurrentSuperUser(@Req() req : any) {
+        return this.superUsersService.getCurrentUserByUserID(req.user.userId);
+    }
+
     // get a super user by id
     @Get(":id")
     getSuperUserById(@Param('id', ParseUUIDPipe) id : string) {
         return this.superUsersService.getSuperUserById(id);
     }
+
+    
 
     // create super user
     @Post()

@@ -1,6 +1,6 @@
 import { Bell, Hospital, LayoutGridCircles, Plus, Users } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router-dom";
-import { Home, Search, Heart, User } from "lucide-react";
+import { NavLink, Outlet } from "react-router-dom";
+import { User } from "lucide-react";
 
 const links = [
   {
@@ -113,7 +113,7 @@ export default function SuperUserLayout() {
   </div>
 
 </aside>
-        <header className="w-full h-16 px-4 py-3  flex justify-between items-center lg:hidden">
+        <header className="w-full h-16 px-4 py-3  flex justify-between items-center md:hidden">
           <div className="text-[18px] font-extrabold">
             Clinic<span className="text-[#1D6BF3] ">Flow</span>
           </div>
@@ -126,7 +126,7 @@ export default function SuperUserLayout() {
             </div>
           </div>
         </header>
-        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg md:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg lg:hidden">
           <div className="flex items-center justify-around h-18">
             {/* Home Link */}
             <NavLink

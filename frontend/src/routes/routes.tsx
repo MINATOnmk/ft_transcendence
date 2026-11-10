@@ -18,10 +18,10 @@ import { RoleRoute } from "./RoleRoute.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
 import SuperUserLayout from "@/pages/super-user/SuperUserLauout.tsx";
-import Overview from "@/pages/super-user/Overview.tsx";
 import Admins from "@/pages/super-user/Admins.tsx";
 import Clinics from "@/pages/super-user/clinics.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
+import Overview from "@/pages/super-user/Overview.tsx";
 
 const routes = createBrowserRouter([
   {

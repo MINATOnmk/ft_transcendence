@@ -7,11 +7,13 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  Query,
 } from "@nestjs/common";
 import { ClinicAdminService } from "./clinic-admin.service.js";
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
+import { PaginationDto } from "../common/dtos/pagination.dto.js";
 
 @Controller("clinic-admin")
 export class ClinicAdminController {
@@ -30,6 +32,11 @@ export class ClinicAdminController {
   @Get()
   findAll() {
     return this.clinicAdminService.findAll();
+  }
+
+  @Get("pagination")
+  findWhitPagination(@Query() dto : PaginationDto) {
+    return this.clinicAdminService.findWhitPagination(dto);
   }
 
   @Get(":id")

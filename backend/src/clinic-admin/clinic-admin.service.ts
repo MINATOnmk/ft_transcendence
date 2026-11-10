@@ -13,6 +13,7 @@ import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";
 import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
 import * as argon2 from "argon2";
+import { PaginationDto } from "../common/dtos/pagination.dto.js";
 
 @Injectable()
 export class ClinicAdminService {
@@ -84,6 +85,26 @@ export class ClinicAdminService {
   async findAll() {
     const admins: ClinicAdmin[] = await this.clinicAdminRepository.find();
     return { success: true, timestamp: new Date().toISOString(), data: admins };
+  }
+
+  async findWhitPagination(dto : PaginationDto) {
+    const skip : number = (dto.page - 1) * dto.limit;
+    const [data, total] = await this.clinicAdminRepository.findAndCount({
+      skip,
+      take: dto.limit,
+    });
+    return {
+      data,
+      meta : {
+        totalItems: total,
+        itemCount: data.length,
+        itemsPerPage: dto.limit,
+        totalPages: Math.ceil(total / dto.limit),
+        currentPage: dto.page,
+        hasNextPage: dto.page * dto.limit < total,
+        hasPreviousPage: dto.page > 1,
+      }
+    }
   }
 
   //   * ##############################
