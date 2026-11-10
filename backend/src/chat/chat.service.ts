@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateChatDto } from './dto/create-chat.dto.js';
-import { UpdateChatDto } from './dto/update-chat.dto.js';
 import { Chat } from './entities/chat.entity.js';
 import { Message } from './entities/message.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
+import { User } from '@/users/entities/user.entity.js';
+// import { User } from '@/users/entities/user.entity.js';
 
 
 @Injectable()
@@ -16,7 +17,10 @@ export class ChatService {
     
     @InjectRepository(Message)
     private messageRepository : Repository<Message>,
-  ) {}
+    
+    @InjectRepository(User) 
+    private userRepository: Repository<User>,
+  ){}
 
   // --- core messaging  ---
 
@@ -74,29 +78,77 @@ async getMessages(chatID: string) {
 
   async getPinnedContacts(userID : string) { // get the friends list
 
+  const user = await this.userRepository.findOne({ 
+      where: { id: userID } 
+  });
+
+  if (!user)
+      return null;
+
+  if (!user.pinnedContacts || user.pinnedContacts.length === 0) {
+    return [];
+    }
+  const pinnedContacts = await this.userRepository.find({
+    where : {
+        id: In(user.pinnedContacts)
+     }
+  })
+  return pinnedContacts
   }
 
   async pinContact(userID : string, targetUserID : string) { // add to friends list
     
-  }
+    const user = await this.userRepository.findOne({ 
+      where: { id: userID } 
+    });
+  
+    if (!user) {
+      return null
+    }
+
+    if (!user.pinnedContacts) {
+      user.pinnedContacts = [];
+    }
+
+    if (!user.pinnedContacts.includes(targetUserID))
+    {
+      user.pinnedContacts.push(targetUserID);
+      await this.userRepository.save(user);
+    }
+  return { success: true, message: 'contact pinned successfully' };  
+}
 
   async unpinContact(userID : string , targetUserID : string) {// remove from  friends list
-    
-  }
+    const user = await this.userRepository.findOne({ 
+      where: { id: userID } 
+    });
+  
+    if (!user) {
+      return null
+    }
+    if (!user.pinnedContacts) {
+      user.pinnedContacts = [];
+    }
+    user.pinnedContacts =user.pinnedContacts.filter((id) => id != targetUserID) ;
+
+    await this.userRepository.save(user);
+
+  return { success: true, message: 'contact unpinned successfully' };  
+}
+
 
   // --- security  / helper ---
   // verifyChatAccess later 
-  async verifyChatAccess(chatID : string, senderId : string) :Promise<boolean>
-  {
-    const chat = await this.chatRepository.findOne({
-       where : [
-        { user_1 : {id : senderId}} , 
-        { user_2 : {id : senderId}}
-       ] 
-   });
-
-    return !!chat; 
+  async verifyChatAccess(chatID: string, senderId: string): Promise<boolean> {
+    const chat = await this.chatRepository.findOne({ 
+       where: [
+        { id: chatID, user_1: { id: senderId } }, 
+        { id: chatID, user_2: { id: senderId } }
+       ]
+    });
+    return !!chat;
   }
+
   async getLatestChats(userId: string) { // fecth the chats sorted by the time of each one
   
     return await this.chatRepository.find ({
@@ -113,5 +165,7 @@ async getMessages(chatID: string) {
       }
     })
   }
-  }
+
+
+}
 
