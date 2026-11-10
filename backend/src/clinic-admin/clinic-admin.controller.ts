@@ -7,19 +7,40 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  UseInterceptors,
+  UploadedFile,
 } from "@nestjs/common";
 import { ClinicAdminService } from "./clinic-admin.service.js";
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
+import { diskStorage } from "multer";
+import { extname } from "path";
+import { randomUUID } from "crypto";
+import { FileInterceptor } from "@nestjs/platform-express";
+
+const pictureUpload = FileInterceptor("picture", {
+  storage: diskStorage({
+    destination: "./public/assets/profiles/clinic-admins",
+    filename: (_req, file, cb) =>
+      cb(null, `${randomUUID()}${extname(file.originalname)}`),
+  }),
+  //   fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")), // images only
+});
 
 @Controller("clinic-admin")
 export class ClinicAdminController {
   constructor(private readonly clinicAdminService: ClinicAdminService) {}
 
   @Post()
-  create(@Body() createClinicAdminDto: CreateClinicAdminDto) {
-    return this.clinicAdminService.create(createClinicAdminDto);
+  @UseInterceptors(pictureUpload)
+  create(
+    @Body() dto: CreateClinicAdminDto,
+    @UploadedFile() picture?: Express.Multer.File,
+  ) {
+    if (picture)
+      dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
+    return this.clinicAdminService.create(dto);
   }
 
   @Post("register")
@@ -43,11 +64,15 @@ export class ClinicAdminController {
   }
 
   @Patch(":id")
+  @UseInterceptors(pictureUpload)
   update(
     @Param("id", ParseUUIDPipe) id: string,
-    @Body() updateClinicAdminDto: UpdateClinicAdminDto,
+    @Body() dto: UpdateClinicAdminDto,
+    @UploadedFile() picture?: Express.Multer.File,
   ) {
-    return this.clinicAdminService.update(id, updateClinicAdminDto);
+    if (picture)
+      dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
+    return this.clinicAdminService.update(id, dto);
   }
 
   @Delete(":id")

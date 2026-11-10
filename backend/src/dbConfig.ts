@@ -17,6 +17,8 @@ import { Specialties } from "./specialties/entities/specialty.entity.js";
 import { MedicalEntity } from "./patient-medical/entities/medical.entity.js";
 import { Chat } from "./chat/entities/chat.entity.js";
 import { Message } from "./chat/entities/message.entity.js";
+import { Booking } from "./booking/entities/booking.entity.js";
+import { Slot } from "./slots/entities/slot.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -72,6 +74,8 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       SuperUser,
       PasswordResetToken,
       Specialties,
+      Slot,
+      Booking,
     ],
     // entities: [entitiesFilesPath], 
     synchronize: true,

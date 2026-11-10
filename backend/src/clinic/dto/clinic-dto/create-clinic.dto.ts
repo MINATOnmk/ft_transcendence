@@ -1,9 +1,13 @@
+import { Type } from "class-transformer";
 import {
   ArrayNotEmpty,
   IsArray,
   IsDecimal,
   IsEnum,
+  IsLatitude,
+  IsLongitude,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
 } from "class-validator";
@@ -31,9 +35,12 @@ export class CreateClinicDto {
   @IsNotEmpty()
   description: string;
 
+//   @IsNotEmpty()
+//   logo: File;
+
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  logo_url: string;
+  logo_url?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -43,21 +50,23 @@ export class CreateClinicDto {
   @IsNotEmpty()
   address: string;
 
-  @IsDecimal()
-  @IsNotEmpty()
-  latitude: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsLatitude()
+  latitude?: number;
 
-  @IsDecimal()
-  @IsNotEmpty()
-  longitude: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsLongitude()
+  longitude?: number;
 
   @IsArray()
   @ArrayNotEmpty()
   @IsUUID("4", { each: true })
   specialtyIds: string[];
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   website: string;
 
   @IsNotEmpty()

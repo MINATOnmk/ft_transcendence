@@ -2,10 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './http-exception/http-exception.filter.js';
+import { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.use(cookieParser());   // must be before app.listen
   app.useGlobalPipes(
@@ -16,6 +17,8 @@ async function bootstrap() {
     }),
   );
 
+  app.useStaticAssets("public", { prefix: "/public/" });
+  
   app.useGlobalFilters(new HttpExceptionFilter());
 
   // enable cors

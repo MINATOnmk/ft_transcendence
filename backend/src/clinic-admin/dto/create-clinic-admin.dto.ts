@@ -28,7 +28,7 @@ export class CreateClinicAdminDto {
 
   @IsNotEmpty()
   @IsString()
-  photo_url: string;
+  photo_url?: string;
 
   @IsNotEmpty()
   @IsEnum(register_status)

@@ -29,7 +29,7 @@
     "@nestjs/jwt": "^12.0.2",
     "@nestjs/mapped-types": "*",
     "@nestjs/passport": "^12.0.0",
-    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/platform-express": "^12.4.0",
     "@nestjs/platform-socket.io": "^12.3.2",
     "@nestjs/throttler": "^6.7.1",
     "@nestjs/typeorm": "^12.0.2",
@@ -40,6 +40,7 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.9",
+    "multer": "^2.5.0",
     "mysql2": "^3.24.5",
     "nodemailer": "^10.2.1",
     "otplib": "^13.5.0",
@@ -63,6 +64,7 @@
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.0",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-jwt": "^4.0.1",
@@ -81,8 +83,8 @@
     "vitest": "^4.1.2"
   },
   "allowScripts": {
-    "argon2@0.45.1": true,
     "bcrypt@6.0.0": true,
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "argon2@0.45.2": true
   }
 }

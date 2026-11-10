@@ -11,5 +11,6 @@ import { UsersModule } from "../users/users.module.js";
   imports: [TypeOrmModule.forFeature([WorkingHourClinic, WorkingHourEmployee]), ClinicModule, UsersModule],
   controllers: [WorkingHoursController],
   providers: [WorkingHoursService],
+  exports:[WorkingHoursService]
 })
 export class WorkingHoursModule {}

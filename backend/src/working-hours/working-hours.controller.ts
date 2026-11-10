@@ -12,17 +12,20 @@ import { CreateWHEmployeeDto } from "./dto/create-working-hour-employee.dto.js";
 import { UpdateWHEmployeeDto } from "./dto/update-working-hour-employee.dto.js";
 import { CreateWHClinicDto } from "./dto/create-working-hour-clinic.dto.js";
 import { UpdateWHClinicDto } from "./dto/update-working-hour-clinic.dto.js";
+import { WorkingHourEmployee } from "./entities/working-hour-employee.entity.js";
 
 @Controller("working-hours")
 export class WorkingHoursController {
   constructor(private readonly workingHoursService: WorkingHoursService) {}
 
-  @Post('clinic')
+  @Post("clinic")
   createClinic(@Body() createWorkingHourDto: CreateWHClinicDto) {
-    return this.workingHoursService.createWorkingHourClinic(createWorkingHourDto);
+    return this.workingHoursService.createWorkingHourClinic(
+      createWorkingHourDto,
+    );
   }
 
-  @Get('clinic')
+  @Get("clinic")
   findAllClinic() {
     return this.workingHoursService.findAllWorkingHourClinic();
   }
@@ -32,7 +35,7 @@ export class WorkingHoursController {
     return this.workingHoursService.findOneWorkingHourClinic(id);
   }
 
-    @Get("clinic/byClinic/:id")
+  @Get("clinic/byClinic/:id")
   findOneByClinic(@Param("id") id: string) {
     return this.workingHoursService.findOneWorkingHourByClinic(id);
   }
@@ -42,7 +45,10 @@ export class WorkingHoursController {
     @Param("id") id: string,
     @Body() updateWorkingHourDto: UpdateWHClinicDto,
   ) {
-    return this.workingHoursService.updateWorkingHourClinic(id, updateWorkingHourDto);
+    return this.workingHoursService.updateWorkingHourClinic(
+      id,
+      updateWorkingHourDto,
+    );
   }
 
   @Delete("clinic/:id")
@@ -50,12 +56,14 @@ export class WorkingHoursController {
     return this.workingHoursService.removeWorkingHourClinic(id);
   }
 
-  @Post('employee')
+  @Post("employee")
   createEmployee(@Body() createWorkingHourDto: CreateWHEmployeeDto) {
-    return this.workingHoursService.createWorkingHourEmployee(createWorkingHourDto);
+    return this.workingHoursService.createWorkingHourEmployee(
+      createWorkingHourDto,
+    );
   }
 
-  @Get('employee')
+  @Get("employee")
   findAllEmployee() {
     return this.workingHoursService.findAllWorkingHourEmployee();
   }
@@ -65,8 +73,14 @@ export class WorkingHoursController {
     return this.workingHoursService.findOneWorkingHourEmployee(id);
   }
 
-    @Get("employee/:id")
-  findAllByEmployee(@Param("id") id: string) {
+  @Get("employee/ByEmpoyee/:id")
+  findAllByEmployee(
+    @Param("id") id: string,
+  ): Promise<{
+    success: boolean;
+    data: WorkingHourEmployee[];
+    timestamp: string;
+  }> {
     return this.workingHoursService.findAllWorkingHourByEmployee(id);
   }
 
@@ -75,7 +89,10 @@ export class WorkingHoursController {
     @Param("id") id: string,
     @Body() updateWorkingHourDto: UpdateWHEmployeeDto,
   ) {
-    return this.workingHoursService.updateWorkingHourEmployee(id, updateWorkingHourDto);
+    return this.workingHoursService.updateWorkingHourEmployee(
+      id,
+      updateWorkingHourDto,
+    );
   }
 
   @Delete("employee/:id")

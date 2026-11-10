@@ -63,25 +63,25 @@ export class WorkingHoursService {
   }
 
     async findAllWorkingHourByEmployee(id: string) {
-//         // await this.empl
-//     const whEmplyee: WorkingHourEmployee | null =
-//       await this.repositoryWHEmployee.findOne({
-//         where: { id },
-//         relations: {
-//           clinic: true,
-//           employee: true
-//         },
-//       });
+    const user: User | null = await this.usersService.findById(id);
 
-//     if (!whEmplyee) {
-//       throw new NotFoundException(`a Working Hours with id ${id} not found!`);
-//     }
+    if (!user)
+        throw new NotFoundException(`user with this id ${id} not found!`)
 
-//     return {
-//       success: true,
-//       data: whEmplyee,
-//       timestamp: new Date().toISOString(),
-//     };
+    const whEmplyee: WorkingHourEmployee[] =
+      await this.repositoryWHEmployee.find({
+        where: { user_id: user.id },
+        relations: {
+        //   clinic: true,
+        //   employee: true,
+        },
+      });
+
+    return {
+      success: true,
+      data: whEmplyee,
+      timestamp: new Date().toISOString(),
+    };
   }
 
   async findOneWorkingHourEmployee(id: string) {
