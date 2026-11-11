@@ -163,11 +163,10 @@ export default function WorkingHours() {
       return;
     }
 
-    // "HH:mm" strings compare correctly as text
-    if (dayData.is_working && dayData.end_time <= dayData.start_time) {
-      toast.error("End time must be after start time.");
-      return;
-    }
+    // if (dayData.is_working && dayData.end_time <= dayData.start_time) {
+    //   toast.error("End time must be after start time.");
+    //   return;
+    // }
 
     const { id, created_at, updated_at, ...payload } = dayData;
 
@@ -449,7 +448,7 @@ export default function WorkingHours() {
                                 );
                                 return (
                                   <TableCell key={day}>
-                                    {slot ? (
+                                    {(slot && String(slot.is_working) === "true") ? (
                                       <Badge
                                         variant="default"
                                         className={`mx-auto w-full text-center ${
