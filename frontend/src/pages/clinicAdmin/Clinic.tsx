@@ -45,7 +45,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 export default function ClinicPage() {
-  const { profile } = useAuth();
+  const { profile, setProfile } = useAuth();
   const [clinicData, setClinicData] = useState<ClinicType | null>(null);
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
   const [citiesData, setCitiesData] = useState<CitiesTypes[]>([]);
@@ -164,8 +164,10 @@ export default function ClinicPage() {
             });
 
       setClinicData(res.data || null);
-    //   if (profile && "clinic" in profile && profile.clinic)
-    //     profile.clinic = res.data || null;
+      if (profile && "clinic" in profile) {
+        setProfile((prev) => ({ ...prev, clinic: res.data || null }));
+      }
+
       setEditingClinic(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (error) {

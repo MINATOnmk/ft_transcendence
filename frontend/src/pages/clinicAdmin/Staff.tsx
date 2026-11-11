@@ -140,6 +140,11 @@ export default function StaffPage() {
 
   useEffect(() => {
     const getStaff = async () => {
+      if (!profile) return;
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) return;
+
       if (profile && profile.clinic && profile.clinic?.id === null) {
         toast.info("you don't have a clinic yet, please create one first");
         return;
@@ -147,7 +152,7 @@ export default function StaffPage() {
 
       try {
         const resDoctors = await api
-          .get(`/doctor/clinic/${profile?.clinic?.id}`)
+          .get(`/doctor/clinic/${clinicId}`)
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching doctors");

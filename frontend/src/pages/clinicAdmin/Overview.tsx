@@ -95,9 +95,9 @@ export default function OverviewClinicAdmin() {
     WorkingHourClinic[]
   >;
 
-  schedule.forEach((slot) => {
-    byDay[slot.day_of_week].push(slot);
-  });
+//   schedule.forEach((slot) => {
+//     byDay[slot.day_of_week].push(slot);
+//   });
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {

@@ -20,7 +20,7 @@ export enum UserRole {
   DOCTOR = "doctor",
   CLINIC_ADMIN = "clinic_admin",
   SUPER_ADMIN = "super_admin",
-  RECEPTION_EMPLOYEE = "reception_employee",
+  RECEPTION_EMPLOYEE = "reception_employe",
 }
 
 export interface CitiesTypes {
@@ -125,7 +125,7 @@ export enum weekDays {
 }
 
 export interface WorkingHourClinic {
-  id: string;
+  id?: string;
   clinic_id: string;
   day_of_week: weekDays;
   start_time: string;
@@ -136,11 +136,13 @@ export interface WorkingHourClinic {
 }
 
 export interface WorkingHourEmployee {
-  id: string;
-  employee_id: string;
+  id?: string;
+  clinic_id: string;
+  user_id: string;
   day_of_week: weekDays;
   start_time: string;
   end_time: string;
+  is_working: boolean;
   created_at: Date;
   updated_at: Date;
 }

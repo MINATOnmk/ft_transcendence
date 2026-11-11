@@ -189,28 +189,20 @@ export default function Settings() {
         return;
       }
 
-      //   const resUser = await api
-      //     .patch(`/user/${profile?.user_id}`, userFormData)
-      //     .then((res) => res.data)
-      //     .catch((err) => {
-      //       if (
-      //         err &&
-      //         err.response &&
-      //         err.response.status >= 400 &&
-      //         err.response.status < 500
-      //       ) {
-      //         toast.error("Invalid input. Please check your data.");
-      //         setError("Invalid input. Please check your data.");
-      //         console.error("Client error:", err.response?.data ?? err);
-      //         setSaving(false);
-      //         return null;
-      //       }
-      //       throw err;
-      //     });
 
       console.log("Profile updated successfully:", resProfile);
 
-      setProfile(resProfile?.data);
+      setProfile((prevProfile) => {
+        if (!prevProfile) return prevProfile;
+        return {
+          ...prevProfile,
+          first_name: resProfile.data.first_name,
+          last_name: resProfile.data.last_name,
+          phone: resProfile.data.phone,
+          cin: resProfile.data.cin,
+          photo_url: resProfile.data.photo_url,
+        };
+      });
       //   setUser(resUser?.data);
 
       setEditingProfile(false);

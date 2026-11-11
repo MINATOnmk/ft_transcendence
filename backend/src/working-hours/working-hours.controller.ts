@@ -57,10 +57,7 @@ export class WorkingHoursController {
     return this.workingHoursService.removeWorkingHourClinic(id);
   }
 
-<<<<<<< HEAD
   //   * #################################
-=======
->>>>>>> e8b1d08bca42142d17b584a2a90199e00a8d569c
   @Post("employee")
   createEmployee(@Body() createWorkingHourDto: CreateWHEmployeeDto) {
     return this.workingHoursService.createWorkingHourEmployee(
@@ -79,13 +76,9 @@ export class WorkingHoursController {
   }
 
   @Get("employee/ByEmpoyee/:id")
-<<<<<<< HEAD
-  findAllByEmployee(@Param("id") id: string): Promise<{
-=======
   findAllByEmployee(
     @Param("id") id: string,
   ): Promise<{
->>>>>>> e8b1d08bca42142d17b584a2a90199e00a8d569c
     success: boolean;
     data: WorkingHourEmployee[];
     timestamp: string;

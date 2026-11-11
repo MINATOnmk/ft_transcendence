@@ -251,9 +251,13 @@ export class WorkingHoursService {
       timestamp: new Date().toISOString(),
     };
   }
-
+  
   async findAllEmployeeByClinic(id: string) {
     const clinic: Clinic | null = (await this.clinicService.findOne(id)).data;
+
+    if (!clinic) {
+      throw new NotFoundException(`Clinic ${id} not found`);
+    }
 
     const whEmployees: WorkingHourEmployee[] =
       await this.repositoryWHEmployee.find({
@@ -265,32 +269,25 @@ export class WorkingHoursService {
     const grouped = new Map<
       string,
       {
-        user: User & {
-          WorkingHours: {
-            id: string;
-            clinic_id: string;
-            clinic: Clinic;
-            user_id: string;
-            day_of_week: string;
-            start_time: `${string}:${string}`;
-            end_time: `${string}:${string}`;
-            is_working: boolean;
-            created_at: Date;
-            updated_at: Date;
-          }[];
-        };
+        user_id: User["id"];
+        email: User["email"];
+        role: User["role"];
+        workingHours: Omit<WorkingHourEmployee, "employee" | "clinic">[];
       }
     >();
 
     whEmployees.forEach((wh) => {
-      const { employee, ...hours } = wh;
+      const { employee, clinic: _clinic, ...hours } = wh;
 
       const entry = grouped.get(wh.user_id);
       if (entry) {
-        entry.user.WorkingHours.push(hours);
+        entry.workingHours.push(hours);
       } else {
         grouped.set(wh.user_id, {
-          user: { ...employee, WorkingHours: [hours] },
+          user_id: employee.id,
+          email: employee.email,
+          role: employee.role,
+          workingHours: [hours],
         });
       }
     });
