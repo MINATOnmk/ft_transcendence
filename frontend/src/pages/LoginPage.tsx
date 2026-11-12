@@ -1,5 +1,5 @@
-import HeroPanel from "../components/UI/HeroPanel";
-import LoginForm from "../components/UI/LoginForm";
+import HeroPanel from "../components/custom-ui/HeroPanel";
+import LoginForm from "../components/custom-ui/LoginForm";
 
 export default function LoginPage() {
   return (
