@@ -75,7 +75,8 @@ export default function StaffPage() {
     });
 
     if (profile && profile.clinic && profile.clinic?.id === null) {
-      toast.info("you don't have a clinic yet, please create one first");
+    //   toast.info("you don't have a clinic yet, please create one first");
+    
       setSaved(false);
       return;
     }

@@ -89,15 +89,11 @@ export default function OverviewClinicAdmin() {
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-  // by day: { Monday: [slot1, slot2], ... }
   const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
     weekDays,
     WorkingHourClinic[]
   >;
 
-//   schedule.forEach((slot) => {
-//     byDay[slot.day_of_week].push(slot);
-//   });
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {
@@ -107,7 +103,6 @@ export default function OverviewClinicAdmin() {
 
       const clinicId = "clinic" in profile ? profile.clinic?.id : null;
       if (!clinicId) {
-        console.error("Clinic ID not found in profile");
         toast.info("You don't have a clinic yet, please create one.");
         return;
       }

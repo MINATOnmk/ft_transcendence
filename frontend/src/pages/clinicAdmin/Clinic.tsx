@@ -43,6 +43,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@/components/ui/progress";
 
 export default function ClinicPage() {
   const { profile, setProfile } = useAuth();
@@ -80,27 +85,52 @@ export default function ClinicPage() {
   };
 
   const unfilledFields = (clinicData: ClinicType | null) => {
-    if (clinicData?.name === null || clinicData?.name === "")
+    setSteelMissing([]);
+    if (!clinicData || clinicData?.name === null || clinicData?.name === "")
       setSteelMissing((prev) => [...prev, "Name"]);
-    if (clinicData?.description === null || clinicData?.description === "")
+    if (
+      !clinicData ||
+      clinicData?.description === null ||
+      clinicData?.description === ""
+    )
       setSteelMissing((prev) => [...prev, "Description"]);
-    if (clinicData?.phone === null || clinicData?.phone === "")
+    if (!clinicData || clinicData?.phone === null || clinicData?.phone === "")
       setSteelMissing((prev) => [...prev, "Phone"]);
-    if (clinicData?.city_id === null || clinicData?.city_id === "")
+    if (
+      !clinicData ||
+      clinicData?.city_id === null ||
+      clinicData?.city_id === ""
+    )
       setSteelMissing((prev) => [...prev, "City"]);
-    if (clinicData?.address === null || clinicData?.address === "")
+    if (
+      !clinicData ||
+      clinicData?.address === null ||
+      clinicData?.address === ""
+    )
       setSteelMissing((prev) => [...prev, "Address"]);
     if (
+      !clinicData ||
+      ("specialties" in clinicData && clinicData?.specialties === undefined) ||
       clinicData?.specialties === null ||
       clinicData?.specialties?.length === 0
     )
       setSteelMissing((prev) => [...prev, "Specialties"]);
-    if (clinicData?.website === null || clinicData?.website === "")
+    if (
+      !clinicData ||
+      clinicData?.website === null ||
+      clinicData?.website === ""
+    )
       setSteelMissing((prev) => [...prev, "Website"]);
+    if (
+      !clinicData ||
+      clinicData?.logo_url === null ||
+      clinicData?.logo_url === ""
+    )
+      setSteelMissing((prev) => [...prev, "Logo"]);
   };
 
   const calculateProfileCompleteness = (clinicData: ClinicType | null) => {
-    const totalFields = 7;
+    const totalFields = 8;
     let filledFields = 0;
 
     if (clinicData === null) {
@@ -144,7 +174,11 @@ export default function ClinicPage() {
       formData.append("logo", clinicLogo);
     }
 
-    clinicspecialties.forEach((s) => formData.append("specialtyIds", s.id));
+    if (clinicspecialties.length === 0) {
+      formData.append("specialtyIds", s.id);
+    } else {
+      clinicspecialties.forEach((s) => formData.append("specialtyIds", s.id));
+    }
 
     try {
       const res = clinicData
@@ -164,6 +198,8 @@ export default function ClinicPage() {
             });
 
       setClinicData(res.data || null);
+      calculateProfileCompleteness(res.data || null);
+      unfilledFields(res.data || null);
       if (profile && "clinic" in profile) {
         setProfile((prev) => ({ ...prev, clinic: res.data || null }));
       }
@@ -182,59 +218,50 @@ export default function ClinicPage() {
   };
 
   useEffect(() => {
+    if (profile === null || !profile?.id) return;
+
     const getData = async () => {
       try {
-        const resSpecialties = await api
-          .get("/specialties")
-          .then((res) => res.data)
-          .catch((err) => {
-            console.log(err.response);
-            throw err;
-          });
-        setSpecialtiesData(resSpecialties.data);
-      } catch (error) {
-        console.log("Error fetching specialties. Please try again later.");
-        console.error(error);
-      }
+        try {
+          const [specialties, cities] = await Promise.all([
+            api.get("/specialties"),
+            api.get("/cities"),
+          ]);
+          setSpecialtiesData(specialties.data.data);
+          setCitiesData(cities.data.data);
+        } catch (err) {
+          console.error("Error fetching specialties or cities data:", err);
+          toast.error(
+            "Error fetching specialties or cities data. Please try again later.",
+          );
+        }
 
-      try {
-        const resCities = await api
-          .get("/cities")
-          .then((res) => res.data)
-          .catch((err) => {
-            console.log(err.response);
-            throw err;
-          });
-        setCitiesData(resCities.data);
-        calculateProfileCompleteness(resCities.data);
-        unfilledFields(resCities.data);
-      } catch (error) {
-        console.log("Error fetching cities. Please try again later.");
-        console.error(error);
-      }
-
-      try {
         const resClinic = await api
           .get(`/clinic/byAdmin/${profile?.id}`)
           .then((res) => res.data)
           .catch((err) => {
             const statusCode = err.response?.data.statusCode || 400;
             if (statusCode === 404) {
-              toast.info("You don't have a clinic yet, please create one.");
               setClinicData(null);
+              calculateProfileCompleteness(null);
+              unfilledFields(null);
               return;
             } else {
               throw err;
             }
           });
 
-        setClinicData(resClinic?.data || null);
-
         if (!resClinic || !resClinic.data) {
           setEditingClinic(true);
         }
+
+        setClinicData(resClinic?.data || null);
+        unfilledFields(resClinic?.data || null);
+        calculateProfileCompleteness(resClinic?.data || null);
       } catch (error) {
         console.log("Error fetching clinic data. Please try again later.");
+        calculateProfileCompleteness(null);
+        unfilledFields(null);
         console.error(error);
       }
     };
@@ -269,22 +296,21 @@ export default function ClinicPage() {
           </CardHeader>
         </Card>
 
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <Card className="w-full rounded-2xl border-slate-200 shadow-sm flex-col">
+          <CardHeader>
+            <CardTitle>
+              <Progress value={profileCompleteness} className="w-full max-w-sm">
+                <ProgressLabel>Profile completeness</ProgressLabel>
+                <ProgressValue />
+              </Progress>
+            </CardTitle>
+            <CardDescription className="flex flex-col items-start justify-between gap-1">
+              <p className="text-sm text-slate-500">
+                Complete profiles get more online bookings.
+              </p>
+            </CardDescription>
+          </CardHeader>
           <CardContent className="flex flex-col items-center justify-start gap-5 sm:flex-row">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex size-18 shrink-0 items-center justify-center rounded-full border-4 border-[#1a6cfe] bg-blue-50 text-lg font-bold text-[#1a6cfe] shadow-md shadow-blue-500/20 sm:size-20 sm:text-xl">
-                {profileCompleteness}%
-              </div>
-              <div className="flex flex-col items-start justify-between gap-1">
-                <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
-                  Profile completeness
-                </CardTitle>
-                <CardDescription className="text-sm text-slate-500">
-                  Complete profiles get more online bookings.
-                </CardDescription>
-              </div>
-            </div>
-
             <div className="flex w-full flex-col items-start justify-between gap-2.5 lg:w-auto lg:border-l lg:border-slate-200 lg:pl-6">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 STILL MISSING
