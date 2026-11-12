@@ -348,7 +348,17 @@ export default function WorkingHours() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <div className="w-full">
+          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+            Working <span className="text-[#1a6cfe]">hours</span>
+          </h1>
+          <p className="text-sm text-gray-500">
+            Set when the clinic is open and when each employee works. Patients
+            can only book inside these hours.
+          </p>
+        </div>
+
+        {/* <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
           <CardHeader>
             <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
               Working <span className="text-[#1a6cfe]">hours</span>
@@ -358,7 +368,7 @@ export default function WorkingHours() {
               can only book inside these hours.
             </CardDescription>
           </CardHeader>
-        </Card>
+        </Card> */}
 
         {profile && "clinic" in profile && profile.clinic ? (
           <>
@@ -448,11 +458,13 @@ export default function WorkingHours() {
                                 );
                                 return (
                                   <TableCell key={day}>
-                                    {(slot && String(slot.is_working) === "true") ? (
+                                    {slot &&
+                                    String(slot.is_working) === "true" ? (
                                       <Badge
                                         variant="default"
                                         className={`mx-auto w-full text-center ${
-                                          currentEmployeeSchedule?.role === UserRole.DOCTOR
+                                          currentEmployeeSchedule?.role ===
+                                          UserRole.DOCTOR
                                             ? "bg-blue-300 text-blue-700"
                                             : "bg-green-300 text-green-700"
                                         }`}

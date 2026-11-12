@@ -210,16 +210,14 @@ export default function StaffPage() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+        <div className="w-full">
+            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
               Clinic <span className="text-[#1a6cfe]">staff</span>
-            </CardTitle>
-            <CardDescription>
+            </h1>
+            <p className="text-sm text-gray-500">
               Register doctors and reception staff, and control who can sign in.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </p>
+        </div>
 
         {profile && "clinic" in profile && profile.clinic ? (
           <>
@@ -426,10 +424,10 @@ export default function StaffPage() {
                           value={fisrtName}
                           onChange={(e) => setFirstName(e.target.value)}
                         />
-                        <FieldDescription>
+                        {/* <FieldDescription>
                           Choose a first name that represents you. It will be
                           visible to others.
-                        </FieldDescription>
+                        </FieldDescription> */}
                       </Field>
 
                       <Field>
@@ -441,9 +439,9 @@ export default function StaffPage() {
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
                         />
-                        <FieldDescription>
+                        {/* <FieldDescription>
                           Your family name, as it appears on official documents.
-                        </FieldDescription>
+                        </FieldDescription> */}
                       </Field>
                     </div>
 
@@ -457,9 +455,9 @@ export default function StaffPage() {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                         />
-                        <FieldDescription>
+                        {/* <FieldDescription>
                           The employee will use this email to sign in.
-                        </FieldDescription>
+                        </FieldDescription> */}
                       </Field>
 
                       <Field>
@@ -471,10 +469,10 @@ export default function StaffPage() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                         />
-                        <FieldDescription>
+                        {/* <FieldDescription>
                           Use at least 8 characters. The employee can change it
                           later.
-                        </FieldDescription>
+                        </FieldDescription> */}
                       </Field>
                     </div>
 

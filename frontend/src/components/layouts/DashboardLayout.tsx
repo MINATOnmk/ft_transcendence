@@ -16,7 +16,7 @@ export default function DashboardLayout() {
       >
         <AppSidebar/>
         <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
-          <SidebarTrigger />
+          
           {<Outlet />}
         </main>
       </SidebarProvider>

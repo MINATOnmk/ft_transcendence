@@ -218,8 +218,17 @@ export default function Settings() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-between gap-5 p-3 sm:p-5">
-      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+    <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
+        <div className="w-full">
+            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+              personal <span className="text-[#1a6cfe]">Settings</span>
+            </h1>
+            <p className="text-sm text-gray-500">
+              Manage your personal account settings.
+            </p>
+        </div>
+
+      {/* <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
         <CardHeader>
           <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
             personal <span className="text-[#1a6cfe]">Settings</span>
@@ -228,7 +237,7 @@ export default function Settings() {
             Manage your profile, and preferences.
           </CardDescription>
         </CardHeader>
-      </Card>
+      </Card> */}
 
       <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
         <CardHeader>

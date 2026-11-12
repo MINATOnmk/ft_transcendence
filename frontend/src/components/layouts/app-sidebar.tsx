@@ -34,6 +34,7 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
 } from "../ui/sidebar";
 import { Link, useLocation } from "react-router-dom";
 // import { useState } from "react";
@@ -122,9 +123,10 @@ export function AppSidebar() {
               : [];
 
   return (
-    <Sidebar variant={"sidebar"}>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <Logo />
+        <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
