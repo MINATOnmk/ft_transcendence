@@ -12,7 +12,7 @@ import {
   LuUserPlus,
   LuUsers,
 } from "react-icons/lu";
-import { Logo } from "../UI/Logo";
+import { Logo } from "../custom-ui/Logo";
 import {
   UserRole,
   type ClinicAdminType,
@@ -40,7 +40,7 @@ import { Link, useLocation } from "react-router-dom";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
-//   const [unreadCount, setUnreadCount] = useState(0);
+  //   const [unreadCount, setUnreadCount] = useState(0);
 
   const unreadCount = 0;
 

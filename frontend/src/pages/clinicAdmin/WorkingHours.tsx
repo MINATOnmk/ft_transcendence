@@ -1,8 +1,8 @@
 import { LuSave } from "react-icons/lu";
-import { Toggle } from "../../components/UI/Toggle";
-import { TimeInput } from "../../components/UI/TimeInput";
+import { Toggle } from "../../components/custom-ui/Toggle";
+import { TimeInput } from "../../components/custom-ui/TimeInput";
 import { useState } from "react";
-import { ButtonBlue } from "@/components/UI/Buttons";
+import { ButtonBlue } from "@/components/custom-ui/Buttons";
 
 type DayHours = {
   day: string;
@@ -103,7 +103,6 @@ export default function WorkingHours() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        
         <div className="flex w-full flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center">
           <div className="flex min-w-0 flex-col items-start justify-start gap-1.5 sm:gap-2">
             <h1 className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
@@ -179,7 +178,8 @@ export default function WorkingHours() {
                       className="group border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
                     >
                       <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-3 text-sm font-semibold capitalize text-slate-900 transition-colors group-hover:bg-slate-50">
-                        {ele.role === "Doctor" && 'Dr. ' }{ele.name}
+                        {ele.role === "Doctor" && "Dr. "}
+                        {ele.name}
                       </td>
 
                       <td className="px-3 py-3 text-sm text-slate-600">
