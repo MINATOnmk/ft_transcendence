@@ -3,7 +3,9 @@ import {
   LuFileText,
   LuGlobe,
   LuHospital,
+  LuInfo,
   LuLocateFixed,
+  LuMapPin,
   LuPhone,
   LuX,
 } from "react-icons/lu";
@@ -27,13 +29,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -48,6 +44,8 @@ import {
   ProgressLabel,
   ProgressValue,
 } from "@/components/ui/progress";
+import axios from "axios";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function ClinicPage() {
   const { profile, setProfile } = useAuth();
@@ -55,6 +53,7 @@ export default function ClinicPage() {
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
   const [citiesData, setCitiesData] = useState<CitiesTypes[]>([]);
   const [editingClinic, setEditingClinic] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
 
   const [clinicname, setClinicName] = useState<string>("");
   const [clinicdescription, setClinicDescription] = useState<string>("");
@@ -138,20 +137,16 @@ export default function ClinicPage() {
       return;
     }
 
-    if (clinicData?.name !== null && clinicData?.name !== "") filledFields++;
-    if (clinicData?.description !== null && clinicData?.description !== "")
+    if (clinicData?.name && clinicData?.name !== "") filledFields++;
+    if (clinicData?.description && clinicData?.description !== "")
       filledFields++;
-    if (clinicData?.phone !== null && clinicData?.phone !== "") filledFields++;
-    if (clinicData?.city_id !== null && clinicData?.city_id !== "")
+    if (clinicData?.phone && clinicData?.phone !== "") filledFields++;
+    if (clinicData?.city_id && clinicData?.city_id !== "") filledFields++;
+    if (clinicData?.address && clinicData?.address !== "") filledFields++;
+    if (clinicData?.specialties && clinicData?.specialties?.length > 0)
       filledFields++;
-    if (clinicData?.address !== null && clinicData?.address !== "")
-      filledFields++;
-    if (clinicData?.specialties !== null && clinicData?.specialties?.length > 0)
-      filledFields++;
-    if (clinicData?.website !== null && clinicData?.website !== "")
-      filledFields++;
-    if (clinicData?.logo_url !== null && clinicData?.logo_url !== "")
-      filledFields++;
+    if (clinicData?.website && clinicData?.website !== "") filledFields++;
+    if (clinicData?.logo_url && clinicData?.logo_url !== "") filledFields++;
 
     setProfileCompleteness(Math.round((filledFields / totalFields) * 100));
   };
@@ -175,12 +170,14 @@ export default function ClinicPage() {
     }
 
     if (clinicspecialties.length === 0) {
-      formData.append("specialtyIds", s.id);
+      toast.error("Please select at least one specialty.");
+      return;
     } else {
       clinicspecialties.forEach((s) => formData.append("specialtyIds", s.id));
     }
 
     try {
+      setSaving(true);
       const res = clinicData
         ? await api
             .patch(`/clinic/${clinicData.id}`, formData)
@@ -201,19 +198,28 @@ export default function ClinicPage() {
       calculateProfileCompleteness(res.data || null);
       unfilledFields(res.data || null);
       if (profile && "clinic" in profile) {
-        setProfile((prev) => ({ ...prev, clinic: res.data || null }));
+        setProfile((prev) => {
+          if (!prev || !("clinic" in prev)) return prev;
+          return { ...prev, clinic: res?.data || null };
+        });
       }
 
       setEditingClinic(false);
+      setSaving(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
-    } catch (error) {
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-        // toast.error("An error occurred. Please try again later.");
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+      if (axios.isAxiosError(err)) {
+        toast.error(
+          err.response?.data?.message ||
+            "Error saving clinic data. Please try again later.",
+        );
+        setClinicData(null);
+        setEditingClinic(true);
       } else {
-        toast.error("An error occurred. Please try again later.");
+        toast.error("Error saving clinic data. Please try again later.");
+        console.error(err);
       }
-      console.error(error);
     }
   };
 
@@ -230,10 +236,20 @@ export default function ClinicPage() {
           setSpecialtiesData(specialties.data.data);
           setCitiesData(cities.data.data);
         } catch (err) {
-          console.error("Error fetching specialties or cities data:", err);
-          toast.error(
-            "Error fetching specialties or cities data. Please try again later.",
-          );
+          if (axios.isCancel(err)) return;
+          if (axios.isAxiosError(err)) {
+            toast.error(
+              err.response?.data?.message ||
+                "Error fetching specialties or cities data. Please try again later.",
+            );
+            setClinicData(null);
+            setEditingClinic(true);
+          } else {
+            toast.error(
+              "Error fetching specialties or cities data. Please try again later.",
+            );
+            console.error(err);
+          }
         }
 
         const resClinic = await api
@@ -258,16 +274,26 @@ export default function ClinicPage() {
         setClinicData(resClinic?.data || null);
         unfilledFields(resClinic?.data || null);
         calculateProfileCompleteness(resClinic?.data || null);
-      } catch (error) {
-        console.log("Error fetching clinic data. Please try again later.");
-        calculateProfileCompleteness(null);
-        unfilledFields(null);
-        console.error(error);
+      } catch (err) {
+        if (axios.isCancel(err)) return;
+        if (axios.isAxiosError(err)) {
+          toast.error(
+            err.response?.data?.message ||
+              "Error fetching specialties or cities data. Please try again later.",
+          );
+          setClinicData(null);
+          setEditingClinic(true);
+        } else {
+          toast.error(
+            "Error fetching specialties or cities data. Please try again later.",
+          );
+          console.error(err);
+        }
       }
     };
 
     getData();
-  }, [profile?.id]);
+  }, [profile]);
 
   const isIn = (target: string) => {
     return clinicspecialties.find((ele) => ele.name === target);
@@ -356,15 +382,14 @@ export default function ClinicPage() {
               <form onSubmit={(e) => handleSubmit(e)} className="w-full">
                 <FieldGroup>
                   <FieldSet>
-                    <FieldLegend>
-                      General{" "}
-                      <span className="text-[#1a6cfe]">information</span>
-                    </FieldLegend>
                     <FieldGroup>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <Field>
                           <FieldLabel htmlFor="clinic-name">
                             Clinic name
+                            <span className="text-red-500 font-extrabold">
+                              *
+                            </span>
                           </FieldLabel>
                           <Input
                             id="clinic-name"
@@ -375,7 +400,12 @@ export default function ClinicPage() {
                         </Field>
                         {/* shadcn has no file upload, so this is Input type="file" */}
                         <Field>
-                          <FieldLabel htmlFor="logo">Logo</FieldLabel>
+                          <FieldLabel htmlFor="logo">
+                            Logo
+                            <span className="text-red-500 font-extrabold">
+                              *
+                            </span>
+                          </FieldLabel>
                           <Input
                             id="logo"
                             type="file"
@@ -390,6 +420,7 @@ export default function ClinicPage() {
                       <Field>
                         <FieldLabel htmlFor="description">
                           About the clinic
+                          <span className="text-red-500 font-extrabold">*</span>
                         </FieldLabel>
                         <Textarea
                           id="description"
@@ -400,7 +431,10 @@ export default function ClinicPage() {
                       </Field>
 
                       <Field>
-                        <FieldLabel>Specialities offered</FieldLabel>
+                        <FieldLabel>
+                          Specialities offered
+                          <span className="text-red-500 font-extrabold">*</span>
+                        </FieldLabel>
                         <div className="flex flex-wrap items-center gap-2">
                           {specialtiesData &&
                             specialtiesData.map((ele, key) => (
@@ -425,16 +459,16 @@ export default function ClinicPage() {
                         </div>
                       </Field>
                     </FieldGroup>
-                  </FieldSet>
 
-                  <FieldSet>
-                    <FieldLegend>
-                      Contact <span className="text-[#1a6cfe]">location</span>
-                    </FieldLegend>
                     <FieldGroup>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <Field>
-                          <FieldLabel htmlFor="phone">Phone number</FieldLabel>
+                          <FieldLabel htmlFor="phone">
+                            Phone number
+                            <span className="text-red-500 font-extrabold">
+                              *
+                            </span>
+                          </FieldLabel>
                           <Input
                             id="phone"
                             placeholder="Enter your Phone number"
@@ -457,7 +491,12 @@ export default function ClinicPage() {
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <Field>
-                          <FieldLabel htmlFor="city">City</FieldLabel>
+                          <FieldLabel htmlFor="city">
+                            City
+                            <span className="text-red-500 font-extrabold">
+                              *
+                            </span>
+                          </FieldLabel>
                           <Select
                             value={cliniccity}
                             onValueChange={(v) => setClinicCity(v ?? "")}
@@ -484,6 +523,9 @@ export default function ClinicPage() {
                         <Field>
                           <FieldLabel htmlFor="address">
                             Street address
+                            <span className="text-red-500 font-extrabold">
+                              *
+                            </span>
                           </FieldLabel>
                           <Input
                             id="address"
@@ -507,6 +549,7 @@ export default function ClinicPage() {
                     <Button
                       type="submit"
                       className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                      disabled={saving}
                     >
                       <LuFileText /> Save changes
                     </Button>
@@ -515,6 +558,103 @@ export default function ClinicPage() {
               </form>
             ) : (
               <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <Avatar className="size-24 rounded-2xl border-4 border-white bg-white shadow-md sm:size-28">
+                    <AvatarImage
+                      src={
+                        clinicData?.logo_url
+                          ? `http://localhost:3000${clinicData.logo_url}`
+                          : undefined
+                      }
+                      alt={`${clinicData?.name ?? "Clinic"} logo`}
+                      className="object-cover"
+                    />
+                    <AvatarFallback className="rounded-2xl bg-blue-50 text-[#1a6cfe]">
+                      <LuHospital size={36} />
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="min-w-0 flex flex-col items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-5">
+                      <h2 className="truncate text-2xl font-bold capitalize text-slate-900">
+                        {clinicData?.name || "Unnamed clinic"}
+                      </h2>
+                      {clinicData?.status && (
+                        <Badge
+                          variant="outline"
+                          className={
+                            clinicData.status === "active"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-amber-200 bg-amber-50 text-amber-700"
+                          }
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${
+                              clinicData.status === "active"
+                                ? "bg-emerald-500"
+                                : "bg-amber-500"
+                            }`}
+                          />
+                          <span className="capitalize">
+                            {clinicData.status}
+                          </span>
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div className="flex flex-row items-start justify-start gap-5">
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <LuMapPin className="size-4" />
+                        {clinicData?.city?.name || "City not set"}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <LuBuilding className="size-4" />
+                        {clinicData?.address || "Address not set"}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <LuPhone className="size-4" />
+                        {clinicData?.phone || "Phone not set"}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <LuGlobe className="size-4" />
+                        {clinicData?.website || "Website not set"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <div className="min-w-0">
+                    <h5 className="flex items-center gap-2 text-base font-semibold capitalize text-slate-900">
+                      <LuInfo /> About the{" "}
+                      <span className="text-[#1a6cfe]">clinic</span>
+                    </h5>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {clinicData?.description || "No description provided."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <div className="min-w-0">
+                    <h5 className="flex items-center gap-2 text-base font-semibold capitalize text-slate-900">
+                      <LuInfo /> Specialties of the{" "}
+                      <span className="text-[#1a6cfe]">clinic</span>
+                    </h5>
+                    <div className="flex flex-wrap items-start justify-start gap-2">
+                      {clinicData?.specialties?.map((ele, key) => (
+                        <Badge
+                          key={key}
+                          variant="outline"
+                          className="border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-100"
+                        >
+                          {ele.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
                 <div className="col-span-2 flex w-full items-center justify-start gap-8">
                   <div>
                     {clinicData?.logo_url ? (

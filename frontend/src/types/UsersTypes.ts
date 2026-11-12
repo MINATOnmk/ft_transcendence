@@ -104,7 +104,7 @@ export interface PatientType extends BaseProfile{
 }
 
 export interface ClinicAdminType extends BaseProfile{
-  clinic?: ClinicAdminType;
+  clinic?: ClinicAdminType | null;
   phone: string;
   cin: string;
   status: register_status;

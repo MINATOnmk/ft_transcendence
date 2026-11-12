@@ -122,7 +122,7 @@ export function AppSidebar() {
               : [];
 
   return (
-    <Sidebar>
+    <Sidebar variant={"sidebar"}>
       <SidebarHeader>
         <Logo />
       </SidebarHeader>

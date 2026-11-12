@@ -5,15 +5,22 @@ import { AppSidebar } from "./app-sidebar";
 export default function DashboardLayout() {
   return (
     <>
-      <div className="flex h-dvh overflow-hidden">
-        <SidebarProvider>
-          <AppSidebar />
-          <main className="min-w-0 flex-1 overflow-y-auto p-1 bg-accent">
-            <SidebarTrigger />
-            {<Outlet />}
-          </main>
-        </SidebarProvider>
-      </div>
+      {/* <div className="flex h-dvh overflow-hidden"> */}
+      <SidebarProvider
+        // style={
+        //   {
+        //     "--sidebar-width": "16rem",
+        //     "--sidebar-width-mobile": "20rem",
+        //   } as React.CSSProperties
+        // }
+      >
+        <AppSidebar/>
+        <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
+          <SidebarTrigger />
+          {<Outlet />}
+        </main>
+      </SidebarProvider>
+      {/* </div> */}
     </>
   );
 }
