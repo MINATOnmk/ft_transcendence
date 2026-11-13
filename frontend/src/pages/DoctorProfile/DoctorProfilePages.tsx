@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import DoctorProfile, { type DoctorProfileData } from './DoctorProfile.tsx'
 import { getProfileDoctor } from '@/APIs/doctorSearchApi'
 
-function DoctorProfilePage() {
+function DoctorProfilePage({ bookingPathPrefix = "/doctors" }: { bookingPathPrefix?: string }) {
   const { id } = useParams()
   const [doctor, setDoctor] = useState<DoctorProfileData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -23,6 +23,7 @@ function DoctorProfilePage() {
         setDoctor(
           {
             id: matchingDoctor.id,
+            clinic_id: matchingDoctor.clinic_id,
             name:
               matchingDoctor.name ??
               `${matchingDoctor.first_name ?? ''} ${matchingDoctor.last_name ?? ''}`.trim(),
@@ -74,7 +75,7 @@ function DoctorProfilePage() {
     )
   }
 
-  return <DoctorProfile doctor={doctor} />
+  return <DoctorProfile doctor={doctor} bookingPathPrefix={bookingPathPrefix} />
 }
 
 export default DoctorProfilePage

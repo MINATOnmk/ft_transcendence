@@ -7,8 +7,14 @@ import {
   initialsOf,
 } from "./DoctorRow.utils";
 
-export function DoctorRow({ doctor }: { doctor: Doctor }) {
-  const profile = `/doctors/${doctor.id}`;
+export function DoctorRow({
+  doctor,
+  profilePathPrefix = "/doctors",
+}: {
+  doctor: Doctor;
+  profilePathPrefix?: string;
+}) {
+  const profile = `${profilePathPrefix}/${doctor.id}`;
 
   return (
     <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-10 shadow-[0_6px_22px_rgba(26,108,255,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">

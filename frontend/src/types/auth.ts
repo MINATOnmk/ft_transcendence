@@ -67,7 +67,9 @@ export interface AuthContextType {
   >;
   loading: boolean;
 
-  login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;
+  login: (
+    credentials: LoginCredentials,
+  ) => Promise<User | void | TwoFactorResponse>;
 
   register: (credentials: RegisterCredentials) => Promise<void>;
   // register : (credentials : any) => Promise<void>;

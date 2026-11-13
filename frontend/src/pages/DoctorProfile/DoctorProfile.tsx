@@ -27,8 +27,14 @@ function Section({ title, children, className = '' }: {
   )
 }
 
-function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
-  const bookingPath = `/doctors/${doctor.id}?book=1`
+function DoctorProfile({
+  doctor,
+  bookingPathPrefix = "/doctors",
+}: {
+  doctor: DoctorProfileData;
+  bookingPathPrefix?: string;
+}) {
+  const bookingPath = `${bookingPathPrefix}/${doctor.id}/book`
   const bookBtn = 'inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
   return (

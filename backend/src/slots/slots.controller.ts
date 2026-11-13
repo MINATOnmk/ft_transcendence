@@ -9,7 +9,7 @@ export class SlotsController {
   constructor(private readonly slotsService: SlotsService) {}
 
   @Get('availability')
-  getAvailability(@Body() dto: SlotRequestDto):Promise<SlotResponse[] | null> {
+  getAvailability(@Query() dto: SlotRequestDto):Promise<SlotResponse[] | null> {
   return this.slotsService.getDailyAvailability(dto);
 }
 

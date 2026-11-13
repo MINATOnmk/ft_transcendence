@@ -17,6 +17,8 @@ import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 import { RoleRoute } from "./RoleRoute.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
+import PatientQueue from "@/pages/patient/PatientQueue.tsx";
+import PatientBooking from "@/pages/patient/PatientBooking.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -30,22 +32,6 @@ const routes = createBrowserRouter([
       {
         path: "/",
         element: <LandingPage />,
-      },
-      {
-        path: "/find-doctor",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM Find a Doctor
-          </h1>
-        ),
-      },
-      {
-        path: "/search",
-        element: <SearchPage />,
-      },
-      {
-        path: "/doctors/:id",
-        element: <DoctorProfilePage />,
       },
       {
         path: "/about",
@@ -185,7 +171,39 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.PATIENT} />,
-            children: [],
+            children: [
+              {
+                path: "patient",
+                children: [
+                  {
+                    index: true,
+                    element: (
+                      <SearchPage profilePathPrefix="/dashboard/patient/doctors" />
+                    ),
+                  },
+                  {
+                    path: "queue",
+                    element: <PatientQueue />,
+                  },
+                  {
+                    path: "search",
+                    element: (
+                      <SearchPage profilePathPrefix="/dashboard/patient/doctors" />
+                    ),
+                  },
+                  {
+                    path: "doctors/:id",
+                    element: (
+                      <DoctorProfilePage bookingPathPrefix="/dashboard/patient/doctors" />
+                    ),
+                  },
+                  {
+                    path: "doctors/:id/book",
+                    element: <PatientBooking />,
+                  },
+                ],
+              },
+            ],
           },
         ],
       },

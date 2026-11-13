@@ -7,10 +7,11 @@ import { CreateBookingDto } from "./dto/create-booking.dto.js";
 import { UpdateBookingDto } from "./dto/update-booking.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Booking } from "./entities/booking.entity.js";
-import { FindOptionsWhere, Not, Repository } from "typeorm";
+import { FindOptionsWhere, In, Not, Repository } from "typeorm";
 import { FilterBookingDto } from "./dto/filter-booking.dto.js";
 import { SlotsService } from "@/slots/slots.service.js";
 import { BookingStatus } from "./enums/booking-status.enum.js";
+import { QueueService } from "@/queue/queue.service.js";
 
 @Injectable()
 export class BookingService {
@@ -18,6 +19,7 @@ export class BookingService {
     @InjectRepository(Booking)
     private readonly bookingRepository: Repository<Booking>,
     private readonly slotService: SlotsService,
+    private readonly queueService: QueueService,
   ) {}
 
   async create(dto: CreateBookingDto, userId: string) {
@@ -25,9 +27,39 @@ export class BookingService {
     if (!slot) {
       throw new NotFoundException("slot not found");
     }
+
+    const patientBookings = await this.bookingRepository.find({
+      where: {
+        patient_id: dto.patient_id,
+        status: Not(
+          In([
+            BookingStatus.CANCELLED,
+            BookingStatus.COMPLETED,
+            BookingStatus.NOSHOW,
+          ]),
+        ),
+        slot: {
+          doctor_id: dto.doctor_id,
+          date: dto.date,
+        },
+      },
+      relations: { slot: true },
+    });
+    if (patientBookings.length > 0) {
+      throw new ConflictException(
+        "patient already has an appointment with this doctor on this date",
+      );
+    }
+
     const alreadyBooked = await this.bookingRepository.exists({
       where: {
-        status: Not(BookingStatus.CANCELLED),
+        status: Not(
+          In([
+            BookingStatus.CANCELLED,
+            BookingStatus.COMPLETED,
+            BookingStatus.NOSHOW,
+          ]),
+        ),
         slot_id: slot.id,
       },
     });
@@ -42,7 +74,9 @@ export class BookingService {
       slot,
       slot_id: slot.id,
     });
-    return this.bookingRepository.save(booking);
+    const savedBooking = await this.bookingRepository.save(booking);
+    await this.queueService.broadcastDoctorQueue(dto.doctor_id, dto.date);
+    return savedBooking;
   }
 
   async getBookingByPatientId(patientId: string) {
@@ -80,7 +114,10 @@ export class BookingService {
   }
 
   async findOne(id: string) { 
-    const booking = await this.bookingRepository.findOneBy({ id });
+    const booking = await this.bookingRepository.findOne({
+      where: { id },
+      relations: { slot: true },
+    });
     if (!booking) {
       throw new NotFoundException("booking not found");
     }
@@ -88,22 +125,37 @@ export class BookingService {
   }
 
   async update(id: string, updateBookingDto: UpdateBookingDto) {
-    const booking = await this.bookingRepository.findOneBy({ id });
+    const booking = await this.bookingRepository.findOne({
+      where: { id },
+      relations: { slot: true },
+    });
 
     if (!booking) {
       throw new NotFoundException("booking not found");
     }
 
     Object.assign(booking, updateBookingDto);
-    return this.bookingRepository.save(booking);
+    const savedBooking = await this.bookingRepository.save(booking);
+    await this.queueService.broadcastDoctorQueue(
+      booking.slot.doctor_id,
+      booking.slot.date,
+    );
+    return savedBooking;
   }
 
   async remove(id: string) {
-    const booking = await this.bookingRepository.findOneBy({ id });
+    const booking = await this.bookingRepository.findOne({
+      where: { id },
+      relations: { slot: true },
+    });
 
     if (!booking) {
       throw new NotFoundException("booking not found");
     }
-    return this.bookingRepository.remove(booking);
+    const doctorId = booking.slot.doctor_id;
+    const date = booking.slot.date;
+    const removedBooking = await this.bookingRepository.remove(booking);
+    await this.queueService.broadcastDoctorQueue(doctorId, date);
+    return removedBooking;
   }
 }

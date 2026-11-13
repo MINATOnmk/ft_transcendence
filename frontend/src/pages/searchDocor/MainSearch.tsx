@@ -95,7 +95,7 @@ function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number
   return { doctors, pagination, status };
 }
 
-function MainSearch() {
+function MainSearch({ profilePathPrefix = "/doctors" }: { profilePathPrefix?: string }) {
   const [filters, setFilters] = useState<DoctorSearchFilters>({
     name: "",
     speciality: "",
@@ -164,7 +164,11 @@ function MainSearch() {
             }`}
           >
             {doctors.map((doctor) => (
-              <DoctorRow key={doctor.id} doctor={doctor} />
+              <DoctorRow
+                key={doctor.id}
+                doctor={doctor}
+                profilePathPrefix={profilePathPrefix}
+              />
             ))}
           </div>
         </div>

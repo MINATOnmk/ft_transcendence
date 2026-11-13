@@ -26,6 +26,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
 import { BookingModule } from './booking/booking.module.js';
 import { SlotsModule } from './slots/slots.module.js';
+import { QueueModule } from './queue/queue.module.js';
 
 
 @Module({
@@ -62,7 +63,7 @@ import { SlotsModule } from './slots/slots.module.js';
     RateLimitModule,
     BookingModule,
     SlotsModule,
+    QueueModule,
   ],
 })
 export class AppModule {}
-

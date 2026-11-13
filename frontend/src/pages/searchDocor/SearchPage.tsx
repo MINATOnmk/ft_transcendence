@@ -1,9 +1,9 @@
 import MainSearch from "./MainSearch";
 
-function SearchPage(){
+function SearchPage({ profilePathPrefix = "/doctors" }: { profilePathPrefix?: string }){
     return(
         <div className="flex min-h-screen flex-col">
-            <MainSearch />
+            <MainSearch profilePathPrefix={profilePathPrefix} />
         </div>
     );
 }

@@ -15,6 +15,7 @@ import { Spinner } from "../ui/spinner.js";
 import { toast } from "react-toastify";
 import { Button } from "../ui/button.js";
 import { useAuth } from "@/context/useAuth.js";
+import { UserRole } from "@/types/UsersTypes.js";
 
 export default function LoginForm() {
   const {
@@ -45,7 +46,11 @@ export default function LoginForm() {
         return;
       }
       toast.success("login successfly");
-      navigate("/dashboard/clinic-admin/", { replace: true });
+      if (response && "role" in response && response.role === UserRole.PATIENT) {
+        navigate("/dashboard/patient/search", { replace: true });
+      } else {
+        navigate("/dashboard/clinic-admin/", { replace: true });
+      }
     } catch (error) {
       toast.error(getErrorMessage(error));
     }

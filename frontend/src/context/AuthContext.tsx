@@ -63,9 +63,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setProfile(receptionData.data);
       } else if (user.role === UserRole.PATIENT) {
         const patientData = await api
-          .get(`/patient/user/${id}`)
+          .get("/patient/me")
           .then((response) => response.data);
-        setProfile(patientData.data);
+        setProfile(patientData);
       } else if (user.role === UserRole.SUPER_ADMIN) {
         const superAdminData = await api
           .get(`/super-admin/user/${id}`)
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (
     credentials: LoginCredentials,
-  ): Promise<void | TwoFactorResponse> => {
+  ): Promise<User | void | TwoFactorResponse> => {
     const data = await authService.login(credentials); // backend sets the cookies
 
     if (data.requires2FA) {
@@ -104,6 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (data.user) {
       setUser(data.user);
       await setProfileData(data.user);
+      return data.user;
     }
   };
 
