@@ -89,15 +89,11 @@ export default function OverviewClinicAdmin() {
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-  // by day: { Monday: [slot1, slot2], ... }
   const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
     weekDays,
     WorkingHourClinic[]
   >;
 
-  schedule.forEach((slot) => {
-    byDay[slot.day_of_week].push(slot);
-  });
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {
@@ -107,7 +103,6 @@ export default function OverviewClinicAdmin() {
 
       const clinicId = "clinic" in profile ? profile.clinic?.id : null;
       if (!clinicId) {
-        console.error("Clinic ID not found in profile");
         toast.info("You don't have a clinic yet, please create one.");
         return;
       }
@@ -133,17 +128,15 @@ export default function OverviewClinicAdmin() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+        <div className="w-full">
+            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
               Clinic <span className="text-[#1a6cfe]">Overview</span>
-            </CardTitle>
-            <CardDescription>
+            </h1>
+            <p className="text-sm text-gray-500">
               Set when the clinic is open and when each employee works. Patients
               can only book inside these hours.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </p>
+        </div>
 
         {clinic ? (
           <>

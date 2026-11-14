@@ -114,13 +114,13 @@ export class MainSeeder implements Seeder {
     }
 
     const user = await userFactory.save({
-      email: "ynoujoum37@gmail.com",
+      email: "admin@gmail.com",
       role: UserRole.CLINIC_ADMIN,
     });
     const admin = await clinicAdminFactory.save({
         user_id: user.id,
-        first_name: "youssef",
-        last_name: "noujoum",
+        first_name: "adminF",
+        last_name: "adminL",
 
     })
     admin.user = user;
