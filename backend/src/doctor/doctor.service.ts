@@ -198,6 +198,7 @@ export class DoctorService {
     return { success: true, timestamp: new Date().toISOString() };
   }
 
+  // * ############################################################
   async getDoctorClinic(id: string) {
     await this.clinicService.findOne(id);
 
@@ -215,7 +216,29 @@ export class DoctorService {
     };
   }
 
-  // this my function for pagination
+  // * ############################################################
+  async getOnDutyDoctors() {
+    console.log("enter");
+    const currentDate = new Date();
+
+    const doctors: Doctor[] = await this.DoctorRepository.createQueryBuilder(
+      "doctor",
+    )
+      .innerJoinAndSelect("doctor.clinic", "clinic")
+      .innerJoinAndSelect("clinic.working_hours", "working_hours")
+      .where("working_hour_employee.is_working = :isWorking", {
+        isWorking: true,
+      })
+      .getMany();
+
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  // ! this my function for pagination
 
   //   async searchDoctors(dto: SearchPagination) {
   //     const page = Math.max(Number(dto.page) || 1, 1);

@@ -69,4 +69,9 @@ export class DoctorController {
   getDoctorClinic(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.getDoctorClinic(id);
   }
+
+  @Get("onDuty")
+  getOnDutyDoctors() {
+    return this.doctorService.getOnDutyDoctors();
+  }
 }

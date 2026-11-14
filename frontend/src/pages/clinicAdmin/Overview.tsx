@@ -27,7 +27,16 @@ import { LuBookUser, LuConciergeBell, LuUsers } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 
-const DAYS_ORDER = [
+// import { TrendingUp } from "lucide-react";
+// import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+// import {
+//   ChartContainer,
+//   ChartTooltip,
+//   ChartTooltipContent,
+//   type ChartConfig,
+// } from "@/components/ui/chart";
+
+const DAYS = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -46,7 +55,6 @@ type CardList = {
 };
 
 export default function OverviewClinicAdmin() {
-  const [schedule, setSchedule] = useState<WorkingHourClinic[]>([]);
   const [clinic, setClinic] = useState<ClinicType | null>(null);
   const {
     profile,
@@ -89,11 +97,31 @@ export default function OverviewClinicAdmin() {
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-  const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
-    weekDays,
-    WorkingHourClinic[]
-  >;
+  //   const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
+  //     weekDays,
+  //     WorkingHourClinic[]
+  //   >;
 
+  const buildClinicWeek = (api: WorkingHourClinic[]) => {
+    const clinicId = profile && "clinic" in profile && profile?.clinic?.id;
+    if (!clinicId) return [];
+    return DAYS.map((day) => {
+      const row = api.find((r) => r.day_of_week === day);
+      return {
+        id: row?.id ?? "",
+        clinic_id: clinicId,
+        day_of_week: day as weekDays,
+        start_time: row?.start_time ?? "00:00",
+        end_time: row?.end_time ?? "00:00",
+        is_working: row ? String(row.is_working) === "true" : false,
+        created_at: row?.created_at ?? new Date(),
+        updated_at: row?.updated_at ?? new Date(),
+      };
+    });
+  };
+  const [clinicWeek, setClinicWeek] = useState<WorkingHourClinic[]>(
+    buildClinicWeek([]) || [],
+  );
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {
@@ -111,12 +139,15 @@ export default function OverviewClinicAdmin() {
         const resClinic = await api
           .get(`clinic/${clinicId}`)
           .then((res) => res.data);
-        setClinic(resClinic.data);
-        setReceptions(resClinic.data.receptions || []);
-        setDoctors(resClinic.data.doctors || []);
-        setSchedule(resClinic.data.working_hours || []);
+
+        const { working_hours, receptions, doctors, ...rest } = resClinic.data;
+        setClinic(rest);
+        setReceptions(receptions || []);
+        setDoctors(doctors || []);
+        setClinicWeek(buildClinicWeek(working_hours || []));
 
         console.log("Fetched clinic:", resClinic.data);
+        console.log("Fetched working hours:", working_hours);
       } catch (error) {
         console.error("Error fetching schedule:", error);
       }
@@ -125,17 +156,32 @@ export default function OverviewClinicAdmin() {
     getClinicAndSchedule();
   }, [profile]);
 
+  //   const chartData = [
+  //     { month: "January", desktop: 186 },
+  //     { month: "February", desktop: 305 },
+  //     { month: "March", desktop: 237 },
+  //     { month: "April", desktop: 73 },
+  //     { month: "May", desktop: 209 },
+  //     { month: "June", desktop: 214 },
+  //   ];
+  //   const chartConfig = {
+  //     desktop: {
+  //       label: "Desktop",
+  //       color: "var(--chart-1)",
+  //     },
+  //   } satisfies ChartConfig;
+
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
         <div className="w-full">
-            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              Clinic <span className="text-[#1a6cfe]">Overview</span>
-            </h1>
-            <p className="text-sm text-gray-500">
-              Set when the clinic is open and when each employee works. Patients
-              can only book inside these hours.
-            </p>
+          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+            Clinic <span className="text-[#1a6cfe]">Overview</span>
+          </h1>
+          <p className="text-sm text-gray-500">
+            Set when the clinic is open and when each employee works. Patients
+            can only book inside these hours.
+          </p>
         </div>
 
         {clinic ? (
@@ -169,6 +215,39 @@ export default function OverviewClinicAdmin() {
                 );
               })}
             </div>
+
+            {/* <Card className="w-full">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                  clinic <span className="text-[#1a6cfe]">activity</span>
+                </CardTitle>
+                <CardDescription>Showing total appointments for the last 6 months</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ChartContainer config={chartConfig}>
+                  <BarChart accessibilityLayer data={chartData}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                      dataKey="month"
+                      tickLine={false}
+                      tickMargin={2}
+                      axisLine={false}
+                      tickFormatter={(value) => value.slice(0, 3)}
+                    />
+                    <ChartTooltip
+                      cursor={false}
+                      content={<ChartTooltipContent hideLabel />}
+                    />
+                    <Bar
+                      dataKey="desktop"
+                      fill="var(--color-desktop)"
+                      radius={2}
+                    />
+                  </BarChart>
+                </ChartContainer>
+              </CardContent>
+            </Card> */}
+
             <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
               <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
                 <CardHeader>
@@ -188,9 +267,12 @@ export default function OverviewClinicAdmin() {
 
                 <CardContent>
                   <ul>
-                    {schedule.length !== 0 ? (
-                      DAYS_ORDER.map((day: string) => {
-                        const slots = byDay[day] || [];
+                    {clinicWeek.length !== 0 ? (
+                      DAYS.map((day: string) => {
+                        const todaySlots = clinicWeek.find(
+                          (slot) => slot.day_of_week === day,
+                        );
+
                         const isToday = day === todayName;
 
                         return (
@@ -218,25 +300,15 @@ export default function OverviewClinicAdmin() {
                             </div>
 
                             <div className="text-right text-sm text-gray-600">
-                              {slots.length === 0 ? (
+                              {todaySlots?.is_working === false ? (
                                 <span className="font-medium text-red-500">
                                   Closed
                                 </span>
                               ) : (
-                                slots.map((slot: WorkingHourClinic) =>
-                                  slot.is_working === true ? (
-                                    <p key={slot.id}>
-                                      {slot.start_time} – {slot.end_time}
-                                    </p>
-                                  ) : (
-                                    <span
-                                      key={slot.id}
-                                      className="font-medium text-red-500"
-                                    >
-                                      Closed
-                                    </span>
-                                  ),
-                                )
+                                <p key={todaySlots?.id}>
+                                  {todaySlots?.start_time} –{" "}
+                                  {todaySlots?.end_time}
+                                </p>
                               )}
                             </div>
                           </li>
