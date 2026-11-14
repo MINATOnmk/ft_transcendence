@@ -1,34 +1,27 @@
-
 import { Link } from "react-router-dom";
 import type { Doctor } from "@/types/doctor";
-import {
-  avatarTint,
-  // formatNextSlot,
-  initialsOf,
-} from "./DoctorRow.utils";
+import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
+import { useDoctorPaths } from "@/hooks/useDoctorPaths";
 
-export function DoctorRow({ doctor }: { doctor: Doctor }) {
-  const profile = `/doctors/${doctor.id}`;
+export function DoctorRow({
+  doctor,
+}: {
+  doctor: Doctor;
+}) {
+  const paths = useDoctorPaths();
+  const profile = paths.profile(doctor.id);
 
   return (
     <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-10 shadow-[0_6px_22px_rgba(26,108,255,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
 
       {/* Doctor information */}
       <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
-        {doctor.photoUrl ? (
-          <img
-            src={doctor.photoUrl}
-            alt={doctor.name}
-            className="h-24 w-24 flex-none rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={`flex h-28 w-28 flex-none items-center justify-center rounded-full text-3xl font-extrabold ${avatarTint(doctor.id)}`}
-          >
-            {initialsOf(doctor.name)}
-          </span>
-        )}
+        <DoctorAvatar
+          id={doctor.id}
+          name={doctor.name}
+          photoUrl={doctor.photoUrl}
+          className="h-28 w-28 text-3xl"
+        />
 
         <div className="min-w-0">
           <Link to={profile} className="m-0 text-lg font-bold tracking-tight">
@@ -91,7 +84,7 @@ export function DoctorRow({ doctor }: { doctor: Doctor }) {
       {/* Actions */}
       <div className="flex flex-none gap-2.5">
         <Link
-          to={``}
+          to={paths.booking(doctor.id)}
           className="rounded-xl bg-brand px-4.5 py-3 text-center text-sm font-bold text-white hover:bg-brand/90"
         >
           Book appointment
