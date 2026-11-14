@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { LuSave } from "react-icons/lu";
 import { Spinner } from "@/components/ui/spinner";
 import type { User } from "@/types/auth";
+import axios from "axios";
 
 interface EmployeeWorkingHours {
   user_id: User["id"];
@@ -119,7 +120,6 @@ export default function WorkingHours() {
 
   const handleSelectEmployee = async (employee: DoctorType | ReceptionType) => {
     setSelectedEmployee(employee);
-    // Show the 7 default days immediately, then fill them with the real data
     setSelectedEmployeeWeek(buildEmployeeWeek([], employee));
     if (!employee.user_id) return;
 
@@ -130,10 +130,19 @@ export default function WorkingHours() {
       setSelectedEmployeeWeek(
         buildEmployeeWeek(res.data?.data || [], employee),
       );
-    } catch (error: any) {
-      if (error?.response?.status !== 404) {
-        toast.error("Error fetching employee working hours");
-        console.error("Error fetching employee working hours:", error);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        toast.error(
+          `Error fetching working hours for ${employee.first_name} ${employee.last_name}: ${error.response.data.message}`,
+        );
+      } else {
+        toast.error(
+          `Error fetching working hours for ${employee.first_name} ${employee.last_name}`,
+        );
+        console.error(
+          `Error fetching working hours for ${employee.first_name} ${employee.last_name}:`,
+          error,
+        );
       }
     }
   };
@@ -163,7 +172,7 @@ export default function WorkingHours() {
       return;
     }
 
-    // if (dayData.is_working && dayData.end_time <= dayData.start_time) {
+    // if (dayData.end_time <= dayData.start_time) {
     //   toast.error("End time must be after start time.");
     //   return;
     // }
@@ -181,27 +190,29 @@ export default function WorkingHours() {
         await api.patch(`/working-hours/employee/${id}`, payload);
         toast.success(`Working hours for ${day} updated successfully.`);
       }
-    } catch (error: any) {
-      toast.error(`Error saving working hours for ${day}`);
-      console.error(error?.response ?? error);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        toast.error(
+          `Error saving working hours for ${day}: ${error.response.data.message}`,
+        );
+      } else {
+        toast.error(`Error saving working hours for ${day}`);
+        console.error(`Error saving working hours for ${day}:`, error);
+      }
     } finally {
       setSaving(false);
     }
   };
 
   const handleSubmitClinicDate = async (day: weekDays) => {
-    setSaving(true);
-
     if (!profile) {
       toast.error("Profile not found. Please log in again.");
-      setSaving(false);
       return;
     }
 
     const clinicId = "clinic" in profile ? profile.clinic?.id : null;
     if (!clinicId) {
       toast.error("You don't have a clinic yet, please create one.");
-      setSaving(false);
       return;
     }
 
@@ -209,40 +220,31 @@ export default function WorkingHours() {
 
     if (!dayData) {
       toast.error(`No data found for ${day}.`);
-      setSaving(false);
       return;
     }
 
     const { id, created_at, updated_at, ...payload } = dayData;
 
     try {
+      setSaving(true);
       if (dayData && !dayData.id) {
-        await api
-          .post(`/working-hours/clinic/`, payload)
-          .then((res) => {
-            toast.success(`Working hours for ${day} saved successfully.`);
-            updateClinicDay(day, { id: res.data.data.id });
-          })
-          .catch((err) => {
-            toast.error(`Error saving working hours for ${day}`);
-            throw err;
-          });
+        await api.post(`/working-hours/clinic/`, payload).then((res) => {
+          toast.success(`Working hours for ${day} saved successfully.`);
+          updateClinicDay(day, { id: res.data.data.id });
+        });
       } else if (dayData && dayData.id) {
-        await api
-          .patch(`/working-hours/clinic/${id}`, payload)
-          .then((res) => {
-            toast.success(`Working hours for ${day} updated successfully.`);
-            updateClinicDay(day, { id: res.data.data.id });
-          })
-          .catch((err) => {
-            toast.error(`Error updating working hours for ${day}`);
-            throw err;
-          });
+        await api.patch(`/working-hours/clinic/${id}`, payload).then((res) => {
+          toast.success(`Working hours for ${day} updated successfully.`);
+          updateClinicDay(day, { id: res.data.data.id });
+        });
       }
     } catch (error) {
-      if (error?.response)
-        console.error(`Error saving working hours for ${day}:`, error.response);
-      else {
+      if (axios.isAxiosError(error) && error.response) {
+        toast.error(
+          `Error saving working hours for ${day}: ${error.response.data.message}`,
+        );
+      } else {
+        toast.error(`Error saving working hours for ${day}`);
         console.error(`Error saving working hours for ${day}:`, error);
       }
     } finally {
@@ -260,42 +262,30 @@ export default function WorkingHours() {
       try {
         const resClinic = await api
           .get(`/working-hours/clinic/byClinic/${clinicId}`)
-          .then((res) => res.data)
-          .catch((err) => {
-            if (err.response) {
-              console.error("Error fetching clinic schedules:", err.response);
-            } else {
-              toast.error("Error fetching clinic schedules");
-              throw err;
-            }
-          });
+          .then((res) => res.data);
 
-        // setClinicSchedules(resClinic?.data || []);
         setClinicWeek(buildClinicWeek(resClinic?.data || []));
-        console.log("Clinic schedules fetched:", resClinic?.data);
-        console.log(
-          "Clinic week built:",
-          buildClinicWeek(resClinic?.data || []),
-        );
+        // console.log("Clinic schedules fetched:", resClinic?.data);
+        // console.log(
+        //   "Clinic week built:",
+        //   buildClinicWeek(resClinic?.data || []),
+        // );
 
         const resEmployee = await api
           .get(`/working-hours/employee/clinic/${clinicId}`)
-          .then((res) => res.data)
-          .catch((err) => {
-            if (err.response) {
-              console.error("Error fetching employee schedules:", err.response);
-            } else {
-              toast.error("Error fetching employee schedules");
-              throw err;
-            }
-          });
+          .then((res) => res.data);
 
         setEmployeeSchedules(resEmployee?.data || []);
-        console.log("Employee schedules fetched:", resEmployee?.data);
+        // console.log("Employee schedules fetched:", resEmployee?.data);
       } catch (error) {
-        if (error?.response)
-          console.error("Error in getSchedules:", error.response);
-        else console.error("Error in getSchedules:", error);
+        if (axios.isAxiosError(error) && error.response) {
+          toast.error(
+            `Error fetching schedules: ${error.response.data.message}`,
+          );
+        } else {
+          toast.error("Error fetching schedules");
+          console.error("Error fetching schedules:", error);
+        }
       }
     };
 
@@ -308,20 +298,15 @@ export default function WorkingHours() {
       try {
         const res = await api
           .get(`/clinic/${clinicId}`)
-          .then((res) => res.data)
-          .catch((err) => {
-            toast.error("Error fetching clinic data");
-            console.error("Error fetching clinic data:", err);
-            return null;
-          });
+          .then((res) => res.data);
 
         const { doctors, receptions, created_by, ...restClinicData } =
           res?.data || {};
 
-        console.log("Clinic data fetched:", restClinicData);
-        console.log("Doctors:", doctors);
-        console.log("Receptions:", receptions);
-        console.log("Created by:", created_by);
+        // console.log("Clinic data fetched:", restClinicData);
+        // console.log("Doctors:", doctors);
+        // console.log("Receptions:", receptions);
+        // console.log("Created by:", created_by);
 
         setProfile((prevProfile) => {
           if (!prevProfile) return prevProfile;
@@ -332,12 +317,24 @@ export default function WorkingHours() {
           };
         });
 
-        setClinicDoctors(doctors || []);
-        setClinicReceptions(receptions || []);
+        const resDoctors = await api
+          .get(`doctor/clinic/${clinicId}`)
+          .then((res) => res.data);
+        setClinicDoctors(resDoctors?.data || []);
+        const resreceptions = await api
+          .get(`reception/clinic/${clinicId}`)
+          .then((res) => res.data);
+
+        setClinicReceptions(resreceptions?.data || []);
       } catch (error) {
-        if (error?.response)
-          console.error("Error in getClinic:", error.response);
-        else console.error("Error in getClinic:", error);
+        if (axios.isAxiosError(error) && error.response) {
+          toast.error(
+            `Error fetching clinic data: ${error.response.data.message}`,
+          );
+        } else {
+          toast.error("Error fetching clinic data");
+          console.error("Error fetching clinic data:", error);
+        }
       }
     };
 
@@ -357,18 +354,6 @@ export default function WorkingHours() {
             can only book inside these hours.
           </p>
         </div>
-
-        {/* <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              Working <span className="text-[#1a6cfe]">hours</span>
-            </CardTitle>
-            <CardDescription>
-              Set when the clinic is open and when each employee works. Patients
-              can only book inside these hours.
-            </CardDescription>
-          </CardHeader>
-        </Card> */}
 
         {profile && "clinic" in profile && profile.clinic ? (
           <>
@@ -625,7 +610,7 @@ export default function WorkingHours() {
                           onClick={() => handleSelectEmployee(employee)}
                         >
                           <CardContent className="flex items-center gap-4">
-                            <Avatar size="sm" className="h-20 w-20 shrink-0">
+                            <Avatar size="lg" className="h-20 w-20 shrink-0">
                               <AvatarImage
                                 src={`http://localhost:3000${employee?.photo_url}`}
                                 alt="Profile picture"
@@ -635,7 +620,32 @@ export default function WorkingHours() {
                                 {employee?.last_name[0] ?? ""}
                               </AvatarFallback>
                             </Avatar>
-                            {employee.first_name} {employee.last_name}
+                            <div className="flex w-full items-center justify-between gap-4">
+                              <div className="flex flex-col">
+                                <span className="font-medium text-slate-900">
+                                  {employee.first_name} {employee.last_name}
+                                </span>
+                                <span className="text-sm text-slate-500">
+                                  {employee.user?.email}
+                                </span>
+                              </div>
+                              <div>
+                                {employee.user?.role && (
+                                  <Badge
+                                    variant="secondary"
+                                    className={`capitalize ${
+                                      employee.user?.role === UserRole.DOCTOR
+                                        ? "bg-blue-200 text-blue-700"
+                                        : "bg-green-200 text-green-700"
+                                    }`}
+                                  >
+                                    {employee.user?.role === UserRole.DOCTOR
+                                      ? "Doctor"
+                                      : "Reception"}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
                           </CardContent>
                         </Card>
                       );
@@ -678,7 +688,7 @@ export default function WorkingHours() {
                               return (
                                 <div
                                   key={`employee-${ele.day_of_week}`}
-                                  className="flex flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-6"
+                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-6"
                                 >
                                   <div className="flex w-36 shrink-0 items-center gap-3">
                                     <Switch
@@ -732,7 +742,7 @@ export default function WorkingHours() {
                                       />
                                     </div>
                                   ) : (
-                                    <span className="text-xs font-medium text-slate-400">
+                                    <span className="text-xs font-medium text-red-500">
                                       Closed
                                     </span>
                                   )}

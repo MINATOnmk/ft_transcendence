@@ -4,6 +4,7 @@ import {
   LuInfo,
   LuSave,
   LuTrash,
+  LuTriangleAlert,
   LuUserPlus,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
@@ -18,7 +19,6 @@ import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -39,6 +39,17 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "react-router-dom";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTrigger,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import axios from "axios";
 
 type CardList = {
   title: string;
@@ -46,6 +57,228 @@ type CardList = {
   number: number;
   Icon: IconType;
   primary: boolean;
+};
+
+const ModalDelete = ({ id, role }: { id: string; role: UserRole }) => {
+  const [deleting, setDeleting] = useState(false);
+  const handleDelete = async (id: string, role: UserRole) => {
+    setDeleting(true);
+    try {
+      const response =
+        role === UserRole.DOCTOR
+          ? await api.delete(`/doctor/${id}`).then((res) => res.data)
+          : await api.delete(`/reception/${id}`).then((res) => res.data);
+
+      setDeleting(!response.success || false);
+      toast.success(
+        `${role === UserRole.DOCTOR ? "Doctor" : "Reception staff"} deleted successfully!`,
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          `Error deleting ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${error.response?.data.message || error.message}`,
+        );
+      } else {
+        console.log(`Error deleting:`);
+        console.error(error);
+        toast.error(
+          `Error deleting ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
+        );
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            variant="secondary"
+            className="cursor-pointer bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-800"
+          >
+            <LuTrash />
+          </Button>
+        }
+      />
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <LuTriangleAlert className="text-red-500" />
+            Delete Employee
+          </DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center justify-start gap-2 pt-4">
+          <p className="text-sm text-slate-600">
+            Are you sure you want to delete this employee? by deleting this
+            employee, you will remove their access to the clinic's system and
+            all associated data. This action cannot be undone.
+          </p>
+        </div>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline">Cancel</Button>} />
+          <Button
+            variant="destructive"
+            onClick={() => handleDelete(id, role)}
+            disabled={deleting}
+          >
+            Delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
+  const [employeeInfo, setEmployeeInfo] = useState<
+    DoctorType | ReceptionType | null
+  >(null);
+  useEffect(() => {
+    const getEmployeeInfo = async () => {
+      const response =
+        role === UserRole.DOCTOR
+          ? await api.get(`/doctor/${id}`).then((res) => res.data)
+          : await api.get(`/reception/${id}`).then((res) => res.data);
+
+    //   console.log("Employee info:", response.data);
+      setEmployeeInfo(response.data);
+    };
+
+    getEmployeeInfo();
+  }, [id, role]);
+
+  const doctor =
+    employeeInfo && "specialty_id" in employeeInfo ? employeeInfo : null;
+
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            variant="secondary"
+            className="cursor-pointer bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
+          >
+            <LuInfo />
+          </Button>
+        }
+      />
+      <DialogContent className="min-w-75 sm:max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>profile info</DialogTitle>
+          <DialogDescription>
+            View Employee profile information here.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4">
+          <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
+            <Avatar size="default" className="h-12 w-12">
+              <AvatarImage
+                src={`http://localhost:3000/profile/${employeeInfo?.photo_url}`}
+                alt="profile"
+              />
+              <AvatarFallback>
+                {employeeInfo?.first_name?.[0]?.toUpperCase()}
+                {employeeInfo?.last_name?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col items-start justify-start">
+              <p className="text-sm font-bold flex items-center gap-1 capitalize text-slate-900">
+                <span>
+                  {employeeInfo?.user?.role === UserRole.DOCTOR && "Dr."}{" "}
+                  {employeeInfo?.last_name} {employeeInfo?.first_name}
+                </span>
+                <Badge variant="secondary">{employeeInfo?.user?.role}</Badge>
+              </p>
+              <p className="text-xs text-slate-600">
+                {employeeInfo?.user?.email}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 items-center gap-2">
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Phone</span>
+              <span className="text-sm font-medium text-slate-900">
+                {employeeInfo?.phone || "N/A"}
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">CIN</span>
+              <span className="text-sm font-medium uppercase text-slate-900">
+                {employeeInfo?.cin || "N/A"}
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Status</span>
+              <span>
+                <Badge
+                  variant="secondary"
+                  className={
+                    employeeInfo?.is_active
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                  }
+                >
+                  {employeeInfo?.is_active ? "Active" : "Inactive"}
+                </Badge>
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Joined</span>
+              <span className="text-sm font-medium text-slate-900">
+                {employeeInfo?.created_at
+                  ? new Date(employeeInfo.created_at).toLocaleDateString()
+                  : "-"}
+              </span>
+            </div>
+
+            {doctor && (
+              <>
+                <div className="flex flex-col">
+                  <span className="text-xs text-slate-500">Specialty</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.specialty?.name || "N/A"}
+                  </span>
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="text-xs text-slate-500">Language</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.language || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">Education</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.education || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">About</span>
+                  <span className="text-sm text-slate-900">
+                    {doctor.about || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">Bio</span>
+                  <span className="text-sm text-slate-900">
+                    {doctor.bio || "N/A"}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 export default function StaffPage() {
@@ -66,17 +299,16 @@ export default function StaffPage() {
     e.preventDefault();
     setSaved(true);
 
-    console.log("Form submitted with values:", {
-      fisrtName,
-      lastName,
-      email,
-      password,
-      role,
-    });
+    // console.log("Form submitted with values:", {
+    //   fisrtName,
+    //   lastName,
+    //   email,
+    //   password,
+    //   role,
+    // });
 
-    if (profile && profile.clinic && profile.clinic?.id === null) {
-    //   toast.info("you don't have a clinic yet, please create one first");
-    
+    if (!profile || !("clinic" in profile) || profile.clinic?.id === null) {
+      toast.info("you don't have a clinic yet, please create one first");
       setSaved(false);
       return;
     }
@@ -90,7 +322,7 @@ export default function StaffPage() {
     const data = {
       first_name: fisrtName,
       last_name: lastName,
-      clinic_id: profile?.clinic?.id,
+      clinic_id: profile.clinic?.id,
       email: email,
       password: password,
     };
@@ -115,7 +347,7 @@ export default function StaffPage() {
                 throw err;
               });
 
-      console.log("Response from API:", response.data);
+    //   console.log("Response from API:", response.data);
       toast.success(`${role} registered successfully!`);
 
       setFirstName("");
@@ -133,10 +365,20 @@ export default function StaffPage() {
         setReceptions((prev) => [...prev, newReception]);
       }
     } catch (error) {
-      console.error("Error submitting form:", error.response?.data || error);
-      toast.error("An error occurred while submitting the form.");
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${error.response?.data.message || error.message}`,
+        );
+      } else {
+        console.log(`Error registering:`);
+        console.error(error);
+        toast.error(
+          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
+        );
+      }
+    } finally {
+      setSaved(false);
     }
-    setSaved(false);
   };
 
   useEffect(() => {
@@ -146,7 +388,7 @@ export default function StaffPage() {
       const clinicId = "clinic" in profile ? profile.clinic?.id : null;
       if (!clinicId) return;
 
-      if (profile && profile.clinic && profile.clinic?.id === null) {
+      if (!profile || !("clinic" in profile) || profile.clinic?.id === null) {
         toast.info("you don't have a clinic yet, please create one first");
         return;
       }
@@ -162,7 +404,7 @@ export default function StaffPage() {
           });
 
         setDoctors(resDoctors.data);
-        console.log("Doctors fetched:", resDoctors.data);
+        // console.log("Doctors fetched:", resDoctors.data);
 
         const resReception = await api
           .get(`/reception/clinic/${profile?.clinic?.id}`)
@@ -174,7 +416,7 @@ export default function StaffPage() {
           });
 
         setReceptions(resReception.data);
-        console.log("Reception staff fetched:", resReception.data);
+        // console.log("Reception staff fetched:", resReception.data);
       } catch (error) {
         console.error("Error fetching staff:", error);
       }
@@ -211,12 +453,12 @@ export default function StaffPage() {
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
         <div className="w-full">
-            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              Clinic <span className="text-[#1a6cfe]">staff</span>
-            </h1>
-            <p className="text-sm text-gray-500">
-              Register doctors and reception staff, and control who can sign in.
-            </p>
+          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+            Clinic <span className="text-[#1a6cfe]">staff</span>
+          </h1>
+          <p className="text-sm text-gray-500">
+            Register doctors and reception staff, and control who can sign in.
+          </p>
         </div>
 
         {profile && "clinic" in profile && profile.clinic ? (
@@ -368,18 +610,11 @@ export default function StaffPage() {
                                   {ele.is_active ? "Active" : "On leave"}
                                 </td>
                                 <td className="whitespace-nowrap px-4 py-3 text-end">
-                                  <Button
-                                    variant="secondary"
-                                    className="cursor-pointer bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
-                                  >
-                                    <LuInfo />
-                                  </Button>
-                                  <Button
-                                    variant="secondary"
-                                    className="cursor-pointer bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-800"
-                                  >
-                                    <LuTrash />
-                                  </Button>
+                                  <ModalInfo id={ele.id} role={ele.user.role} />
+                                  <ModalDelete
+                                    id={ele.id}
+                                    role={ele.user.role}
+                                  />
                                 </td>
                               </tr>
                             );

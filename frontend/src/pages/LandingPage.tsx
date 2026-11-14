@@ -12,8 +12,8 @@ import {
   LuUser,
   LuUsers,
 } from "react-icons/lu";
-import { Title } from "../components/UI/Title";
-import { ButtonBlue, ButtonWhite } from "@/components/UI/Buttons";
+import { Title } from "../components/custom-ui/Title";
+import { ButtonBlue, ButtonWhite } from "@/components/custom-ui/Buttons";
 
 export default function LandingPage() {
   const navigate = useNavigate();

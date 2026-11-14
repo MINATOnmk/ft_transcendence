@@ -11,12 +11,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-// import { Input } from "@/components/UI/Inputs";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
+import axios from "axios";
 import { LucideEdit } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { IconType } from "react-icons";
 import {
   LuIdCard,
@@ -24,15 +24,11 @@ import {
   LuMail,
   LuUserRoundPen,
   LuArrowRightToLine,
+  LuShieldCheck,
+  LuKeyRound,
+  LuSave,
+  LuX,
 } from "react-icons/lu";
-import {
-  RiEditLine,
-  RiSaveLine,
-  RiCloseLine,
-  RiTeamLine,
-  RiShieldLine,
-  RiDeleteBinLine,
-} from "react-icons/ri";
 import { toast } from "react-toastify";
 
 interface SettingType {
@@ -47,17 +43,26 @@ const SETTINGLIST: SettingType[] = [
   {
     title: "Talk to Staff",
     description: "Message your team or send announcements",
-    Icon: RiTeamLine,
+    Icon: LuUserRoundPen,
     color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
     action: () => {
       console.log("Navigating to Talk to Staff");
     },
   },
   {
-    title: "Security",
-    description: "Password, 2FA, sessions",
-    Icon: RiShieldLine,
+    title: "2 factor authentication",
+    description: "Add an extra layer of security to your account",
+    Icon: LuShieldCheck,
     color: "border-green-200 bg-green-50 text-green-600",
+    action: () => {
+      console.log("Navigating to Security");
+    },
+  },
+  {
+    title: "forgot password",
+    description: "Reset your password and recover your account",
+    Icon: LuKeyRound,
+    color: "border-yellow-200 bg-yellow-50 text-yellow-600",
     action: () => {
       console.log("Navigating to Security");
     },
@@ -65,7 +70,7 @@ const SETTINGLIST: SettingType[] = [
   {
     title: "Delete Account",
     description: "Permanently remove all data and access",
-    Icon: RiDeleteBinLine,
+    Icon: LuUserRoundPen,
     color: "border-red-200 bg-red-50 text-red-600",
     action: () => {
       console.log("Navigating to Delete Account");
@@ -99,7 +104,7 @@ const SettingCard = ({
 };
 
 export default function Settings() {
-  const { user, setUser, setProfile, profile } = useAuth();
+  const { user, setProfile, profile } = useAuth();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -113,42 +118,17 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {}, [user]);
-
-  const handleStartEdit = () => {
-    setError("");
-    setFirstName(profile?.first_name ?? "");
-    setLastName(profile?.last_name ?? "");
-    setEmail(profile?.user?.email ?? "");
-    setPhone(profile?.phone ?? "");
-    setCin(profile?.cin ?? "");
-    setEditingProfile(true);
-  };
-
-  const handleCancel = () => {
-    setEditingProfile(false);
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    console.log("Submitting profile update with data:", {
-      firstName,
-      lastName,
-      email,
-      phone,
-      cin,
-      photo,
-    });
-
-    if (!profile) {
+    const profileId = profile?.id;
+    if (!profileId) {
       console.error("No profile data available for update.");
       setError("No profile data available for update.");
       return;
     }
 
     const profileformData = new FormData();
-    const userFormData = new FormData();
 
     profileformData.append("first_name", firstName);
     profileformData.append("last_name", lastName);
@@ -158,29 +138,15 @@ export default function Settings() {
       profileformData.append("picture", photo);
     }
 
+    const userFormData = new FormData();
     userFormData.append("email", email);
     setSaving(true);
     setError("");
 
     try {
       const resProfile = await api
-        .patch(`/clinic-admin/${profile?.id}`, profileformData)
-        .then((res) => res.data)
-        .catch((err) => {
-          if (
-            err &&
-            err.response &&
-            err.response.status >= 400 &&
-            err.response.status < 500
-          ) {
-            toast.error("Invalid input. Please check your data.");
-            setError("Invalid input. Please check your data.");
-            console.error("Client error:", err.response?.data ?? err);
-            setSaving(false);
-            return null;
-          }
-          throw err;
-        });
+        .patch(`/clinic-admin/${profileId}`, profileformData)
+        .then((res) => res.data);
 
       if (!resProfile) {
         console.error("Profile update failed.");
@@ -188,7 +154,6 @@ export default function Settings() {
         setSaving(false);
         return;
       }
-
 
       console.log("Profile updated successfully:", resProfile);
 
@@ -201,17 +166,27 @@ export default function Settings() {
           phone: resProfile.data.phone,
           cin: resProfile.data.cin,
           photo_url: resProfile.data.photo_url,
+          user: {
+            ...prevProfile.user,
+            email: resProfile.data.user.email,
+          },
         };
       });
-      //   setUser(resUser?.data);
 
       setEditingProfile(false);
       setSaving(false);
     } catch (error) {
-      toast.error("An error occurred while updating your profile.");
-      setError("An error occurred while updating your profile.");
-      setSaving(false);
-      console.error("Error updating profile:", error);
+      if (axios.isAxiosError(error) && error.response) {
+        toast.error(
+          `${error.response.data.message || "An error occurred while updating your profile."}`,
+        );
+        setError("An error occurred while updating your profile.");
+        setSaving(false);
+        console.error("Error updating profile:", error.response?.data ?? error);
+      } else {
+        console.error("Unexpected error:", error);
+        toast.error("An error occurred while updating your profile.");
+      }
     } finally {
       setSaving(false);
     }
@@ -219,25 +194,14 @@ export default function Settings() {
 
   return (
     <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              personal <span className="text-[#1a6cfe]">Settings</span>
-            </h1>
-            <p className="text-sm text-gray-500">
-              Manage your personal account settings.
-            </p>
-        </div>
-
-      {/* <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-            personal <span className="text-[#1a6cfe]">Settings</span>
-          </CardTitle>
-          <CardDescription>
-            Manage your profile, and preferences.
-          </CardDescription>
-        </CardHeader>
-      </Card> */}
+      <div className="w-full">
+        <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+          personal <span className="text-[#1a6cfe]">Settings</span>
+        </h1>
+        <p className="text-sm text-gray-500">
+          Manage your personal account settings.
+        </p>
+      </div>
 
       <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
         <CardHeader>
@@ -251,7 +215,31 @@ export default function Settings() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleStartEdit}
+                onClick={() => {
+                  setError("");
+                  setFirstName(profile?.first_name ?? "");
+                  setLastName(profile?.last_name ?? "");
+                  setEmail(profile?.user?.email ?? "");
+                  if (
+                    !profile ||
+                    !("phone" in profile) ||
+                    profile?.phone === null
+                  ) {
+                    setPhone("");
+                  } else {
+                    setPhone(profile?.phone ?? "");
+                  }
+                  if (
+                    !profile ||
+                    !("cin" in profile) ||
+                    profile?.cin === null
+                  ) {
+                    setCin("");
+                  } else {
+                    setCin(profile?.cin ?? "");
+                  }
+                  setEditingProfile(true);
+                }}
                 className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100"
               >
                 <LucideEdit /> Edit
@@ -360,11 +348,11 @@ export default function Settings() {
               <div className="flex gap-3 pt-2">
                 <Button
                   type="button"
-                  onClick={handleCancel}
+                  onClick={() => setEditingProfile(false)}
                   disabled={saving}
                   className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <RiCloseLine /> Cancel
+                  <LuX className="mr-2 h-4 w-4" /> Cancel
                 </Button>
                 <Button
                   type="submit"
@@ -377,7 +365,7 @@ export default function Settings() {
                     </>
                   ) : (
                     <>
-                      <RiSaveLine className="mr-2 h-4 w-4" /> save changes
+                      <LuSave className="mr-2 h-4 w-4" /> save changes
                     </>
                   )}
                 </Button>
@@ -414,7 +402,9 @@ export default function Settings() {
                     <LuUserRoundPen /> Bio
                   </p>
                   <p className="text-sm font-medium text-slate-900">
-                    {profile?.bio ?? "N/A"}
+                    {!profile || !("bio" in profile) || profile?.bio === null
+                      ? "N/A"
+                      : profile?.bio}
                   </p>
                 </div>
 
@@ -423,7 +413,9 @@ export default function Settings() {
                     <LuMail /> Email
                   </p>
                   <p className="break-all text-sm font-medium text-slate-900">
-                    {user?.email ?? "N/A"}
+                    {!user || !("email" in user) || user?.email === null
+                      ? "N/A"
+                      : user?.email}
                   </p>
                 </div>
 
@@ -432,7 +424,11 @@ export default function Settings() {
                     <LuPhone /> Phone
                   </p>
                   <p className="text-sm font-medium text-slate-900">
-                    {profile?.phone ?? "N/A"}
+                    {!profile ||
+                    !("phone" in profile) ||
+                    profile?.phone === null
+                      ? "N/A"
+                      : profile?.phone}
                   </p>
                 </div>
 
@@ -441,7 +437,9 @@ export default function Settings() {
                     <LuIdCard /> CIN
                   </p>
                   <p className="text-sm font-medium text-slate-900">
-                    {profile?.cin ?? "N/A"}
+                    {!profile || !("cin" in profile) || profile?.cin === null
+                      ? "N/A"
+                      : profile?.cin}
                   </p>
                 </div>
               </div>

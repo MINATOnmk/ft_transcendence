@@ -82,6 +82,9 @@ export interface DoctorType extends BaseProfile {
   phone: string;
   cin: string;
   bio: string;
+  language: string;
+  about: string;
+  education: string;
   is_active: boolean;
 }
 

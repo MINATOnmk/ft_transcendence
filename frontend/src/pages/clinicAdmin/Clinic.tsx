@@ -419,7 +419,6 @@ export default function ClinicPage() {
                             onChange={(e) => setClinicName(e.target.value)}
                           />
                         </Field>
-                        {/* shadcn has no file upload, so this is Input type="file" */}
                         <Field>
                           <FieldLabel htmlFor="logo">
                             Logo
@@ -624,15 +623,15 @@ export default function ClinicPage() {
                     <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                       <span className="flex items-center gap-1.5">
                         <LuLocateFixed className="size-4 text-slate-400" />
-                        {clinicData?.city?.name || "City not set"}
+                        {clinicData?.city?.name || "N/A"}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <LuBuilding className="size-4 text-slate-400" />
-                        {clinicData?.address || "Address not set"}
+                        {clinicData?.address || "N/A"}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <LuPhone className="size-4 text-slate-400" />
-                        {clinicData?.phone || "Phone not set"}
+                        {clinicData?.phone || "N/A"}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <LuGlobe className="size-4 text-slate-400" />
@@ -646,7 +645,7 @@ export default function ClinicPage() {
                             {clinicData.website}
                           </a>
                         ) : (
-                          "Website not set"
+                          "N/A"
                         )}
                       </span>
                     </div>
@@ -663,12 +662,10 @@ export default function ClinicPage() {
                     </h3>
                   </div>
 
-                  <div className="sm:pl-[2.625rem]">
-                    {clinicData?.description && (
+                  <div className="sm:pl-10.5">
                       <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                        {clinicData.description}
+                        {clinicData?.description || "N/A"}
                       </p>
-                    )}
                   </div>
                 </section>
 
