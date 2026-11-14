@@ -1,5 +1,5 @@
-import BenefitsPanel from "../components/UI/BenefitsPanel";
-import RegisterForm from "../components/UI/RegisterForm";
+import BenefitsPanel from "../components/custom-ui/BenefitsPanel";
+import RegisterForm from "../components/custom-ui/RegisterForm";
 
 export default function RegisterPage() {
   return (

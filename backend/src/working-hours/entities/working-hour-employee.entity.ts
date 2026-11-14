@@ -37,7 +37,7 @@ export class WorkingHourEmployee {
 
   @Column({ type: 'uuid' })
   user_id: string;
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, user => user.working_hours_employee)
   @JoinColumn({ name: "user_id" })
   employee: Relation<User>;
 

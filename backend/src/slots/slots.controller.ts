@@ -8,7 +8,7 @@ import { SlotRequestDto } from './dto/slot-request.dto.js';
 export class SlotsController {
   constructor(private readonly slotsService: SlotsService) {}
 
-  @Get('availability')
+  @Post('availability')
   getAvailability(@Body() dto: SlotRequestDto):Promise<SlotResponse[] | null> {
   return this.slotsService.getDailyAvailability(dto);
 }

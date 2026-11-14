@@ -20,7 +20,7 @@ export class Doctor {
 
   @Column({ type: "uuid" })
   user_id: string;
-  @OneToOne(() => User)
+  @OneToOne(() => User, user => user.doctor)
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 

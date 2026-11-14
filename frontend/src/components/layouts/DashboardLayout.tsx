@@ -1,19 +1,23 @@
 import { Outlet } from "react-router-dom";
-import { SidebarProvider, SidebarTrigger } from "../ui/sidebar";
+import { SidebarInset, SidebarProvider } from "../ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
 
 export default function DashboardLayout() {
   return (
     <>
-      <div className="flex h-dvh overflow-hidden">
-        <SidebarProvider>
-          <AppSidebar />
-          <main className="min-w-0 flex-1 overflow-y-auto p-1 bg-accent">
-            <SidebarTrigger />
+      {/* <div className="flex h-dvh overflow-hidden"> */}
+      <SidebarProvider
+      >
+        
+        <AppSidebar/>
+        <SidebarInset>
+            <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
+            
             {<Outlet />}
-          </main>
-        </SidebarProvider>
-      </div>
+            </main>
+        </SidebarInset>
+      </SidebarProvider>
+      {/* </div> */}
     </>
   );
 }

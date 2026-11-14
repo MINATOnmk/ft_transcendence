@@ -13,6 +13,8 @@ import { Clinic } from "../../clinic/entities/clinic.entity.js";
 
 type hourString = `${string}:${string}`;
 
+
+
 enum weekDays {
     MONDAY="Monday",
     TUESDAY="Tuesday",
