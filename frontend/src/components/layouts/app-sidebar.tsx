@@ -40,6 +40,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
+  //   const [unreadCount, setUnreadCount] = useState(0);
 
   const unreadCount = 0;
 

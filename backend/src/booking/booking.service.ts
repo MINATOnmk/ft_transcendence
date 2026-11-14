@@ -45,15 +45,6 @@ export class BookingService {
     return this.bookingRepository.save(booking);
   }
 
-  async getBookingByPatientId(patientId: string) {
-    return await this.bookingRepository.find({
-      where: { patient_id: patientId },
-      relations: {
-        slot: true,
-      },
-    });
-  }
-
   async findAll(filter: FilterBookingDto): Promise<Booking[]> {
     const { clinic_id, doctor_id, date, patient_id, status, created_by } =
       filter;
@@ -106,4 +97,14 @@ export class BookingService {
     }
     return this.bookingRepository.remove(booking);
   }
+  getBookingsByUserId(userId: string) {
+  return this.bookingRepository.find({
+    where: {
+      patient: { user_id: userId },
+    },
+    relations: {
+      slot: true,
+    },
+  });
+}
 }
