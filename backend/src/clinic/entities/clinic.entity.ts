@@ -42,9 +42,9 @@ export class Clinic {
   working_hours_employee: Relation<WorkingHourEmployee[]>;
 
   @OneToMany(() => Doctor, (doctor) => doctor.clinic)
-  doctors: Relation<Clinic[]>;
+  doctors: Relation<Doctor[]>;
 
-  @OneToMany(() => Doctor, (doctor) => doctor.clinic)
+  @OneToMany(() => Reception, (reception) => reception.clinic)
   receptions: Relation<Reception[]>;
 
   @ManyToMany(() => Specialties, (specialties) => specialties.clinics)

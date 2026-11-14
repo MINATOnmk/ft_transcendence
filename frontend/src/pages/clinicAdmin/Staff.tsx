@@ -4,6 +4,7 @@ import {
   LuInfo,
   LuSave,
   LuTrash,
+  LuTriangleAlert,
   LuUserPlus,
 } from "react-icons/lu";
 import type { IconType } from "react-icons";
@@ -18,7 +19,6 @@ import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -38,6 +38,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link } from "react-router-dom";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTrigger,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import axios from "axios";
 
 type CardList = {
   title: string;
@@ -45,6 +57,228 @@ type CardList = {
   number: number;
   Icon: IconType;
   primary: boolean;
+};
+
+const ModalDelete = ({ id, role }: { id: string; role: UserRole }) => {
+  const [deleting, setDeleting] = useState(false);
+  const handleDelete = async (id: string, role: UserRole) => {
+    setDeleting(true);
+    try {
+      const response =
+        role === UserRole.DOCTOR
+          ? await api.delete(`/doctor/${id}`).then((res) => res.data)
+          : await api.delete(`/reception/${id}`).then((res) => res.data);
+
+      setDeleting(!response.success || false);
+      toast.success(
+        `${role === UserRole.DOCTOR ? "Doctor" : "Reception staff"} deleted successfully!`,
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          `Error deleting ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${error.response?.data.message || error.message}`,
+        );
+      } else {
+        console.log(`Error deleting:`);
+        console.error(error);
+        toast.error(
+          `Error deleting ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
+        );
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            variant="secondary"
+            className="cursor-pointer bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-800"
+          >
+            <LuTrash />
+          </Button>
+        }
+      />
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <LuTriangleAlert className="text-red-500" />
+            Delete Employee
+          </DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center justify-start gap-2 pt-4">
+          <p className="text-sm text-slate-600">
+            Are you sure you want to delete this employee? by deleting this
+            employee, you will remove their access to the clinic's system and
+            all associated data. This action cannot be undone.
+          </p>
+        </div>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline">Cancel</Button>} />
+          <Button
+            variant="destructive"
+            onClick={() => handleDelete(id, role)}
+            disabled={deleting}
+          >
+            Delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
+  const [employeeInfo, setEmployeeInfo] = useState<
+    DoctorType | ReceptionType | null
+  >(null);
+  useEffect(() => {
+    const getEmployeeInfo = async () => {
+      const response =
+        role === UserRole.DOCTOR
+          ? await api.get(`/doctor/${id}`).then((res) => res.data)
+          : await api.get(`/reception/${id}`).then((res) => res.data);
+
+    //   console.log("Employee info:", response.data);
+      setEmployeeInfo(response.data);
+    };
+
+    getEmployeeInfo();
+  }, [id, role]);
+
+  const doctor =
+    employeeInfo && "specialty_id" in employeeInfo ? employeeInfo : null;
+
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            variant="secondary"
+            className="cursor-pointer bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
+          >
+            <LuInfo />
+          </Button>
+        }
+      />
+      <DialogContent className="min-w-75 sm:max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>profile info</DialogTitle>
+          <DialogDescription>
+            View Employee profile information here.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4">
+          <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
+            <Avatar size="default" className="h-12 w-12">
+              <AvatarImage
+                src={`http://localhost:3000/profile/${employeeInfo?.photo_url}`}
+                alt="profile"
+              />
+              <AvatarFallback>
+                {employeeInfo?.first_name?.[0]?.toUpperCase()}
+                {employeeInfo?.last_name?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col items-start justify-start">
+              <p className="text-sm font-bold flex items-center gap-1 capitalize text-slate-900">
+                <span>
+                  {employeeInfo?.user?.role === UserRole.DOCTOR && "Dr."}{" "}
+                  {employeeInfo?.last_name} {employeeInfo?.first_name}
+                </span>
+                <Badge variant="secondary">{employeeInfo?.user?.role}</Badge>
+              </p>
+              <p className="text-xs text-slate-600">
+                {employeeInfo?.user?.email}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 items-center gap-2">
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Phone</span>
+              <span className="text-sm font-medium text-slate-900">
+                {employeeInfo?.phone || "N/A"}
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">CIN</span>
+              <span className="text-sm font-medium uppercase text-slate-900">
+                {employeeInfo?.cin || "N/A"}
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Status</span>
+              <span>
+                <Badge
+                  variant="secondary"
+                  className={
+                    employeeInfo?.is_active
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                  }
+                >
+                  {employeeInfo?.is_active ? "Active" : "Inactive"}
+                </Badge>
+              </span>
+            </div>
+
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500">Joined</span>
+              <span className="text-sm font-medium text-slate-900">
+                {employeeInfo?.created_at
+                  ? new Date(employeeInfo.created_at).toLocaleDateString()
+                  : "-"}
+              </span>
+            </div>
+
+            {doctor && (
+              <>
+                <div className="flex flex-col">
+                  <span className="text-xs text-slate-500">Specialty</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.specialty?.name || "N/A"}
+                  </span>
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="text-xs text-slate-500">Language</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.language || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">Education</span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {doctor.education || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">About</span>
+                  <span className="text-sm text-slate-900">
+                    {doctor.about || "N/A"}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex flex-col">
+                  <span className="text-xs text-slate-500">Bio</span>
+                  <span className="text-sm text-slate-900">
+                    {doctor.bio || "N/A"}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 export default function StaffPage() {
@@ -65,15 +299,15 @@ export default function StaffPage() {
     e.preventDefault();
     setSaved(true);
 
-    console.log("Form submitted with values:", {
-      fisrtName,
-      lastName,
-      email,
-      password,
-      role,
-    });
+    // console.log("Form submitted with values:", {
+    //   fisrtName,
+    //   lastName,
+    //   email,
+    //   password,
+    //   role,
+    // });
 
-    if (profile && profile.clinic && profile.clinic?.id === null) {
+    if (!profile || !("clinic" in profile) || profile.clinic?.id === null) {
       toast.info("you don't have a clinic yet, please create one first");
       setSaved(false);
       return;
@@ -88,14 +322,14 @@ export default function StaffPage() {
     const data = {
       first_name: fisrtName,
       last_name: lastName,
-      clinic_id: profile?.clinic?.id,
+      clinic_id: profile.clinic?.id,
       email: email,
       password: password,
     };
 
     try {
       const response =
-        (role as "Doctor" | "Reception") === "Doctor"
+        role === UserRole.DOCTOR
           ? await api
               .post(`/doctor/register`, data)
               .then((res) => res.data)
@@ -113,7 +347,7 @@ export default function StaffPage() {
                 throw err;
               });
 
-      console.log("Response from API:", response.data);
+    //   console.log("Response from API:", response.data);
       toast.success(`${role} registered successfully!`);
 
       setFirstName("");
@@ -121,7 +355,7 @@ export default function StaffPage() {
       setEmail("");
       setPassword("");
       setRole("");
-      if ((role as "Doctor" | "Reception") === "Doctor") {
+      if (role === UserRole.DOCTOR) {
         const newDoctor: DoctorType = response.data.doctor;
         newDoctor.user = response.data.user;
         setDoctors((prev) => [...prev, newDoctor]);
@@ -131,22 +365,37 @@ export default function StaffPage() {
         setReceptions((prev) => [...prev, newReception]);
       }
     } catch (error) {
-      console.error("Error submitting form:", error.response?.data || error);
-      toast.error("An error occurred while submitting the form.");
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${error.response?.data.message || error.message}`,
+        );
+      } else {
+        console.log(`Error registering:`);
+        console.error(error);
+        toast.error(
+          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
+        );
+      }
+    } finally {
+      setSaved(false);
     }
-    setSaved(false);
   };
 
   useEffect(() => {
     const getStaff = async () => {
-      if (profile && profile.clinic && profile.clinic?.id === null) {
+      if (!profile) return;
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) return;
+
+      if (!profile || !("clinic" in profile) || profile.clinic?.id === null) {
         toast.info("you don't have a clinic yet, please create one first");
         return;
       }
 
       try {
         const resDoctors = await api
-          .get(`/doctor/clinic/${profile?.clinic?.id}`)
+          .get(`/doctor/clinic/${clinicId}`)
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching doctors");
@@ -155,7 +404,7 @@ export default function StaffPage() {
           });
 
         setDoctors(resDoctors.data);
-        console.log("Doctors fetched:", resDoctors.data);
+        // console.log("Doctors fetched:", resDoctors.data);
 
         const resReception = await api
           .get(`/reception/clinic/${profile?.clinic?.id}`)
@@ -167,7 +416,7 @@ export default function StaffPage() {
           });
 
         setReceptions(resReception.data);
-        console.log("Reception staff fetched:", resReception.data);
+        // console.log("Reception staff fetched:", resReception.data);
       } catch (error) {
         console.error("Error fetching staff:", error);
       }
@@ -203,332 +452,342 @@ export default function StaffPage() {
   return (
     <>
       <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              Clinic <span className="text-[#1a6cfe]">staff</span>
-            </CardTitle>
-            <CardDescription>
-              Register doctors and reception staff, and control who can sign in.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
-          {staffOverview.map((ele, key) => {
-            return (
-              <Card
-                key={key}
-                className={`w-full ${ele.primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} rounded-2xl shadow-sm`}
-              >
-                <CardHeader>
-                  <CardTitle
-                    className={`flex items-center gap-2 text-sm font-bold capitalize text-slate-900 ${ele.primary ? "text-white" : "text-slate-900"}`}
-                  >
-                    {ele.Icon && (
-                      <ele.Icon
-                        className={`${ele.primary ? "text-white" : "text-slate-900"}`}
-                      />
-                    )}
-                    {ele.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <h2 className="text-3xl font-extrabold capitalize">
-                    {ele.number}
-                  </h2>
-                  <p>{ele.subtitle}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
+        <div className="w-full">
+          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+            Clinic <span className="text-[#1a6cfe]">staff</span>
+          </h1>
+          <p className="text-sm text-gray-500">
+            Register doctors and reception staff, and control who can sign in.
+          </p>
         </div>
 
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader className="flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div>
-              <CardTitle className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-                Team <span className="text-[#1a6cfe]">members</span>
-              </CardTitle>
-              <CardDescription className="mt-1 text-sm text-slate-500">
-                Everyone who can sign in to Al Amal Clinic.
-              </CardDescription>
+        {profile && "clinic" in profile && profile.clinic ? (
+          <>
+            <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
+              {staffOverview.map((ele, key) => {
+                return (
+                  <Card
+                    key={key}
+                    className={`w-full ${ele.primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} rounded-2xl shadow-sm`}
+                  >
+                    <CardHeader>
+                      <CardTitle
+                        className={`flex items-center gap-2 text-sm font-bold capitalize text-slate-900 ${ele.primary ? "text-white" : "text-slate-900"}`}
+                      >
+                        {ele.Icon && (
+                          <ele.Icon
+                            className={`${ele.primary ? "text-white" : "text-slate-900"}`}
+                          />
+                        )}
+                        {ele.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <h2 className="text-3xl font-extrabold capitalize">
+                        {ele.number}
+                      </h2>
+                      <p>{ele.subtitle}</p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
 
-            {/* Tabs replaces the three clickable spans (toggle only, so no TabsContent) */}
-            <Tabs
-              value={filterBy}
-              onValueChange={(v) => setFilterBy(v as typeof filterBy)}
-              className="w-full sm:w-auto"
-            >
-              <TabsList className="w-full sm:w-auto">
-                <TabsTrigger
-                  value="All"
-                  className="cursor-pointer"
-                >
-                  All
-                </TabsTrigger>
-                <TabsTrigger
-                  value={UserRole.DOCTOR}
-                  className="cursor-pointer"
-                >
-                  Doctors
-                </TabsTrigger>
-                <TabsTrigger
-                  value={UserRole.RECEPTION_EMPLOYEE}
-                  className="cursor-pointer"
-                >
-                  Reception
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader className="flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div>
+                  <CardTitle className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
+                    Team <span className="text-[#1a6cfe]">members</span>
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-sm text-slate-500">
+                    Everyone who can sign in to Al Amal Clinic.
+                  </CardDescription>
+                </div>
 
-          <CardContent>
-            <div className="w-full overflow-x-auto rounded-xl">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-y-2 border-slate-200">
-                    <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                      EMPLOYEE
-                    </th>
-                    <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                      ROLE
-                    </th>
-                    <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                      STATUS
-                    </th>
-                    <th className="px-4 py-3 text-end text-xs font-bold uppercase tracking-wider text-slate-500">
-                      ACTIONS
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {doctors.length + receptions.length !== 0 ? (
-                    <>
-                      {[...doctors, ...receptions].map((ele, idx) => {
-                        if (
-                          filterBy !== "All" &&
-                          ele?.user?.role.toString() !== filterBy
-                        )
-                          return null;
+                {/* Tabs replaces the three clickable spans (toggle only, so no TabsContent) */}
+                <Tabs
+                  value={filterBy}
+                  onValueChange={(v) => setFilterBy(v as typeof filterBy)}
+                  className="w-full sm:w-auto"
+                >
+                  <TabsList className="w-full sm:w-auto">
+                    <TabsTrigger value="All" className="cursor-pointer">
+                      All
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value={UserRole.DOCTOR}
+                      className="cursor-pointer"
+                    >
+                      Doctors
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value={UserRole.RECEPTION_EMPLOYEE}
+                      className="cursor-pointer"
+                    >
+                      Reception
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </CardHeader>
 
-                        return (
-                          <tr
-                            key={idx}
-                            className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
-                          >
-                            <td className="px-4 py-3">
-                              {/* flex moved to an inner div: display:flex on a <td> breaks table layout */}
-                              <div className="flex items-start gap-2 text-sm font-medium capitalize text-slate-900">
-                                <Avatar>
-                                  <AvatarImage
-                                    src={`http://localhost:3000${ele.photo_url}`}
-                                    alt="profile"
+              <CardContent>
+                <div className="w-full overflow-x-auto rounded-xl">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-y-2 border-slate-200">
+                        <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
+                          EMPLOYEE
+                        </th>
+                        <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
+                          ROLE
+                        </th>
+                        <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
+                          STATUS
+                        </th>
+                        <th className="px-4 py-3 text-end text-xs font-bold uppercase tracking-wider text-slate-500">
+                          ACTIONS
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {doctors.length + receptions.length !== 0 ? (
+                        <>
+                          {[...doctors, ...receptions].map((ele, idx) => {
+                            if (
+                              filterBy !== "All" &&
+                              ele?.user?.role.toString() !== filterBy
+                            )
+                              return null;
+
+                            return (
+                              <tr
+                                key={idx}
+                                className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
+                              >
+                                <td className="px-4 py-3">
+                                  {/* flex moved to an inner div: display:flex on a <td> breaks table layout */}
+                                  <div className="flex items-start gap-2 text-sm font-medium capitalize text-slate-900">
+                                    <Avatar>
+                                      <AvatarImage
+                                        src={`http://localhost:3000${ele.photo_url}`}
+                                        alt="profile"
+                                      />
+                                      <AvatarFallback>
+                                        {ele?.first_name[0].toUpperCase()}
+                                        {ele?.last_name[0].toUpperCase()}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex flex-col items-start justify-between">
+                                      <p className="text-sm font-bold">
+                                        {ele?.user?.role === UserRole.DOCTOR &&
+                                          "Dr."}{" "}
+                                        {ele.last_name} {ele.first_name}
+                                      </p>
+                                      <p className="text-xs text-slate-600">
+                                        {ele?.user?.email}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3 text-sm capitalize text-slate-600">
+                                  {ele?.user?.role === UserRole.DOCTOR ? (
+                                    <Badge
+                                      variant="secondary"
+                                      className="bg-blue-100 text-blue-800"
+                                    >
+                                      Doctor
+                                    </Badge>
+                                  ) : (
+                                    <Badge
+                                      variant="secondary"
+                                      className="bg-green-100 text-green-800"
+                                    >
+                                      Reception
+                                    </Badge>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3 text-sm capitalize text-slate-600">
+                                  {ele.is_active ? "Active" : "On leave"}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3 text-end">
+                                  <ModalInfo id={ele.id} role={ele.user.role} />
+                                  <ModalDelete
+                                    id={ele.id}
+                                    role={ele.user.role}
                                   />
-                                  <AvatarFallback>
-                                    {ele?.first_name[0].toUpperCase()}
-                                    {ele?.last_name[0].toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="flex flex-col items-start justify-between">
-                                  <p className="text-sm font-bold">
-                                    {ele?.user?.role === UserRole.DOCTOR &&
-                                      "Dr."}{" "}
-                                    {ele.last_name} {ele.first_name}
-                                  </p>
-                                  <p className="text-xs text-slate-600">
-                                    {ele?.user?.email}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                              {ele?.user?.role === UserRole.DOCTOR ? (
-                                <Badge
-                                  variant="secondary"
-                                  className="bg-blue-100 text-blue-800"
-                                >
-                                  Doctor
-                                </Badge>
-                              ) : (
-                                <Badge
-                                  variant="secondary"
-                                  className="bg-green-100 text-green-800"
-                                >
-                                  Reception
-                                </Badge>
-                              )}
-                            </td>
-                            <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                              {ele.is_active ? "Active" : "On leave"}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-end">
-                              <Button
-                                variant="secondary"
-                                className="cursor-pointer bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
-                              >
-                                <LuInfo />
-                              </Button>
-                              <Button
-                                variant="secondary"
-                                className="cursor-pointer bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-800"
-                              >
-                                <LuTrash />
-                              </Button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </>
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan={4}
-                        className="px-4 py-3 text-center text-sm text-slate-500"
-                      >
-                        No employees found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-              Register <span className="text-[#1a6cfe]">employee</span>
-            </CardTitle>
-            <CardDescription className="mt-1 text-sm text-slate-500">
-              Create an account for emplyee.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            <form onSubmit={handleSubmit} className="w-full">
-              <FieldGroup>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                  <Field>
-                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
-                    <Input
-                      id="first-name"
-                      type="text"
-                      placeholder="Enter your first name"
-                      value={fisrtName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                    />
-                    <FieldDescription>
-                      Choose a first name that represents you. It will be
-                      visible to others.
-                    </FieldDescription>
-                  </Field>
-
-                  <Field>
-                    <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
-                    <Input
-                      id="last-name"
-                      type="text"
-                      placeholder="Enter your last name"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                    />
-                    <FieldDescription>
-                      Your family name, as it appears on official documents.
-                    </FieldDescription>
-                  </Field>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </>
+                      ) : (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="px-4 py-3 text-center text-sm text-slate-500"
+                          >
+                            No employees found.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
+              </CardContent>
+            </Card>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                  <Field>
-                    <FieldLabel htmlFor="email">Email</FieldLabel>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="ex: contact@alamal-clinic.ma"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <FieldDescription>
-                      The employee will use this email to sign in.
-                    </FieldDescription>
-                  </Field>
+            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                  Register <span className="text-[#1a6cfe]">employee</span>
+                </CardTitle>
+                <CardDescription className="mt-1 text-sm text-slate-500">
+                  Create an account for emplyee.
+                </CardDescription>
+              </CardHeader>
 
-                  <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <FieldDescription>
-                      Use at least 8 characters. The employee can change it
-                      later.
-                    </FieldDescription>
-                  </Field>
-                </div>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="w-full">
+                  <FieldGroup>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                      <Field>
+                        <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                        <Input
+                          id="first-name"
+                          type="text"
+                          placeholder="Enter your first name"
+                          value={fisrtName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                        />
+                        {/* <FieldDescription>
+                          Choose a first name that represents you. It will be
+                          visible to others.
+                        </FieldDescription> */}
+                      </Field>
 
-                <FieldSet className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <FieldLegend variant="label">Employee Role</FieldLegend>
-                  <RadioGroup
-                    value={role}
-                    onValueChange={setRole}
-                    className="flex flex-row gap-6"
-                  >
-                    <Field orientation="horizontal" className="w-auto">
-                      <RadioGroupItem
-                        value={UserRole.RECEPTION_EMPLOYEE}
-                        id="role-reception"
-                      />
-                      <FieldLabel
-                        htmlFor="role-reception"
-                        className="font-normal"
+                      <Field>
+                        <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
+                        <Input
+                          id="last-name"
+                          type="text"
+                          placeholder="Enter your last name"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                        />
+                        {/* <FieldDescription>
+                          Your family name, as it appears on official documents.
+                        </FieldDescription> */}
+                      </Field>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                      <Field>
+                        <FieldLabel htmlFor="email">Email</FieldLabel>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="ex: contact@alamal-clinic.ma"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                        {/* <FieldDescription>
+                          The employee will use this email to sign in.
+                        </FieldDescription> */}
+                      </Field>
+
+                      <Field>
+                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                        <Input
+                          id="password"
+                          type="password"
+                          placeholder="Enter your password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                        {/* <FieldDescription>
+                          Use at least 8 characters. The employee can change it
+                          later.
+                        </FieldDescription> */}
+                      </Field>
+                    </div>
+
+                    <FieldSet className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      <FieldLegend variant="label">Employee Role</FieldLegend>
+                      <RadioGroup
+                        value={role}
+                        onValueChange={setRole}
+                        className="flex flex-row gap-6"
                       >
-                        Reception employee
-                      </FieldLabel>
-                    </Field>
-                    <Field orientation="horizontal" className="w-auto">
-                      <RadioGroupItem
-                        value={UserRole.DOCTOR}
-                        id="role-doctor"
-                      />
-                      <FieldLabel htmlFor="role-doctor" className="font-normal">
-                        Doctor employee
-                      </FieldLabel>
-                    </Field>
-                  </RadioGroup>
-                </FieldSet>
+                        <Field orientation="horizontal" className="w-auto">
+                          <RadioGroupItem
+                            value={UserRole.RECEPTION_EMPLOYEE}
+                            id="role-reception"
+                          />
+                          <FieldLabel
+                            htmlFor="role-reception"
+                            className="font-normal"
+                          >
+                            Reception employee
+                          </FieldLabel>
+                        </Field>
+                        <Field orientation="horizontal" className="w-auto">
+                          <RadioGroupItem
+                            value={UserRole.DOCTOR}
+                            id="role-doctor"
+                          />
+                          <FieldLabel
+                            htmlFor="role-doctor"
+                            className="font-normal"
+                          >
+                            Doctor employee
+                          </FieldLabel>
+                        </Field>
+                      </RadioGroup>
+                    </FieldSet>
 
-                <Field
-                  orientation="horizontal"
-                  className="justify-end border-t border-slate-100 pt-5"
-                >
-                  <Button
-                    type="submit"
-                    className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
-                    disabled={saved}
-                  >
-                    {saved ? (
-                      <span className="flex items-center gap-2">
-                        <Spinner />
-                        Saving...
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <LuSave />
-                        Save
-                      </span>
-                    )}
-                  </Button>
-                </Field>
-              </FieldGroup>
-            </form>
-          </CardContent>
-        </Card>
+                    <Field
+                      orientation="horizontal"
+                      className="justify-end border-t border-slate-100 pt-5"
+                    >
+                      <Button
+                        type="submit"
+                        className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                        disabled={saved}
+                      >
+                        {saved ? (
+                          <span className="flex items-center gap-2">
+                            <Spinner />
+                            Saving...
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <LuSave />
+                            Save
+                          </span>
+                        )}
+                      </Button>
+                    </Field>
+                  </FieldGroup>
+                </form>
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <div className="w-full flex flex-col items-center justify-center gap-5">
+            <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+              You don't have a clinic yet.
+            </h2>
+            <p className="text-sm text-gray-500">
+              Please create a clinic to manage your staff and working hours.
+            </p>
+            <Link
+              to="clinic"
+              className="text-sm font-medium text-blue-600 hover:underline"
+            >
+              Create a clinic
+            </Link>
+          </div>
+        )}
       </div>
     </>
   );
