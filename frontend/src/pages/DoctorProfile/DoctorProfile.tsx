@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { avatarTint, initialsOf } from '@/components/layouts/DoctorRow.utils'
 import type { Doctor } from '@/types/doctor'
 
+import {BookingDialog} from '@/components/custom-ui/BookingDialog'
 export type DoctorProfileData = Doctor & {
   city?: string
   photoUrl?: string
@@ -29,7 +30,7 @@ function Section({ title, children, className = '' }: {
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const bookingPath = `/doctors/${doctor.id}?book=1`
-  const bookBtn = 'inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+  const bookBtn = 'inline-flex cursor-pointer shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
@@ -88,10 +89,12 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
             </div>
           )}
         </div>
+<BookingDialog doctor={doctor} test={bookBtn}></BookingDialog>
+    
 
-        <Link to={bookingPath} className={bookBtn}>
+        {/* <Link to={bookingPath} className={bookBtn}>
           Book appointment
-        </Link>
+        </Link> */}
       </header>
 
       <div className="mt-6 flex flex-col gap-6">
