@@ -18,6 +18,7 @@ import { WorkingHourEmployee } from "./entities/working-hour-employee.entity.js"
 export class WorkingHoursController {
   constructor(private readonly workingHoursService: WorkingHoursService) {}
 
+  //   * #################################
   @Post("clinic")
   createClinic(@Body() createWorkingHourDto: CreateWHClinicDto) {
     return this.workingHoursService.createWorkingHourClinic(
@@ -56,6 +57,7 @@ export class WorkingHoursController {
     return this.workingHoursService.removeWorkingHourClinic(id);
   }
 
+  //   * #################################
   @Post("employee")
   createEmployee(@Body() createWorkingHourDto: CreateWHEmployeeDto) {
     return this.workingHoursService.createWorkingHourEmployee(
@@ -98,5 +100,10 @@ export class WorkingHoursController {
   @Delete("employee/:id")
   removeEmployee(@Param("id") id: string) {
     return this.workingHoursService.removeWorkingHourEmployee(id);
+  }
+
+  @Get("employee/clinic/:id")
+  findAllEmployeeByClinic(@Param("id") id: string) {
+    return this.workingHoursService.findAllEmployeeByClinic(id);
   }
 }

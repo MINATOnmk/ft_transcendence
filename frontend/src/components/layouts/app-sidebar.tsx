@@ -9,7 +9,6 @@ import {
   LuSettings,
   LuTicketPlus,
   LuTicketsPlane,
-  LuUser,
   LuUserPlus,
   LuUsers,
 } from "react-icons/lu";
@@ -35,9 +34,10 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
 } from "../ui/sidebar";
 import { Link, useLocation } from "react-router-dom";
-// import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
@@ -139,14 +139,21 @@ export function AppSidebar() {
               : [];
 
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
-        <Logo />
+        <SidebarMenu>
+          <SidebarMenuItem className="flex items-center justify-between gap-2">
+            <div className="overflow-hidden group-data-[collapsible=icon]:hidden">
+              <Logo />
+            </div>
+            <SidebarTrigger className="cursor-pointer" />
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <span className="text-sm font-medium text-slate-500 uppercase">
+            <span className="text-sm font-medium text-slate-500 uppercase text-nowrap group-data-[collapsible=icon]:invisible">
               {user?.role.toString().replace("_", " ")}
             </span>
           </SidebarGroupContent>
@@ -155,21 +162,19 @@ export function AppSidebar() {
           <SidebarMenu>
             {links.map((link) => {
               const isActive =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
+                link.href === "/" ? pathname === "/" : pathname === link.href;
 
               return (
-                <SidebarMenuItem key={link.href}>
-                  <Link to={link.href} className="w-full">
-                    <SidebarMenuButton
-                      className={`${isActive ? "bg-blue-100 text-slate-900" : "cursor-pointer hover:bg-blue-100 hover:text-slate-900"}`}
-                    >
-                      {link.icon}
-                      <span>{link.name}</span>
-                    </SidebarMenuButton>
-                  </Link>
-                </SidebarMenuItem>
+                <SidebarMenuButton
+                  key={link.name}
+                  tooltip={link.name}
+                  //   isActive={isActive}
+                  render={<Link to={link.href} />}
+                  className={`${isActive ? "bg-blue-200 text-slate-900" : "cursor-pointer hover:bg-blue-100 hover:text-slate-900"}`}
+                >
+                  {link.icon}
+                  <span>{link.name}</span>
+                </SidebarMenuButton>
               );
             })}
           </SidebarMenu>
@@ -179,7 +184,10 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <Link to="/dashboard/notifications">
-              <SidebarMenuButton tooltip="Notifications">
+              <SidebarMenuButton
+                tooltip="Notifications"
+                className="cursor-pointer hover:bg-blue-100 hover:text-slate-900"
+              >
                 <LuBell />
                 <span>Notifications</span>
               </SidebarMenuButton>
@@ -201,17 +209,16 @@ export function AppSidebar() {
         </SidebarMenu>
 
         <div className="flex items-center gap-2 border-t px-2 pt-3">
-          {profile?.photo_url ? (
-            <img
-              src={`http://localhost:3000${profile.photo_url}`}
+          <Avatar>
+            <AvatarImage
+              src={`http://localhost:3000${profile?.photo_url}`}
               alt="profile picture"
-              className="size-8 shrink-0 rounded-full object-cover"
             />
-          ) : (
-            <div className="shrink-0 rounded-full bg-blue-100 p-2 text-lg text-[#1a6cfe]">
-              <LuUser />
-            </div>
-          )}
+            <AvatarFallback>
+              {profile?.first_name?.[0]?.toUpperCase()}
+              {profile?.last_name?.[0]?.toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
           {profile && (
             <p className="truncate text-xs font-bold capitalize text-gray-800">
               {profile.first_name} {profile.last_name}

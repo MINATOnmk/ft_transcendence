@@ -1,32 +1,36 @@
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  Column, 
-  OneToMany, 
-  CreateDateColumn, 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  CreateDateColumn,
   UpdateDateColumn,
   type Relation, // 👈 Import Relation
-  OneToOne
-} from 'typeorm';
-import { Session } from '../../session/entities/session.entity.js';
-import { PatientEntity } from '../../patient/entities/patient.entity.js';
+  OneToOne,
+} from "typeorm";
+import { Session } from "../../session/entities/session.entity.js";
+import { PatientEntity } from "../../patient/entities/patient.entity.js";
 // import { UserRole } from '../../auth/enums/role.enum.js';
-import { SuperUser } from '../../super-users/entities/super-user.entity.js';
-import { UserRole } from '@/common/enums/role.enum.js';
+import { SuperUser } from "../../super-users/entities/super-user.entity.js";
+import { UserRole } from "@/common/enums/role.enum.js";
+import { WorkingHourEmployee } from "@/working-hours/entities/working-hour-employee.entity.js";
+import { Doctor } from "@/doctor/entities/doctor.entity.js";
+import { Reception } from "@/reception/entities/reception.entity.js";
+import { ClinicAdmin } from "@/clinic-admin/entities/clinic-admin.entity.js";
 
-@Entity('users')
+@Entity("users")
 export class User {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: 'varchar', unique: true })
+  @Column({ type: "varchar", unique: true })
   email: string;
 
-  @Column({type: 'varchar', nullable: true, select: false })
+  @Column({ type: "varchar", nullable: true, select: false })
   password?: string | null;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: UserRole,
     default: UserRole.PATIENT,
   })
@@ -34,25 +38,24 @@ export class User {
 
   // Two-factor authentication
   @Column({
-    name: 'two_factor_enabled',
-    type: 'boolean',
+    name: "two_factor_enabled",
+    type: "boolean",
     default: false,
   })
   twoFactorEnabled: boolean;
 
   @Column({
-    name: 'two_factor_secret',
-    type: 'varchar',
+    name: "two_factor_secret",
+    type: "varchar",
     nullable: true,
     select: false,
   })
   twoFactorSecret: string | null;
   //================================================
 
-  
   @Column({
-    name: 'two_factor_pending_secret',
-    type: 'varchar',
+    name: "two_factor_pending_secret",
+    type: "varchar",
     nullable: true,
     select: false,
   })
@@ -73,7 +76,7 @@ export class User {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @OneToMany('Session', 'user')
+  @OneToMany("Session", "user")
   sessions: Relation<Session>[];
 
   @OneToOne(() => PatientEntity, (patient) => patient.user)
@@ -81,5 +84,20 @@ export class User {
 
   @OneToOne(() => SuperUser, (superUser) => superUser.user)
   superUser: Relation<SuperUser>;
-}
 
+  // Add other relationships as needed
+  @OneToMany(
+    () => WorkingHourEmployee,
+    (workingHourEmployee) => workingHourEmployee.employee,
+  )
+  working_hours_employee: Relation<WorkingHourEmployee>[];
+
+  @OneToOne(() => Doctor, (doctor) => doctor.user)
+  doctor: Relation<Doctor>;
+
+  @OneToOne(() => Reception, (reception) => reception.user)
+  reception: Relation<Reception>;
+
+  @OneToOne(() => ClinicAdmin, (clinicAdmin) => clinicAdmin.user)
+  clinicAdmin: Relation<ClinicAdmin>;
+}

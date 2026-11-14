@@ -19,7 +19,7 @@ export class Reception {
 
   @Column({ type: "uuid", unique: true, nullable: false })
   user_id: string;
-  @OneToOne(() => User)
+  @OneToOne(() => User, user => user.reception)
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
