@@ -3,8 +3,9 @@ import { CreateChatDto } from './dto/create-chat.dto.js';
 import { Chat } from './entities/chat.entity.js';
 import { Message } from './entities/message.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In , Not } from 'typeorm';
 import { User } from '@/users/entities/user.entity.js';
+import { tr } from '@faker-js/faker';
 // import { User } from '@/users/entities/user.entity.js';
 
 
@@ -166,6 +167,48 @@ async getMessages(chatID: string) {
     })
   }
 
+
+// 1. Group unread messages by chat (For the specific numbers in the sidebar)
+  async getUnreadMessagesCount(userId: string)
+  {
+
+   }
+
+  // 2. Clear the red badges when the chat is opened
+  async markChatAsRead(chatID: string, userId: string) {
+  
+    const chat = await this.chatRepository.findOne({
+      where : {id : chatID } , 
+    }) ;
+    await this.messageRepository.update(
+      {
+        chat : {id : chatID}
+        , sender : {id : Not(userId)}
+        ,isRead : false
+      }, 
+      { 
+        isRead : true
+      }
+    );
+  }
+
+
+
+// 3. Helper to find who receives the notification
+  async getChatReceiverId(chatID: string, senderId: string): Promise<string | null> {
+    const chat = await this.chatRepository.findOne({
+      where : {id : chatID } , 
+      relations : { user_1 : true , user_2 : true}
+    }) ;
+
+    if (!chat) return null;
+
+    if (chat.user_1.id === senderId ) return chat.user_2.id ;
+    if (chat.user_1.id === senderId ) return chat.user_2.id ;
+
+    return null;
+
+  }
 
 }
 

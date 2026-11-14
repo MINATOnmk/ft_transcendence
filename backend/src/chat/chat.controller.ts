@@ -79,5 +79,17 @@ export class ChatController {
     return result;
   }
 
+@Get('unread')
+async getUnreadCounts(@Query('userId', ParseUUIDPipe) userId: string){
+  return await this.chatService.getUnreadMessagesCount(userId);
+}
+
+// @Post('unread')
+// async getUnreadCounts(@Query('userId', ParseUUIDPipe) userId: string)
+
+
+
+
+
 
 }
