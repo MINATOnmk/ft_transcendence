@@ -7,7 +7,7 @@ import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
 import { UpdateClinicDto } from "./dto/clinic-dto/update-clinic.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { SpecialtiesService } from "../specialties/specialties.service.js";
@@ -54,21 +54,28 @@ export class ClinicService {
     };
   }
 
-  async findWhitPagination(dto: PaginationDto) : Promise<Clinic[]> {
-    const skip: number = (dto.page - 1) * dto.limit;
+  async findWhitPagination(dto: PaginationDto) : Promise<any> {
     // return await this.clinicRepository.find ({
-
+      
     //   skip : skip,
     //   take : dto.limit,
     //   relations : {
-    //     created_by : true,
-    //     city : true,
-    //   }
-    // })
+      //     created_by : true,
+      //     city : true,
+      //   }
+      // })
+    const skip: number = (dto.page - 1) * dto.limit;
+    const search = dto.search?.trim();
 
-    const clinics = await this.clinicRepository.find({
+     const [clinics, total] = await this.clinicRepository.findAndCount({
+      where : search ? [
+        { name: ILike(`%${search}%`) },
+      ] : {},
       skip,
       take: dto.limit,
+      order: {
+        created_at: dto.sortOrder ?? "DESC",
+      },
       relations: {
         created_by: true,
         city: true,
@@ -86,10 +93,23 @@ export class ClinicService {
       counts.map((item) => [item.clinicId, Number(item.count)]),
     );
 
-    return clinics.map((clinic) => ({
+    const data =  clinics.map((clinic) => ({
       ...clinic,
       doctorsCount: countMap.get(clinic.id) ?? 0,
     }));
+
+    return {
+      data,
+      meta: {
+      totalItems: total,
+      itemCount: data.length,
+      itemsPerPage: dto.limit,
+      totalPages: Math.ceil(total / dto.limit),
+      currentPage: dto.page,
+      hasNextPage: dto.page * dto.limit < total,
+      hasPreviousPage: dto.page > 1,
+    },
+    }
   }
 
   // * ############################################################

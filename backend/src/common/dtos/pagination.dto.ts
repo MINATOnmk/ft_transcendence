@@ -1,5 +1,5 @@
 import { Type } from "class-transformer"
-import { IsNumber, IsOptional, IsPositive } from "class-validator"
+import { IsIn, IsNumber, IsOptional, IsPositive, IsString } from "class-validator"
 
 
 export class PaginationDto {
@@ -16,4 +16,12 @@ export class PaginationDto {
     @IsOptional()
     @Type(() => Number)
     limit : number = 10;
+
+    @IsOptional()
+    @IsString()
+    search?: string;
+
+    @IsOptional()
+    @IsIn(["ASC", "DESC"])
+    sortOrder?: "ASC" | "DESC";
 }

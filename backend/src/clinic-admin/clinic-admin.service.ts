@@ -6,7 +6,7 @@ import {
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
@@ -51,7 +51,7 @@ export class ClinicAdminService {
 
   //   * ##############################
   async register(dto: RegisterClinicAdminDto) {
-    const { first_name, last_name, email, password } = dto;
+    const { firstName, lastName, email, password } = dto;
 
     const existingUser: User | null =
       await this.usersService.findByEmail(email);
@@ -68,8 +68,8 @@ export class ClinicAdminService {
     });
 
     const admin: ClinicAdmin = this.clinicAdminRepository.create({
-      first_name,
-      last_name,
+      first_name : firstName,
+      last_name : lastName,
       user_id: user.id,
     });
 
@@ -89,10 +89,22 @@ export class ClinicAdminService {
 
   async findWhitPagination(dto : PaginationDto) {
     const skip : number = (dto.page - 1) * dto.limit;
+
+    const search = dto.search?.trim();
+
     const [data, total] = await this.clinicAdminRepository.findAndCount({
+      where : search ? [
+          { first_name: ILike(`%${search}%`) },
+          { last_name: ILike(`%${search}%`) },
+      ] : {},
       skip,
       take: dto.limit,
+      order: {
+        created_at: dto.sortOrder ?? "DESC",
+      },
     });
+
+
     return {
       data,
       meta : {

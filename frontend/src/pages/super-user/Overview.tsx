@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 import api from "@/APIs/api";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate, getInitials } from "@/utils/helperFunctions";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "@/services/authService";
 
 export function StatCardSkeleton() {
   return (
@@ -51,6 +54,9 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
           <td className="p-4">
             <Skeleton className="h-4 w-24" />
           </td>
+          <td className="p-4">
+            <Skeleton className="h-4 w-24" />
+          </td>
         </tr>
       ))}
     </>
@@ -79,24 +85,12 @@ type DashboardStats = {
   patients: number;
 };
 
-const formatDate = (date: string) => {
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-  });
-};
-
-const getInitials = (firstName: string, lastName: string) => {
-  return `${firstName[0]}${lastName[0]}`.toUpperCase();
-};
-
 type OverviewPagedHeaderProps = {
   search: string;
   setSearch: Dispatch<SetStateAction<string>>;
 };
 
-function OverviewPagedHeader({ setSearch, search } : OverviewPagedHeaderProps) {
+function OverviewPagedHeader({ setSearch, search }: OverviewPagedHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
@@ -138,7 +132,7 @@ type CardValues = {
   iconColor: string;
   iconBg: string;
   title: string;
-  value: number | undefined;
+  value: number;
   subtitle: string;
 };
 
@@ -153,7 +147,6 @@ function OverviewCard({
   const Icon = icon;
   return (
     <div
-      key={title}
       className="rounded-[20px] border border-[#EEF2F8] bg-white p-4 shadow-[0_4px_24px_rgba(15,23,42,0.04)] sm:p-5"
     >
       <div
@@ -186,60 +179,64 @@ const statistics: {
   iconBg: string;
   iconColor: string;
 }[] = [
-  {
-    key: "clinics",
-    title: "Total clinics",
-    subtitle: "Across all clinics",
-    icon: Hospital,
-    iconBg: "bg-[#DBE8FD]",
-    iconColor: "text-[#1D4ED8]",
-  },
-  {
-    key: "patients",
-    title: "Patients",
-    subtitle: "Across all clinics",
-    icon: Users,
-    iconBg: "bg-[#D1FAE5]",
-    iconColor: "text-[#047857]",
-  },
-  {
-    key: "doctors",
-    title: "Doctors",
-    subtitle: "Across all clinics",
-    icon: Activity,
-    iconBg: "bg-[#EDE9FE]",
-    iconColor: "text-[#6D28D9]",
-  },
-  {
-    key: "receptionists",
-    title: "Receptionists",
-    subtitle: "Across all clinics",
-    icon: CalendarDays,
-    iconBg: "bg-[#FFEDD5]",
-    iconColor: "text-[#C2410C]",
-  },
-];
+    {
+      key: "clinics",
+      title: "Total clinics",
+      subtitle: "Across all clinics",
+      icon: Hospital,
+      iconBg: "bg-[#DBE8FD]",
+      iconColor: "text-[#1D4ED8]",
+    },
+    {
+      key: "patients",
+      title: "Patients",
+      subtitle: "Across all clinics",
+      icon: Users,
+      iconBg: "bg-[#D1FAE5]",
+      iconColor: "text-[#047857]",
+    },
+    {
+      key: "doctors",
+      title: "Doctors",
+      subtitle: "Across all clinics",
+      icon: Activity,
+      iconBg: "bg-[#EDE9FE]",
+      iconColor: "text-[#6D28D9]",
+    },
+    {
+      key: "receptionists",
+      title: "Receptionists",
+      subtitle: "Across all clinics",
+      icon: CalendarDays,
+      iconBg: "bg-[#FFEDD5]",
+      iconColor: "text-[#C2410C]",
+    },
+  ];
 
 function StatsSection({ stats, isLoading }: statsSectionProps) {
-  console.log(stats);
-  console.log(isLoading);
   return (
     <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      {isLoading || !stats
-        ? Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
-        : statistics.map((stat) => {
-            console.log("here");
-            return (
-              <OverviewCard
-                icon={stat.icon}
-                title={stat.title}
-                value={stats![stat.key]}
-                subtitle={stat.subtitle}
-                iconColor={stat.iconColor}
-                iconBg={stat.iconBg}
-              />
-            );
-          })}
+      {isLoading ? (
+        Array.from({ length: 4 }).map((_, i) => (
+          <StatCardSkeleton key={i} />
+        ))
+      ) : !stats ? (
+        <div className="col-span-full rounded-xl border border-[#EEF2F8] bg-white p-6 text-center text-sm text-[#64748B]">
+          Statistics are currently unavailable.
+        </div>
+      ) : (
+        statistics.map((stat) => (
+          <OverviewCard
+            key={stat.key}
+            icon={stat.icon}
+            title={stat.title}
+            value={stats[stat.key]}
+            subtitle={stat.subtitle}
+            iconColor={stat.iconColor}
+            iconBg={stat.iconBg}
+          />
+        ))
+      )}
     </div>
   );
 }
@@ -256,16 +253,20 @@ export function Avatar({
 }: AdminNameAndAvatarProps) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
-        {photoUrl ? (
-          <img
-            src={photoUrl}
-            alt={`${firstName} ${lastName}`}
-            className="h-full w-full object-cover"
-          />
-        ) : (
+      <div className="flex h-9 w-9  items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
+        {
+          // i will use this code just when we have real photo url
+          // photoUrl ? (
+          //   <img
+          //     src={photoUrl}
+          //     alt={`${firstName} ${lastName}`}
+          //     className="h-full w-full object-cover"
+          //   />
+          // ) : (
+          //   getInitials(firstName, lastName)
+          // )
           getInitials(firstName, lastName)
-        )}
+        }
       </div>
 
       <span className="whitespace-nowrap text-[13px] font-semibold text-[#0B1B3F]">
@@ -278,13 +279,12 @@ export function Avatar({
 export function AdminStatus({ status }: { status: string }) {
   return (
     <span
-      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-        status === "finish_registration"
+      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${status === "finish_registration"
           ? "bg-[#DCFCE7] text-[#166534]"
           : status === "pending_registration"
             ? "bg-[#FFEDD5] text-[#C2410C]"
             : "bg-gray-400 text-gray-700"
-      }`}
+        }`}
     >
       {status === "pending_registration"
         ? "Pendnig"
@@ -298,33 +298,44 @@ export function AdminStatus({ status }: { status: string }) {
 export default function Overview() {
   const [search, setSearch] = useState("");
   const [clinicAdmins, setClinicAdmins] = useState<ClinicAdmin[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
-  const filteredAdmins = clinicAdmins.filter((admin) => {
-    const fullName = `${admin.first_name} ${admin.last_name}`.toLowerCase();
-
-    return fullName.includes(search.trim().toLowerCase());
-  });
-
   useEffect(() => {
-    const getClinicAdmins = async () => {
+    const getDashboardData = async () => {
       setIsLoading(true);
-      // await new Promise((resolve) => setTimeout(resolve, 2000));
-      const response = await api
-        .get("clinic-admin/pagination", {
-          params: {
-            page: 1,
-            limit: 8,
-          },
-        })
-        .then((res) => res.data);
-      const res = await api.get("super-user/dashboard").then((res) => res.data);
-      setClinicAdmins(response.data);
-      setStats(res);
-      setIsLoading(false);
+
+      try {
+        const [adminsResult, statsResult] = await Promise.allSettled([
+          api.get("clinic-admin/pagination", {
+            params: {
+              page: 1,
+              limit: 8,
+              sortOrder: "DESC",
+            },
+          }),
+          api.get("super-user/dashboard"),
+        ]);
+
+        if (adminsResult.status === "fulfilled") {
+          setClinicAdmins(adminsResult.value.data.data);
+        } else {
+          toast.error("Failed to load clinic admins.");
+        }
+
+        if (statsResult.status === "fulfilled") {
+          setStats(statsResult.value.data);
+        } else {
+          toast.error("Failed to load dashboard statistics.");
+        }
+      } catch (error) {
+        toast.error(getErrorMessage(error));
+      } finally {
+        setIsLoading(false);
+      }
     };
-    getClinicAdmins();
+
+    getDashboardData();
   }, []);
 
   return (
@@ -333,7 +344,7 @@ export default function Overview() {
 
       <StatsSection isLoading={isLoading} stats={stats} />
 
-      <div className="mt-7 overflow rounded-[20px] border border-[#EEF2F8] bg-white shadow-[0_6px_24px_rgba(15,23,42,0.035)]">
+      <div className="mt-7 mb-14 md:mb-0 overflow rounded-[20px] border border-[#EEF2F8] bg-white shadow-[0_6px_24px_rgba(15,23,42,0.035)]">
         {/* Table header */}
         <div className="flex items-center justify-between gap-3 px-5 py-5 sm:px-6">
           <div>
@@ -354,8 +365,8 @@ export default function Overview() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-187.5 text-left">
+        <div className="">
+          <table className="hidden md:table w-full min-w-187.5 text-left">
             <thead>
               <tr className="border-b border-[#EEF2F8]">
                 <th className="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -380,7 +391,7 @@ export default function Overview() {
               {isLoading ? (
                 <TableSkeleton rows={8} />
               ) : (
-                filteredAdmins.map((admin) => (
+                clinicAdmins.map((admin) => (
                   <tr
                     key={admin.id}
                     className="border-b  border-[#EEF2F8] transition-colors hover:bg-[#F8FAFF]"
@@ -411,21 +422,115 @@ export default function Overview() {
                 ))
               )}
 
-              {filteredAdmins.length === 0 && (
+              {!isLoading && clinicAdmins.length === 0 && (
                 <tr>
-                  <td className="px-6 py-12  text-center text-sm text-[#64748B]">
+                  <td
+                    colSpan={5}
+                    className="px-6 py-12 text-center text-sm text-[#64748B]"
+                  >
                     No clinic admins found.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
-        </div>
 
-        <div className="border-t border-[#EEF2F8] px-6 py-3">
-          <p className="text-[11px] text-[#94A3B8]">
-            Showing {filteredAdmins.length} of {clinicAdmins.length} clinic admins
-          </p>
+          <div className="space-y-3 md:hidden">
+            {isLoading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="animate-pulse rounded-xl border border-[#EEF2F8] bg-white p-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-11 w-11 rounded-full bg-[#EEF2F8]" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-3 w-32 rounded bg-[#EEF2F8]" />
+                        <div className="h-3 w-44 rounded bg-[#EEF2F8]" />
+                      </div>
+                    </div>
+                    <div className="mt-5 grid grid-cols-2 gap-4">
+                      <div className="h-8 rounded bg-[#EEF2F8]" />
+                      <div className="h-8 rounded bg-[#EEF2F8]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : clinicAdmins.length === 0 ? (
+              <div className="rounded-xl border border-[#EEF2F8] bg-white px-4 py-10 text-center">
+                <p className="text-sm font-medium text-[#0B1B3F]">
+                  No clinic admins found
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  Try adjusting your search.
+                </p>
+              </div>
+            ) : (
+              clinicAdmins.map((admin) => (
+                <div
+                  key={admin.id}
+                  className="rounded-xl border border-[#EEF2F8] bg-white p-4 transition-colors hover:bg-[#F8FAFF]"
+                >
+                  {/* Admin information */}
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      photoUrl={admin.photo_url}
+                      firstName={admin.first_name}
+                      lastName={admin.last_name}
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#0B1B3F]">
+                        {admin.first_name} {admin.last_name}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#94A3B8]">
+                        Clinic admin
+                      </p>
+                    </div>
+
+                    <div className="shrink-0">
+                      <AdminStatus status={admin.status} />
+                    </div>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="my-4 border-t border-[#EEF2F8]" />
+
+                  {/* Contact information */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        Phone
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium text-[#475569]">
+                        {admin.phone || "—"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        CIN
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium text-[#475569]">
+                        {admin.cin || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Creation date */}
+                  <div className="mt-4 flex items-center justify-between border-t border-[#EEF2F8] pt-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                      Created
+                    </span>
+                    <span className="text-xs font-medium text-[#64748B]">
+                      {formatDate(admin.created_at)}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </>

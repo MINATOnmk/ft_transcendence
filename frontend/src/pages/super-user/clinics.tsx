@@ -1,10 +1,6 @@
 import api from "@/APIs/api";
 import { Input } from "@/components/ui/input";
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
-import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -16,6 +12,11 @@ import {
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Avatar, TableSkeleton } from "./Overview";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { metaType, SortOrder } from "./Admins";
+import { formatDate, getPaginationPages } from "@/utils/helperFunctions";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "@/services/authService";
 
 // Temporary clinic admin data
 const clinicAdmins = [
@@ -125,52 +126,6 @@ const clinicAdmins = [
   },
 ];
 
-const getInitials = (firstName: string, lastName: string) => {
-  return `${firstName[0]}${lastName[0]}`.toUpperCase();
-};
-
-const formatDate = (date: string) => {
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-  });
-};
-
-// "id": "36c395d7-e20a-4532-9d62-b0c381a91ab5",
-// "clinic_Admin_id": "55be48d1-959b-463e-a82c-54fea973b9c4",
-// "created_by": {
-//     "id": "55be48d1-959b-463e-a82c-54fea973b9c4",
-//     "user_id": "ad8bf922-041b-4ba7-b81a-6617ee20edc2",
-//     "first_name": "Jordan",
-//     "last_name": "Kayden",
-//     "phone": "3058102439",
-//     "cin": "LJ9561",
-//     "photo_url": "https://picsum.photos/seed/m7kMqMO8x/367/2137",
-//     "status": "pending_registration",
-//     "created_at": "2026-11-08T09:26:39.830Z",
-//     "updated_at": "2026-11-08T09:26:39.830Z"
-// },
-// "name": "Heaney, Kirlin and Mohr",
-// "description": "creature fan, engineer 🐙",
-// "logo_url": "https://picsum.photos/seed/qKaEnWTg/1443/1039",
-// "phone": "+13495195731",
-// "city_id": "0e069755-5e8f-4e4b-93ae-47f7a8a79d52",
-// "city": {
-//     "id": "0e069755-5e8f-4e4b-93ae-47f7a8a79d52",
-//     "name": "Al Hoceima",
-//     "region": "Utah",
-//     "created_at": "2026-11-08T09:26:35.801Z",
-//     "updated_at": "2026-11-08T09:26:35.801Z"
-// },
-// "address": "6609 Wolff Forks\nWest Marshall\nMissouri\n87289",
-// "latitude": "70.8346",
-// "longitude": "32.9498",
-// "website": "https://smart-kit.info",
-// "status": "active",
-// "created_at": "2026-11-08T09:26:39.850Z",
-// "updated_at": "2026-11-08T09:26:39.850Z"
-
 type Clinic = {
   id: string;
   name: string;
@@ -195,34 +150,47 @@ export default function Clinics() {
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [clinics, setClinics] = useState<Clinic[]>([]);
+  const [meta, setMeta] = useState<metaType | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("DESC")
+  const [currentPage, setCurrentPage] = useState(1);
 
   const itemPerPage = 8;
 
-  const filteredClinics = clinics.filter((clinic) =>
-    clinic.name.toLowerCase().includes(search.toLowerCase()),
-  );
-
   useEffect(() => {
     const getClinics = async () => {
-      setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      const response = await api
-        .get("clinic/pagination", {
-          params: {
-            page: 1,
-            limit: itemPerPage,
-          },
-        })
-        .then((res) => res.data);
-      console.log(response);
-      setClinics(response);
-      setIsLoading(false);
-    };
-    getClinics();
-  }, []);
 
-    //pagination
-    // const pages = getPaginationPages(currentPage, meta?.totalPages ?? 0);
+      try {
+        setIsLoading(true);
+        // await new Promise((resolve) => setTimeout(resolve, 2000));
+        const response = await api
+          .get("clinic/pagination", {
+            params: {
+              page: currentPage,
+              limit: itemPerPage,
+              search: search.trim(),
+              sortOrder
+            },
+          })
+          .then((res) => res.data);
+        setClinics(response.data);
+        setMeta(response.meta);
+
+      } catch (error) {
+        toast.error(getErrorMessage(error))
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    const timeout = setTimeout(() => {
+      getClinics();
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [currentPage, search, sortOrder]);
+
+  //pagination
+  const pages = getPaginationPages(currentPage, meta?.totalPages ?? 0);
 
   return (
     <>
@@ -232,8 +200,8 @@ export default function Clinics() {
           All clinics are here, you can update or delte them
         </p>
       </div>
-      <div className="mt-7 p-6 overflow-hidden rounded-[20px] border border-[#EEF2F8] bg-white shadow-[0_6px_24px_rgba(15,23,42,0.035)]">
-        <div className="flex justify-between items-center ">
+      <div className="mt-7 p-6 mb-14 md:mb-0  overflow-hidden rounded-[20px] border border-[#EEF2F8] bg-white shadow-[0_6px_24px_rgba(15,23,42,0.035)]">
+        <div className="flex flex-col md:flex-row w-full gap-4 md:gap-0 md:justify-between md:items-center ">
           <div className=" relative">
             <Input
               placeholder="Search doctors, clinics..."
@@ -244,11 +212,29 @@ export default function Clinics() {
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          <NativeSelect className="">
-            <NativeSelectOption value="">Sort: Newest</NativeSelectOption>
-            <NativeSelectOption value="todo">Sort: Oldest</NativeSelectOption>
-          </NativeSelect>
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="flex justify-end">
+            <Select
+              value={sortOrder}
+              onValueChange={(value: SortOrder | null) => {
+                if (value)
+                  setSortOrder(value);
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className=" w-36 rounded-[12px] border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-[#0B1B3F] shadow-none hover:border-[#1D6BF3] focus:ring-2 focus:ring-[#1D6BF3]/20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-[12px] border border-[#E2E8F0] bg-white p-0.5 shadow-md">
+                <SelectGroup>
+                  <SelectLabel >Sort by date</SelectLabel>
+                  <SelectItem key="1" value="DESC" className="cursor-pointer">Sort: Newest</SelectItem>
+                  <SelectItem key="2" value="ASC" className="cursor-pointer">Sort: Oldest</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+
+          </div>
+
         </div>
         {/* Table header */}
         <div className="flex items-center justify-between gap-3 py-5">
@@ -264,7 +250,7 @@ export default function Clinics() {
 
         {/* Table */}
         <div className="">
-          <table className="w-full min-w-[750px] text-left">
+          <table className="hidden md:table w-full text-left">
             <thead>
               <tr className="border-b border-[#EEF2F8]">
                 <th className="py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -289,7 +275,7 @@ export default function Clinics() {
               {isLoading ? (
                 <TableSkeleton rows={itemPerPage} />
               ) : (
-                filteredClinics.map((clinic) => (
+                clinics.map((clinic) => (
                   <tr
                     key={clinic.id}
                     className="border-b border-[#EEF2F8] last:border-0 transition-colors hover:bg-[#F8FAFF]"
@@ -297,11 +283,14 @@ export default function Clinics() {
                     {/* Admin name and avatar */}
                     <td className=" flex items-center gap-3">
                       <div className="flex h-9 w-9  items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
-                        {clinic.logo_url ? (
-                          <img src={clinic.logo_url} alt="" />
-                        ) : (
-                          clinic.name[0].toUpperCase()
-                        )}
+                        {
+                          // clinic.logo_url ?
+                          //  (
+                          //   <img src={clinic.logo_url} alt="" />
+                          // ) : 
+                          (
+                            clinic.name[0].toUpperCase()
+                          )}
                       </div>
                       <div>
                         <div className="text-sm font-semibold">
@@ -314,23 +303,6 @@ export default function Clinics() {
                     </td>
                     <td className=" py-4">
                       <div className="flex items-center gap-3">
-                        {/* <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
-                          {
-                            // admin.photo_url ? (
-                            //   <img
-                            //     src={admin.photo_url}
-                            //     alt={`${admin.first_name} ${admin.last_name}`}
-                            //     className="h-full w-full object-cover"
-                            //   />
-                            // )
-                            // : (
-                            getInitials(
-                              clinic.created_by.first_name,
-                              clinic.created_by.last_name,
-                            )
-                            // )
-                          }
-                        </div> */}
                         <Avatar
                           photoUrl={clinic.created_by.photo_url}
                           firstName={clinic.created_by.first_name}
@@ -343,17 +315,14 @@ export default function Clinics() {
                       {clinic.doctorsCount || "—"}
                     </td>
 
-
-                    {/* Status */}
                     <td className=" py-4">
                       <span
-                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                          clinic.status === "active"
-                            ? "bg-[#DCFCE7] text-[#166534]"
-                            : clinic.status === "closed"
-                              ? "bg-[#FEE2E2] text-[#B91C1C]"
-                              : "bg-[#F1F5F9] text-[#475569]"
-                        }`}
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${clinic.status === "active"
+                          ? "bg-[#DCFCE7] text-[#166534]"
+                          : clinic.status === "closed"
+                            ? "bg-[#FEE2E2] text-[#B91C1C]"
+                            : "bg-[#F1F5F9] text-[#475569]"
+                          }`}
                       >
                         {clinic.status === "active" ? "Active" : "Closed"}
                       </span>
@@ -378,28 +347,199 @@ export default function Clinics() {
               )}
             </tbody>
           </table>
+          {/* Mobile clinics cards */}
+          <div className="space-y-3 md:hidden">
+            {isLoading ? (
+              <div className="space-y-3">
+                {Array.from({ length: itemPerPage }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="animate-pulse rounded-xl border border-[#EEF2F8] bg-white p-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-11 w-11 rounded-xl bg-[#EEF2F8]" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-3 w-32 rounded bg-[#EEF2F8]" />
+                        <div className="h-3 w-20 rounded bg-[#EEF2F8]" />
+                      </div>
+                      <div className="h-6 w-16 rounded-full bg-[#EEF2F8]" />
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-2 gap-4">
+                      <div className="h-8 rounded bg-[#EEF2F8]" />
+                      <div className="h-8 rounded bg-[#EEF2F8]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : clinics.length === 0 ? (
+              <div className="rounded-xl border border-[#EEF2F8] bg-white px-4 py-10 text-center">
+                <p className="text-sm font-medium text-[#0B1B3F]">
+                  No clinics found
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  Try adjusting your search.
+                </p>
+              </div>
+            ) : (
+              clinics.map((clinic) => (
+                <div
+                  key={clinic.id}
+                  className="rounded-xl border border-[#EEF2F8] bg-white p-4 transition-colors hover:bg-[#F8FAFF]"
+                >
+                  {/* Clinic header */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#DBE8FD] text-sm font-bold text-[#1D4ED8]">
+
+                      {/* i have to use this when there is real photos */}
+                      {/* {clinic.logo_url 
+                      ? 
+                      (
+                        <img
+                          src={clinic.logo_url}
+                          alt={`${clinic.name} logo`}
+                          className="h-full w-full object-cover"
+                        />
+                      ) 
+                      :  */}
+
+                      {clinic.name?.[0]?.toUpperCase() || "C"}
+
+                      {/* } */}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#0B1B3F]">
+                        {clinic.name}
+                      </p>
+                      <p className="mt-1 text-xs text-[#64748B]">
+                        {clinic.city?.name || "City not specified"}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${clinic.status === "active"
+                        ? "bg-[#DCFCE7] text-[#166534]"
+                        : clinic.status === "closed"
+                          ? "bg-[#FEE2E2] text-[#B91C1C]"
+                          : "bg-[#F1F5F9] text-[#475569]"
+                        }`}
+                    >
+                      {clinic.status === "active" ? "Active" : "Closed"}
+                    </span>
+                  </div>
+
+                  {/* Clinic admin */}
+                  <div className="mt-4 rounded-lg bg-[#F8FAFF] p-3">
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                      Created by
+                    </p>
+
+                    <Avatar
+                      photoUrl={clinic.created_by.photo_url}
+                      firstName={clinic.created_by.first_name}
+                      lastName={clinic.created_by.last_name}
+                    />
+                  </div>
+
+                  {/* Clinic details */}
+                  <div className="my-4 grid grid-cols-2 gap-x-4 gap-y-4">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        Doctors
+                      </p>
+                      <p className="mt-1.5 text-sm font-semibold text-[#0B1B3F]">
+                        {clinic.doctorsCount}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        Phone
+                      </p>
+                      <p className="mt-1.5 break-words text-xs font-medium text-[#475569]">
+                        {clinic.phone || "—"}
+                      </p>
+                    </div>
+
+                    <div className="col-span-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                        Address
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium text-[#475569]">
+                        {clinic.address || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Creation date */}
+                  <div className="flex items-center justify-between border-t border-[#EEF2F8] pt-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                      Created
+                    </span>
+                    <span className="text-xs font-medium text-[#64748B]">
+                      {formatDate(clinic.created_at)}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
           <div className=" mt-4 gap-3">
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious href="#" />
+                  <PaginationPrevious
+                    href="#"
+                    aria-disabled={!meta?.hasPreviousPage}
+                    className={
+                      !meta?.hasPreviousPage
+                        ? "pointer-events-none opacity-50"
+                        : ""
+                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+
+                      if (meta?.hasPreviousPage) {
+                        setCurrentPage((prev) => prev - 1);
+                      }
+                    }}
+                  />
                 </PaginationItem>
+                {pages.map((page, index) => (
+                  <PaginationItem key={`${page}-${index}`}>
+                    {page === "..." ? (
+                      <PaginationEllipsis />
+                    ) : (
+                      <PaginationLink
+                        href="#"
+                        isActive={currentPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    )}
+                  </PaginationItem>
+                ))}
+
                 <PaginationItem>
-                  <PaginationLink href="#">1</PaginationLink>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationLink href="#" isActive>
-                    2
-                  </PaginationLink>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationLink href="#">3</PaginationLink>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationEllipsis />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext href="#" />
+                  <PaginationNext
+                    href="#"
+                    aria-disabled={!meta?.hasNextPage}
+                    className={
+                      !meta?.hasNextPage ? "pointer-events-none opacity-50" : ""
+                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+
+                      if (meta?.hasNextPage) {
+                        setCurrentPage((prev) => prev + 1);
+                      }
+                    }}
+                  />
                 </PaginationItem>
               </PaginationContent>
             </Pagination>

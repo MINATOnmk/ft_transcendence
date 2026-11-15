@@ -43,7 +43,7 @@ export class SuperUsersController {
     async  createSuperUser(@Body() dto: CreateSuperUserDto) {
         return await this.superUsersService.createSuperUser(dto);
     }
-
+ 
     // a super user update it's own profile
     @Patch('me')
     updateSuperUser(@Req() req : any, @Body() updateSuperUserDto : UpdateSuperUserDto) {
@@ -62,4 +62,11 @@ export class SuperUsersController {
         return {message : "deleted successfully"}
     }
 
+
+    // // just for test
+    @Post(":id")
+    test(@Param('id') id : string) {
+        console.log(`id --> ${id}`);
+        this.superUsersService.test(id);
+    }
 }
