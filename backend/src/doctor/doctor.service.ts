@@ -22,8 +22,8 @@ export class DoctorService {
   constructor(
     @InjectRepository(Doctor)
     private DoctorRepository: Repository<Doctor>,
-    private clinicService: ClinicService,
     private usersService: UsersService,
+    private clinicService: ClinicService,
   ) {}
 
   // * ############################################################
@@ -196,6 +196,23 @@ export class DoctorService {
     await this.DoctorRepository.delete(id);
     await this.usersService.deleteUserById(doctor.user_id);
     return { success: true, timestamp: new Date().toISOString() };
+  }
+
+  async getDoctorClinic(id: string) {
+    await this.clinicService.findOne(id);
+
+    const doctors: Doctor[] = await this.DoctorRepository.find({
+      where: { clinic_id: id },
+      relations: {
+        specialty: true,
+        user: true,
+      },
+    });
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
   }
 
   // this my function for pagination

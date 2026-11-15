@@ -24,13 +24,16 @@ import { SpecialtiesModule } from "./specialties/specialties.module.js";
 import { PatientMedicalModule } from './patient-medical/patient-medical.module.js';
 import { APP_GUARD } from "@nestjs/core";
 import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
+import { BookingModule } from './booking/booking.module.js';
+import { SlotsModule } from './slots/slots.module.js';
+
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: path.resolve(process.cwd(), "../.env"),
+    //   envFilePath: path.resolve(process.cwd(), "../.env"),
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -58,9 +61,10 @@ import { DashboardModule } from "./dashboard/dashboard.module.js";
     SpecialtiesModule,
     PatientMedicalModule,
     RateLimitModule,
+    BookingModule,
+    SlotsModule,
     DashboardModule,
   ],
 })
 export class AppModule {}
-
 

@@ -169,7 +169,10 @@ export class ClinicAdminService {
         throw new ConflictException("User is not a clinic admin!");
     }
 
-    if (updateClinicAdminDto?.cin !== undefined) {
+    if (updateClinicAdminDto?.cin !== undefined &&
+        updateClinicAdminDto?.cin !== null &&
+        updateClinicAdminDto?.cin !== admin.cin
+    ) {
       const sameData = await this.clinicAdminRepository.findOneBy([
         { cin: updateClinicAdminDto?.cin },
       ]);
@@ -180,6 +183,8 @@ export class ClinicAdminService {
     }
 
     Object.assign(admin, updateClinicAdminDto);
+    console.log("Updating admin with data:", updateClinicAdminDto);
+    console.log("Updated admin data:", admin);
     await this.clinicAdminRepository.save(admin);
     return { success: true, timestamp: new Date().toISOString(), data: admin };
   }

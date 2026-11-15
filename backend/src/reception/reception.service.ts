@@ -198,4 +198,22 @@ export class ReceptionService {
     async countReceptionists(): Promise<number> {
     return this.receptionRepository.count();
     }
+  // * ############################################################
+  async getReceptionClinic(id: string) {
+
+    await this.clinicService.findOne(id);
+
+    const reception: Reception[] = await this.receptionRepository.find({
+      where: { clinic_id: id },
+      relations: {
+        user: true,
+      },
+    });
+
+    return {
+      success: true,
+      data: reception,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }

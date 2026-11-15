@@ -18,6 +18,7 @@ backend/dist/
 backend/.env
 backend/.DS_Store
 backend/public/
+backend/public/*
 
 frontend/package-lock.json
 frontend/node_modules/

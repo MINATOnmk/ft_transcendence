@@ -1,6 +1,6 @@
 NAME = clinicflow
 DATA_PATH = /home/$(USER)/goinfre/data/postgres
-# DATA_PATH = /Users/mohammedali/Desktop/data
+# DATA_PATH = /Users/$(USER)/data/postgres
 
 all: up
 
@@ -20,8 +20,7 @@ clean:
 
 fclean: clean
 	docker system prune -a --volumes -f
-# 	docker run --rm -v /home/mboulagh/goinfre/data/postgres:/data alpine sh -c "rm -rf /data/*"
-	@rm -rf $(DATA_PATH)
+	rm -rf $(DATA_PATH)
 
 re: fclean all
 

@@ -13,6 +13,7 @@ import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { SpecialtiesService } from "../specialties/specialties.service.js";
 import { CitiesService } from "./cities.service.js";
 import { PaginationDto } from "@/common/dtos/pagination.dto.js";
+import { DoctorService } from "@/doctor/doctor.service.js";
 import { Doctor } from "@/doctor/entities/doctor.entity.js";
 
 @Injectable()
@@ -120,6 +121,9 @@ export class ClinicService {
         created_by: true,
         city: true,
         specialties: true,
+        doctors: true,
+        receptions: true,
+        working_hours: true,
       },
     });
     if (!clinic) {

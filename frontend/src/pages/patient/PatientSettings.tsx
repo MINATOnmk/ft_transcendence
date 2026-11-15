@@ -1,0 +1,458 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "react-toastify";
+import api from "@/APIs/api";
+import { useAuth } from "@/context/useAuth";
+
+interface PatientForm {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  cin: string;
+  dateOfBirth: string;
+  gender: string;
+  address: string;
+  emergencyContactPhone: string;
+}
+
+interface MedicalForm {
+  blood_type: string;
+  allergies: string;
+  medical_history: string;
+  chronic_conditions: string;
+  current_medications: string;
+  emergency_medical_notes: string;
+}
+
+const EMPTY_PATIENT: PatientForm = {
+  firstName: "",
+  lastName: "",
+  phone: "",
+  cin: "",
+  dateOfBirth: "",
+  gender: "",
+  address: "",
+  emergencyContactPhone: "",
+};
+
+const EMPTY_MEDICAL: MedicalForm = {
+  blood_type: "",
+  allergies: "",
+  medical_history: "",
+  chronic_conditions: "",
+  current_medications: "",
+  emergency_medical_notes: "",
+};
+
+const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+type Field<T> = {
+  key: keyof T;
+  label: string;
+  type?: "text" | "date" | "select" | "textarea";
+  options?: { value: string; label: string }[];
+};
+
+const PATIENT_FIELDS: Field<PatientForm>[] = [
+  { key: "firstName", label: "First name" },
+  { key: "lastName", label: "Last name" },
+  { key: "phone", label: "Phone" },
+  { key: "cin", label: "CIN" },
+  { key: "dateOfBirth", label: "Date of birth", type: "date" },
+  {
+    key: "gender",
+    label: "Gender",
+    type: "select",
+    options: [
+      { value: "male", label: "Male" },
+      { value: "female", label: "Female" },
+    ],
+  },
+  { key: "address", label: "Address" },
+  { key: "emergencyContactPhone", label: "Emergency contact phone" },
+];
+
+const MEDICAL_FIELDS: Field<MedicalForm>[] = [
+  {
+    key: "blood_type",
+    label: "Blood type",
+    type: "select",
+    options: BLOOD_TYPES.map((b) => ({ value: b, label: b })),
+  },
+  { key: "allergies", label: "Allergies", type: "textarea" },
+  { key: "chronic_conditions", label: "Chronic conditions", type: "textarea" },
+  { key: "current_medications", label: "Current medications", type: "textarea" },
+  { key: "medical_history", label: "Medical history", type: "textarea" },
+  {
+    key: "emergency_medical_notes",
+    label: "Emergency medical notes",
+    type: "textarea",
+  },
+];
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+const toPatientForm = (p: Record<string, unknown>): PatientForm => ({
+  firstName: str(p.firstName),
+  lastName: str(p.lastName),
+  phone: str(p.phone),
+  cin: str(p.cin),
+  dateOfBirth: str(p.dateOfBirth).slice(0, 10),
+  gender: str(p.gender),
+  address: str(p.address),
+  emergencyContactPhone: str(p.emergencyContactPhone),
+});
+
+const toMedicalForm = (m: Record<string, unknown>): MedicalForm => ({
+  blood_type: str(m.blood_type),
+  allergies: str(m.allergies),
+  medical_history: str(m.medical_history),
+  chronic_conditions: str(m.chronic_conditions),
+  current_medications: str(m.current_medications),
+  emergency_medical_notes: str(m.emergency_medical_notes),
+});
+
+const errorMessage = (err: unknown, fallback: string) => {
+  const msg = (err as { response?: { data?: { message?: unknown } } })
+    ?.response?.data?.message;
+  if (Array.isArray(msg)) return msg.join(", ");
+  return typeof msg === "string" ? msg : fallback;
+};
+
+/* ---------- styles (same look as the search page) ---------- */
+const card =
+  "rounded-[18px] border border-[#e3eaf6] bg-white p-6 shadow-[0_6px_22px_rgba(26,108,255,0.06)] md:p-8";
+const btn =
+  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+const btnPrimary = "border-brand bg-brand text-white hover:opacity-90";
+const btnGhost = "border-[#e3eaf6] bg-white text-brand hover:bg-blue-50";
+const label = "text-xs font-bold text-ink-soft";
+const control =
+  "w-full rounded-xl border border-[#e3eaf6] bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink outline-none focus:border-brand";
+
+function displayValue<T>(field: Field<T>, value: string) {
+  if (!value) return <span className="text-ink-muted">Not provided</span>;
+  if (field.type === "select")
+    return field.options?.find((o) => o.value === value)?.label ?? value;
+  if (field.type === "date") return new Date(value).toLocaleDateString();
+  return value;
+}
+
+function Section<T extends object>({
+  title,
+  subtitle,
+  fields,
+  values,
+  editing,
+  saving,
+  saveLabel = "Save",
+  canCancel = true,
+  onChange,
+  onEdit,
+  onCancel,
+  onSave,
+}: {
+  title: string;
+  subtitle: ReactNode;
+  fields: Field<T>[];
+  values: T;
+  editing: boolean;
+  saving: boolean;
+  saveLabel?: string;
+  canCancel?: boolean;
+  onChange: (key: keyof T, value: string) => void;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <section className={card}>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{subtitle}</p>
+        </div>
+
+        {editing ? (
+          <div className="flex gap-2">
+            {canCancel && (
+              <button
+                type="button"
+                className={`${btn} ${btnGhost}`}
+                disabled={saving}
+                onClick={onCancel}
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${btn} ${btnPrimary}`}
+              disabled={saving}
+              onClick={onSave}
+            >
+              {saving ? "Saving…" : saveLabel}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={`${btn} ${btnGhost}`}
+            onClick={onEdit}
+          >
+            Edit
+          </button>
+        )}
+      </div>
+
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {fields.map((field) => {
+          const key = field.key as string;
+          const value = String(values[field.key] ?? "");
+          const id = `field-${key}`;
+          const wide = field.type === "textarea";
+
+          return (
+            <div
+              key={key}
+              className={`flex min-w-0 flex-col gap-1.5 ${wide ? "sm:col-span-2" : ""}`}
+            >
+              <label htmlFor={id} className={label}>
+                {field.label}
+              </label>
+
+              {!editing ? (
+                <p className="whitespace-pre-wrap text-[15px] font-medium text-ink">
+                  {displayValue(field, value)}
+                </p>
+              ) : field.type === "select" ? (
+                <select
+                  id={id}
+                  className={control}
+                  value={value}
+                  onChange={(e) => onChange(field.key, e.target.value)}
+                >
+                  <option value="">Select…</option>
+                  {field.options?.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                  {value && !field.options?.some((o) => o.value === value) && (
+                    <option value={value}>{value}</option>
+                  )}
+                </select>
+              ) : field.type === "textarea" ? (
+                <textarea
+                  id={id}
+                  rows={3}
+                  className={control}
+                  value={value}
+                  onChange={(e) => onChange(field.key, e.target.value)}
+                />
+              ) : (
+                <input
+                  id={id}
+                  type={field.type ?? "text"}
+                  className={control}
+                  value={value}
+                  onChange={(e) => onChange(field.key, e.target.value)}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export default function PatientSettings() {
+  const { user } = useAuth();
+  const userId = user?.id ?? user?.userId;
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [patientId, setPatientId] = useState<string | null>(null);
+  const [hasMedical, setHasMedical] = useState(false);
+
+  const [patient, setPatient] = useState<PatientForm>(EMPTY_PATIENT);
+  const [medical, setMedical] = useState<MedicalForm>(EMPTY_MEDICAL);
+  const [savedPatient, setSavedPatient] = useState<PatientForm>(EMPTY_PATIENT);
+  const [savedMedical, setSavedMedical] = useState<MedicalForm>(EMPTY_MEDICAL);
+
+  const [editPatient, setEditPatient] = useState(false);
+  const [editMedical, setEditMedical] = useState(false);
+  const [savingPatient, setSavingPatient] = useState(false);
+  const [savingMedical, setSavingMedical] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load() {
+      if (!userId) return;
+      setStatus("loading");
+      try {
+        const res = await api.get(`/patient/user/${userId}`, {
+          signal: controller.signal,
+        });
+        const data = res.data.data;
+        setPatientId(data.id);
+        const pf = toPatientForm(data);
+        setPatient(pf);
+        setSavedPatient(pf);
+
+        try {
+          const res = await api.get(`/patient-medical/${data.id}`, {
+            signal: controller.signal,
+          });
+          const mf = toMedicalForm(res.data);
+          setMedical(mf);
+          setSavedMedical(mf);
+          setHasMedical(true);
+        } catch (err) {
+          const code = (err as { response?: { status?: number } })?.response
+            ?.status;
+          if (code !== 404) throw err;
+          // no medical profile yet → open the form so the patient can add one
+          setEditMedical(true);
+        }
+        setStatus("ready");
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error("Failed to load patient settings:", err);
+        setStatus("error");
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [userId]);
+
+  async function savePatient() {
+    if (!patientId) return;
+    setSavingPatient(true);
+    try {
+      const body = Object.fromEntries(
+        Object.entries(patient)
+          .map(([k, v]) => [k, v.trim()])
+          .filter(([, v]) => v !== ""),
+      );
+      await api.patch(`/patient/${patientId}`, body);
+      // the PATCH response omits some fields (e.g. names), so reload the profile
+      const res = await api.get(`/patient/user/${userId}`);
+      const pf = toPatientForm(res.data.data);
+      setPatient(pf);
+      setSavedPatient(pf);
+      setEditPatient(false);
+      toast.success("Personal information updated");
+    } catch (err) {
+      toast.error(errorMessage(err, "Update failed"));
+    } finally {
+      setSavingPatient(false);
+    }
+  }
+
+  async function saveMedical() {
+    if (!patientId) return;
+    setSavingMedical(true);
+    try {
+      // the API rejects empty strings, so blank fields are stored as "None"
+      const body = Object.fromEntries(
+        Object.entries(medical).map(([k, v]) => [k, v.trim() || "None"]),
+      );
+      let res;
+      if (hasMedical) {
+        res = await api.patch(`/patient-medical/${patientId}`, body);
+      } else {
+        res = await api.post(`/patient-medical/${patientId}`, body);
+        setHasMedical(true);
+      }
+      const mf = toMedicalForm(res.data);
+      setMedical(mf);
+      setSavedMedical(mf);
+      setEditMedical(false);
+      toast.success("Medical information saved");
+    } catch (err) {
+      toast.error(errorMessage(err, "Save failed"));
+    } finally {
+      setSavingMedical(false);
+    }
+  }
+
+  const fullName = `${savedPatient.firstName} ${savedPatient.lastName}`.trim();
+
+  return (
+    <div className="relative min-h-screen flex-1 bg-[#fbfffd]">
+      <section className="bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
+        <div className="mx-auto max-w-275">
+          <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99]">
+            SETTINGS
+          </div>
+          <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
+            My <span className="text-[#2563eb]">Profile</span>
+          </h1>
+          <p className="max-w-140 text-base leading-relaxed text-ink-soft">
+            {fullName ? `${fullName} — ` : ""}keep your personal and medical
+            information up to date so your doctors can take better care of you.
+          </p>
+        </div>
+      </section>
+
+      <section className="-mt-12 px-6 pb-18 md:px-12">
+        <div
+          className={`mx-auto flex max-w-275 flex-col gap-7 transition-opacity ${
+            status === "loading" ? "opacity-60" : ""
+          }`}
+        >
+          {status === "error" ? (
+            <div className={card} role="alert">
+              Could not load your profile. Please try again.
+            </div>
+          ) : status === "loading" ? (
+            <div className={`${card} text-ink-soft`}>Loading…</div>
+          ) : (
+            <>
+              <Section
+                title="Personal information"
+                subtitle="Your identity and contact details"
+                fields={PATIENT_FIELDS}
+                values={patient}
+                editing={editPatient}
+                saving={savingPatient}
+                onChange={(k, v) => setPatient((p) => ({ ...p, [k]: v }))}
+                onEdit={() => setEditPatient(true)}
+                onCancel={() => {
+                  setPatient(savedPatient);
+                  setEditPatient(false);
+                }}
+                onSave={savePatient}
+              />
+
+              <Section
+                title="Medical information"
+                subtitle={
+                  hasMedical
+                    ? "Shared with your doctors during your appointments"
+                    : "You haven't added your medical information yet"
+                }
+                fields={MEDICAL_FIELDS}
+                values={medical}
+                editing={editMedical}
+                saving={savingMedical}
+                saveLabel={hasMedical ? "Save" : "Create"}
+                canCancel={hasMedical}
+                onChange={(k, v) => setMedical((m) => ({ ...m, [k]: v }))}
+                onEdit={() => setEditMedical(true)}
+                onCancel={() => {
+                  setMedical(savedMedical);
+                  setEditMedical(false);
+                }}
+                onSave={saveMedical}
+              />
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
