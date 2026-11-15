@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight} from "lucide-react";
-import axios from "axios";
-
+import api from "@/APIs/api"
 type DateSelectionProps = {
   doctorId: string | number;
   selectedDate: string | null;
@@ -36,11 +35,11 @@ export function DateSelection({
   const [weekOffset, setWeekOffset] = useState(0);
   const [workingDays, setWorkingDays] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-
+    console.log('doctor id : ',doctorId);
   const weekDates = getWeekDates(weekOffset);
   useEffect(() => {
     setLoading(true);
-    axios
+    api
       .get(`/working-hours/employee/ByEmpoyee/${doctorId}`) 
       .then((res) => {
         const scheduleList: ScheduleItem[] = res.data.data;
@@ -101,7 +100,7 @@ export function DateSelection({
               disabled={loading || !isWorking}
               onClick={() => onSelectDate(dateStr)}
               className={`flex flex-col items-center rounded-md border p-2 text-xs transition
-                ${isSelected ? "border-primary bg-primary text-primary-foreground" : ""}
+                ${isSelected ? "border-primary bg-blue-600 text-primary-foreground" : ""}
                 ${!isWorking ? "cursor-not-allowed opacity-40 bg-muted" : "hover:border-primary"}
               `}
             >

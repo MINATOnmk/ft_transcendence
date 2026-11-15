@@ -15,6 +15,7 @@ export interface DoctorSearchOptions {
 
 export type ApiDoctor = {
   id: string;
+  user_id:string;
   clinic_id:string;
   name?: string;
   first_name?: string;

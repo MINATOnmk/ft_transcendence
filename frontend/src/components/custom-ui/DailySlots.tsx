@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "@/APIs/api";
 
 export type TimeSlot = {
   start_time: string;
@@ -9,6 +9,7 @@ export type TimeSlot = {
 
 type DailySlotsProps = {
   doctorId: string;
+  clinicId: string;
   selectedDate: string;
   selectedSlot: TimeSlot | null;
   onSelectSlot: (slot: TimeSlot) => void;
@@ -16,6 +17,7 @@ type DailySlotsProps = {
 
 export function DailySlots({
   doctorId,
+  clinicId,
   selectedDate,
   selectedSlot,
   onSelectSlot,
@@ -24,26 +26,46 @@ export function DailySlots({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    axios
-      .get(`/api/doctors/${doctorId}/slots`, {
-        params: { date: selectedDate }, 
-      })
+    setSlots([]);
+    console.log(
+      "Doctor ID:",
+      doctorId,
+      "Clinic ID:",
+      clinicId,
+      "Selected date:",
+      selectedDate,
+    );
+
+    api
+      .post(
+        `/slots/availability`,
+        {
+          doctor_id: doctorId,
+          clinic_id: clinicId,
+          date: selectedDate,
+        },
+        { signal: controller.signal },
+      )
       .then((res) => {
         const slotList = Array.isArray(res.data) ? res.data : res.data.data;
         setSlots(slotList);
       })
       .catch((err) => console.error("Failed to fetch slots:", err))
       .finally(() => setLoading(false));
-  }, [doctorId, selectedDate]); 
-
+  }, [doctorId, selectedDate]);
 
   if (loading) {
     return <p className="text-sm text-muted-foreground">Loading slots...</p>;
   }
 
   if (slots.length === 0) {
-    return <p className="text-sm text-muted-foreground">No slots available for this day.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        No slots available for this day.
+      </p>
+    );
   }
 
   return (
@@ -58,7 +80,7 @@ export function DailySlots({
             disabled={!slot.isAvailable}
             onClick={() => onSelectSlot(slot)}
             className={`rounded-md border py-2 px-2 text-xs font-medium transition
-              ${isSelected ? "border-primary bg-primary text-primary-foreground" : ""}
+              ${isSelected ? "border-primary bg-blue-600 text-primary-foreground" : ""}
               ${
                 !slot.isAvailable
                   ? "cursor-not-allowed opacity-40 bg-muted line-through"

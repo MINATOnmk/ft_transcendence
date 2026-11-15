@@ -1,6 +1,9 @@
+import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
 import { Link } from "react-router-dom";
-import { avatarTint, initialsOf } from "@/components/layouts/DoctorRow.utils";
+import { useDoctorPaths } from "@/hooks/useDoctorPaths";
 import type { Doctor } from "@/types/doctor";
+import { useAuth } from "@/context/useAuth";
+import { UserRole } from "@/types/UsersTypes";
 
 import { BookingDialog } from "@/components/custom-ui/BookingDialog";
 export type DoctorProfileData = Doctor & {
@@ -37,9 +40,10 @@ function Section({
 }
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
-  const bookingPath = `/doctors/${doctor.id}?book=1`;
+  const { user, profile } = useAuth();
+  const bookingPath = useDoctorPaths().booking(doctor.id);
   const bookBtn =
-    "inline-flex cursor-pointer shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+    "inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
@@ -52,20 +56,12 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
 
       {/* Header card */}
       <header className="relative mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 shadow-[0_16px_44px_rgba(26,108,255,0.08)] md:flex-row md:items-center md:p-8 transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
-        {doctor.photoUrl ? (
-          <img
-            src={doctor.photoUrl}
-            alt={doctor.name}
-            className="h-30 w-30 flex-none rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={`flex h-28 w-28 flex-none items-center justify-center rounded-full text-3xl font-extrabold ${avatarTint(doctor.id)}`}
-          >
-            {initialsOf(doctor.name)}
-          </span>
-        )}
+        <DoctorAvatar
+          id={doctor.id}
+          name={doctor.name}
+          photoUrl={doctor.photoUrl}
+          className="h-30 w-30 text-3xl"
+        />
 
         <div className="min-w-0 flex-1">
           <span
@@ -103,8 +99,13 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
             </div>
           )}
         </div>
-        <BookingDialog doctor={doctor} test={bookBtn}></BookingDialog>
-
+        {user?.role === UserRole.PATIENT && profile && (
+          <BookingDialog
+            doctor={doctor}
+            test={bookBtn}
+            patientId={profile.id}
+          />
+        )}
         {/* <Link to={bookingPath} className={bookBtn}>
           Book appointment
         </Link> */}

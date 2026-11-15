@@ -1,5 +1,6 @@
 export interface Doctor {
   id: string;
+  user_id:string;
   clinic_id:string;
   name: string;
   speciality: string;

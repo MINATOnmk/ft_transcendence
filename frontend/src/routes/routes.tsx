@@ -15,8 +15,11 @@ import ProtectedRoute from "./ProtectedRoute.js";
 import TwoFactorPage from "@/pages/TwoFactorPage.js";
 import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 import { RoleRoute } from "./RoleRoute.tsx";
+import { DashboardRedirect } from "./DashboardRedirect.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
+import PatientSettings from "@/pages/patient/PatientSettings.tsx";
+import MyAppointments from "@/pages/patient/MyAppointments.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -38,10 +41,6 @@ const routes = createBrowserRouter([
             HELLO FROM Find a Doctor
           </h1>
         ),
-      },
-      {
-        path: "/search",
-        element: <SearchPage />,
       },
       {
         path: "/doctors/:id",
@@ -116,6 +115,10 @@ const routes = createBrowserRouter([
         element: <DashboardLayout />,
         children: [
           {
+            index: true,
+            element: <DashboardRedirect />,
+          },
+          {
             element: <RoleRoute allowedRoles={UserRole.RECEPTION_EMPLOYEE} />,
             children: [
               {
@@ -185,7 +188,30 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.PATIENT} />,
-            children: [],
+            children: [
+              {
+                path: "patient",
+                children: [
+                  {
+                    index: true,
+                    path: "search",
+                    element: <SearchPage />,
+                  },
+                  {
+                    path: "settings",
+                    element: <PatientSettings />,
+                  },
+                  {
+                    path: "appointments",
+                    element: <MyAppointments />,
+                  },
+                  {
+                    path: "doctors/:id",
+                    element: <DoctorProfilePage />,
+                  },
+                ],
+              },
+            ],
           },
         ],
       },

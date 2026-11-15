@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "@/APIs/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,9 +38,20 @@ export function BookingDialog({
   const handleBooking = async () => {
     if (!selectedDate || !selectedSlot) return;
 
+     console.log({
+      patient_id: patientId,
+      doctor_id: doctor.id,
+      clinic_id: doctor.clinic_id,
+      date: selectedDate,
+      start_time: selectedSlot.start_time,
+      end_time: selectedSlot.end_time,
+      reason: reason.trim(),
+      notes: notes.trim(),
+    });
+    
     setSubmitting(true);
     try {
-      await axios.post("/api/appointments", {
+      await api.post("/booking", {
         patient_id: patientId,
         doctor_id: doctor.id,
         clinic_id: doctor.clinic_id,
@@ -91,7 +102,7 @@ export function BookingDialog({
         <FieldGroup>
           <Field>
             <DateSelection
-              doctorId={doctor.id}
+              doctorId={doctor.user_id}
               selectedDate={selectedDate}
               onSelectDate={(date) => {
                 setSelectedDate(date);
@@ -105,6 +116,7 @@ export function BookingDialog({
               <Label>Available Slots</Label>
               <DailySlots
                 doctorId={doctor.id}
+                clinicId={doctor.clinic_id}
                 selectedDate={selectedDate}
                 selectedSlot={selectedSlot}
                 onSelectSlot={setSelectedSlot}

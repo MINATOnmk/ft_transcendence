@@ -66,6 +66,23 @@ export class PatientService {
         }
     }
 
+    async findOneByUserId(userId: string) {
+        const patient = await this.patientRepository.findOne({
+            where: { user_id: userId },
+            relations: { user: true },
+        });
+        if (!patient)
+            throw new NotFoundException(`a patient with user id ${userId} not found`);
+        return {
+            success: true,
+            data: {
+                ...patient,
+                isProfileComplete: Boolean(patient.cin && patient.dateOfBirth && patient.gender && patient.address),
+            },
+            timestamp: new Date().toISOString(),
+        };
+    }
+
     async findById(id: string) : Promise<PatientEntity | null>{
         return this.patientRepository.findOne({
             where: { id },

@@ -5,6 +5,7 @@ import {
   LuHospital,
   LuLayoutDashboard,
   LuLogOut,
+  LuSearch,
   LuSettings,
   LuTicketPlus,
   LuTicketsPlane,
@@ -114,7 +115,23 @@ export function AppSidebar() {
             },
           ]
         : user?.role === UserRole.PATIENT
-          ? []
+          ? [
+              {
+                name: "Find a doctor",
+                href: "/dashboard/patient/search",
+                icon: <LuSearch />,
+              },
+              {
+                name: "My appointments",
+                href: "/dashboard/patient/appointments",
+                icon: <LuTicketsPlane />,
+              },
+              {
+                name: "Settings",
+                href: "/dashboard/patient/settings",
+                icon: <LuSettings />,
+              }
+            ]
           : user?.role === UserRole.SUPER_ADMIN
             ? []
             : user?.role === UserRole.DOCTOR
