@@ -1,90 +1,116 @@
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import api from "@/APIs/api";
-type AvailableDate = {
-  id: string;
-  dayOfWeek: string;
-  dayOfMonth: string;
-  month: string;
-};
-const [availableDates, setAvailableDates] = useState<AvailableDate[]>([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
+import { ChevronLeft, ChevronRight} from "lucide-react";
+import axios from "axios";
 
+type DateSelectionProps = {
+  doctorId: string | number;
+  selectedDate: string | null;
+  onSelectDate: (date: string) => void;
+};
+
+type ScheduleItem = {
+  id: string;
+  day_of_week: string;
+  start_time: string;
+  end_time: string;
+  is_working: boolean;
+};
+function getWeekDates(weekOffset: number): string[] {
+  const dates: string[] = [];
+  const today = new Date();
+  today.setDate(today.getDate() + weekOffset * 7);
+
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(today);
+    day.setDate(today.getDate() + i);
+    dates.push(day.toISOString().split("T")[0]);
+  }
+  return dates;
+}
 export function DateSelection({
   doctorId,
-  onDateSelect,
-}: {
-  doctorId:string;
-  onDateSelect?: (dateId: string) => void;
-}) {
-useEffect(() => {
-  const fetchWorkingHours = async () => {
-    try {
-      const response = await api.get(
-        `/working-hours/employee/ByEmpoyee/${doctorId}`
-      );
+  selectedDate,
+  onSelectDate,
+}: DateSelectionProps) {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [workingDays, setWorkingDays] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
 
-      const workingHours = response.data.data;
-      console.log(workingHours);
-    } catch (error) {
-      console.error("Failed to fetch working hours:", error);
-    }
-  };
+  const weekDates = getWeekDates(weekOffset);
+  useEffect(() => {
+    setLoading(true);
+    axios
+      .get(`/working-hours/employee/ByEmpoyee/${doctorId}`) 
+      .then((res) => {
+        const scheduleList: ScheduleItem[] = res.data.data;
 
-fetchWorkingHours();
-}, [doctorId]);
-  const [selectedDate, setSelectedDate] = useState<string>("2026-11-10");
 
-  const handleSelect = (dateId: string) => {
-    setSelectedDate(dateId);
-    if (onDateSelect) onDateSelect(dateId);
-  };
+        const activeDayNames = scheduleList
+          .filter((item) => item.is_working)
+          .map((item) => item.day_of_week.toLowerCase());
 
+        setWorkingDays(activeDayNames);
+      })
+      .catch((err) => console.error("Failed to fetch doctor schedule:", err))
+      .finally(() => setLoading(false));
+  }, [doctorId]);
   return (
-    <div className="flex flex-col space-y-3 pt-6">
-      <h3 className="text-sm font-semibold">1. Choose a date</h3>
-
-      <ScrollArea className="w-full whitespace-nowrap pb-3">
-        <div className="flex w-max space-x-2">
-          {availableDates.map((date) => {
-            const isSelected = selectedDate === date.id;
-
-            return (
-              <Button
-                key={date.id}
-                type="button"
-                variant={isSelected ? "default" : "outline"}
-                onClick={() => handleSelect(date.id)}
-
-                className={`flex h-[72px] w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl border font-normal transition-all
-                  ${
-                    isSelected
-                      ? "bg-blue-600 border-blue-600 hover:bg-blue-700 text-white shadow-sm"
-                      : "border-border text-foreground hover:bg-muted hover:text-foreground"
-                  }
-                `}
-              >
-                <span
-                  className={`text-[11px] ${isSelected ? "text-blue-100" : "text-muted-foreground"}`}
-                >
-                  {date.dayOfWeek}
-                </span>
-                <span className="text-lg font-bold leading-none my-0.5">
-                  {date.dayOfMonth}
-                </span>
-                <span
-                  className={`text-[11px] ${isSelected ? "text-blue-100" : "text-muted-foreground"}`}
-                >
-                  {date.month}
-                </span>
-              </Button>
-            );
-          })}
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">Select Date</span>
+        <div className="flex gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-7 w-7"
+            disabled={weekOffset === 0}
+            onClick={() => setWeekOffset((prev) => prev - 1)}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setWeekOffset((prev) => prev + 1)}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
-        <ScrollBar orientation="horizontal" className="invisible" />
-      </ScrollArea>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {weekDates.map((dateStr) => {
+          const dateObj = new Date(`${dateStr}T00:00:00`);
+          const shortDay = dateObj.toLocaleDateString("en-US", { weekday: "short" }); // "Mon"
+          const fullDayLower = dateObj
+            .toLocaleDateString("en-US", { weekday: "long" })
+            .toLowerCase();
+          const dayNum = dateObj.getDate();
+
+          const isWorking = workingDays.includes(fullDayLower);
+          const isSelected = selectedDate === dateStr;
+
+          return (
+            <button
+              key={dateStr}
+              type="button"
+              disabled={loading || !isWorking}
+              onClick={() => onSelectDate(dateStr)}
+              className={`flex flex-col items-center rounded-md border p-2 text-xs transition
+                ${isSelected ? "border-primary bg-primary text-primary-foreground" : ""}
+                ${!isWorking ? "cursor-not-allowed opacity-40 bg-muted" : "hover:border-primary"}
+              `}
+            >
+              <span>{shortDay}</span>
+              <span className="font-semibold">{dayNum}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

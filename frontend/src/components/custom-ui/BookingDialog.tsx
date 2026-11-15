@@ -1,3 +1,5 @@
+import { useState } from "react";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,21 +17,57 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import type { DoctorProfileData } from "@/pages/DoctorProfile/DoctorProfile";
 import { DateSelection } from "./Dateselection";
+import { DailySlots, type TimeSlot } from "./DailySlots";
 
 export function BookingDialog({
   test,
   doctor,
+  patientId,
 }: {
   test: string;
   doctor: DoctorProfileData;
+  patientId: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
+  const [reason, setReason] = useState("");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleBooking = async () => {
+    if (!selectedDate || !selectedSlot) return;
+
+    setSubmitting(true);
+    try {
+      await axios.post("/api/appointments", {
+        patient_id: patientId,
+        doctor_id: doctor.id,
+        clinic_id: doctor.clinic_id,
+        date: selectedDate,
+        start_time: selectedSlot.start_time,
+        end_time: selectedSlot.end_time,
+        reason: reason.trim(),
+        notes: notes.trim(),
+      });
+      setSelectedDate(null);
+      setSelectedSlot(null);
+      setReason("");
+      setNotes("");
+      setOpen(false);
+    } catch (error) {
+      console.error("Booking failed:", error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<div className={test}>Book appointment</div>} />
       <DialogContent className="sm:max-w-sm">
         <DialogHeader className="flex-row">
           <Avatar className="h-11 w-11">
-            {/* URL can be dynamically fed from your clinic's doctor operations data */}
             <AvatarImage src={doctor.photoUrl} alt={doctor.name} />
             <AvatarFallback className="bg-blue-50 text-blue-600 font-medium">
               {doctor.name
@@ -45,22 +83,67 @@ export function BookingDialog({
               Book appointment
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              {doctor.name}·{doctor.speciality}
+              {doctor.name} · {doctor.speciality}
             </DialogDescription>
           </div>
         </DialogHeader>
+
         <FieldGroup>
           <Field>
-            <DateSelection doctorId={doctor.id}></DateSelection>
+            <DateSelection
+              doctorId={doctor.id}
+              selectedDate={selectedDate}
+              onSelectDate={(date) => {
+                setSelectedDate(date);
+                setSelectedSlot(null);
+              }}
+            />
           </Field>
+
+          {selectedDate && (
+            <Field>
+              <Label>Available Slots</Label>
+              <DailySlots
+                doctorId={doctor.id}
+                selectedDate={selectedDate}
+                selectedSlot={selectedSlot}
+                onSelectSlot={setSelectedSlot}
+              />
+            </Field>
+          )}
+
           <Field>
-            <Label htmlFor="username-1">Username</Label>
-            <Input id="username-1" name="username" defaultValue="@peduarte" />
+            <Label htmlFor="reason">Reason for visit</Label>
+            <Input
+              id="reason"
+              placeholder="e.g., General consultation"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </Field>
+
+          <Field>
+            <Label htmlFor="notes">Notes (Optional)</Label>
+            <Input
+              id="notes"
+              placeholder="e.g., First appointment"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
           </Field>
         </FieldGroup>
+
         <DialogFooter>
           <DialogClose render={<Button variant="outline">Cancel</Button>} />
-          <Button type="submit">Save changes</Button>
+          <Button
+            type="button"
+            onClick={handleBooking}
+            disabled={
+              !selectedDate || !selectedSlot || !reason.trim() || submitting
+            }
+          >
+            {submitting ? "Booking..." : "Confirm Booking"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
