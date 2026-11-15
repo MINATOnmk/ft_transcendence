@@ -7,11 +7,12 @@ import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
 import { UpdateClinicDto } from "./dto/clinic-dto/update-clinic.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { SpecialtiesService } from "../specialties/specialties.service.js";
 import { CitiesService } from "./cities.service.js";
+import { PaginationDto } from "@/common/dtos/pagination.dto.js";
 import { DoctorService } from "@/doctor/doctor.service.js";
 import { Doctor } from "@/doctor/entities/doctor.entity.js";
 
@@ -20,6 +21,8 @@ export class ClinicService {
   constructor(
     @InjectRepository(Clinic)
     private clinicRepository: Repository<Clinic>,
+    @InjectRepository(Doctor)
+    private doctorRepository: Repository<Doctor>,
     private ClinicAdminService: ClinicAdminService,
     private specialtiesService: SpecialtiesService,
     private citiesService: CitiesService,
@@ -50,6 +53,64 @@ export class ClinicService {
       data: clinics,
       timestamp: new Date().toISOString(),
     };
+  }
+
+  async findWhitPagination(dto: PaginationDto) : Promise<any> {
+    // return await this.clinicRepository.find ({
+      
+    //   skip : skip,
+    //   take : dto.limit,
+    //   relations : {
+      //     created_by : true,
+      //     city : true,
+      //   }
+      // })
+    const skip: number = (dto.page - 1) * dto.limit;
+    const search = dto.search?.trim();
+
+     const [clinics, total] = await this.clinicRepository.findAndCount({
+      where : search ? [
+        { name: ILike(`%${search}%`) },
+      ] : {},
+      skip,
+      take: dto.limit,
+      order: {
+        created_at: dto.sortOrder ?? "DESC",
+      },
+      relations: {
+        created_by: true,
+        city: true,
+      },
+    });
+
+    const counts = await this.doctorRepository
+      .createQueryBuilder("doctor")
+      .select("doctor.clinic_id", "clinicId")
+      .addSelect("COUNT(*)", "count")
+      .groupBy("doctor.clinic_id")
+      .getRawMany();
+
+    const countMap = new Map(
+      counts.map((item) => [item.clinicId, Number(item.count)]),
+    );
+
+    const data =  clinics.map((clinic) => ({
+      ...clinic,
+      doctorsCount: countMap.get(clinic.id) ?? 0,
+    }));
+
+    return {
+      data,
+      meta: {
+      totalItems: total,
+      itemCount: data.length,
+      itemsPerPage: dto.limit,
+      totalPages: Math.ceil(total / dto.limit),
+      currentPage: dto.page,
+      hasNextPage: dto.page * dto.limit < total,
+      hasPreviousPage: dto.page > 1,
+    },
+    }
   }
 
   // * ############################################################
@@ -136,5 +197,9 @@ export class ClinicService {
       throw new NotFoundException(`a clinic with id ${id} not found`);
     }
     return { success: true, timestamp: new Date().toISOString() };
+  }
+
+  async countClinics(): Promise<number> {
+    return this.clinicRepository.count();
   }
 }

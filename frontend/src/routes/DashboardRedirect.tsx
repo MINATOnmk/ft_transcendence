@@ -7,7 +7,7 @@ const HOME_BY_ROLE: Record<UserRole, string> = {
   [UserRole.CLINIC_ADMIN]: "/dashboard/clinic-admin",
   [UserRole.RECEPTION_EMPLOYEE]: "/dashboard/reception",
   [UserRole.DOCTOR]: "/dashboard/doctor",
-  [UserRole.SUPER_ADMIN]: "/dashboard/super-admin",
+  [UserRole.SUPER_ADMIN]: "/dashboard/super-user",
 };
 
 // "/dashboard" → the home page of the logged-in user's role

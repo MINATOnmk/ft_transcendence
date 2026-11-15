@@ -79,5 +79,18 @@ export class UsersService {
     async deleteUserById(id : string) {
         await this.usersRepository.delete({id})
     }
-}
 
+    // ================
+    async disbale2FA(userId : string) {
+        await this.usersRepository.update(
+            {id : userId},
+            {twoFactorPendingSecret : null,
+            twoFactorSecret : null,
+            twoFactorEnabled : false
+            }
+        )
+        return {
+            "message" : "2FA Disbaled successfully"
+        }
+    }
+}

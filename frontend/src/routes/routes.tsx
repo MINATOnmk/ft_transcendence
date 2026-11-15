@@ -20,6 +20,11 @@ import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
 import PatientSettings from "@/pages/patient/PatientSettings.tsx";
 import MyAppointments from "@/pages/patient/MyAppointments.tsx";
+import Overview from "@/pages/super-user/Overview.tsx";
+import Clinics from "@/pages/super-user/clinics.tsx";
+import Admins from "@/pages/super-user/Admins.tsx";
+import Profile from "@/pages/super-user/Profile.tsx";
+
 
 const routes = createBrowserRouter([
   {
@@ -180,7 +185,29 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.SUPER_ADMIN} />,
-            children: [],
+            children: [
+              {
+                path: "super-user",
+                children: [
+                  {
+                    index: true,
+                    element: <Overview />,
+                  },
+                  {
+                    path: "admins",
+                    element: <Admins />,
+                  },
+                  {
+                    path: "clinics",
+                    element: <Clinics />,
+                  },
+                  {
+                    path: "profile",
+                    element: <Profile />,
+                  },
+                ],
+              },
+            ],
           },
           {
             element: <RoleRoute allowedRoles={UserRole.DOCTOR} />,

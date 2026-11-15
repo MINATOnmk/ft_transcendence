@@ -63,7 +63,6 @@ export default function ClinicPage() {
   const [clinicLogo, setClinicLogo] = useState<File | null>(null);
   const [profileCompleteness, setProfileCompleteness] = useState<number>(0);
   const [steelMissing, setSteelMissing] = useState<string[]>([]);
-
   const handleStartEdit = () => {
     setEditingClinic(true);
 
