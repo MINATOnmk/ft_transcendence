@@ -24,6 +24,7 @@ import Overview from "@/pages/super-user/Overview.tsx";
 import Clinics from "@/pages/super-user/clinics.tsx";
 import Admins from "@/pages/super-user/Admins.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
+import { GuestRoute } from "./GuestRoute.tsx";
 
 
 const routes = createBrowserRouter([
@@ -92,12 +93,17 @@ const routes = createBrowserRouter([
     ],
   },
   {
-    element: <LoginPage />,
-    path: "/login",
-  },
-  {
-    element: <RegisterPage />,
-    path: "/register",
+      element: <GuestRoute />,
+      children: [
+      {
+        path: "/login",
+        element: <LoginPage />,
+      },
+      {
+        path: "/register",
+        element: <RegisterPage />,
+      },
+    ],
   },
   {
     element: <ForgotPasswordPage />,
