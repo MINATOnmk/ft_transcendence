@@ -10,7 +10,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Reception } from "./entities/reception.entity.js";
 import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
-import { Clinic } from "../clinic/entities/clinic.entity.js";
+// import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";

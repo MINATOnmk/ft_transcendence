@@ -32,7 +32,7 @@ export class ReceptionController {
     return this.receptionService.findAll();
   }
 
-  @Get("onDuty/:id")
+  @Get("on-duty/:id")
   getOnDutyReception(@Param("id", ParseUUIDPipe) id: string) {
     return this.receptionService.getOnDutyReception(id);
   }

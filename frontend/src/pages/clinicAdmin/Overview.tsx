@@ -15,9 +15,11 @@ import {
   type DoctorType,
   type PatientType,
   type ReceptionType,
+  type SpecialtiesType,
   type SuperUserType,
   type weekDays,
   type WorkingHourClinic,
+  type WorkingHourEmployee,
 } from "@/types/UsersTypes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +28,7 @@ import type { IconType } from "react-icons";
 import { LuBookUser, LuConciergeBell, LuUsers } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import type { User } from "@/types/auth";
 
 // import { TrendingUp } from "lucide-react";
 // import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
@@ -46,6 +49,31 @@ const DAYS = [
   "Sunday",
 ];
 
+interface employeeWithUserAndWorkingHours {
+  id: string;
+  user_id: string;
+  user: User & {
+    working_hours_employee: WorkingHourEmployee[];
+  };
+  working_hours_employee: WorkingHourEmployee[];
+  first_name: string;
+  last_name: string;
+  photo_url: string;
+  bio: string;
+  phone: string;
+  cin: string;
+  clinic_id: string;
+  specialty_id?: string;
+  specialty?: SpecialtiesType;
+  clinic?: ClinicType;
+  language?: string;
+  about?: string;
+  education?: string;
+  is_active?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 type CardList = {
   title: string;
   subtitle: string;
@@ -54,6 +82,17 @@ type CardList = {
   primary: boolean;
 };
 
+const showSlotToday = (slot: WorkingHourEmployee[] | undefined) => {
+  if (!slot || slot.length === 0) {
+    return "No working hours";
+  }
+
+  if (slot[0]) {
+    return `${slot[0].start_time} - ${slot[0].end_time}`;
+  } else {
+    return "No working hours";
+  }
+};
 export default function OverviewClinicAdmin() {
   const [clinic, setClinic] = useState<ClinicType | null>(null);
   const {
@@ -68,8 +107,10 @@ export default function OverviewClinicAdmin() {
       | null;
   } = useAuth();
 
-  const [doctors, setDoctors] = useState<DoctorType[]>([]);
-  const [receptions, setReceptions] = useState<ReceptionType[]>([]);
+  const [doctors, setDoctors] = useState<employeeWithUserAndWorkingHours[]>([]);
+  const [receptions, setReceptions] = useState<
+    employeeWithUserAndWorkingHours[]
+  >([]);
 
   const Staffoverview: CardList[] = [
     {
@@ -142,8 +183,8 @@ export default function OverviewClinicAdmin() {
 
         const { working_hours, receptions, doctors, ...rest } = resClinic.data;
         setClinic(rest);
-        setReceptions(receptions || []);
-        setDoctors(doctors || []);
+        // setReceptions(receptions || []);
+        // setDoctors(doctors || []);
         setClinicWeek(buildClinicWeek(working_hours || []));
 
         console.log("Fetched clinic:", resClinic.data);
@@ -153,7 +194,41 @@ export default function OverviewClinicAdmin() {
       }
     };
 
+    const getOnDutyEmployees = async () => {
+      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+        return;
+      }
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) {
+        toast.info("You don't have a clinic yet, please create one.");
+        return;
+      }
+
+      try {
+        const [resDoctors, resReceptions] = await Promise.all([
+          api.get(`/doctor/on-duty/${clinicId}`).then((res) => res.data),
+          api.get(`/reception/on-duty/${clinicId}`).then((res) => res.data),
+        ]);
+
+        console.log("Fetched on-duty doctors:", resDoctors.data);
+        console.log("Fetched on-duty receptions:", resReceptions.data);
+
+        // const { user, ...doctorProfile } = resDoctors.data;
+        // const { working_hours_employee, ...userInfo } = user;
+
+        // const { user, ...receptionProfile } = resReceptions.data;
+        // const { working_hours_employee, ...userInfo } = user;
+
+        setDoctors(resDoctors.data);
+        setReceptions(resReceptions.data);
+      } catch (error) {
+        console.error("Error fetching schedule:", error);
+      }
+    };
+
     getClinicAndSchedule();
+    getOnDutyEmployees();
   }, [profile]);
 
   //   const chartData = [
@@ -345,30 +420,42 @@ export default function OverviewClinicAdmin() {
                   <ul>
                     {[...doctors, ...receptions].length !== 0 ? (
                       [...doctors, ...receptions].map(
-                        (ele: DoctorType | ReceptionType, index: number) => (
+                        (
+                          ele: employeeWithUserAndWorkingHours,
+                          index: number,
+                        ) => (
                           <li
                             key={index}
                             className="flex items-center justify-between border-b border-gray-100 px-6 py-3"
                           >
-                            <div className="flex items-center gap-2">
-                              <Avatar>
-                                <AvatarImage
-                                  src={ele.photo_url}
-                                  alt={`${ele.first_name} ${ele.last_name}`}
-                                />
-                                <AvatarFallback>
-                                  {ele.first_name?.[0]}
-                                  {ele.last_name?.[0]}
-                                </AvatarFallback>
-                              </Avatar>
-                              <span className="font-medium text-gray-700">
-                                {ele.first_name} {ele.last_name}
-                              </span>
-                              {"specialty" in ele && (
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center gap-2">
+                                <Avatar>
+                                  <AvatarImage
+                                    src={ele.photo_url}
+                                    alt={`${ele.first_name} ${ele.last_name}`}
+                                  />
+                                  <AvatarFallback>
+                                    {ele.first_name?.[0]}
+                                    {ele.last_name?.[0]}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col">
+                                  <span className="font-medium text-gray-700">
+                                    {ele.first_name} {ele.last_name}
+                                  </span>
+                                  <span className="font-medium text-gray-700">
+                                    {ele.user.email}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="shrink-0">
                                 <span className="text-sm text-gray-500">
-                                  {ele.specialty?.name}
+                                  {showSlotToday(
+                                    ele?.user?.working_hours_employee,
+                                  )}
                                 </span>
-                              )}
+                              </div>
                             </div>
                           </li>
                         ),
