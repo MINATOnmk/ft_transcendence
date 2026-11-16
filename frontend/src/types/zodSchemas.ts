@@ -74,3 +74,32 @@ export const verifyOtpFormSchema = z.object({
 });
 
 export type VerifyOtpSchema = z.infer<typeof verifyOtpFormSchema>;
+
+export const clinicFormSchema = z.object({
+  name: z.string().trim().min(1, "Clinic name is required").max(100),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Clinic description is required")
+    .max(1000),
+  phone: z.e164("Enter a valid phone number, e.g. +212612345678"),
+  city_id: z.uuid("Select a valid city"),
+  address: z.string().trim().min(1, "Clinic address is required"),
+  specialtyIds: z.array(z.string()).min(1, "Select at least one specialty"),
+  logo: z
+    .instanceof(File, { message: "Please upload a file." })
+    .refine((file) => file.size <= 2 * 1024 * 1024, `Max file size is 2MB.`)
+    .refine(
+      (file) => ["image/jpeg", "image/png"].includes(file.type),
+      "Only .jpg, .png and formats are supported.",
+    )
+    .nullish(),
+    website: z
+    .union([
+      z.literal(""),
+      z.url({ protocol: /^https?$/, error: "Enter a valid URL starting with http:// or https://" }),
+    ])
+    .optional(),
+});
+
+export type clinicFormSchemaType = z.infer<typeof clinicFormSchema>;

@@ -30,7 +30,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -42,6 +48,26 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import axios from "axios";
 import { Separator } from "@/components/ui/separator";
+import { Controller, useForm } from "react-hook-form";
+import {
+  clinicFormSchema,
+  type clinicFormSchemaType,
+} from "@/types/zodSchemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const PROFILE_FIELDS: {
+  label: string;
+  isFilled: (c: ClinicType) => boolean;
+}[] = [
+  { label: "Name", isFilled: (c) => !!c.name?.trim() },
+  { label: "Description", isFilled: (c) => !!c.description?.trim() },
+  { label: "Phone", isFilled: (c) => !!c.phone?.trim() },
+  { label: "City", isFilled: (c) => !!c.city_id },
+  { label: "Address", isFilled: (c) => !!c.address?.trim() },
+  { label: "Specialties", isFilled: (c) => (c.specialties?.length ?? 0) > 0 },
+  { label: "Website", isFilled: (c) => !!c.website?.trim() },
+  { label: "Logo", isFilled: (c) => !!c.logo_url },
+];
 
 export default function ClinicPage() {
   const { profile, setProfile } = useAuth();
@@ -49,187 +75,113 @@ export default function ClinicPage() {
   const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesType[]>([]);
   const [citiesData, setCitiesData] = useState<CitiesTypes[]>([]);
   const [editingClinic, setEditingClinic] = useState<boolean>(false);
-  const [saving, setSaving] = useState<boolean>(false);
 
-  const [clinicname, setClinicName] = useState<string>("");
-  const [clinicdescription, setClinicDescription] = useState<string>("");
-  const [clinicphone, setClinicPhone] = useState<string>("");
-  const [cliniccity, setClinicCity] = useState<string>("");
-  const [clinicaddress, setClinicAddress] = useState<string>("");
-  const [clinicspecialties, setClinicSpecialties] = useState<SpecialtiesType[]>(
-    [],
-  );
-  const [clinicwebsite, setClinicWebsite] = useState<string>("");
-  const [clinicLogo, setClinicLogo] = useState<File | null>(null);
-  const [profileCompleteness, setProfileCompleteness] = useState<number>(0);
-  const [steelMissing, setSteelMissing] = useState<string[]>([]);
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    // setError,
+    formState: { errors, isSubmitting },
+  } = useForm<clinicFormSchemaType>({
+    resolver: zodResolver(clinicFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      phone: "",
+      city_id: "",
+      address: "",
+      website: "",
+      logo: null,
+      specialtyIds: [],
+    },
+  });
+
   const handleStartEdit = () => {
     setEditingClinic(true);
 
     if (clinicData) {
-      setClinicName(clinicData.name);
-      setClinicDescription(clinicData.description);
-      setClinicPhone(clinicData.phone);
-      setClinicCity(clinicData.city_id);
-      setClinicAddress(clinicData.address);
-      setClinicSpecialties(clinicData?.specialties || []);
-      setClinicWebsite(clinicData.website);
-      setClinicLogo(null);
+      reset({
+        name: clinicData.name || "",
+        description: clinicData.description || "",
+        phone: clinicData.phone || "",
+        city_id: clinicData.city_id || "",
+        address: clinicData.address || "",
+        website: clinicData.website || "",
+        logo: null,
+        specialtyIds: clinicData.specialties?.map((s) => s.id) || [],
+      });
     }
   };
 
-  const unfilledFields = (clinicData: ClinicType | null) => {
-    setSteelMissing([]);
-    if (!clinicData || clinicData?.name === null || clinicData?.name === "")
-      setSteelMissing((prev) => [...prev, "Name"]);
-    if (
-      !clinicData ||
-      clinicData?.description === null ||
-      clinicData?.description === ""
-    )
-      setSteelMissing((prev) => [...prev, "Description"]);
-    if (!clinicData || clinicData?.phone === null || clinicData?.phone === "")
-      setSteelMissing((prev) => [...prev, "Phone"]);
-    if (
-      !clinicData ||
-      clinicData?.city_id === null ||
-      clinicData?.city_id === ""
-    )
-      setSteelMissing((prev) => [...prev, "City"]);
-    if (
-      !clinicData ||
-      clinicData?.address === null ||
-      clinicData?.address === ""
-    )
-      setSteelMissing((prev) => [...prev, "Address"]);
-    if (
-      !clinicData ||
-      ("specialties" in clinicData && clinicData?.specialties === undefined) ||
-      clinicData?.specialties === null ||
-      clinicData?.specialties?.length === 0
-    )
-      setSteelMissing((prev) => [...prev, "Specialties"]);
-    if (
-      !clinicData ||
-      clinicData?.website === null ||
-      clinicData?.website === ""
-    )
-      setSteelMissing((prev) => [...prev, "Website"]);
-    if (
-      !clinicData ||
-      clinicData?.logo_url === null ||
-      clinicData?.logo_url === ""
-    )
-      setSteelMissing((prev) => [...prev, "Logo"]);
-  };
+  const missing = PROFILE_FIELDS.filter(
+    (f) => !clinicData || !f.isFilled(clinicData),
+  ).map((f) => f.label);
 
-  const calculateProfileCompleteness = (clinicData: ClinicType | null) => {
-    const totalFields = 8;
-    let filledFields = 0;
+  const profileCompleteness = Math.round(
+    ((PROFILE_FIELDS.length - missing.length) / PROFILE_FIELDS.length) * 100,
+  );
 
-    if (clinicData === null) {
-      setProfileCompleteness(0);
+  const onSubmit = async (data: clinicFormSchemaType) => {
+    console.log(data);
+
+    if (!profile || !profile.id) {
+      toast.error("User profile not found. Please log in again.");
       return;
     }
-
-    if (clinicData?.name && clinicData?.name !== "") filledFields++;
-    if (clinicData?.description && clinicData?.description !== "")
-      filledFields++;
-    if (clinicData?.phone && clinicData?.phone !== "") filledFields++;
-    if (clinicData?.city_id && clinicData?.city_id !== "") filledFields++;
-    if (clinicData?.address && clinicData?.address !== "") filledFields++;
-    if (clinicData?.specialties && clinicData?.specialties?.length > 0)
-      filledFields++;
-    if (clinicData?.website && clinicData?.website !== "") filledFields++;
-    if (clinicData?.logo_url && clinicData?.logo_url !== "") filledFields++;
-
-    setProfileCompleteness(Math.round((filledFields / totalFields) * 100));
-  };
-
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
 
     const formData = new FormData();
-    formData.append("clinic_Admin_id", profile?.id || "");
-    formData.append("name", clinicname);
-    formData.append("description", clinicdescription);
-    formData.append("phone", clinicphone);
-    formData.append("city_id", cliniccity);
-    formData.append("address", clinicaddress);
-    formData.append("website", clinicwebsite);
-    formData.append("status", "active");
-    // formData.append("logo_url", clinicLogo?.name || "");
-
-    if (clinicLogo !== null) {
-      formData.append("logo", clinicLogo);
-    }
-
-    if (clinicspecialties.length === 0) {
-      toast.error("Please select at least one specialty.");
-      return;
-    } else {
-      clinicspecialties.forEach((s) => formData.append("specialtyIds", s.id));
-    }
+    formData.append("clinic_Admin_id", profile.id);
+    formData.append("name", data.name);
+    formData.append("description", data.description);
+    formData.append("phone", data.phone);
+    formData.append("city_id", data.city_id);
+    formData.append("address", data.address);
+    formData.append("website", data.website ?? "");
+    if (!clinicData) formData.append("status", "active");
+    if (data.logo) formData.append("logo", data.logo);
+    data.specialtyIds.forEach((id) => formData.append("specialtyIds", id));
 
     try {
-      setSaving(true);
-      const res = clinicData
-        ? await api
-            .patch(`/clinic/${clinicData.id}`, formData)
-            .then((res) => res.data)
-            .catch((err) => {
-              console.log(err.response);
-              throw err;
-            })
-        : await api
-            .post("/clinic", formData)
-            .then((res) => res.data)
-            .catch((err) => {
-              console.log(err.response);
-              throw err;
-            });
+      const res = (
+        clinicData
+          ? await api.patch(`/clinic/${clinicData.id}`, formData)
+          : await api.post("/clinic", formData)
+      ).data;
 
       setClinicData(res.data || null);
-      calculateProfileCompleteness(res.data || null);
-      unfilledFields(res.data || null);
       if (profile && "clinic" in profile) {
-        setProfile((prev) => {
-          if (!prev || !("clinic" in prev)) return prev;
-          return { ...prev, clinic: res?.data || null };
-        });
+        setProfile((prev) =>
+          prev && "clinic" in prev
+            ? { ...prev, clinic: res.data || null }
+            : prev,
+        );
       }
 
       setEditingClinic(false);
-      setSaving(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (err) {
-      if (axios.isCancel(err)) return;
-      if (axios.isAxiosError(err)) {
-        toast.error(
-          err.response?.data?.message ||
-            "Error saving clinic data. Please try again later.",
-        );
-        setClinicData(null);
-        setEditingClinic(true);
-      } else {
-        toast.error("Error saving clinic data. Please try again later.");
-        console.error(err);
-      }
+      const message = axios.isAxiosError(err)
+        ? err.response?.data?.message
+        : undefined;
+      toast.error(
+        message ?? "Error saving clinic data. Please try again later.",
+      );
+      console.error(err);
     }
   };
 
   useEffect(() => {
-    if (profile === null || !profile?.id) return;
-
     const getData = async () => {
+      if (profile === null || !profile?.id) return;
       try {
         try {
           const [specialties, cities] = await Promise.all([
-            api.get("/specialties"),
-            api.get("/cities"),
+            api.get("/specialties").then((res) => res.data),
+            api.get("/cities").then((res) => res.data),
           ]);
-          setSpecialtiesData(specialties.data.data);
-          setCitiesData(cities.data.data);
+          setSpecialtiesData(specialties.data);
+          setCitiesData(cities.data);
         } catch (err) {
           if (axios.isCancel(err)) return;
           if (axios.isAxiosError(err)) {
@@ -251,14 +203,15 @@ export default function ClinicPage() {
           .get(`/clinic/byAdmin/${profile?.id}`)
           .then((res) => res.data)
           .catch((err) => {
-            const statusCode = err.response?.data.statusCode || 400;
-            if (statusCode === 404) {
-              setClinicData(null);
-              calculateProfileCompleteness(null);
-              unfilledFields(null);
-              return;
-            } else {
-              throw err;
+            if (axios.isCancel(err)) return;
+            if (axios.isAxiosError(err)) {
+              const statusCode = err.response?.data.statusCode || 400;
+              if (statusCode === 404) {
+                setClinicData(null);
+                return;
+              } else {
+                throw err;
+              }
             }
           });
 
@@ -267,8 +220,15 @@ export default function ClinicPage() {
         }
 
         setClinicData(resClinic?.data || null);
-        unfilledFields(resClinic?.data || null);
-        calculateProfileCompleteness(resClinic?.data || null);
+        reset({
+          name: resClinic?.data.name ?? "",
+          description: resClinic?.data.description ?? "",
+          phone: resClinic?.data.phone ?? "",
+          city_id: resClinic?.data.city_id ?? "",
+          address: resClinic?.data.address ?? "",
+          website: resClinic?.data.website ?? "",
+          specialtyIds: resClinic?.data.specialties ?? [],
+        });
       } catch (err) {
         if (axios.isCancel(err)) return;
         if (axios.isAxiosError(err)) {
@@ -288,20 +248,7 @@ export default function ClinicPage() {
     };
 
     getData();
-  }, [profile]);
-
-  const isIn = (target: string) => {
-    return clinicspecialties.find((ele) => ele.name === target);
-  };
-  const handleSpecialties = (target: SpecialtiesType) => {
-    if (isIn(target.name)) {
-      setClinicSpecialties(
-        clinicspecialties.filter((ele) => ele.name !== target.name),
-      );
-    } else {
-      setClinicSpecialties((prev) => [...prev, target]);
-    }
-  };
+  }, [profile, reset]);
 
   return (
     <>
@@ -314,17 +261,6 @@ export default function ClinicPage() {
             What patients see when they find and book your clinic online.
           </p>
         </div>
-
-        {/* <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-4xl">
-              Clinic <span className="text-[#1a6cfe]">profile</span>
-            </CardTitle>
-            <CardDescription>
-              What patients see when they find and book your clinic online.
-            </CardDescription>
-          </CardHeader>
-        </Card> */}
 
         <Card className="w-full gap-5 rounded-2xl border-slate-200 p-5 shadow-sm sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-4">
@@ -356,13 +292,13 @@ export default function ClinicPage() {
               Still missing
             </p>
 
-            {steelMissing.length === 0 ? (
+            {missing.length === 0 ? (
               <p className="text-sm font-medium text-emerald-700">
                 All set. Your clinic profile is complete.
               </p>
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-6 gap-y-2">
-                {steelMissing.map((ele) => (
+                {missing.map((ele) => (
                   <p
                     key={ele}
                     className="flex items-center gap-2 text-sm font-medium capitalize"
@@ -399,41 +335,41 @@ export default function ClinicPage() {
 
           <CardContent>
             {editingClinic ? (
-              <form onSubmit={(e) => handleSubmit(e)} className="w-full">
+              <form onSubmit={handleSubmit(onSubmit)} className="w-full">
                 <FieldGroup>
                   <FieldSet>
                     <FieldGroup>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <Field>
-                          <FieldLabel htmlFor="clinic-name">
+                          <FieldLabel htmlFor="name">
                             Clinic name
                             <span className="text-red-500 font-extrabold">
                               *
                             </span>
                           </FieldLabel>
-                          <Input
-                            id="clinic-name"
-                            placeholder="Enter your name"
-                            value={clinicname}
-                            onChange={(e) => setClinicName(e.target.value)}
-                          />
+                          <Input {...register("name")} />
+                          {errors.name && <FieldError errors={[errors.name]} />}
                         </Field>
-                        <Field>
-                          <FieldLabel htmlFor="logo">
-                            Logo
-                            <span className="text-red-500 font-extrabold">
-                              *
-                            </span>
-                          </FieldLabel>
-                          <Input
-                            id="logo"
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) =>
-                              setClinicLogo(e.target.files?.[0] ?? null)
-                            }
-                          />
-                        </Field>
+                        <Controller
+                          name="logo"
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <Field>
+                              <FieldLabel htmlFor="logo">Logo</FieldLabel>{" "}
+                              <Input
+                                id="logo"
+                                type="file"
+                                accept="image/png,image/jpeg"
+                                onChange={(e) =>
+                                  field.onChange(e.target.files?.[0] ?? null)
+                                }
+                              />
+                              {fieldState.error && (
+                                <FieldError errors={[fieldState.error]} />
+                              )}
+                            </Field>
+                          )}
+                        />
                       </div>
 
                       <Field>
@@ -441,42 +377,53 @@ export default function ClinicPage() {
                           About the clinic
                           <span className="text-red-500 font-extrabold">*</span>
                         </FieldLabel>
-                        <Textarea
-                          id="description"
-                          placeholder="Two or three sentences patients read on your public page."
-                          value={clinicdescription}
-                          onChange={(e) => setClinicDescription(e.target.value)}
-                        />
+                        <Textarea {...register("description")} />
+                        {errors.description && (
+                          <FieldError errors={[errors.description]} />
+                        )}
                       </Field>
 
-                      <Field>
-                        <FieldLabel>
-                          Specialities offered
-                          <span className="text-red-500 font-extrabold">*</span>
-                        </FieldLabel>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {specialtiesData &&
-                            specialtiesData.map((ele, key) => (
-                              <Badge
-                                key={key}
-                                variant="outline"
-                                onClick={() => handleSpecialties(ele)}
-                                className={`cursor-pointer select-none gap-1.5 px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${
-                                  isIn(ele.name)
-                                    ? "border-blue-400 bg-blue-100 text-blue-700 hover:bg-blue-200"
-                                    : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                                }`}
-                              >
-                                {ele.name}
-                                <LuX
-                                  className={
-                                    isIn(ele.name) ? "visible" : "invisible"
-                                  }
-                                />
-                              </Badge>
-                            ))}
-                        </div>
-                      </Field>
+                      <Controller
+                        name="specialtyIds"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                          <Field>
+                            <FieldLabel>Specialities offered</FieldLabel>
+
+                            <div className="flex flex-wrap gap-2">
+                              {specialtiesData.map((ele) => {
+                                const selected = field.value.includes(ele.id);
+
+                                return (
+                                  <Badge
+                                    key={ele.id}
+                                    variant="outline"
+                                    onClick={() =>
+                                      field.onChange(
+                                        selected
+                                          ? field.value.filter(
+                                              (id) => id !== ele.id,
+                                            )
+                                          : [...field.value, ele.id], // add
+                                      )
+                                    }
+                                    className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                                  >
+                                    {ele.name}
+                                    {selected && <LuX />}
+                                  </Badge>
+                                );
+                              })}
+                            </div>
+
+                            {fieldState.error && (
+                              <p className="text-sm text-red-500">
+                                {fieldState.error.message}
+                              </p>
+                            )}
+                          </Field>
+                        )}
+                      />
                     </FieldGroup>
 
                     <FieldGroup>
@@ -488,56 +435,67 @@ export default function ClinicPage() {
                               *
                             </span>
                           </FieldLabel>
-                          <Input
-                            id="phone"
-                            placeholder="Enter your Phone number"
-                            value={clinicphone}
-                            onChange={(e) => setClinicPhone(e.target.value)}
-                          />
+                          <Input {...register("phone")} />
+                          {errors.phone && (
+                            <FieldError errors={[errors.phone]} />
+                          )}
                         </Field>
                         <Field>
                           <FieldLabel htmlFor="website">
                             Website (optional)
                           </FieldLabel>
-                          <Input
-                            id="website"
-                            placeholder="ex: https://www.clinic.ma"
-                            value={clinicwebsite}
-                            onChange={(e) => setClinicWebsite(e.target.value)}
-                          />
+                          <Input {...register("website")} />
+                          {errors.website && (
+                            <FieldError errors={[errors.website]} />
+                          )}
                         </Field>
                       </div>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <Field>
-                          <FieldLabel htmlFor="city">
-                            City
-                            <span className="text-red-500 font-extrabold">
-                              *
-                            </span>
-                          </FieldLabel>
-                          <Select
-                            value={cliniccity}
-                            onValueChange={(v) => setClinicCity(v ?? "")}
-                            items={citiesData.map((c) => ({
-                              value: String(c.id),
-                              label: c.name,
-                            }))}
-                          >
-                            <SelectTrigger id="city" className="w-full">
-                              <SelectValue placeholder="Select a city" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {citiesData.map((option) => (
-                                <SelectItem
-                                  key={option.id}
-                                  value={String(option.id)}
-                                >
-                                  {option.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <Field>
+                            <FieldLabel htmlFor="city">
+                              City{" "}
+                              <span className="font-extrabold text-red-500">
+                                *
+                              </span>
+                            </FieldLabel>
+                            <Controller
+                              name="city_id"
+                              control={control}
+                              render={({ field, fieldState }) => (
+                                <>
+                                  <Select
+                                    value={field.value}
+                                    onValueChange={(v) =>
+                                      field.onChange(v ?? "")
+                                    }
+                                    items={citiesData.map((c) => ({
+                                      value: String(c.id),
+                                      label: c.name,
+                                    }))}
+                                  >
+                                    <SelectTrigger id="city" className="w-full">
+                                      <SelectValue placeholder="Select a city" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {citiesData.map((o) => (
+                                        <SelectItem
+                                          key={o.id}
+                                          value={String(o.id)}
+                                        >
+                                          {o.name}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                  {fieldState.error && (
+                                    <FieldError errors={[fieldState.error]} />
+                                  )}
+                                </>
+                              )}
+                            />
+                          </Field>
                         </Field>
                         <Field>
                           <FieldLabel htmlFor="address">
@@ -546,12 +504,10 @@ export default function ClinicPage() {
                               *
                             </span>
                           </FieldLabel>
-                          <Input
-                            id="address"
-                            placeholder="ex: 12 Rue Ibn Sina, Maarif"
-                            value={clinicaddress}
-                            onChange={(e) => setClinicAddress(e.target.value)}
-                          />
+                          <Input {...register("address")} />
+                          {errors.address && (
+                            <FieldError errors={[errors.address]} />
+                          )}
                         </Field>
                       </div>
                     </FieldGroup>
@@ -563,13 +519,14 @@ export default function ClinicPage() {
                       variant="outline"
                       onClick={() => setEditingClinic(false)}
                       className="cursor-pointer"
+                      disabled={isSubmitting}
                     >
                       <LuX /> Cancel
                     </Button>
                     <Button
                       type="submit"
                       className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90 cursor-pointer"
-                      disabled={saving}
+                      disabled={isSubmitting}
                     >
                       <LuFileText /> Save changes
                     </Button>
@@ -582,7 +539,7 @@ export default function ClinicPage() {
                   {clinicData?.logo_url ? (
                     <img
                       className="size-24 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:size-28"
-                      src={`${import.meta.env.VITE_API_URL ?? "http://localhost:3000"}${clinicData.logo_url}`}
+                      src={`http://localhost:3000${clinicData.logo_url}`}
                       alt="clinic logo"
                     />
                   ) : (
@@ -662,9 +619,9 @@ export default function ClinicPage() {
                   </div>
 
                   <div className="sm:pl-10.5">
-                      <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                        {clinicData?.description || "N/A"}
-                      </p>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                      {clinicData?.description || "N/A"}
+                    </p>
                   </div>
                 </section>
 
@@ -678,7 +635,7 @@ export default function ClinicPage() {
                     </h3>
                   </div>
 
-                  <div className="sm:pl-[2.625rem]">
+                  <div className="sm:pl-10.5">
                     {clinicData?.specialties &&
                       clinicData.specialties.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -707,7 +664,7 @@ export default function ClinicPage() {
                         </h3>
                       </div>
 
-                      <div className="sm:pl-[2.625rem]">
+                      <div className="sm:pl-10.5">
                         <iframe
                           title="Clinic location"
                           loading="lazy"
