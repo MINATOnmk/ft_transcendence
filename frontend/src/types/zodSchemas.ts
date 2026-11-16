@@ -103,3 +103,13 @@ export const clinicFormSchema = z.object({
 });
 
 export type clinicFormSchemaType = z.infer<typeof clinicFormSchema>;
+
+export const staffFormSchema = z.object({
+    first_name: z.string().trim().min(1, "First name is required").max(50),
+    last_name: z.string().trim().min(1, "Last name is required").max(50),
+    email: z.string().email("Please enter a valid email address"),
+    password: z.string().min(8, "Password must be at least 8 characters long"),
+    role: z.enum(["doctor", "reception_employe"], "Please select a valid role"),
+});
+
+export type staffFormSchemaType = z.infer<typeof staffFormSchema>;
