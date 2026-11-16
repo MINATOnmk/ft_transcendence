@@ -17,6 +17,16 @@ import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
 
+enum weekDays {
+    MONDAY="Monday",
+    TUESDAY="Tuesday",
+    WEDNESDAY="Wednesday",
+    THURSDAY="Thursday",
+    FRIDAY="Friday",
+    SATURDAY="Saturday",
+    SUNDAY="Sunday",
+}
+
 @Injectable()
 export class DoctorService {
   constructor(
@@ -217,19 +227,31 @@ export class DoctorService {
   }
 
   // * ############################################################
-  async getOnDutyDoctors() {
-    console.log("enter");
-    const currentDate = new Date();
+  async getOnDutyDoctors(id: string) {
+      const currentDate = new Date();
+      const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const currentDay = daysOfWeek[currentDate.getDay()];
+    //     console.log(`Current Day: ${currentDate.getDay()}`);
+    //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+
+
+    await this.clinicService.findOne(id);
 
     const doctors: Doctor[] = await this.DoctorRepository.createQueryBuilder(
       "doctor",
     )
-      .innerJoinAndSelect("doctor.clinic", "clinic")
-      .innerJoinAndSelect("clinic.working_hours", "working_hours")
-      .where("working_hour_employee.is_working = :isWorking", {
-        isWorking: true,
+      .innerJoinAndSelect("doctor.user", "users")
+      .innerJoinAndSelect("users.working_hours_employee", "working_hour_employee")
+      .where("doctor.clinic_id = :clinic_id", {
+        clinic_id: id,
       })
-      .getMany();
+      .andWhere("working_hour_employee.day_of_week = :day_of_week", {
+        day_of_week: currentDay,
+      })
+      .andWhere("working_hour_employee.is_working = :is_working", {
+        is_working: true,
+      })
+      .getMany(); 
 
     return {
       success: true,

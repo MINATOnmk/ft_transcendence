@@ -33,9 +33,9 @@ export class DoctorController {
     return this.doctorService.findAll();
   }
 
-  @Get("onDuty")
-  getOnDutyDoctors() {
-    return this.doctorService.getOnDutyDoctors();
+  @Get("onDuty/:id")
+  getOnDutyDoctors(@Param("id", ParseUUIDPipe) id: string) {
+    return this.doctorService.getOnDutyDoctors(id);
   }
 
   @Get(":id")
