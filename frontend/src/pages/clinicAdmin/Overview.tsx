@@ -30,14 +30,14 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import type { User } from "@/types/auth";
 
-// import { TrendingUp } from "lucide-react";
-// import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-// import {
-//   ChartContainer,
-//   ChartTooltip,
-//   ChartTooltipContent,
-//   type ChartConfig,
-// } from "@/components/ui/chart";
+import { TrendingUp } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 const DAYS = [
   "Monday",
@@ -227,24 +227,44 @@ export default function OverviewClinicAdmin() {
       }
     };
 
+    const getBookingClinc = async () => {
+        if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+          return;
+        }
+  
+        const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+        if (!clinicId) {
+          toast.info("You don't have a clinic yet, please create one.");
+          return;
+        }
+  
+        try {
+            const resBooking = await api.get(`/booking?clinic_id=${clinicId}`).then((res) => res.data);
+            console.log("Fetched bookings:", resBooking.data);
+        } catch (error) {
+            console.error("Error fetching bookings:", error);
+        }
+    };
+
     getClinicAndSchedule();
     getOnDutyEmployees();
+    // getBookingClinc();
   }, [profile]);
 
-  //   const chartData = [
-  //     { month: "January", desktop: 186 },
-  //     { month: "February", desktop: 305 },
-  //     { month: "March", desktop: 237 },
-  //     { month: "April", desktop: 73 },
-  //     { month: "May", desktop: 209 },
-  //     { month: "June", desktop: 214 },
-  //   ];
-  //   const chartConfig = {
-  //     desktop: {
-  //       label: "Desktop",
-  //       color: "var(--chart-1)",
-  //     },
-  //   } satisfies ChartConfig;
+    const chartData = [
+      { month: "January", desktop: 186 },
+      { month: "February", desktop: 305 },
+      { month: "March", desktop: 237 },
+      { month: "April", desktop: 73 },
+      { month: "May", desktop: 209 },
+      { month: "June", desktop: 214 },
+    ];
+    const chartConfig = {
+      desktop: {
+        label: "Desktop",
+        color: "var(--chart-1)",
+      },
+    } satisfies ChartConfig;
 
   return (
     <>
@@ -291,7 +311,7 @@ export default function OverviewClinicAdmin() {
               })}
             </div>
 
-            {/* <Card className="w-full">
+            <Card className="w-full">
               <CardHeader>
                 <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
                   clinic <span className="text-[#1a6cfe]">activity</span>
@@ -321,7 +341,7 @@ export default function OverviewClinicAdmin() {
                   </BarChart>
                 </ChartContainer>
               </CardContent>
-            </Card> */}
+            </Card>
 
             <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
               <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
@@ -468,6 +488,7 @@ export default function OverviewClinicAdmin() {
                   </ul>
                 </CardContent>
               </Card>
+
             </div>
           </>
         ) : (
