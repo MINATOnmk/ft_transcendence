@@ -28,16 +28,6 @@ export function DailySlots({
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    setSlots([]);
-    console.log(
-      "Doctor ID:",
-      doctorId,
-      "Clinic ID:",
-      clinicId,
-      "Selected date:",
-      selectedDate,
-    );
-
     api
       .post(
         `/slots/availability`,
@@ -49,27 +39,42 @@ export function DailySlots({
         { signal: controller.signal },
       )
       .then((res) => {
+        if (controller.signal.aborted) return;
         const slotList = Array.isArray(res.data) ? res.data : res.data.data;
-        setSlots(slotList);
+        setSlots(slotList ?? []);
       })
-      .catch((err) => console.error("Failed to fetch slots:", err))
-      .finally(() => setLoading(false));
-  }, [doctorId, selectedDate]);
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          console.error("Failed to fetch slots:", err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [doctorId, clinicId, selectedDate]);
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading slots...</p>;
+    return (
+      <div className="h-48 overflow-y-auto" role="status">
+        <p className="text-sm text-muted-foreground">Loading slots...</p>
+      </div>
+    );
   }
 
   if (slots.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No slots available for this day.
-      </p>
+      <div className="h-48 overflow-y-auto">
+        <p className="text-sm text-muted-foreground">
+          No slots available for this day.
+        </p>
+      </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
+    <div className="grid h-48 grid-cols-3 content-start gap-2 overflow-y-auto pr-1">
       {slots.map((slot) => {
         const isSelected = selectedSlot?.start_time === slot.start_time;
 

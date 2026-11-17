@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "@/APIs/api";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogClose,
@@ -18,6 +19,8 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import type { DoctorProfileData } from "@/pages/DoctorProfile/DoctorProfile";
 import { DateSelection } from "./Dateselection";
 import { DailySlots, type TimeSlot } from "./DailySlots";
+import { toast } from "react-toastify";
+import { isAxiosError } from "axios";
 
 export function BookingDialog({
   test,
@@ -38,17 +41,6 @@ export function BookingDialog({
   const handleBooking = async () => {
     if (!selectedDate || !selectedSlot) return;
 
-     console.log({
-      patient_id: patientId,
-      doctor_id: doctor.id,
-      clinic_id: doctor.clinic_id,
-      date: selectedDate,
-      start_time: selectedSlot.start_time,
-      end_time: selectedSlot.end_time,
-      reason: reason.trim(),
-      notes: notes.trim(),
-    });
-    
     setSubmitting(true);
     try {
       await api.post("/booking", {
@@ -61,13 +53,19 @@ export function BookingDialog({
         reason: reason.trim(),
         notes: notes.trim(),
       });
+      toast.success("Appointment booked successfully!");
       setSelectedDate(null);
       setSelectedSlot(null);
       setReason("");
       setNotes("");
       setOpen(false);
     } catch (error) {
-      console.error("Booking failed:", error);
+      if (isAxiosError(error) && error.response?.status === 409) {
+        toast.error("This time slot was just booked. Please choose another.");
+        setSelectedSlot(null);
+      } else {
+        toast.error("Could not book your appointment. Please try again.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -128,6 +126,7 @@ export function BookingDialog({
             <Label htmlFor="reason">Reason for visit</Label>
             <Input
               id="reason"
+              maxLength={200}
               placeholder="e.g., General consultation"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -136,8 +135,9 @@ export function BookingDialog({
 
           <Field>
             <Label htmlFor="notes">Notes (Optional)</Label>
-            <Input
+            <Textarea
               id="notes"
+              maxLength={2000}
               placeholder="e.g., First appointment"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -145,17 +145,28 @@ export function BookingDialog({
           </Field>
         </FieldGroup>
 
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline">Cancel</Button>} />
+        <DialogFooter className="mx-0 mb-0 flex-row gap-3 rounded-none border-0 bg-transparent p-0 pt-2 sm:justify-start">
           <Button
+            className="h-11 min-w-0 flex-1 rounded-xl bg-[#2166ff] px-3 text-sm font-bold text-white shadow-none hover:bg-[#1855df] focus-visible:ring-blue-500/30 sm:h-12 sm:text-base"
             type="button"
             onClick={handleBooking}
             disabled={
               !selectedDate || !selectedSlot || !reason.trim() || submitting
             }
           >
-            {submitting ? "Booking..." : "Confirm Booking"}
+            {submitting ? "Booking..." : "Confirm appointment"}
           </Button>
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 shrink-0 rounded-xl border-[#dfe7f7] bg-white px-4 text-sm font-bold text-[#10183f] shadow-none hover:bg-blue-50 sm:h-12 sm:px-5 sm:text-base"
+              >
+                Cancel
+              </Button>
+            }
+          />
         </DialogFooter>
       </DialogContent>
     </Dialog>
