@@ -10,13 +10,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
+import {
+  settingsFormSchema,
+  type settingsFormSchemaType,
+} from "@/types/zodSchemas";
+import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { LucideEdit } from "lucide-react";
 import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import type { IconType } from "react-icons";
 import {
   LuIdCard,
@@ -105,55 +111,49 @@ const SettingCard = ({
 
 export default function Settings() {
   const { user, setProfile, profile } = useAuth();
-
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [cin, setCin] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<settingsFormSchemaType>({
+    resolver: zodResolver(settingsFormSchema),
+    defaultValues: {
+      first_name: profile?.first_name ?? "",
+      last_name: profile?.last_name ?? "",
+      email: profile?.user?.email ?? "",
+      phone:
+        profile && "phone" in profile && profile?.phone ? profile?.phone : "",
+      cin: profile && "cin" in profile && profile?.cin ? profile?.cin : "",
+    },
+  });
 
   const [editingProfile, setEditingProfile] = useState(false);
 
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const onSubmit = async (data: settingsFormSchemaType) => {
+    console.log(data);
 
     const profileId = profile?.id;
-    if (!profileId) {
-      console.error("No profile data available for update.");
-      setError("No profile data available for update.");
+    if (!profile || !profileId) {
+      toast.error("User profile not found. Please log in again.");
       return;
     }
 
     const profileformData = new FormData();
-
-    profileformData.append("first_name", firstName);
-    profileformData.append("last_name", lastName);
-    profileformData.append("phone", phone);
-    profileformData.append("cin", cin);
-    if (photo) {
-      profileformData.append("picture", photo);
-    }
+    profileformData.append("first_name", data.first_name);
+    profileformData.append("last_name", data.last_name);
+    profileformData.append("phone", data.phone);
+    profileformData.append("cin", data.cin);
+    if (data.photo) profileformData.append("picture", data.photo);
 
     const userFormData = new FormData();
-    userFormData.append("email", email);
-    setSaving(true);
-    setError("");
+    userFormData.append("email", data.email);
 
     try {
       const resProfile = await api
         .patch(`/clinic-admin/${profileId}`, profileformData)
         .then((res) => res.data);
-
-      if (!resProfile) {
-        console.error("Profile update failed.");
-        setError("Profile update failed.");
-        setSaving(false);
-        return;
-      }
 
       console.log("Profile updated successfully:", resProfile);
 
@@ -166,29 +166,20 @@ export default function Settings() {
           phone: resProfile.data.phone,
           cin: resProfile.data.cin,
           photo_url: resProfile.data.photo_url,
-          user: {
-            ...prevProfile.user,
-            email: resProfile.data.user.email,
-          },
         };
       });
 
       setEditingProfile(false);
-      setSaving(false);
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         toast.error(
           `${error.response.data.message || "An error occurred while updating your profile."}`,
         );
-        setError("An error occurred while updating your profile.");
-        setSaving(false);
         console.error("Error updating profile:", error.response?.data ?? error);
       } else {
         console.error("Unexpected error:", error);
         toast.error("An error occurred while updating your profile.");
       }
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -216,28 +207,19 @@ export default function Settings() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setError("");
-                  setFirstName(profile?.first_name ?? "");
-                  setLastName(profile?.last_name ?? "");
-                  setEmail(profile?.user?.email ?? "");
-                  if (
-                    !profile ||
-                    !("phone" in profile) ||
-                    profile?.phone === null
-                  ) {
-                    setPhone("");
-                  } else {
-                    setPhone(profile?.phone ?? "");
-                  }
-                  if (
-                    !profile ||
-                    !("cin" in profile) ||
-                    profile?.cin === null
-                  ) {
-                    setCin("");
-                  } else {
-                    setCin(profile?.cin ?? "");
-                  }
+                  reset({
+                    first_name: profile?.first_name ?? "",
+                    last_name: profile?.last_name ?? "",
+                    email: profile?.user?.email ?? "",
+                    phone:
+                      profile && "phone" in profile && profile?.phone
+                        ? profile?.phone
+                        : "",
+                    cin:
+                      profile && "cin" in profile && profile?.cin
+                        ? profile?.cin
+                        : "",
+                  });
                   setEditingProfile(true);
                 }}
                 className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100"
@@ -250,7 +232,10 @@ export default function Settings() {
 
         <CardContent>
           {editingProfile && profile ? (
-            <form onSubmit={handleSubmit} className="w-full space-y-5">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="w-full space-y-5"
+            >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="first-name">First Name</FieldLabel>
@@ -258,13 +243,11 @@ export default function Settings() {
                     id="first-name"
                     type="text"
                     placeholder="Enter your first name"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    {...register("first_name")}
                   />
-                  <FieldDescription>
-                    Choose a first name that represents you. It will be visible
-                    to others.
-                  </FieldDescription>
+                  {errors.first_name && (
+                    <FieldError errors={[errors.first_name]} />
+                  )}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="last-name">last Name</FieldLabel>
@@ -272,13 +255,11 @@ export default function Settings() {
                     id="last-name"
                     type="text"
                     placeholder="Enter your last name"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    {...register("last_name")}
                   />
-                  <FieldDescription>
-                    Choose a last name that represents you. It will be visible
-                    to others.
-                  </FieldDescription>
+                  {errors.last_name && (
+                    <FieldError errors={[errors.last_name]} />
+                  )}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="email">email</FieldLabel>
@@ -286,13 +267,9 @@ export default function Settings() {
                     id="email"
                     type="text"
                     placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    {...register("email")}
                   />
-                  <FieldDescription>
-                    Choose an email that represents you. It will be visible to
-                    others.
-                  </FieldDescription>
+                  {errors.email && <FieldError errors={[errors.email]} />}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="phone">Phone</FieldLabel>
@@ -300,13 +277,9 @@ export default function Settings() {
                     id="phone"
                     type="text"
                     placeholder="Enter your phone number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    {...register("phone")}
                   />
-                  <FieldDescription>
-                    Choose a phone number that represents you. It will be
-                    visible to others.
-                  </FieldDescription>
+                  {errors.phone && <FieldError errors={[errors.phone]} />}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="cin">CIN</FieldLabel>
@@ -314,52 +287,50 @@ export default function Settings() {
                     id="cin"
                     type="text"
                     placeholder="Enter your CIN"
-                    value={cin}
-                    onChange={(e) => setCin(e.target.value)}
+                    {...register("cin")}
                   />
-                  <FieldDescription>
-                    Choose a CIN that represents you. It will be visible to
-                    others.
-                  </FieldDescription>
+                  {errors.cin && <FieldError errors={[errors.cin]} />}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="photo">Photo</FieldLabel>
-                  <Input
-                    id="photo"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files.length > 0) {
-                        setPhoto(e.target.files[0]);
-                      }
-                    }}
+                  <Controller
+                    name="photo"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field>
+                        <FieldLabel htmlFor="photo">profile picture</FieldLabel>{" "}
+                        <Input
+                          id="photo"
+                          type="file"
+                          accept="image/png,image/jpeg"
+                          onChange={(e) =>
+                            field.onChange(e.target.files?.[0] ?? null)
+                          }
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
                   />
-                  <FieldDescription>
-                    Upload a photo that represents you. It will be visible to
-                    others.
-                  </FieldDescription>
                 </Field>
               </div>
-
-              {error && (
-                <p className="text-sm font-medium text-red-600">{error}</p>
-              )}
 
               <div className="flex gap-3 pt-2">
                 <Button
                   type="button"
                   onClick={() => setEditingProfile(false)}
-                  disabled={saving}
+                  disabled={isSubmitting}
                   className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <LuX className="mr-2 h-4 w-4" /> Cancel
                 </Button>
                 <Button
                   type="submit"
-                  disabled={saving}
+                  disabled={isSubmitting}
                   className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving ? (
+                  {isSubmitting ? (
                     <>
                       <Spinner className="mr-2 h-4 w-4" /> saving...
                     </>

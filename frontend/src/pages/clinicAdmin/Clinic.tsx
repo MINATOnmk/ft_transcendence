@@ -54,6 +54,7 @@ import {
   type clinicFormSchemaType,
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Spinner } from "@/components/ui/spinner";
 
 const PROFILE_FIELDS: {
   label: string;
@@ -81,7 +82,6 @@ export default function ClinicPage() {
     handleSubmit,
     control,
     reset,
-    // setError,
     formState: { errors, isSubmitting },
   } = useForm<clinicFormSchemaType>({
     resolver: zodResolver(clinicFormSchema),
@@ -161,13 +161,18 @@ export default function ClinicPage() {
       setEditingClinic(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (err) {
-      const message = axios.isAxiosError(err)
-        ? err.response?.data?.message
-        : undefined;
-      toast.error(
-        message ?? "Error saving clinic data. Please try again later.",
-      );
-      console.error(err);
+      // ! need fix here in specialities remove
+      if (axios.isCancel(err)) return;
+      if (axios.isAxiosError(err)) {
+          console.log("entered error");
+          toast.error(
+          err.response?.data?.message ||
+            "Error saving clinic data. Please try again later.",
+        );
+      } else {
+        toast.error("Error saving clinic data. Please try again later.");
+        console.error(err);
+      }
     }
   };
 
@@ -528,7 +533,7 @@ export default function ClinicPage() {
                       className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90 cursor-pointer"
                       disabled={isSubmitting}
                     >
-                      <LuFileText /> Save changes
+                        {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                     </Button>
                   </Field>
                 </FieldGroup>
