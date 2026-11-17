@@ -209,4 +209,8 @@ export class AuthService {
       return user;
     }
 
+    async Disable2FA(userId : string) {
+        return await this.usersService.disbale2FA(userId);
+    }
+
 }

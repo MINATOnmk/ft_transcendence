@@ -38,6 +38,8 @@ import {
 } from "../ui/sidebar";
 import { Link, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Hospital, LayoutGridCircles, Users } from "lucide-react";
+import Profile from "@/pages/super-user/Profile";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
@@ -133,7 +135,28 @@ export function AppSidebar() {
               }
             ]
           : user?.role === UserRole.SUPER_ADMIN
-            ? []
+            ? [
+              {
+                name: "Overview",
+                href: "/dashboard/super-user/",
+                icon: <LayoutGridCircles />,
+              },
+              {
+                name: "Admins",
+                href: "/dashboard/super-user/admins",
+                icon: <Users />,
+              },
+              {
+                name: "Clinics",
+                href: "/dashboard/super-user/clinics",
+                icon: <Hospital />,
+              },
+              {
+                name: "Profile",
+                href: "/dashboard/super-user/profile",
+                icon: <Users />,
+              },
+            ]
             : user?.role === UserRole.DOCTOR
               ? []
               : [];

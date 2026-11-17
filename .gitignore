@@ -1,4 +1,6 @@
 .env
+.prettierrc
+.prettierignore
 node_modules/
 .DS_Store
 .vscode/

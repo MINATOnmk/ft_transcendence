@@ -25,18 +25,25 @@ export class SuperUsersController {
         return superUsers;
     }
     
+    @Get("me")
+    getCurrentSuperUser(@Req() req : any) {
+        return this.superUsersService.getCurrentUserByUserID(req.user.userId);
+    }
+
     // get a super user by id
     @Get(":id")
     getSuperUserById(@Param('id', ParseUUIDPipe) id : string) {
         return this.superUsersService.getSuperUserById(id);
     }
 
+    
+
     // create super user
     @Post()
     async  createSuperUser(@Body() dto: CreateSuperUserDto) {
         return await this.superUsersService.createSuperUser(dto);
     }
-
+ 
     // a super user update it's own profile
     @Patch('me')
     updateSuperUser(@Req() req : any, @Body() updateSuperUserDto : UpdateSuperUserDto) {
@@ -55,4 +62,11 @@ export class SuperUsersController {
         return {message : "deleted successfully"}
     }
 
+
+    // // just for test
+    @Post(":id")
+    test(@Param('id') id : string) {
+        console.log(`id --> ${id}`);
+        this.superUsersService.test(id);
+    }
 }
