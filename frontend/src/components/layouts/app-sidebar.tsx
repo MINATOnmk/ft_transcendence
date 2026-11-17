@@ -39,7 +39,6 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Hospital, LayoutGridCircles, Users } from "lucide-react";
-import Profile from "@/pages/super-user/Profile";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
@@ -162,14 +161,13 @@ export function AppSidebar() {
               : [];
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem className="flex items-center justify-between gap-2">
-            <div className="overflow-hidden group-data-[collapsible=icon]:hidden">
+          <SidebarMenuItem>
+            <div className="overflow-hidden">
               <Logo />
             </div>
-            <SidebarTrigger className="cursor-pointer" />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -191,7 +189,6 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   key={link.name}
                   tooltip={link.name}
-                  //   isActive={isActive}
                   render={<Link to={link.href} />}
                   className={`${isActive ? "bg-blue-200 text-slate-900" : "cursor-pointer hover:bg-blue-100 hover:text-slate-900"}`}
                 >
