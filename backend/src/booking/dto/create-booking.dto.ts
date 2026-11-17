@@ -1,4 +1,4 @@
-import { IsDateString, IsOptional, IsString, IsUUID, Matches } from "class-validator";
+import { IsDateString, IsOptional, IsString, MaxLength, Matches } from "class-validator";
 type hourString = `${string}:${string}`;
 export class CreateBookingDto {
   @IsString()
@@ -21,9 +21,11 @@ export class CreateBookingDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   reason?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
   notes?: string;
 }
