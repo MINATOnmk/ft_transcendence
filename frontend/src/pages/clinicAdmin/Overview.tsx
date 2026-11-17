@@ -320,7 +320,7 @@ export default function OverviewClinicAdmin() {
               Please create a clinic to manage your staff and working hours.
             </p>
             <Link
-              to="clinic"
+              to="/dashboard/clinic-admin/clinic"
               className="text-sm font-medium text-blue-600 hover:underline"
             >
               Create a clinic

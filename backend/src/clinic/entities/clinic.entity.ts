@@ -61,8 +61,8 @@ export class Clinic {
   @Column({ type: "varchar" })
   description: string;
 
-  @Column({ type: "varchar" })
-  logo_url: string;
+  @Column({ type: "varchar", nullable: true })
+  logo_url?: string;
 
   @Column({ type: "varchar" })
   phone: string;
@@ -82,8 +82,8 @@ export class Clinic {
   @Column({ type: "decimal", default: 0 })
   longitude: number;
 
-  @Column({ type: "varchar" })
-  website: string;
+  @Column({ type: "varchar", nullable: true })
+  website?: string;
 
   @Column({
     type: "enum",

@@ -163,7 +163,7 @@ export default function WorkingHours() {
       prev.map((d) => (d.day_of_week === dayIdx ? { ...d, ...changes } : d)),
     );
 
-  const handleSubmitEmployeeDate = async (day: weekDays) => {
+  const onSubmitEmployeeDate = async (day: weekDays) => {
     if (!selectedEmployee) return;
 
     const dayData = selectedEmployeeWeek.find((d) => d.day_of_week === day);
@@ -204,7 +204,7 @@ export default function WorkingHours() {
     }
   };
 
-  const handleSubmitClinicDate = async (day: weekDays) => {
+  const onSubmitClinicDate = async (day: weekDays) => {
     if (!profile) {
       toast.error("Profile not found. Please log in again.");
       return;
@@ -302,11 +302,6 @@ export default function WorkingHours() {
 
         const { doctors, receptions, created_by, ...restClinicData } =
           res?.data || {};
-
-        // console.log("Clinic data fetched:", restClinicData);
-        // console.log("Doctors:", doctors);
-        // console.log("Receptions:", receptions);
-        // console.log("Created by:", created_by);
 
         setProfile((prevProfile) => {
           if (!prevProfile) return prevProfile;
@@ -561,9 +556,7 @@ export default function WorkingHours() {
                           type="submit"
                           className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
                           disabled={saving}
-                          onClick={() =>
-                            handleSubmitClinicDate(ele.day_of_week)
-                          }
+                          onClick={() => onSubmitClinicDate(ele.day_of_week)}
                         >
                           {saving ? (
                             <span className="flex items-center gap-2">
@@ -752,7 +745,7 @@ export default function WorkingHours() {
                                     disabled={saving}
                                     onClick={(e) => {
                                       e.preventDefault();
-                                      handleSubmitEmployeeDate(ele.day_of_week);
+                                      onSubmitEmployeeDate(ele.day_of_week);
                                     }}
                                   >
                                     {saving ? (
@@ -794,7 +787,7 @@ export default function WorkingHours() {
               Please create a clinic to manage your staff and working hours.
             </p>
             <Link
-              to="clinic"
+              to="/dashboard/clinic-admin/clinic"
               className="text-sm font-medium text-blue-600 hover:underline"
             >
               Create a clinic
