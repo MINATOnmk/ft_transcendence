@@ -25,6 +25,8 @@ function DoctorProfilePage() {
         setDoctor(
           {
             id: matchingDoctor.id,
+            user_id: matchingDoctor.user_id,
+            clinic_id:matchingDoctor.clinic_id,
             name:
               matchingDoctor.name ??
               `${matchingDoctor.first_name ?? ''} ${matchingDoctor.last_name ?? ''}`.trim(),
