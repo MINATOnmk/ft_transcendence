@@ -12,12 +12,12 @@ export default function NotFound() {
         have been moved or deleted.
       </p>
       <div className="mt-10 flex gap-3">
-        <Button size="lg">
+        <Button size="lg" className="cursor-pointer rounded-lg bg-[#1a6cfe] text-white hover:bg-[#1a6cfe]/90">
           <Link to="/">Go home</Link>
         </Button>
-        <Button variant="outline" size="lg">
+        {/* <Button variant="outline" size="lg">
           <Link to="/contact">Contact support</Link>
-        </Button>
+        </Button> */}
       </div>
     </div>
   );

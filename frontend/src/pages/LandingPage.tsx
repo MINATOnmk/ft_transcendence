@@ -6,69 +6,95 @@ import {
   LuCirclePlay,
   LuClock,
   LuFiles,
+  LuRocket,
   LuShieldCheck,
+  LuUsers,
 } from "react-icons/lu";
 import { Title } from "../components/custom-ui/Title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import heroPic from "@/assets/images/hero_section.jpeg";
+import CTAPic from "@/assets/images/cta-section.jpeg";
+import onlineBookingPic from "@/assets/images/onlin-booking-section.jpeg";
+import doctorWorkspacePic from "@/assets/images/doctor-section.jpeg";
+
+const ABOUT_POINTS = [
+  {
+    icon: <LuUsers className="size-6" />,
+    title: "Made for the whole clinic.",
+    text: "Patients, doctors and reception each get their own simple space.",
+  },
+  {
+    icon: <LuClock className="size-6" />,
+    title: "Less waiting, less paperwork.",
+    text: "Online booking and a live queue replace phone calls and paper files.",
+  },
+  {
+    icon: <LuRocket className="size-6" />,
+    title: "Simple to start.",
+    text: "No installation. Open the site, sign up and you are ready.",
+  },
+];
+
+const FEATURES = [
+  {
+    textColor: "text-blue-600",
+    bgColor: "bg-blue-200",
+    icon: <LuCalendarCheck />,
+    title: "Online Booking",
+    description:
+      "Patients book appointments from anywhere, at any time. No phone calls needed.",
+  },
+  {
+    textColor: "text-amber-600",
+    bgColor: "bg-amber-200",
+    icon: <LuClock />,
+    title: "Live Queue ",
+    description:
+      "Patients see how many people are ahead of them and get notified when they are next.",
+  },
+  {
+    textColor: "text-green-600",
+    bgColor: "bg-green-200",
+    icon: <LuCalendarCheck />,
+    title: "Complete Management",
+    description:
+      "Manage patients, doctors, appointments and clinic resources in one place.",
+  },
+  {
+    textColor: "text-orange-600",
+    bgColor: "bg-orange-200",
+    icon: <LuFiles />,
+    title: "Paperless Records",
+    description:
+      "History, allergies and medication are one click away for the doctor. No more paper files.",
+  },
+  {
+    textColor: "text-purple-600",
+    bgColor: "bg-purple-200",
+    icon: <LuAlignVerticalJustifyEnd />,
+    title: "Reports & Analytics",
+    description:
+      "Track waiting times, patients seen and clinic activity at a glance.",
+  },
+  {
+    textColor: "text-red-600",
+    bgColor: "bg-red-200",
+    icon: <LuShieldCheck />,
+    title: "Secure & Private",
+    description:
+      "Doctor access is protected with a PIN, and your data is kept safe and private.",
+  },
+];
+
+const ROLES = ["Patients", "Doctors", "Reception"];
 
 export default function LandingPage() {
-
-  const FEATURES = [
-    {
-      textColor: "text-blue-600",
-      bgColor: "bg-blue-200",
-      icon: <LuCalendarCheck />,
-      title: "Online Booking",
-      description:
-        "Patients book appointments from anywhere, at any time. No phone calls needed.",
-    },
-    {
-      textColor: "text-amber-600",
-      bgColor: "bg-amber-200",
-      icon: <LuClock />,
-      title: "Live Queue ",
-      description:
-        "Patients see how many people are ahead of them and get notified when they are next.",
-    },
-    {
-      textColor: "text-green-600",
-      bgColor: "bg-green-200",
-      icon: <LuCalendarCheck />,
-      title: "Complete Management",
-      description:
-        "Manage patients, doctors, appointments and clinic resources in one place.",
-    },
-    {
-      textColor: "text-orange-600",
-      bgColor: "bg-orange-200",
-      icon: <LuFiles />,
-      title: "Paperless Records",
-      description:
-        "History, allergies and medication are one click away for the doctor. No more paper files.",
-    },
-    {
-      textColor: "text-purple-600",
-      bgColor: "bg-purple-200",
-      icon: <LuAlignVerticalJustifyEnd />,
-      title: "Reports & Analytics",
-      description:
-        "Track waiting times, patients seen and clinic activity at a glance.",
-    },
-    {
-      textColor: "text-red-600",
-      bgColor: "bg-red-200",
-      icon: <LuShieldCheck />,
-      title: "Secure & Private",
-      description:
-        "Doctor access is protected with a PIN, and your data is kept safe and private.",
-    },
-  ];
   return (
     <>
       <section className="bg-slate-100">
-        <div className="flex py-10 items-center justify-center overflow-hidden">
-          <div className="container mx-auto grid w-full gap-12 px-6 py-12 lg:grid-cols-2 lg:py-0">
+        <div className="flex py-16 sm:py-20 lg:py-24 items-center justify-center overflow-hidden">
+          <div className="container mx-auto grid w-full gap-12 lg:grid-cols-2">
             <div className="my-auto">
               <Badge
                 className=" bg-[#1a6cfe]/10 text-[#1a6cfe] px-3 py-1 font-semibold text-sm"
@@ -101,55 +127,64 @@ export default function LandingPage() {
                 </Button>
               </div>
             </div>
-            <div className="aspect-video w-full rounded-xl bg-blue-500 lg:aspect-auto lg:h-[calc(70vh)] lg:w-250" />
+            <img
+              src={heroPic}
+              alt="Landing page"
+              className="w-full rounded-xl bg-blue-500"
+            />
           </div>
         </div>
       </section>
 
-      <section className="bg-slate-100/40" id="about">
-        <div className="flex py-10 sm:py-14 lg:py-20 items-center justify-center overflow-hidden">
-          <div className="container mx-auto grid w-full gap-12 px-6 py-12 lg:grid-cols-3 lg:py-0">
-            <div className="mt-auto aspect-video w-full rounded-xl bg-accent" />
-            <div className="my-auto lg:col-span-2">
-              <Title title={"about us"} subTitle={"About ClinicFlow"} />
-              <p className="mt-4 text-slate-500 text-lg sm:mt-6 sm:text-lg/normal">
-                We are a modern clinic management system designed to make{" "}
-                healthcare more accessible and efficient. Our goal is to connect{" "}
+      <section id="about" className="bg-slate-100/40">
+        <div className="flex py-16 sm:py-20 lg:py-24 items-center justify-center overflow-hidden">
+            <div className="container mx-auto px-6">
+            <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-16">
+                <Title title={"about us"} subTitle={"About ClinicFlow"} />
+                <p className="text-lg leading-relaxed text-slate-500">
+                We are a modern clinic management system designed to make
+                healthcare more accessible and efficient. Our goal is to connect
                 patients, doctors and clinics through one simple and reliable
                 platform.
-              </p>
-              <ul className="mt-4 sm:mt-6 flex flex-col items-start justify-center gap-4">
-                {[
-                  {
-                    textBold: "Made for the whole clinic.",
-                    text: "Patients, doctors and reception each get their own simple space.",
-                  },
-                  {
-                    textBold: "Less waiting, less paperwork.",
-                    text: "Online booking and a live queue replace phone calls and paper files.",
-                  },
-                  {
-                    textBold: "Simple to start.",
-                    text: "No installation. Open the site, sign up and you are ready.",
-                  },
-                ].map((ele, idx) => {
-                  return (
-                    <li key={idx} className="flex items-start gap-3 ">
-                      <div className="mt-0.5 shrink-0 rounded-full bg-[#1a6cfe]/10 p-1.5 text-[#1a6cfe]">
-                        <LuCircleCheck />
-                      </div>
-                      <p className="text-slate-500 sm:text-lg/normal">
-                        <span className="font-bold text-black">
-                          {ele.textBold}
-                        </span>{" "}
-                        {ele.text}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
+                </p>
             </div>
-          </div>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-3 lg:mt-16">
+                {ABOUT_POINTS.map((item, idx) => (
+                <div
+                    key={item.title}
+                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 "
+                >
+                    <div className="relative flex size-12 items-center justify-center rounded-xl bg-[#1a6cfe]/10 text-[#1a6cfe]">
+                    {item.icon}
+                    </div>
+
+                    <h3 className="relative mt-6 text-lg font-bold text-slate-900">
+                    {item.title}
+                    </h3>
+                    <p className="relative mt-2 leading-relaxed text-slate-500">
+                    {item.text}
+                    </p>
+                </div>
+                ))}
+            </div>
+
+            <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#1a6cfe] px-6 py-6 text-white sm:px-8 md:flex-row">
+                <p className="text-center text-lg font-semibold md:text-left">
+                One simple platform for everyone in the clinic.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                {ROLES.map((role) => (
+                    <span
+                    key={role}
+                    className="rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium backdrop-blur-sm"
+                    >
+                    {role}
+                    </span>
+                ))}
+                </div>
+            </div>
+            </div>
         </div>
       </section>
 
@@ -260,7 +295,11 @@ export default function LandingPage() {
             </div>
 
             <div className="w-full max-w-sm shrink-0 rounded-2xl lg:max-w-md">
-              <div className="aspect-square w-full rounded-2xl bg-blue-900 shadow-xl" />
+              <img
+                src={onlineBookingPic}
+                alt="Online booking"
+                className="aspect-square w-full rounded-2xl bg-blue-900 shadow-xl"
+              />
             </div>
           </div>
         </div>
@@ -298,7 +337,7 @@ export default function LandingPage() {
                       text: "Pause the queue and message reception in seconds.",
                     },
                     {
-                      textBold: "Protected by PIN.",
+                      textBold: "Protected by roles.",
                       text: "Only doctors can open the doctor workspace.",
                     },
                   ].map((ele, idx) => {
@@ -321,7 +360,11 @@ export default function LandingPage() {
             </div>
 
             <div className="w-full max-w-sm shrink-0 rounded-2xl lg:max-w-md">
-              <div className="aspect-square w-full rounded-2xl bg-green-900 shadow-xl" />
+              <img
+                src={doctorWorkspacePic}
+                alt="Doctor workspace"
+                className="aspect-square w-full rounded-2xl bg-green-900 shadow-xl"
+              />
             </div>
           </div>
         </div>
@@ -333,19 +376,19 @@ export default function LandingPage() {
             <img
               alt=""
               className="absolute inset-0 size-full object-cover"
-              src="/images/ascii-art.png"
+              src={CTAPic}
             />
 
-            <div className="relative isolate bg-linear-to-r from-black to-black/50 px-10 py-14">
+            <div className="relative isolate bg-linear-to-r from-[#1a6cfe]/40 to-[#1a6cfe]/10 px-10 py-14">
               <h2 className="font-medium text-4xl text-white tracking-tight sm:text-[2.6rem]">
                 READY TO GET STARTED?
               </h2>
               <p className="mt-4 max-w-lg text-lg text-white/85 md:text-xl/normal">
-                Make healthcare simpler with ClinicFlow
-                Join clinics that want less waiting and less paperwork.
+                Make healthcare simpler with ClinicFlow Join clinics that want
+                less waiting and less paperwork.
               </p>
               <Button
-                className="mt-10 cursor-pointer rounded-lg bg-[#1a6cfe] text-white hover:bg-[#1a6cfe]/90"
+                className="mt-10 bg-white text-blue-500 hover:bg-blue-100 cursor-pointer border border-stone-200 font-bold"
                 size="lg"
               >
                 Get Started <LuArrowUpRight />
