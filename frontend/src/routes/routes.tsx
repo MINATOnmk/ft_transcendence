@@ -17,7 +17,8 @@ import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 import { RoleRoute } from "./RoleRoute.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
-
+// import ChatPage from "@/pages/chat/ChatPage.tsx"
+import ChatPage from '@/pages/chat/ChatPage.tsx'
 const routes = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -76,6 +77,10 @@ const routes = createBrowserRouter([
             HELLO FROM Pricing
           </h1>
         ),
+      },
+      {
+        path : "/chat",
+        element : <ChatPage />
       },
       {
         path: "/contact-us",

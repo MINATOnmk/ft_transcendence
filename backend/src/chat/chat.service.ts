@@ -169,10 +169,20 @@ async getMessages(chatID: string) {
 
 
 // 1. Group unread messages by chat (For the specific numbers in the sidebar)
-  async getUnreadMessagesCount(userId: string)
-  {
+  async getUnreadMessagesCount(userId: string) {
+    const unread = await this.messageRepository
+      .createQueryBuilder('message')
+      .innerJoin('message.chat', 'chat')
+      .select('chat.id', 'chatId')
+      .addSelect('COUNT(message.id)', 'count')
+      .where('(chat.user_id_1 = :userId OR chat.user_id_2 = :userId)', { userId })
+      .andWhere('message.user_id != :userId', { userId })
+      .andWhere('message.is_read = :isRead', { isRead: false })
+      .groupBy('chat.id')
+      .getRawMany();
 
-   }
+    return unread;
+  }
 
   // 2. Clear the red badges when the chat is opened
   async markChatAsRead(chatID: string, userId: string) {
@@ -204,7 +214,7 @@ async getMessages(chatID: string) {
     if (!chat) return null;
 
     if (chat.user_1.id === senderId ) return chat.user_2.id ;
-    if (chat.user_1.id === senderId ) return chat.user_2.id ;
+    if (chat.user_2.id === senderId ) return chat.user_1.id ;
 
     return null;
 
