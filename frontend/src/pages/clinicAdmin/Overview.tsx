@@ -127,7 +127,7 @@ export default function OverviewClinicAdmin() {
 
   return (
     <>
-      <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
+      <div className="flex flex-col justify-between items-center gap-10">
         <div className="w-full">
             <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
               Clinic <span className="text-[#1a6cfe]">Overview</span>
@@ -320,7 +320,7 @@ export default function OverviewClinicAdmin() {
               Please create a clinic to manage your staff and working hours.
             </p>
             <Link
-              to="clinic"
+              to="/dashboard/clinic-admin/clinic"
               className="text-sm font-medium text-blue-600 hover:underline"
             >
               Create a clinic

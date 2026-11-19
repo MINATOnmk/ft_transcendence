@@ -15,16 +15,24 @@ import ProtectedRoute from "./ProtectedRoute.js";
 import TwoFactorPage from "@/pages/TwoFactorPage.js";
 import DoctorProfilePage from "../pages/DoctorProfile/DoctorProfilePages.tsx";
 import { RoleRoute } from "./RoleRoute.tsx";
+import { DashboardRedirect } from "./DashboardRedirect.tsx";
 import Settings from "@/pages/clinicAdmin/SettingPage.tsx";
 import { UserRole } from "@/types/UsersTypes.ts";
-// import ChatPage from "@/pages/chat/ChatPage.tsx"
-import ChatPage from '@/pages/chat/ChatPage.tsx'
+import PatientSettings from "@/pages/patient/PatientSettings.tsx";
+import MyAppointments from "@/pages/patient/MyAppointments.tsx";
+import Overview from "@/pages/super-user/Overview.tsx";
+import Clinics from "@/pages/super-user/clinics.tsx";
+import Admins from "@/pages/super-user/Admins.tsx";
+import Profile from "@/pages/super-user/Profile.tsx";
+import { GuestRoute } from "./GuestRoute.tsx";
+import NotFound from "@/pages/NotFoundPage.tsx";
+import ChatPage from "@/pages/chat/ChatPage.tsx";
 const routes = createBrowserRouter([
   {
     element: <PublicLayout />,
     errorElement: (
       <div className="h-lvh flex justify-center items-center">
-        <p> Oops! Page not found.</p>
+        <NotFound />
       </div>
     ),
     children: [
@@ -39,10 +47,6 @@ const routes = createBrowserRouter([
             HELLO FROM Find a Doctor
           </h1>
         ),
-      },
-      {
-        path: "/search",
-        element: <SearchPage />,
       },
       {
         path: "/doctors/:id",
@@ -93,12 +97,17 @@ const routes = createBrowserRouter([
     ],
   },
   {
-    element: <LoginPage />,
-    path: "/login",
-  },
-  {
-    element: <RegisterPage />,
-    path: "/register",
+      element: <GuestRoute />,
+      children: [
+      {
+        path: "/login",
+        element: <LoginPage />,
+      },
+      {
+        path: "/register",
+        element: <RegisterPage />,
+      },
+    ],
   },
   {
     element: <ForgotPasswordPage />,
@@ -120,6 +129,10 @@ const routes = createBrowserRouter([
         path: "dashboard",
         element: <DashboardLayout />,
         children: [
+          {
+            index: true,
+            element: <DashboardRedirect />,
+          },
           {
             element: <RoleRoute allowedRoles={UserRole.RECEPTION_EMPLOYEE} />,
             children: [
@@ -182,7 +195,29 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.SUPER_ADMIN} />,
-            children: [],
+            children: [
+              {
+                path: "super-user",
+                children: [
+                  {
+                    index: true,
+                    element: <Overview />,
+                  },
+                  {
+                    path: "admins",
+                    element: <Admins />,
+                  },
+                  {
+                    path: "clinics",
+                    element: <Clinics />,
+                  },
+                  {
+                    path: "profile",
+                    element: <Profile />,
+                  },
+                ],
+              },
+            ],
           },
           {
             element: <RoleRoute allowedRoles={UserRole.DOCTOR} />,
@@ -190,7 +225,30 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.PATIENT} />,
-            children: [],
+            children: [
+              {
+                path: "patient",
+                children: [
+                  {
+                    index: true,
+                    path: "search",
+                    element: <SearchPage />,
+                  },
+                  {
+                    path: "settings",
+                    element: <PatientSettings />,
+                  },
+                  {
+                    path: "appointments",
+                    element: <MyAppointments />,
+                  },
+                  {
+                    path: "doctors/:id",
+                    element: <DoctorProfilePage />,
+                  },
+                ],
+              },
+            ],
           },
         ],
       },

@@ -1,6 +1,5 @@
 import * as z from "zod";
 
-
 // login schema
 export const loginFormSchema = z.object({
   email: z.email("Enter a valid email address"),
@@ -17,58 +16,56 @@ export const defaultValues: LoginSchema = {
   password: "",
 };
 
-
-
 // register schema
-export const registerFormSchema = z.object({
-  
-  firstName : z.string().min(1, "Fisrt name is required"),
-  lastName : z.string().min(1, "Last name is required"),
-  email: z.email("Enter a valid email address"),
-  phone: z.string().refine(
-    (value) => value === "" || /^\d{10,}$/.test(value),
-    "Enter a valid phone number"
-  ).optional(),
-  password: z
-    .string()
-    .min(8, "Password must more than 8 characters")
-    .max(50, "Password must less than 50 characters"),
-  confirmPassword : z.string(),
-
-}).refine((data) => data.password === data.confirmPassword, {
-  message : "Passwords don't match",
-  path : ["confirmPassword"]
-});
+export const registerFormSchema = z
+  .object({
+    firstName: z.string().min(1, "Fisrt name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    email: z.email("Enter a valid email address"),
+    phone: z
+      .string()
+      .refine(
+        (value) => value === "" || /^\d{10,}$/.test(value),
+        "Enter a valid phone number",
+      )
+      .optional(),
+    password: z
+      .string()
+      .min(8, "Password must more than 8 characters")
+      .max(50, "Password must less than 50 characters"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
 
 export type registerSchema = z.infer<typeof registerFormSchema>;
-
-
 
 // forgot password schema
 export const forgotPasswordFormSchema = z.object({
   email: z.email("Please enter a valid email address"),
 });
 
-export type ForgotPasswordSchema =
-  z.infer<typeof forgotPasswordFormSchema>;
-
-
+export type ForgotPasswordSchema = z.infer<typeof forgotPasswordFormSchema>;
 
 // reset password
-export const resetPasswordFormSchema = z.object({
-  newPassword : z.string()
-    .min(8, "Password must more than 8 characters")
-    .max(50, "Password must less than 50 characters"),
-  confirmNewPassword : z.string(),
-}).refine((data) => data.newPassword === data.confirmNewPassword, {
-  message : "Passwords don't match",
-  path : ["confirmNewPassword"]
-})
+export const resetPasswordFormSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(8, "Password must more than 8 characters")
+      .max(50, "Password must less than 50 characters"),
+    confirmNewPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: "Passwords don't match",
+    path: ["confirmNewPassword"],
+  });
 
 export type ResetPasswordSchema = z.infer<typeof resetPasswordFormSchema>;
 
-
-// verify 2fa 
+// verify 2fa
 export const verifyOtpFormSchema = z.object({
   code: z
     .string()
@@ -77,3 +74,65 @@ export const verifyOtpFormSchema = z.object({
 });
 
 export type VerifyOtpSchema = z.infer<typeof verifyOtpFormSchema>;
+
+export const clinicFormSchema = z.object({
+  name: z.string().trim().min(1, "Clinic name is required").max(100),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Clinic description is required")
+    .max(1000),
+  phone: z.e164("Enter a valid phone number, e.g. +212XXXXXXXXX"),
+  city_id: z.uuid("Select a valid city"),
+  address: z.string().trim().min(1, "Clinic address is required"),
+  specialtyIds: z.array(z.string()).min(1, "Select at least one specialty"),
+  logo: z
+    .instanceof(File, { message: "Please upload a file." })
+    .refine((file) => file.size <= 2 * 1024 * 1024, `Max file size is 2MB.`)
+    .refine(
+      (file) => ["image/jpeg", "image/png"].includes(file.type),
+      "Only .jpg, .png and formats are supported.",
+    )
+    .nullish(),
+  website: z
+    .union([
+      z.literal(""),
+      z.url({
+        protocol: /^https?$/,
+        error: "Enter a valid URL starting with http:// or https://",
+      }),
+    ])
+    .optional(),
+});
+
+export type clinicFormSchemaType = z.infer<typeof clinicFormSchema>;
+
+export const staffFormSchema = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(50),
+  last_name: z.string().trim().min(1, "Last name is required").max(50),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
+  role: z.enum(["doctor", "reception_employe"], "Please select a valid role"),
+});
+
+export type staffFormSchemaType = z.infer<typeof staffFormSchema>;
+
+export const settingsFormSchema = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(50),
+  last_name: z.string().trim().min(1, "Last name is required").max(50),
+  phone: z.e164("Enter a valid phone number, e.g. +212XXXXXXXXX"),
+  cin: z.string().regex(/^[A-Z0-9]{7}$/, "Enter a valid CIN"),
+  picture: z.instanceof(File).optional(),
+  email: z.string().email("Please enter a valid email address"),
+  photo: z
+    .instanceof(File, { message: "Please upload a file." })
+    .refine((file) => file.size <= 2 * 1024 * 1024, `Max file size is 2MB.`)
+    .refine(
+      (file) => ["image/jpeg", "image/png"].includes(file.type),
+      "Only .jpg, .png and formats are supported.",
+    )
+    .nullish(),
+});
+
+export type settingsFormSchemaType = z.infer<typeof settingsFormSchema>;
+

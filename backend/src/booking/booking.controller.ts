@@ -32,22 +32,32 @@ export class BookingController {
   findAll(@Query() filter: FilterBookingDto) {
     return this.bookingService.findAll(filter);
   }
+
+  // * ##########################################################
+  @Get("history/:clinic")
+  findHistory(@Param("clinic", ParseUUIDPipe) id: string) {
+    return this.bookingService.findHistory(id);
+  }
+
   @Get("me")
-getMyBookings(@Req() req: { user: { userId: string } }) {
-  return this.bookingService.getBookingsByUserId(req.user.userId);
-}
+  getMyBookings(@Req() req: { user: { userId: string } }) {
+    return this.bookingService.getBookingsByUserId(req.user.userId);
+  }
   @Get(":id")
-  findOne(@Param("id",ParseUUIDPipe) id: string) {
+  findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.bookingService.findOne(id);
   }
 
   @Patch(":id")
-  update(@Param("id",ParseUUIDPipe) id: string, @Body() updateBookingDto: UpdateBookingDto) {
+  update(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() updateBookingDto: UpdateBookingDto,
+  ) {
     return this.bookingService.update(id, updateBookingDto);
   }
 
   @Delete(":id")
-  remove(@Param("id",ParseUUIDPipe) id: string) {
+  remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.bookingService.remove(id);
   }
 }

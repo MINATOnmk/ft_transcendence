@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -21,6 +22,21 @@ export class BookingService {
   ) {}
 
   async create(dto: CreateBookingDto, userId: string) {
+    const hasBookingForDay = await this.bookingRepository.exists({
+      where: {
+        patient_id: dto.patient_id,
+        status: Not(BookingStatus.CANCELLED),
+        slot: {
+          doctor_id: dto.doctor_id,
+          date: dto.date,
+        },
+      },
+    });
+    if (hasBookingForDay) {
+      throw new BadRequestException(
+        'you are allowed to book only one slot a day for the same doctor',
+      );
+    }
     const slot = await this.slotService.getOrCreateSlot(dto);
     if (!slot) {
       throw new NotFoundException("slot not found");
@@ -70,7 +86,7 @@ export class BookingService {
     });
   }
 
-  async findOne(id: string) { 
+  async findOne(id: string) {
     const booking = await this.bookingRepository.findOneBy({ id });
     if (!booking) {
       throw new NotFoundException("booking not found");
@@ -98,13 +114,35 @@ export class BookingService {
     return this.bookingRepository.remove(booking);
   }
   getBookingsByUserId(userId: string) {
-  return this.bookingRepository.find({
-    where: {
-      patient: { user_id: userId },
-    },
-    relations: {
-      slot: true,
-    },
-  });
-}
+    return this.bookingRepository.find({
+      where: {
+        patient: { user_id: userId },
+      },
+      relations: {
+        slot: true,
+      },
+    });
+  }
+
+  // * #############################################################
+  async findHistory(clinicId: string) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .innerJoin("booking.slot", "slot")
+      .innerJoin("slot.doctor", "doctor")
+      .select("booking.status", "status")
+      .addSelect("DATE(booking.created_at)", "day")
+      .addSelect("COUNT(booking.id)", "count")
+      .where("doctor.clinic_id = :clinicId", { clinicId })
+      .andWhere("booking.created_at >= :startDate", { startDate })
+      .groupBy("booking.status")
+      .addGroupBy("DATE(booking.created_at)")
+      .orderBy("day", "ASC")
+      .getRawMany<{ status: string; day: string; count: string }>();
+
+    return { success: true, query, timestamp: new Date().toISOString() }; 
+  }
 }

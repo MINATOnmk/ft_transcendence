@@ -87,8 +87,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await setProfileData(user);
       } catch {
         setUser(null);
+      }finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     checkLogin();
   }, []);

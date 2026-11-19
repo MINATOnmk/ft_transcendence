@@ -41,6 +41,11 @@ export class TwoFactorAuthService {
       );
     }
 
+    // add this now (if the user already have twoFactorPendingSecret)
+    if (user.twoFactorPendingSecret)
+      return user.twoFactorPendingSecret;
+    //===================
+
     const secret = generateSecret();
     console.log("secrect 1 -> " + secret);
     await this.userRepository.update(

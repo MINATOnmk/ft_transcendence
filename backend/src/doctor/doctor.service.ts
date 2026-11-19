@@ -330,4 +330,8 @@ export class DoctorService {
       timestamp: new Date().toISOString(),
     };
   }
+
+  async countDoctors(): Promise<number> {
+    return this.DoctorRepository.count();
+  }
 }
