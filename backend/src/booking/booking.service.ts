@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -21,6 +22,21 @@ export class BookingService {
   ) {}
 
   async create(dto: CreateBookingDto, userId: string) {
+    const hasBookingForDay = await this.bookingRepository.exists({
+      where: {
+        patient_id: dto.patient_id,
+        status: Not(BookingStatus.CANCELLED),
+        slot: {
+          doctor_id: dto.doctor_id,
+          date: dto.date,
+        },
+      },
+    });
+    if (hasBookingForDay) {
+      throw new BadRequestException(
+        'you are allowed to book only one slot a day for the same doctor',
+      );
+    }
     const slot = await this.slotService.getOrCreateSlot(dto);
     if (!slot) {
       throw new NotFoundException("slot not found");
@@ -134,7 +150,7 @@ export class BookingService {
       .innerJoin("booking.slot", "slot")
       .innerJoin("slot.doctor", "doctor")
       .select("booking.status", "status")
-      .addSelect("DATE(booking.created_at)::text", "day") // CHANGED: ::text returns "2026-11-19" as a string, not a Date
+      .addSelect("DATE(booking.created_at)::text", "day")
       .addSelect("COUNT(booking.id)", "count")
       .where("doctor.clinic_id = :clinicId", { clinicId })
       .andWhere("booking.created_at >= :startDate", { startDate })
@@ -154,11 +170,10 @@ export class BookingService {
 
     for (let i = 0; i < 7; i++) {
       const startDateFilter = new Date();
-      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i); // CHANGED: UTC, so it matches the database date
-      startDateFilter.setUTCHours(0, 0, 0, 0); // CHANGED: UTC
-      const key = startDateFilter.toISOString().slice(0, 10); // CHANGED: "2026-11-19", same format as `day`
+      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i); 
+      startDateFilter.setUTCHours(0, 0, 0, 0);
+      const key = startDateFilter.toISOString().slice(0, 10);
 
-      // CHANGED in all five lines: compare with `key` (was .toString()) and wrap in Number(...)
       const pendingCount = Number(
         query.find(
           (ele) => ele.day === key && ele.status === BookingStatus.PENDING,
