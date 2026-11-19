@@ -17,13 +17,13 @@ export const Navbare = () => {
         <div className="flex items-center gap-3">
           <Button
             onClick={() => navigate("/login")}
-            className="bg-[#1a6cfe] text-white hover:bg-[#1a6cfe]/90 cursor-pointer shadow-2xl rounded-lg"
+            className="bg-[#1a6cfe] text-white hover:bg-[#1a6cfe]/90 py-1.5 px-4 cursor-pointer shadow-2xl rounded-lg"
           >
             Log In
           </Button>
           <Button
             onClick={() => navigate("/register")}
-            className="bg-white text-blue-500 hover:bg-blue-100 cursor-pointer shadow-2xl rounded-lg border border-stone-200 font-bold hidden sm:inline-flex "
+            className="hidden sm:inline-flex bg-white text-blue-500 hover:bg-blue-100 py-1.5 px-4 cursor-pointer shadow-2xl rounded-lg border border-stone-200 font-bold"
           >
             Sign Up
           </Button>
