@@ -339,7 +339,7 @@ export default function WorkingHours() {
 
   return (
     <>
-      <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
+      <div className="flex flex-col justify-between items-center gap-10">
         <div className="w-full">
           <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
             Working <span className="text-[#1a6cfe]">hours</span>
