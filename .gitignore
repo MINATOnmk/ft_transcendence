@@ -12,17 +12,17 @@ dist/
     
 package-lock.json
 
-backend/package-lock.json
-backend/node_modules/
-backend/dist/
-backend/.env
-backend/.DS_Store
-backend/public/
-backend/public/*
+./backend/package-lock.json
+./backend/node_modules/
+./backend/dist/
+./backend/.env
+./backend/.DS_Store
+./backend/public/
+./backend/public/*
 
-frontend/package-lock.json
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-frontend/.DS_Store
-frontend/.next/
+./frontend/package-lock.json
+./frontend/node_modules/
+./frontend/dist/
+./frontend/.env
+./frontend/.DS_Store
+./frontend/.next/
