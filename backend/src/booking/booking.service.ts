@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -21,6 +22,21 @@ export class BookingService {
   ) {}
 
   async create(dto: CreateBookingDto, userId: string) {
+    const hasBookingForDay = await this.bookingRepository.exists({
+      where: {
+        patient_id: dto.patient_id,
+        status: Not(BookingStatus.CANCELLED),
+        slot: {
+          doctor_id: dto.doctor_id,
+          date: dto.date,
+        },
+      },
+    });
+    if (hasBookingForDay) {
+      throw new BadRequestException(
+        'you are allowed to book only one slot a day for the same doctor',
+      );
+    }
     const slot = await this.slotService.getOrCreateSlot(dto);
     if (!slot) {
       throw new NotFoundException("slot not found");
