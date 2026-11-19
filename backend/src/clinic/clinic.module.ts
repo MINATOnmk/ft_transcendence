@@ -9,9 +9,10 @@ import { Cities } from "./entities/cities.entity.js";
 import { CitiesService } from "./cities.service.js";
 import { CitiesController } from "./cities.controller.js";
 import { SpecialtiesModule } from "../specialties/specialties.module.js";
+import { Doctor } from "@/doctor/entities/doctor.entity.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Clinic, Cities]), ClinicAdminModule, SpecialtiesModule],
+  imports: [TypeOrmModule.forFeature([Clinic, Cities, Doctor]), ClinicAdminModule, SpecialtiesModule],
   controllers: [ClinicController, CitiesController],
   providers: [ClinicService, CitiesService],
   exports: [ClinicService, CitiesService],

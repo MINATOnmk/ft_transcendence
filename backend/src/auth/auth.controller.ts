@@ -244,6 +244,11 @@ async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Resp
     return this.finishLogin(user, res);
 }
 
+@UseGuards(JwtAuthGuard) 
+@Post("2fa/disable")
+disable2FA(@Req() req: any) {
+    return this.authService.Disable2FA(req.user.userId);    
+}
     //====================
 }
   

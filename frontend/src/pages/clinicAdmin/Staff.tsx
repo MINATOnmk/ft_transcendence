@@ -19,6 +19,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
 import {
   Field,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -50,6 +51,9 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import axios from "axios";
+import { Controller, useForm } from "react-hook-form";
+import { staffFormSchema, type staffFormSchemaType } from "@/types/zodSchemas";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 type CardList = {
   title: string;
@@ -141,7 +145,7 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
           ? await api.get(`/doctor/${id}`).then((res) => res.data)
           : await api.get(`/reception/${id}`).then((res) => res.data);
 
-    //   console.log("Employee info:", response.data);
+      //   console.log("Employee info:", response.data);
       setEmployeeInfo(response.data);
     };
 
@@ -284,90 +288,71 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
 export default function StaffPage() {
   const { profile } = useAuth();
   const [filterBy, setFilterBy] = useState("All");
-  const [saved, setSaved] = useState(false);
+
+  const {
+    register,
+    reset,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<staffFormSchemaType>({
+    resolver: zodResolver(staffFormSchema),
+    defaultValues: {
+      first_name: "",
+      last_name: "",
+      email: "",
+      password: "",
+      role: "doctor",
+    },
+  });
 
   const [doctors, setDoctors] = useState<DoctorType[]>([]);
   const [receptions, setReceptions] = useState<ReceptionType[]>([]);
 
-  const [fisrtName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<string>("");
-
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSaved(true);
-
-    // console.log("Form submitted with values:", {
-    //   fisrtName,
-    //   lastName,
-    //   email,
-    //   password,
-    //   role,
-    // });
-
-    if (!profile || !("clinic" in profile) || profile.clinic?.id === null) {
-      toast.info("you don't have a clinic yet, please create one first");
-      setSaved(false);
+  const onSubmit = async (data: staffFormSchemaType) => {
+    if (!profile || !profile.id) {
+      toast.error("User profile not found. Please log in again.");
       return;
     }
 
-    if (!fisrtName || !lastName || !email || !password || !role) {
-      toast.error("Please fill in all required fields.");
-      setSaved(false);
+    if (!("clinic" in profile) || profile.clinic?.id === null) {
+      toast.error("You don't have a clinic yet. Please create one first.");
       return;
     }
-
-    const data = {
-      first_name: fisrtName,
-      last_name: lastName,
-      clinic_id: profile.clinic?.id,
-      email: email,
-      password: password,
-    };
+    const clinicId = profile.clinic?.id;
+    const { role, ...dataToSubmit } = data;
 
     try {
-      const response =
+      const response = (
         role === UserRole.DOCTOR
-          ? await api
-              .post(`/doctor/register`, data)
-              .then((res) => res.data)
-              .catch((err) => {
-                toast.error("Error registering doctor");
-                console.error("Error registering doctor:", err);
-                throw err;
-              })
-          : await api
-              .post(`/reception/register`, data)
-              .then((res) => res.data)
-              .catch((err) => {
-                toast.error("Error registering reception staff");
-                console.error("Error registering reception staff:", err);
-                throw err;
-              });
+          ? await api.post(`/doctor/register`, {
+              clinic_id: clinicId,
+              ...dataToSubmit,
+            })
+          : await api.post(`/reception/register`, {
+              clinic_id: clinicId,
+              ...dataToSubmit,
+            })
+      ).data;
 
-    //   console.log("Response from API:", response.data);
-      toast.success(`${role} registered successfully!`);
-
-      setFirstName("");
-      setLastName("");
-      setEmail("");
-      setPassword("");
-      setRole("");
+      toast.success(
+        `${role === UserRole.DOCTOR ? "Doctor" : "Reception staff"} registered successfully!`,
+      );
       if (role === UserRole.DOCTOR) {
-        const newDoctor: DoctorType = response.data.doctor;
-        newDoctor.user = response.data.user;
-        setDoctors((prev) => [...prev, newDoctor]);
-      } else {
-        const newReception: ReceptionType = response.data.reception;
-        newReception.user = response.data.user;
-        setReceptions((prev) => [...prev, newReception]);
-      }
+          const newDoctor: DoctorType = response.data.doctor;
+          newDoctor.user = response.data.user;
+          setDoctors((prev) => [...prev, newDoctor]);
+        } else {
+            const newReception: ReceptionType = response.data.reception;
+            newReception.user = response.data.user;
+            setReceptions((prev) => [...prev, newReception]);
+        }
+        reset();
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message || "";
         toast.error(
-          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${error.response?.data.message || error.message}`,
+          `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${message}`,
         );
       } else {
         console.log(`Error registering:`);
@@ -376,8 +361,6 @@ export default function StaffPage() {
           `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
         );
       }
-    } finally {
-      setSaved(false);
     }
   };
 
@@ -404,8 +387,6 @@ export default function StaffPage() {
           });
 
         setDoctors(resDoctors.data);
-        // console.log("Doctors fetched:", resDoctors.data);
-
         const resReception = await api
           .get(`/reception/clinic/${profile?.clinic?.id}`)
           .then((res) => res.data)
@@ -416,7 +397,6 @@ export default function StaffPage() {
           });
 
         setReceptions(resReception.data);
-        // console.log("Reception staff fetched:", resReception.data);
       } catch (error) {
         console.error("Error fetching staff:", error);
       }
@@ -451,7 +431,7 @@ export default function StaffPage() {
 
   return (
     <>
-      <div className="p-3 sm:p-5 flex flex-col justify-between items-center gap-10">
+      <div className="flex flex-col justify-between items-center gap-10">
         <div className="w-full">
           <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
             Clinic <span className="text-[#1a6cfe]">staff</span>
@@ -647,103 +627,86 @@ export default function StaffPage() {
               </CardHeader>
 
               <CardContent>
-                <form onSubmit={handleSubmit} className="w-full">
+                <form onSubmit={handleSubmit(onSubmit)} className="w-full">
                   <FieldGroup>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                       <Field>
                         <FieldLabel htmlFor="first-name">First Name</FieldLabel>
-                        <Input
-                          id="first-name"
-                          type="text"
-                          placeholder="Enter your first name"
-                          value={fisrtName}
-                          onChange={(e) => setFirstName(e.target.value)}
-                        />
-                        {/* <FieldDescription>
-                          Choose a first name that represents you. It will be
-                          visible to others.
-                        </FieldDescription> */}
+                        <Input {...register("first_name")} />
+                        {errors.first_name && (
+                          <FieldError errors={[errors.first_name]} />
+                        )}
                       </Field>
 
                       <Field>
                         <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
-                        <Input
-                          id="last-name"
-                          type="text"
-                          placeholder="Enter your last name"
-                          value={lastName}
-                          onChange={(e) => setLastName(e.target.value)}
-                        />
-                        {/* <FieldDescription>
-                          Your family name, as it appears on official documents.
-                        </FieldDescription> */}
+                        <Input {...register("last_name")} />
+                        {errors.last_name && (
+                          <FieldError errors={[errors.last_name]} />
+                        )}
                       </Field>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                       <Field>
                         <FieldLabel htmlFor="email">Email</FieldLabel>
-                        <Input
-                          id="email"
-                          type="email"
-                          placeholder="ex: contact@alamal-clinic.ma"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                        />
-                        {/* <FieldDescription>
-                          The employee will use this email to sign in.
-                        </FieldDescription> */}
+                        <Input {...register("email")} />
+                        {errors.email && <FieldError errors={[errors.email]} />}
                       </Field>
 
                       <Field>
                         <FieldLabel htmlFor="password">Password</FieldLabel>
-                        <Input
-                          id="password"
-                          type="password"
-                          placeholder="Enter your password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                        />
-                        {/* <FieldDescription>
-                          Use at least 8 characters. The employee can change it
-                          later.
-                        </FieldDescription> */}
+                        <Input {...register("password")} />
+                        {errors.password && (
+                          <FieldError errors={[errors.password]} />
+                        )}
                       </Field>
                     </div>
 
-                    <FieldSet className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                      <FieldLegend variant="label">Employee Role</FieldLegend>
-                      <RadioGroup
-                        value={role}
-                        onValueChange={setRole}
-                        className="flex flex-row gap-6"
-                      >
-                        <Field orientation="horizontal" className="w-auto">
-                          <RadioGroupItem
-                            value={UserRole.RECEPTION_EMPLOYEE}
-                            id="role-reception"
-                          />
-                          <FieldLabel
-                            htmlFor="role-reception"
-                            className="font-normal"
+                    <Controller
+                      name="role"
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <FieldSet className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <FieldLegend variant="label">
+                            Employee Role
+                          </FieldLegend>
+                          <RadioGroup
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            className="flex flex-row gap-6"
                           >
-                            Reception employee
-                          </FieldLabel>
-                        </Field>
-                        <Field orientation="horizontal" className="w-auto">
-                          <RadioGroupItem
-                            value={UserRole.DOCTOR}
-                            id="role-doctor"
-                          />
-                          <FieldLabel
-                            htmlFor="role-doctor"
-                            className="font-normal"
-                          >
-                            Doctor employee
-                          </FieldLabel>
-                        </Field>
-                      </RadioGroup>
-                    </FieldSet>
+                            <Field orientation="horizontal" className="w-auto">
+                              <RadioGroupItem
+                                value={UserRole.RECEPTION_EMPLOYEE}
+                                id="role-reception"
+                              />
+                              <FieldLabel
+                                htmlFor="role-reception"
+                                className="font-normal"
+                              >
+                                Reception employee
+                              </FieldLabel>
+                            </Field>
+                            <Field orientation="horizontal" className="w-auto">
+                              <RadioGroupItem
+                                value={UserRole.DOCTOR}
+                                id="role-doctor"
+                              />
+                              <FieldLabel
+                                htmlFor="role-doctor"
+                                className="font-normal"
+                              >
+                                Doctor employee
+                              </FieldLabel>
+                            </Field>
+                          </RadioGroup>
+                          {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </FieldSet>
+                      )}
+                    />
 
                     <Field
                       orientation="horizontal"
@@ -752,9 +715,9 @@ export default function StaffPage() {
                       <Button
                         type="submit"
                         className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
-                        disabled={saved}
+                        disabled={isSubmitting}
                       >
-                        {saved ? (
+                        {isSubmitting ? (
                           <span className="flex items-center gap-2">
                             <Spinner />
                             Saving...
@@ -781,7 +744,7 @@ export default function StaffPage() {
               Please create a clinic to manage your staff and working hours.
             </p>
             <Link
-              to="clinic"
+              to="/dashboard/clinic-admin/clinic"
               className="text-sm font-medium text-blue-600 hover:underline"
             >
               Create a clinic

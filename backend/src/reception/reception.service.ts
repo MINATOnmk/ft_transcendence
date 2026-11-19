@@ -195,6 +195,9 @@ export class ReceptionService {
     return { success: true, timestamp: new Date().toISOString() };
   }
 
+    async countReceptionists(): Promise<number> {
+    return this.receptionRepository.count();
+    }
   // * ############################################################
   async getReceptionClinic(id: string) {
 

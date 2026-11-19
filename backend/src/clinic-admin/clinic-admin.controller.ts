@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  Query,
   UseInterceptors,
   UploadedFile,
 } from "@nestjs/common";
@@ -14,6 +15,7 @@ import { ClinicAdminService } from "./clinic-admin.service.js";
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
+import { PaginationDto } from "../common/dtos/pagination.dto.js";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { randomUUID } from "crypto";
@@ -51,6 +53,11 @@ export class ClinicAdminController {
   @Get()
   findAll() {
     return this.clinicAdminService.findAll();
+  }
+
+  @Get("pagination")
+  findWhitPagination(@Query() dto : PaginationDto) {
+    return this.clinicAdminService.findWhitPagination(dto);
   }
 
   @Get(":id")

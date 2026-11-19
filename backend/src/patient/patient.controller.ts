@@ -31,6 +31,12 @@ export class PatientController {
         return this.patientService.findAll();
     }
 
+    // get the patient profile linked to a user account (used by the frontend AuthContext)
+    @Get('user/:id')
+    findByUserIdParam(@Param('id', ParseUUIDPipe) id: string) {
+        return this.patientService.findOneByUserId(id);
+    }
+
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Get(':id')
     findPatientById(@Param('id', ParseUUIDPipe) id: string) {
