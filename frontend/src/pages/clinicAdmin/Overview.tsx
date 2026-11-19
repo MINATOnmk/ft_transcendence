@@ -49,6 +49,21 @@ const DAYS = [
   "Sunday",
 ];
 
+enum BookingStatus
+{
+    PENDING = 'PENDING',
+    CHECKEDIN = 'CHECKED_IN',
+    NOSHOW = 'NO_SHOW',
+    CANCELLED = 'CANCELLED',
+    COMPLETED = 'COMPLETED'
+}
+
+interface bookingHistory {
+  status: BookingStatus;
+  day: Date;
+  count: number;
+}
+
 interface employeeWithUserAndWorkingHours {
   id: string;
   user_id: string;
@@ -228,43 +243,45 @@ export default function OverviewClinicAdmin() {
     };
 
     const getBookingClinc = async () => {
-        if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
-          return;
-        }
-  
-        const clinicId = "clinic" in profile ? profile.clinic?.id : null;
-        if (!clinicId) {
-          toast.info("You don't have a clinic yet, please create one.");
-          return;
-        }
-  
-        try {
-            const resBooking = await api.get(`/booking?clinic_id=${clinicId}`).then((res) => res.data);
-            console.log("Fetched bookings:", resBooking.data);
-        } catch (error) {
-            console.error("Error fetching bookings:", error);
-        }
+      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+        return;
+      }
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) {
+        toast.info("You don't have a clinic yet, please create one.");
+        return;
+      }
+
+      try {
+        const resBooking = await api
+          .get(`/booking/history/${clinicId}`)
+          .then((res) => res.data);
+        console.log("Fetched bookings:", resBooking.data);
+      } catch (error) {
+        console.error("Error fetching bookings:", error);
+      }
     };
 
     getClinicAndSchedule();
     getOnDutyEmployees();
-    // getBookingClinc();
+    getBookingClinc();
   }, [profile]);
 
-    const chartData = [
-      { month: "January", desktop: 186 },
-      { month: "February", desktop: 305 },
-      { month: "March", desktop: 237 },
-      { month: "April", desktop: 73 },
-      { month: "May", desktop: 209 },
-      { month: "June", desktop: 214 },
-    ];
-    const chartConfig = {
-      desktop: {
-        label: "Desktop",
-        color: "var(--chart-1)",
-      },
-    } satisfies ChartConfig;
+  const chartData = [
+    { month: "January", desktop: 186 },
+    { month: "February", desktop: 305 },
+    { month: "March", desktop: 237 },
+    { month: "April", desktop: 73 },
+    { month: "May", desktop: 209 },
+    { month: "June", desktop: 214 },
+  ];
+  const chartConfig = {
+    desktop: {
+      label: "Desktop",
+      color: "var(--chart-1)",
+    },
+  } satisfies ChartConfig;
 
   return (
     <>
@@ -316,7 +333,9 @@ export default function OverviewClinicAdmin() {
                 <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
                   clinic <span className="text-[#1a6cfe]">activity</span>
                 </CardTitle>
-                <CardDescription>Showing total appointments for the last 6 months</CardDescription>
+                <CardDescription>
+                  Showing total appointments for the last 6 months
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ChartContainer config={chartConfig}>
@@ -488,7 +507,6 @@ export default function OverviewClinicAdmin() {
                   </ul>
                 </CardContent>
               </Card>
-
             </div>
           </>
         ) : (

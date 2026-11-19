@@ -127,6 +127,8 @@ export class BookingService {
       .orderBy("day", "ASC")
       .getRawMany<{ status: string; day: string; count: string }>();
 
-    return { success: true, query, timestamp: new Date().toISOString() }; 
+    return { success: true, data: query, timestamp: new Date().toISOString() }; 
   }
 }
+
+
