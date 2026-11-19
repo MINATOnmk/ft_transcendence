@@ -70,7 +70,7 @@ export class BookingService {
     });
   }
 
-  async findOne(id: string) { 
+  async findOne(id: string) {
     const booking = await this.bookingRepository.findOneBy({ id });
     if (!booking) {
       throw new NotFoundException("booking not found");
@@ -98,13 +98,35 @@ export class BookingService {
     return this.bookingRepository.remove(booking);
   }
   getBookingsByUserId(userId: string) {
-  return this.bookingRepository.find({
-    where: {
-      patient: { user_id: userId },
-    },
-    relations: {
-      slot: true,
-    },
-  });
-}
+    return this.bookingRepository.find({
+      where: {
+        patient: { user_id: userId },
+      },
+      relations: {
+        slot: true,
+      },
+    });
+  }
+
+  // * #############################################################
+  async findHistory(clinicId: string) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .innerJoin("booking.slot", "slot")
+      .innerJoin("slot.doctor", "doctor")
+      .select("booking.status", "status")
+      .addSelect("DATE(booking.created_at)", "day")
+      .addSelect("COUNT(booking.id)", "count")
+      .where("doctor.clinic_id = :clinicId", { clinicId })
+      .andWhere("booking.created_at >= :startDate", { startDate })
+      .groupBy("booking.status")
+      .addGroupBy("DATE(booking.created_at)")
+      .orderBy("day", "ASC")
+      .getRawMany<{ status: string; day: string; count: string }>();
+
+    return { success: true, query, timestamp: new Date().toISOString() }; 
+  }
 }
