@@ -25,6 +25,7 @@ import Clinics from "@/pages/super-user/clinics.tsx";
 import Admins from "@/pages/super-user/Admins.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
+import NotFound from "@/pages/NotFoundPage.tsx";
 
 
 const routes = createBrowserRouter([
@@ -32,7 +33,7 @@ const routes = createBrowserRouter([
     element: <PublicLayout />,
     errorElement: (
       <div className="h-lvh flex justify-center items-center">
-        <p> Oops! Page not found.</p>
+        <NotFound />
       </div>
     ),
     children: [
