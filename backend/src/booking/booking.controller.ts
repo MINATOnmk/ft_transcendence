@@ -17,6 +17,8 @@ import { UpdateBookingDto } from "./dto/update-booking.dto.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { FilterBookingDto } from "./dto/filter-booking.dto.js";
+import { UserRole } from "@/common/enums/role.enum.js";
+import { Roles } from "@/common/decorators/roles.decorator.js";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("booking")
@@ -29,8 +31,11 @@ export class BookingController {
   }
 
   @Get()
-  findAll(@Query() filter: FilterBookingDto) {
-    return this.bookingService.findAll(filter);
+  findAll(
+    @Query() filter: FilterBookingDto,
+    @Req() req: { user: { userId: string; role: UserRole } },
+  ) {
+    return this.bookingService.findAll(filter, req.user);
   }
 
   // * ##########################################################
@@ -44,20 +49,29 @@ export class BookingController {
     return this.bookingService.getBookingsByUserId(req.user.userId);
   }
   @Get(":id")
-  findOne(@Param("id", ParseUUIDPipe) id: string) {
-    return this.bookingService.findOne(id);
+  findOne(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() req: { user: { userId: string; role: UserRole } },
+  ) {
+    return this.bookingService.findOne(id, req.user);
   }
 
   @Patch(":id")
+  @Roles(UserRole.PATIENT, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
   update(
     @Param("id", ParseUUIDPipe) id: string,
     @Body() updateBookingDto: UpdateBookingDto,
+    @Req() req: { user: { userId: string; role: UserRole } },
   ) {
-    return this.bookingService.update(id, updateBookingDto);
+    return this.bookingService.update(id, updateBookingDto, req.user);
   }
 
   @Delete(":id")
-  remove(@Param("id", ParseUUIDPipe) id: string) {
-    return this.bookingService.remove(id);
+  @Roles(UserRole.CLINIC_ADMIN)
+  remove(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() req: { user: { userId: string; role: UserRole } },
+  ) {
+    return this.bookingService.remove(id, req.user);
   }
 }
