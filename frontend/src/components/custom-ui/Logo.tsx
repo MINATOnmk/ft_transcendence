@@ -23,7 +23,7 @@ export const LogoDashboard = () => {
   return (
     <>
       <Link
-        to="/"
+        to="/dashboard/"
         className="flex items-center gap-2 text-2xl font-extrabold text-gray-900 h-12.5"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">

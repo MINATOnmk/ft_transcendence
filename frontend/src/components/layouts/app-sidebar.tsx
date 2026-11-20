@@ -17,7 +17,7 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
-import { Logo } from "../custom-ui/Logo";
+import { LogoDashboard } from "../custom-ui/Logo";
 import {
   UserRole,
   type ClinicAdminType,
@@ -40,7 +40,6 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -103,7 +102,7 @@ function isLinkActive(pathname: string, link: NavLink) {
 /** Small logo mark. It stays visible when the sidebar is collapsed. */
 function LogoMark() {
   return (
-    <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#1a6cff] shadow-sm">
+    <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#1a6cfe] shadow-sm">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff" />
       </svg>
@@ -152,7 +151,6 @@ export function AppSidebar() {
   return (
     <Sidebar
       collapsible="icon"
-      variant="inset"
       // white sidebar with a light blue border, like the design
       style={
         {
@@ -181,12 +179,8 @@ export function AppSidebar() {
             ) : (
               <>
                 <div className="overflow-hidden">
-                  <Logo />
+                  <LogoDashboard />
                 </div>
-                <SidebarTrigger
-                  className="cursor-pointer text-[#3b4766] hover:bg-[#eaf2ff] hover:text-[#0f55d6]"
-                  aria-label="Collapse sidebar"
-                />
               </>
             )}
           </SidebarMenuItem>
