@@ -128,7 +128,7 @@ export class BookingService {
   async findHistory(clinicId: string): Promise<{
     success: boolean;
     data: {
-      day: Date;
+      day: string;
       pendingCount: number;
       completedCount: number;
       noshowCount: number;
@@ -156,11 +156,10 @@ export class BookingService {
       .andWhere("booking.created_at >= :startDate", { startDate })
       .groupBy("booking.status")
       .addGroupBy("DATE(booking.created_at)")
-      .orderBy("day", "ASC")
       .getRawMany<{ status: string; day: string; count: string }>();
 
     let data: {
-      day: Date;
+      day: string;
       pendingCount: number;
       completedCount: number;
       noshowCount: number;
@@ -201,7 +200,7 @@ export class BookingService {
       );
 
       data.push({
-        day: startDateFilter,
+        day: key,
         pendingCount,
         completedCount,
         noshowCount,

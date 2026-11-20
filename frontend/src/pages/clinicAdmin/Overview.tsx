@@ -30,7 +30,6 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import type { User } from "@/types/auth";
 
-import { TrendingUp } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
   ChartContainer,
@@ -49,19 +48,21 @@ const DAYS = [
   "Sunday",
 ];
 
-enum BookingStatus
-{
-    PENDING = 'PENDING',
-    CHECKEDIN = 'CHECKED_IN',
-    NOSHOW = 'NO_SHOW',
-    CANCELLED = 'CANCELLED',
-    COMPLETED = 'COMPLETED'
-}
+// enum BookingStatus {
+//   PENDING = "PENDING",
+//   CHECKEDIN = "CHECKED_IN",
+//   NOSHOW = "NO_SHOW",
+//   CANCELLED = "CANCELLED",
+//   COMPLETED = "COMPLETED",
+// }
 
-interface bookingHistory {
-  status: BookingStatus;
-  day: Date;
-  count: number;
+interface BookingHistoryType {
+  day: string;
+  pendingCount: number;
+  completedCount: number;
+  noshowCount: number;
+  checkedinCount: number;
+  cancelledCount: number;
 }
 
 interface employeeWithUserAndWorkingHours {
@@ -109,7 +110,6 @@ const showSlotToday = (slot: WorkingHourEmployee[] | undefined) => {
   }
 };
 export default function OverviewClinicAdmin() {
-  const [clinic, setClinic] = useState<ClinicType | null>(null);
   const {
     profile,
   }: {
@@ -121,6 +121,12 @@ export default function OverviewClinicAdmin() {
       | SuperUserType
       | null;
   } = useAuth();
+  const [clinic, setClinic] = useState<ClinicType | null>(null);
+  const [bookingHistory, setBookingHistory] = useState<BookingHistoryType[]>(
+    [],
+  );
+  const [todayBookings, setTodayBookings] =
+    useState<BookingHistoryType | null>();
 
   const [doctors, setDoctors] = useState<employeeWithUserAndWorkingHours[]>([]);
   const [receptions, setReceptions] = useState<
@@ -130,8 +136,14 @@ export default function OverviewClinicAdmin() {
   const Staffoverview: CardList[] = [
     {
       title: "Appointments today",
-      subtitle: "14 seen, 40 stell to come.",
-      number: 54,
+      subtitle: `${todayBookings?.pendingCount} pending, ${todayBookings?.completedCount} stell to come.`,
+      number: todayBookings
+        ? todayBookings.pendingCount +
+          todayBookings.completedCount +
+          todayBookings.checkedinCount +
+          todayBookings.noshowCount +
+          todayBookings.cancelledCount
+        : 0,
       Icon: LuBookUser,
       primary: true,
     },
@@ -252,35 +264,49 @@ export default function OverviewClinicAdmin() {
         toast.info("You don't have a clinic yet, please create one.");
         return;
       }
+      const today = new Date();
+      //   today.setHours(0, 0, 0, 0);
 
       try {
         const resBooking = await api
           .get(`/booking/history/${clinicId}`)
           .then((res) => res.data);
+
+        setBookingHistory(resBooking.data.reverse());
         console.log("Fetched bookings:", resBooking.data);
+
+        // const resTodayBooking = await api
+        //   .get(`/booking`, {
+        //     params: {
+        //       clinic_id: clinicId,
+        //       date: today.toISOString().split("T")[0], // Format as YYYY-MM-DD
+        //     },
+        //   })
+        //   .then((res) => res.data);
+
+        const todayBookingsCount = resBooking.data.find(
+          (ele: BookingHistoryType) =>
+            ele.day === today.toISOString().slice(0, 10),
+        );
+        setTodayBookings(todayBookingsCount);
+        console.log("Fetched today's bookings:", todayBookingsCount);
       } catch (error) {
         console.error("Error fetching bookings:", error);
+        console.error(error);
       }
     };
 
     getClinicAndSchedule();
     getOnDutyEmployees();
     getBookingClinc();
-  }, [profile]);
+  }, []);
 
-  const chartData = [
-    { month: "January", desktop: 186 },
-    { month: "February", desktop: 305 },
-    { month: "March", desktop: 237 },
-    { month: "April", desktop: 73 },
-    { month: "May", desktop: 209 },
-    { month: "June", desktop: 214 },
-  ];
   const chartConfig = {
-    desktop: {
-      label: "Desktop",
-      color: "var(--chart-1)",
-    },
+    pendingCount: { label: "Pending", color: "#f59e0b" }, // amber
+    checkedinCount: { label: "Checked in", color: "#1a6cfe" }, // brand blue
+    completedCount: { label: "Completed", color: "#22c55e" }, // green
+    noshowCount: { label: "No show", color: "#94a3b8" }, // slate
+    cancelledCount: { label: "Cancelled", color: "#ef4444" }, // red
   } satisfies ChartConfig;
 
   return (
@@ -331,35 +357,89 @@ export default function OverviewClinicAdmin() {
             <Card className="w-full">
               <CardHeader>
                 <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-                  clinic <span className="text-[#1a6cfe]">activity</span>
+                  Clinic <span className="text-[#1a6cfe]">activity</span>
                 </CardTitle>
                 <CardDescription>
-                  Showing total appointments for the last 6 months
+                  Appointments by status, last 7 days
                 </CardDescription>
               </CardHeader>
+
               <CardContent>
-                <ChartContainer config={chartConfig}>
-                  <BarChart accessibilityLayer data={chartData}>
+                <ChartContainer config={chartConfig} className="h-72 w-full">
+                  {/* barGap = space between bars inside one day, barCategoryGap = space between days */}
+                  <BarChart
+                    accessibilityLayer
+                    data={bookingHistory}
+                    barGap={3}
+                    barCategoryGap="20%"
+                  >
+                    {/* Horizontal lines only, and no Y axis: same as the example */}
                     <CartesianGrid vertical={false} />
+
                     <XAxis
-                      dataKey="month"
+                      dataKey="day"
                       tickLine={false}
-                      tickMargin={2}
+                      tickMargin={10}
                       axisLine={false}
-                      tickFormatter={(value) => value.slice(0, 3)}
+                      //   tickFormatter={(v) =>
+                      //     formatDay(v, { month: "short", day: "numeric" })
+                      //   }
                     />
+
                     <ChartTooltip
                       cursor={false}
-                      content={<ChartTooltipContent hideLabel />}
+                      content={
+                        <ChartTooltipContent
+                          indicator="dashed" // the dashed marker style from the example
+                          //   labelFormatter={(v) =>
+                          //     formatDay(v, {
+                          //       weekday: "long",
+                          //       month: "long",
+                          //       day: "numeric",
+                          //     })
+                          //   }
+                        />
+                      }
+                    />
+
+                    {/* No stackId, so the bars sit side by side. radius={4} rounds every corner. */}
+                    <Bar
+                      dataKey="pendingCount"
+                      fill="var(--color-pendingCount)"
+                      radius={4}
                     />
                     <Bar
-                      dataKey="desktop"
-                      fill="var(--color-desktop)"
-                      radius={2}
+                      dataKey="checkedinCount"
+                      fill="var(--color-checkedinCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="completedCount"
+                      fill="var(--color-completedCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="noshowCount"
+                      fill="var(--color-noshowCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="cancelledCount"
+                      fill="var(--color-cancelledCount)"
+                      radius={4}
                     />
                   </BarChart>
                 </ChartContainer>
               </CardContent>
+
+              {/* <CardFooter className="flex-col items-start gap-1 text-sm">
+                <div className="font-medium leading-none">
+                  {total} appointments in the last 7 days
+                </div>
+                <div className="leading-none text-muted-foreground">
+                  Pending, checked in, completed, no show and cancelled
+                </div>
+              </CardFooter> */}
             </Card>
 
             <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
