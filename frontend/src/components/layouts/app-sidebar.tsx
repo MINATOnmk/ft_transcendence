@@ -3,6 +3,7 @@ import {
   LuClock,
   LuHospital,
   LuLayoutDashboard,
+  LuMessageCircle,
   LuSearch,
   LuSettings,
   LuTicketPlus,
@@ -80,6 +81,11 @@ export function AppSidebar({ ...props }) {
             href: "clinic-status",
             icon: <LuCircleCheckBig />,
           },
+          {
+            name: "chat",
+            href: "/dashboard/super-user/chat",
+            icon: <LuMessageCircle />,
+          },
         ]
       : user?.role === UserRole.CLINIC_ADMIN
         ? [
@@ -107,6 +113,11 @@ export function AppSidebar({ ...props }) {
               name: "setting",
               href: "/dashboard/clinic-admin/setting",
               icon: <LuSettings />,
+            },
+            {
+              name: "chat",
+              href: "/dashboard/clinic-admin/chat",
+              icon: <LuMessageCircle />,
             },
           ]
         : user?.role === UserRole.PATIENT
@@ -148,6 +159,11 @@ export function AppSidebar({ ...props }) {
                   name: "Profile",
                   href: "/dashboard/super-user/profile",
                   icon: <Users />,
+                },
+                {
+                  name: "chat",
+                  href: "/dashboard/super-user/chat",
+                  icon: <LuMessageCircle />,
                 },
               ]
             : user?.role === UserRole.DOCTOR

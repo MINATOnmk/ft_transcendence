@@ -83,10 +83,6 @@ const routes = createBrowserRouter([
         ),
       },
       {
-        path : "/chat",
-        element : <ChatPage />
-      },
-      {
         path: "/contact-us",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
@@ -156,6 +152,10 @@ const routes = createBrowserRouter([
                     element: <h1>hello from reception monitoring</h1>,
                   },
                   {
+                    path : "chat",
+                    element : <ChatPage />
+                  },
+                  {
                     path: "clinic-status",
                     element: <h1>hello from reception status</h1>,
                   },
@@ -188,6 +188,10 @@ const routes = createBrowserRouter([
                   {
                     path: "setting",
                     element: <Settings />,
+                  },
+                  {
+                    path : "chat",
+                    element : <ChatPage />
                   },
                 ],
               },
@@ -245,6 +249,10 @@ const routes = createBrowserRouter([
                   {
                     path: "doctors/:id",
                     element: <DoctorProfilePage />,
+                  },
+                  {
+                    path : "chat",
+                    element : <ChatPage />
                   },
                 ],
               },

@@ -1,6 +1,5 @@
  import api from "@/APIs/api";
-    import type { ChatItem, ChatMessage, UnreadCountResponse } from "@/types/chat";
-    
+    import type { ChatItem, ChatMessage, UnreadCountResponse, ChatParticipant } from "@/types/chat";    
     export const chatService = {
       // GET /chat/latest?userId=...
       getLatestChats: async (userId: string): Promise<ChatItem[]> => {
@@ -46,5 +45,20 @@
           params: { userId },
         });
         return response.data;
+      },
+      
+      // POST /chat/:id/messages?userId=...
+      sendMessage: async (chatId: string, userId: string, message: string): Promise<ChatMessage> => {
+        const response = await api.post<ChatMessage>(
+          `/chat/${chatId}/messages`,
+          { message },
+          { params: { userId } }
+        );
+        return response.data;
+      },
+      
+      // PATCH /chat/:id/read?userId=...
+      markChatAsRead: async (chatId: string, userId: string): Promise<void> => {
+        await api.patch(`/chat/${chatId}/read`, {}, { params: { userId } });
       },
     };

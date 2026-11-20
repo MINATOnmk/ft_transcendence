@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Delete ,Param, Query, ParseUUIDPipe, UnauthorizedException , NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Delete ,Param, Query, ParseUUIDPipe, UnauthorizedException , NotFoundException, Patch } from '@nestjs/common';
 import { ChatService } from './chat.service.js';
 import { CreateChatDto } from './dto/create-chat.dto.js';
 
@@ -29,6 +29,18 @@ export class ChatController {
     if (!hasAccess)
       throw new UnauthorizedException('You do not have permission to view this chat history');
     return await this.chatService.getMessages(chatId);
+  }
+
+  @Post(':id/messages') // POST /chat/:id/messages?userId=...
+  async sendMessage(
+    @Param('id', ParseUUIDPipe) chatId: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+    @Body('message') message: string,
+  ) {
+    const hasAccess = await this.chatService.verifyChatAccess(chatId, userId);
+    if (!hasAccess)
+      throw new UnauthorizedException('You do not have permission to send messages in this chat');
+    return await this.chatService.saveMessage(chatId, userId, message);
   }
 // =========================================================
 // ====================== friends =========================
@@ -85,7 +97,16 @@ async getUnreadCounts(@Query('userId', ParseUUIDPipe) userId: string){
 }
 
 
-
+@Patch(':id/read')
+    async markChatAsRead(
+      @Param('id', ParseUUIDPipe) chatId: string,
+      @Query('userId', ParseUUIDPipe) userId: string
+    ) {
+      const hasAccess = await this.chatService.verifyChatAccess(chatId, userId);
+      if (!hasAccess)
+        throw new UnauthorizedException('You do not have permission to access this chat');
+      return await this.chatService.markChatAsRead(chatId, userId);
+    }
 
 
 

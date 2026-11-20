@@ -58,36 +58,46 @@ import { useState, useEffect } from "react";
               ...prev,
               [selectedChat.id]: 0,
             }));
+            // Mark messages as read on the server
+            chatService.markChatAsRead(selectedChat.id, currentUserId).catch(() => {});
           })
           .catch((err) => console.error("Error fetching messages:", err))
           .finally(() => setIsLoadingMessages(false));
       }, [selectedChat, currentUserId]);
 
       // 3. Phase 1 Mock Send: Append message optimistically to local state
-      const handleSendMessage = (text: string) => {
-        if (!selectedChat || !currentUserId) return;
+    const handleSendMessage = async (text: string) => {
+      if (!selectedChat || !currentUserId) return;
 
-        const optimisticMessage: ChatMessage = {
-          id: `local-${Date.now()}`,
-          message: text,
-          isRead: false,
-          sender: {
-            id: currentUserId,
-            email: user?.email || "me@ft.com",
-          },
-          created_at: new Date().toISOString(),
-          chat: { id: selectedChat.id },
-        };
-
-        setMessages((prev) => [...prev, optimisticMessage]);
-
-        // Update conversation timestamp in the sidebar
-        setChats((prev) =>
-          prev.map((c) =>
-            c.id === selectedChat.id ? { ...c, updated_at: new Date().toISOString() } : c
-          )
-        );
+      const optimisticMessage: ChatMessage = {
+        id: `local-${Date.now()}`,
+        message: text,
+        isRead: false,
+        sender: { id: currentUserId, email: user?.email || "me@ft.com" },
+        created_at: new Date().toISOString(),
+        chat: { id: selectedChat.id },
       };
+
+      setMessages((prev) => [...prev, optimisticMessage]);
+
+      setChats((prev) =>
+        prev.map((c) =>
+          c.id === selectedChat.id ? { ...c, updated_at: new Date().toISOString() } : c
+        )
+      );
+
+      try {
+        const saved = await chatService.sendMessage(selectedChat.id, currentUserId, text);
+        // Replace the optimistic message with the real one from the server
+        setMessages((prev) =>
+          prev.map((m) => (m.id === optimisticMessage.id ? saved : m))
+        );
+      } catch (err) {
+        console.error("Failed to send message:", err);
+        // Rollback: remove the optimistic message
+        setMessages((prev) => prev.filter((m) => m.id !== optimisticMessage.id));
+      }
+    };
 
       if (!currentUserId) {
         return (

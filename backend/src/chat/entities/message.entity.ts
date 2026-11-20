@@ -12,8 +12,9 @@ export class Message {
   @Column({ type: 'text' })
   message: string;
   
-  @Column({ name: 'is_read', default: false })
+    @Column({ name: 'is_read', type: 'boolean', default: false })
     isRead: boolean;
+
 
 
 

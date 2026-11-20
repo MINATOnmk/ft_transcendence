@@ -58,7 +58,14 @@ async saveMessage(chatID: string, senderId: string, message: string)
     });
 
     // 2. Database Commit: Write it straight to PostgreSQL
-    return await this.messageRepository.save(newMessage);
+    const saved = await this.messageRepository.save(newMessage);
+    // Bump the chat's updated_at so sidebar sorts correctly
+    await this.chatRepository.update({ id: chatID }, { updated_at: new Date() } as any);
+    // Re-fetch with relations so the frontend gets sender info
+    return await this.messageRepository.findOne({
+      where: { id: saved.id },
+      relations: { sender: true, chat: true },
+    });
 }
   
   
