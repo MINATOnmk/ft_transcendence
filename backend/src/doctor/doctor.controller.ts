@@ -33,6 +33,11 @@ export class DoctorController {
     return this.doctorService.findAll();
   }
 
+  @Get("on-duty/:id")
+  getOnDutyDoctors(@Param("id", ParseUUIDPipe) id: string) {
+    return this.doctorService.getOnDutyDoctors(id);
+  }
+
   @Get(":id")
   findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.findOne(id);
@@ -69,4 +74,5 @@ export class DoctorController {
   getDoctorClinic(@Param("id", ParseUUIDPipe) id: string) {
     return this.doctorService.getDoctorClinic(id);
   }
+
 }

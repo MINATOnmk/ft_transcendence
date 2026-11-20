@@ -248,24 +248,92 @@ export class BookingService {
   }
 
   // * #############################################################
-  async findHistory(clinicId: string) {
+  async findHistory(clinicId: string): Promise<{
+    success: boolean;
+    data: {
+      day: string;
+      pendingCount: number;
+      completedCount: number;
+      noshowCount: number;
+      checkedinCount: number;
+      cancelledCount: number;
+    }[];
+    timestamp: string;
+  }> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - 7);
+    startDate.setHours(0, 0, 0, 0);
 
-    const query = await this.bookingRepository
+    const query: {
+      status: string;
+      day: string;
+      count: string;
+    }[] = await this.bookingRepository
       .createQueryBuilder("booking")
       .innerJoin("booking.slot", "slot")
       .innerJoin("slot.doctor", "doctor")
       .select("booking.status", "status")
-      .addSelect("DATE(booking.created_at)", "day")
+      .addSelect("DATE(booking.created_at)::text", "day")
       .addSelect("COUNT(booking.id)", "count")
       .where("doctor.clinic_id = :clinicId", { clinicId })
       .andWhere("booking.created_at >= :startDate", { startDate })
       .groupBy("booking.status")
       .addGroupBy("DATE(booking.created_at)")
-      .orderBy("day", "ASC")
       .getRawMany<{ status: string; day: string; count: string }>();
 
-    return { success: true, query, timestamp: new Date().toISOString() };
+    let data: {
+      day: string;
+      pendingCount: number;
+      completedCount: number;
+      noshowCount: number;
+      checkedinCount: number;
+      cancelledCount: number;
+    }[] = [];
+
+    for (let i = 0; i < 7; i++) {
+      const startDateFilter = new Date();
+      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i); 
+      startDateFilter.setUTCHours(0, 0, 0, 0);
+      const key = startDateFilter.toISOString().slice(0, 10);
+
+      const pendingCount = Number(
+        query.find(
+          (ele) => ele.day === key && ele.status === BookingStatus.PENDING,
+        )?.count ?? 0,
+      );
+      const completedCount = Number(
+        query.find(
+          (ele) => ele.day === key && ele.status === BookingStatus.COMPLETED,
+        )?.count ?? 0,
+      );
+      const noshowCount = Number(
+        query.find(
+          (ele) => ele.day === key && ele.status === BookingStatus.NOSHOW,
+        )?.count ?? 0,
+      );
+      const checkedinCount = Number(
+        query.find(
+          (ele) => ele.day === key && ele.status === BookingStatus.CHECKEDIN,
+        )?.count ?? 0,
+      );
+      const cancelledCount = Number(
+        query.find(
+          (ele) => ele.day === key && ele.status === BookingStatus.CANCELLED,
+        )?.count ?? 0,
+      );
+
+      data.push({
+        day: key,
+        pendingCount,
+        completedCount,
+        noshowCount,
+        checkedinCount,
+        cancelledCount,
+      });
+    }
+
+    return { success: true, data, timestamp: new Date().toISOString() };
   }
 }
+
+

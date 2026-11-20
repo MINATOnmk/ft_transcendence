@@ -10,7 +10,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Reception } from "./entities/reception.entity.js";
 import { Repository } from "typeorm";
 import { ClinicService } from "../clinic/clinic.service.js";
-import { Clinic } from "../clinic/entities/clinic.entity.js";
+// import { Clinic } from "../clinic/entities/clinic.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";
@@ -216,4 +216,38 @@ export class ReceptionService {
       timestamp: new Date().toISOString(),
     };
   }
+
+    // * ############################################################
+    async getOnDutyReception(id: string) {
+        const currentDate = new Date();
+        const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const currentDay = daysOfWeek[currentDate.getDay()];
+      //     console.log(`Current Day: ${currentDate.getDay()}`);
+      //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+  
+  
+      await this.clinicService.findOne(id);
+  
+      const doctors: Reception[] = await this.receptionRepository.createQueryBuilder(
+        "reception",
+      )
+        .innerJoinAndSelect("reception.user", "users")
+        .innerJoinAndSelect("users.working_hours_employee", "working_hour_employee")
+        .where("reception.clinic_id = :clinic_id", {
+          clinic_id: id,
+        })
+        .andWhere("working_hour_employee.day_of_week = :day_of_week", {
+          day_of_week: currentDay,
+        })
+        .andWhere("working_hour_employee.is_working = :is_working", {
+          is_working: true,
+        })
+        .getMany(); 
+  
+      return {
+        success: true,
+        data: doctors,
+        timestamp: new Date().toISOString(),
+      };
+    }
 }
