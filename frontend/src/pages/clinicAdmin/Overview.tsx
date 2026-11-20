@@ -265,7 +265,6 @@ export default function OverviewClinicAdmin() {
         return;
       }
       const today = new Date();
-      //   today.setHours(0, 0, 0, 0);
 
       try {
         const resBooking = await api
@@ -274,15 +273,6 @@ export default function OverviewClinicAdmin() {
 
         setBookingHistory(resBooking.data.reverse());
         console.log("Fetched bookings:", resBooking.data);
-
-        // const resTodayBooking = await api
-        //   .get(`/booking`, {
-        //     params: {
-        //       clinic_id: clinicId,
-        //       date: today.toISOString().split("T")[0], // Format as YYYY-MM-DD
-        //     },
-        //   })
-        //   .then((res) => res.data);
 
         const todayBookingsCount = resBooking.data.find(
           (ele: BookingHistoryType) =>
@@ -366,43 +356,32 @@ export default function OverviewClinicAdmin() {
 
               <CardContent>
                 <ChartContainer config={chartConfig} className="h-72 w-full">
-                  {/* barGap = space between bars inside one day, barCategoryGap = space between days */}
                   <BarChart
                     accessibilityLayer
                     data={bookingHistory}
                     barGap={3}
                     barCategoryGap="20%"
                   >
-                    {/* Horizontal lines only, and no Y axis: same as the example */}
                     <CartesianGrid vertical={false} />
 
                     <XAxis
                       dataKey="day"
                       tickLine={false}
                       tickMargin={10}
-                      axisLine={false}
                       //   tickFormatter={(v) =>
                       //     formatDay(v, { month: "short", day: "numeric" })
                       //   }
                     />
 
                     <ChartTooltip
-                      cursor={false}
+                      cursor={true}
                       content={
                         <ChartTooltipContent
-                          indicator="dashed" // the dashed marker style from the example
-                          //   labelFormatter={(v) =>
-                          //     formatDay(v, {
-                          //       weekday: "long",
-                          //       month: "long",
-                          //       day: "numeric",
-                          //     })
-                          //   }
+                          indicator="dot"
                         />
                       }
                     />
 
-                    {/* No stackId, so the bars sit side by side. radius={4} rounds every corner. */}
                     <Bar
                       dataKey="pendingCount"
                       fill="var(--color-pendingCount)"
@@ -431,15 +410,6 @@ export default function OverviewClinicAdmin() {
                   </BarChart>
                 </ChartContainer>
               </CardContent>
-
-              {/* <CardFooter className="flex-col items-start gap-1 text-sm">
-                <div className="font-medium leading-none">
-                  {total} appointments in the last 7 days
-                </div>
-                <div className="leading-none text-muted-foreground">
-                  Pending, checked in, completed, no show and cancelled
-                </div>
-              </CardFooter> */}
             </Card>
 
             <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
