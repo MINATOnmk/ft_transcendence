@@ -1,4 +1,4 @@
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   ArrayNotEmpty,
   IsArray,
@@ -35,8 +35,8 @@ export class CreateClinicDto {
   @IsNotEmpty()
   description: string;
 
-//   @IsNotEmpty()
-//   logo: File;
+  //   @IsNotEmpty()
+  //   logo: File;
 
   @IsOptional()
   @IsString()
@@ -60,6 +60,17 @@ export class CreateClinicDto {
   @IsLongitude()
   longitude?: number;
 
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return Array.isArray(value) ? value : [];
+  })
   @IsArray()
   @ArrayNotEmpty()
   @IsUUID("4", { each: true })

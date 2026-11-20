@@ -46,6 +46,16 @@ export class ClinicController {
     @UploadedFile() logo?: Express.Multer.File,
   ) {
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
+
+    // if (typeof dto.specialtyIds === "string") {
+    //   try {
+    //     dto.specialtyIds = JSON.parse(dto.specialtyIds);
+    //     console.log("Parsed specialtyIds:", dto.specialtyIds);
+    //   } catch {
+    //     dto.specialtyIds = [];
+    //   }
+    // }
+
     console.log(dto);
     return this.clinicService.create(dto);
   }
@@ -56,10 +66,10 @@ export class ClinicController {
   }
 
   @Get("pagination")
-  findWhitPagination(@Query() dto : PaginationDto) : Promise<Clinic[]>  {
+  findWhitPagination(@Query() dto: PaginationDto): Promise<Clinic[]> {
     return this.clinicService.findWhitPagination(dto);
   }
-    
+
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.clinicService.findOne(id);
@@ -78,6 +88,16 @@ export class ClinicController {
     @UploadedFile() logo?: Express.Multer.File,
   ) {
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
+
+    // if (typeof dto.specialtyIds === "string") {
+    //   try {
+    //     dto.specialtyIds = JSON.parse(dto.specialtyIds);
+    //     console.log("Parsed specialtyIds:", dto.specialtyIds);
+    //   } catch {
+    //     dto.specialtyIds = [];
+    //   }
+    // }
+
     return this.clinicService.update(id, dto);
   }
 

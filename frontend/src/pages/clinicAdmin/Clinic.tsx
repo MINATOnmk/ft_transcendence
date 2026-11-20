@@ -140,9 +140,11 @@ export default function ClinicPage() {
     formData.append("website", data.website ?? "");
     if (!clinicData) formData.append("status", "active");
     if (data.logo) formData.append("logo", data.logo);
-    data.specialtyIds.forEach((id) => formData.append("specialtyIds", id));
+    formData.append("specialtyIds", JSON.stringify(data.specialtyIds));
+    // console.log(typeof formData.get("specialtyIds"));
 
     try {
+
       const res = (
         clinicData
           ? await api.patch(`/clinic/${clinicData.id}`, formData)
@@ -164,11 +166,9 @@ export default function ClinicPage() {
       // ! need fix here in specialities remove
       if (axios.isCancel(err)) return;
       if (axios.isAxiosError(err)) {
-          console.log("entered error");
-          toast.error(
-          err.response?.data?.message ||
-            "Error saving clinic data. Please try again later.",
-        );
+        const message = err.response?.data?.message || "Error saving clinic data.";
+        console.error("Axios error:", message, err.response?.data);
+        toast.error(message);
       } else {
         toast.error("Error saving clinic data. Please try again later.");
         console.error(err);
@@ -533,7 +533,7 @@ export default function ClinicPage() {
                       className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90 cursor-pointer"
                       disabled={isSubmitting}
                     >
-                        {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
+                      {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                     </Button>
                   </Field>
                 </FieldGroup>
