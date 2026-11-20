@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
@@ -92,7 +92,6 @@ function AppointmentRow({
 
   return (
     <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
-      {/* Doctor */}
       <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
         <DoctorAvatar
           id={doctor?.id ?? booking.id}
@@ -125,7 +124,6 @@ function AppointmentRow({
         </div>
       </div>
 
-      {/* Date & time */}
       <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1 text-sm">
         <span className="font-semibold text-ink">
           {dateFmt.format(startOf(booking))}
@@ -145,7 +143,6 @@ function AppointmentRow({
           )}
       </div>
 
-      {/* Actions */}
       <div className="flex flex-none flex-wrap gap-2.5">
         {confirming ? (
           <>
@@ -200,7 +197,6 @@ export default function MyAppointments() {
     "loading",
   );
   const [params, setParams] = useSearchParams();
-  // time reference for "upcoming vs past", taken once when the page opens
   const [now] = useState(() => Date.now());
   const rawFilter = params.get("status");
   const filter: Filter = isFilter(rawFilter) ? rawFilter : "ALL";
@@ -229,7 +225,7 @@ export default function MyAppointments() {
     return () => controller.abort();
   }, [userId]);
 
-  const counts = useMemo(() => {
+  function getCounts() {
     const c: Record<Filter, number> = {
       ALL: bookings.length,
       PENDING: 0,
@@ -242,10 +238,9 @@ export default function MyAppointments() {
       if (b.status in c) c[b.status] += 1;
     });
     return c;
-  }, [bookings]);
+  }
 
-  // upcoming first (soonest on top), then past (most recent on top)
-  const visible = useMemo(() => {
+  function getVisibleBookings() {
     const list = bookings.filter((b) => filter === "ALL" || b.status === filter);
     const upcoming = list
       .filter((b) => startOf(b).getTime() >= now)
@@ -254,7 +249,10 @@ export default function MyAppointments() {
       .filter((b) => startOf(b).getTime() < now)
       .sort((a, b) => startOf(b).getTime() - startOf(a).getTime());
     return [...upcoming, ...past];
-  }, [bookings, filter, now]);
+  }
+
+  const counts = getCounts();
+  const visible = getVisibleBookings();
 
   function selectFilter(value: Filter) {
     setParams(value === "ALL" ? {} : { status: value }, { replace: true });
@@ -291,7 +289,6 @@ export default function MyAppointments() {
         </div>
       </section>
 
-      {/* Status bar */}
       <section className="-mt-12 px-6 md:px-5">
         <div
           role="tablist"
