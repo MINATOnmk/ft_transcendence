@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 import {
-  LuBell,
   LuCalendarCheck,
   LuCircleCheckBig,
   LuClock,
@@ -37,7 +36,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -132,12 +130,12 @@ export function AppSidebar() {
   } = useAuth();
 
   // TODO: replace with the real number from your notifications API / WebSocket
-  const unreadCount = 0;
+//   const unreadCount = 0;
 
   const links = (user && NAV_BY_ROLE[user.role]) || [];
   const roleLabel = user ? String(user.role).replace(/_/g, " ") : "";
   const fullName = profile ? `${profile.first_name} ${profile.last_name}` : "";
-  const notificationsActive = pathname.startsWith("/dashboard/notifications");
+//   const notificationsActive = pathname.startsWith("/dashboard/notifications");
 
   const itemCls = (active: boolean) =>
     [
@@ -172,7 +170,7 @@ export function AppSidebar() {
                 onClick={toggleSidebar}
                 aria-label="Open sidebar"
                 title="Open sidebar"
-                className="cursor-pointer rounded-xl outline-none transition hover:scale-105 hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#1a6cff] focus-visible:ring-offset-2"
+                className="cursor-pointer rounded-xl outline-none transition hover:scale-105 hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#1a6cfe] focus-visible:ring-offset-2"
               >
                 <LogoMark />
               </button>
@@ -218,7 +216,7 @@ export function AppSidebar() {
       {/* Notifications, logout, profile */}
       <SidebarFooter>
         <SidebarMenu className="gap-1">
-          <SidebarMenuItem>
+          {/* <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Notifications"
               className={itemCls(notificationsActive)}
@@ -237,7 +235,7 @@ export function AppSidebar() {
                 {unreadCount > 99 ? "99+" : unreadCount}
               </SidebarMenuBadge>
             )}
-          </SidebarMenuItem>
+          </SidebarMenuItem> */}
 
           <SidebarMenuItem>
             <SidebarMenuButton
