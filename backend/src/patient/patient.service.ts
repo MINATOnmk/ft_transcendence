@@ -42,8 +42,6 @@ export class PatientService {
 
     async updateById(id: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
-        console.log('patient');
-        console.log(patient);
         if (!patient) throw new NotFoundException(`Patient profile whit ${id} not found`);
         Object.assign(patient, dto);
         const savedPatient = await this.patientRepository.save(patient);
@@ -90,7 +88,6 @@ export class PatientService {
     }
 
     async findAll() {
-        console.log("findAll");
         const patients = await this.patientRepository.find();
         return patients;
     }

@@ -313,7 +313,6 @@ export class DoctorService {
   // }
 
   async searchDoctors(dto: SearchPagination) {
-    console.log("enter");
     const { page = 1, limit = 10, name, speciality, city } = dto;
 
     const query = this.DoctorRepository.createQueryBuilder("doctor")
@@ -322,19 +321,20 @@ export class DoctorService {
       .innerJoinAndSelect("doctor.specialty", "specialty");
 
     if (name) {
-      query.andWhere("doctor.first_name ILIKE :name", {
-        name: `%${name}`,
-      });
+      query.andWhere(
+        "(LOWER(doctor.first_name) LIKE LOWER(:name) OR LOWER(doctor.last_name) LIKE LOWER(:name) OR LOWER(CONCAT(doctor.first_name, ' ', doctor.last_name)) LIKE LOWER(:name))",
+        { name: `%${name.trim()}%` },
+      );
     }
 
     if (speciality) {
       query.andWhere("specialty.name ILIKE :speciality", {
-        speciality: `%${speciality}%`,
+        speciality: `%${speciality.trim()}%`,
       });
     }
 
     if (city) {
-      query.andWhere("city.name ILIKE :city", { city });
+      query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
     }
 
     const [doctor, total] = await query

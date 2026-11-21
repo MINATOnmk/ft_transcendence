@@ -13,7 +13,9 @@ export class CreatePatientDto {
   @IsOptional() @IsString()
   phone?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z0-9]{6,8}$/)
   cin?: string;
 
   @IsOptional() @IsDateString()
