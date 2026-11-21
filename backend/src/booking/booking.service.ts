@@ -1,8 +1,9 @@
 import {
-    BadRequestException,
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
+  ForbiddenException,
 } from "@nestjs/common";
 import { CreateBookingDto } from "./dto/create-booking.dto.js";
 import { UpdateBookingDto } from "./dto/update-booking.dto.js";
@@ -12,6 +13,9 @@ import { FindOptionsWhere, Not, Repository } from "typeorm";
 import { FilterBookingDto } from "./dto/filter-booking.dto.js";
 import { SlotsService } from "@/slots/slots.service.js";
 import { BookingStatus } from "./enums/booking-status.enum.js";
+import { UserRole } from "@/common/enums/role.enum.js";
+import { Slot } from "@/slots/entities/slot.entity.js";
+import { PatientService } from "@/patient/patient.service.js";
 
 @Injectable()
 export class BookingService {
@@ -19,9 +23,51 @@ export class BookingService {
     @InjectRepository(Booking)
     private readonly bookingRepository: Repository<Booking>,
     private readonly slotService: SlotsService,
+    private readonly patientService: PatientService,
   ) {}
-
+  applyBookingReadAccess(
+    where: FindOptionsWhere<Booking>,
+    slotWhere: FindOptionsWhere<Slot>,
+    caller: { userId: string; role: UserRole },
+  ): void {
+    switch (caller.role) {
+      case UserRole.PATIENT:
+        where.patient = {
+          user_id: caller.userId,
+        };
+        break;
+      case UserRole.DOCTOR:
+        slotWhere.doctor = {
+          user_id: caller.userId,
+        };
+        break;
+      case UserRole.CLINIC_ADMIN:
+        slotWhere.clinic = {
+          created_by: {
+            user_id: caller.userId,
+          },
+        };
+        break;
+      case UserRole.RECEPTION_EMPLOYEE:
+        slotWhere.clinic = {
+          receptions: {
+            user_id: caller.userId,
+            is_active: true,
+          },
+        };
+        break;
+      default:
+        throw new ForbiddenException("you cant acces this booking list");
+    }
+    where.slot = slotWhere;
+  }
   async create(dto: CreateBookingDto, userId: string) {
+    const patient = await this.patientService.findByUserId(userId);
+
+    if (patient.id !== dto.patient_id) {
+      throw new ForbiddenException("You can only create bookings for yourself");
+    }
+    
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
@@ -34,7 +80,7 @@ export class BookingService {
     });
     if (hasBookingForDay) {
       throw new BadRequestException(
-        'you are allowed to book only one slot a day for the same doctor',
+        "you are allowed to book only one slot a day for the same doctor",
       );
     }
     const slot = await this.slotService.getOrCreateSlot(dto);
@@ -61,19 +107,23 @@ export class BookingService {
     return this.bookingRepository.save(booking);
   }
 
-  async findAll(filter: FilterBookingDto): Promise<Booking[]> {
+  async findAll(
+    filter: FilterBookingDto,
+    caller: { userId: string; role: UserRole },
+  ): Promise<Booking[]> {
     const { clinic_id, doctor_id, date, patient_id, status, created_by } =
       filter;
     const where: FindOptionsWhere<Booking> = {};
+    const slotWhere: FindOptionsWhere<Slot> = {};
     if (patient_id) where.patient_id = patient_id;
     if (created_by) where.created_by = created_by;
     if (status) where.status = status;
-    if (clinic_id || doctor_id || date) {
-      where.slot = {};
-      if (clinic_id) where.slot.clinic_id = clinic_id;
-      if (doctor_id) where.slot.doctor_id = doctor_id;
-      if (date) where.slot.date = date;
-    }
+    if (clinic_id) slotWhere.clinic_id = clinic_id;
+    if (doctor_id) slotWhere.doctor_id = doctor_id;
+    if (date) slotWhere.date = date;
+
+    this.applyBookingReadAccess(where, slotWhere, caller);
+
     return await this.bookingRepository.find({
       where,
       relations: {
@@ -86,31 +136,104 @@ export class BookingService {
     });
   }
 
-  async findOne(id: string) {
-    const booking = await this.bookingRepository.findOneBy({ id });
+  async findOne(id: string, caller: { userId: string; role: UserRole }) {
+    const where: FindOptionsWhere<Booking> = { id };
+    const slotWhere: FindOptionsWhere<Slot> = {};
+
+    this.applyBookingReadAccess(where, slotWhere, caller);
+
+    const booking = await this.bookingRepository.findOne({ where });
+
     if (!booking) {
       throw new NotFoundException("booking not found");
     }
+
     return booking;
   }
 
-  async update(id: string, updateBookingDto: UpdateBookingDto) {
-    const booking = await this.bookingRepository.findOneBy({ id });
-
-    if (!booking) {
-      throw new NotFoundException("booking not found");
+  private canChangeBookingStatus(
+    role: UserRole,
+    status: BookingStatus,
+  ): boolean {
+    switch (role) {
+      case UserRole.PATIENT:
+        return status === BookingStatus.CANCELLED;
+      case UserRole.RECEPTION_EMPLOYEE:
+        return (
+          status === BookingStatus.CHECKEDIN ||
+          status === BookingStatus.CANCELLED
+        );
+      case UserRole.DOCTOR:
+        return status === BookingStatus.COMPLETED;
+      default:
+        return false;
     }
-
-    Object.assign(booking, updateBookingDto);
-    return this.bookingRepository.save(booking);
   }
 
-  async remove(id: string) {
-    const booking = await this.bookingRepository.findOneBy({ id });
+  async update(
+    id: string,
+    dto: UpdateBookingDto,
+    caller: { userId: string; role: UserRole },
+  ) {
+    const status = dto.status;
 
-    if (!booking) {
-      throw new NotFoundException("booking not found");
+    if (!status) {
+      throw new BadRequestException("status is required");
     }
+
+    if (!this.canChangeBookingStatus(caller.role, status)) {
+      throw new ForbiddenException("You cannot make this status change");
+    }
+
+    if (
+      dto.cancellation_reason !== undefined &&
+      status !== BookingStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        "A cancellation reason requires cancellation",
+      );
+    }
+
+    const booking = await this.findOne(id, caller);
+
+    let expectedStatus = BookingStatus.PENDING;
+
+    if (status === BookingStatus.COMPLETED) {
+      expectedStatus = BookingStatus.CHECKEDIN;
+    }
+
+    if (booking.status !== expectedStatus) {
+      throw new BadRequestException("Invalid booking status transition");
+    }
+
+    const changes: {
+      status: BookingStatus;
+      cancelled_by?: string;
+      cancellation_reason?: string;
+    } = { status };
+
+    if (status === BookingStatus.CANCELLED) {
+      changes.cancelled_by = caller.userId;
+      changes.cancellation_reason = dto.cancellation_reason ?? "";
+    }
+
+    const result = await this.bookingRepository.update(
+      { id: booking.id, status: expectedStatus },
+      changes,
+    );
+
+    if (result.affected !== 1) {
+      throw new ConflictException("Booking changed; refresh and try again");
+    }
+
+    return this.findOne(id, caller);
+  }
+
+  async remove(id: string, caller: { userId: string; role: UserRole }) {
+    if (caller.role !== UserRole.CLINIC_ADMIN) {
+      throw new ForbiddenException("Unauthorized operation");
+    }
+    const booking = await this.findOne(id, caller);
     return this.bookingRepository.remove(booking);
   }
   getBookingsByUserId(userId: string) {
