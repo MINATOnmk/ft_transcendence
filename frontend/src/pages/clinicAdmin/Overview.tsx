@@ -109,6 +109,7 @@ const showSlotToday = (slot: WorkingHourEmployee[] | undefined) => {
     return "No working hours";
   }
 };
+
 export default function OverviewClinicAdmin() {
   const {
     profile,
@@ -164,11 +165,6 @@ export default function OverviewClinicAdmin() {
   ];
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
-
-  //   const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
-  //     weekDays,
-  //     WorkingHourClinic[]
-  //   >;
 
   const buildClinicWeek = (api: WorkingHourClinic[]) => {
     const clinicId = profile && "clinic" in profile && profile?.clinic?.id;
@@ -228,7 +224,7 @@ export default function OverviewClinicAdmin() {
 
       const clinicId = "clinic" in profile ? profile.clinic?.id : null;
       if (!clinicId) {
-        toast.info("You don't have a clinic yet, please create one.");
+        // toast.info("You don't have a clinic yet, please create one.");
         return;
       }
 
@@ -261,7 +257,7 @@ export default function OverviewClinicAdmin() {
 
       const clinicId = "clinic" in profile ? profile.clinic?.id : null;
       if (!clinicId) {
-        toast.info("You don't have a clinic yet, please create one.");
+        // toast.info("You don't have a clinic yet, please create one.");
         return;
       }
       const today = new Date();
