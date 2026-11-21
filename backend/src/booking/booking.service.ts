@@ -242,7 +242,8 @@ export class BookingService {
         patient: { user_id: userId },
       },
       relations: {
-        slot: true,
+        // the "My appointments" page shows the doctor and clinic of each slot , added clinic: true here
+        slot: { doctor: true, clinic: true }, //, added clinic: true here
       },
     });
   }

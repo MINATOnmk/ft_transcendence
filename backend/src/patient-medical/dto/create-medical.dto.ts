@@ -1,27 +1,27 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsOptional, IsString } from "class-validator";
 
 export class CreateMedical {
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  blood_type: string;
+  blood_type?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  allergies: string;
+  allergies?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  medical_history: string;
+  medical_history?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  chronic_conditions: string;
+  chronic_conditions?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  current_medications: string;
+  current_medications?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  emergency_medical_notes: string;
+  emergency_medical_notes?: string;
 }
