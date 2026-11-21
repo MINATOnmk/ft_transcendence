@@ -7,7 +7,7 @@ import { Roles } from '../common/decorators/roles.decorator.js';
 import { UserRole } from '../common/enums/role.enum.js';
 import { User } from '../users/entities/user.entity.js';
 
-// @UseGuards(JwtAuthGuard, RolesGuard)   // JWT first, then roles
+@UseGuards(JwtAuthGuard, RolesGuard)   // JWT first, then roles
 @Controller('patient')
 export class PatientController {
 
@@ -46,8 +46,6 @@ export class PatientController {
     // @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Patch(':id')
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreatePatientDto) {
-        console.log("gereee");
-        console.log(id);
         return this.patientService.updateById(id, dto);
     }
 

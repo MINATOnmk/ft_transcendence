@@ -27,7 +27,6 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     if (token) {
       try {
         const payload = this.jwtService.verify(token);
-        console.log(`user:${payload.sub}`)
         return `user:${payload.sub}`;
       } catch {
         // fake or expired token: continue as anonymous
@@ -37,12 +36,10 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     // 2. Email in the body? Count by email
     const email = req.body?.email;
     if (typeof email === 'string') {
-        console.log(`email:${email.trim().toLowerCase()}`);
       return `email:${email.trim().toLowerCase()}`;
     }
 
     // 3. Nothing else known: count by IP
-    console.log(`ip:${req.ip}`);
     return `ip:${req.ip}`;
   }
 }
