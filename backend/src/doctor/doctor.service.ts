@@ -17,6 +17,16 @@ import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
 
+enum weekDays {
+    MONDAY="Monday",
+    TUESDAY="Tuesday",
+    WEDNESDAY="Wednesday",
+    THURSDAY="Thursday",
+    FRIDAY="Friday",
+    SATURDAY="Saturday",
+    SUNDAY="Sunday",
+}
+
 @Injectable()
 export class DoctorService {
   constructor(
@@ -198,6 +208,7 @@ export class DoctorService {
     return { success: true, timestamp: new Date().toISOString() };
   }
 
+  // * ############################################################
   async getDoctorClinic(id: string) {
     await this.clinicService.findOne(id);
 
@@ -215,7 +226,41 @@ export class DoctorService {
     };
   }
 
-  // this my function for pagination
+  // * ############################################################
+  async getOnDutyDoctors(id: string) {
+      const currentDate = new Date();
+      const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const currentDay = daysOfWeek[currentDate.getDay()];
+    //     console.log(`Current Day: ${currentDate.getDay()}`);
+    //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+
+
+    await this.clinicService.findOne(id);
+
+    const doctors: Doctor[] = await this.DoctorRepository.createQueryBuilder(
+      "doctor",
+    )
+      .innerJoinAndSelect("doctor.user", "users")
+      .innerJoinAndSelect("users.working_hours_employee", "working_hour_employee")
+      .where("doctor.clinic_id = :clinic_id", {
+        clinic_id: id,
+      })
+      .andWhere("working_hour_employee.day_of_week = :day_of_week", {
+        day_of_week: currentDay,
+      })
+      .andWhere("working_hour_employee.is_working = :is_working", {
+        is_working: true,
+      })
+      .getMany(); 
+
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  // ! this my function for pagination
 
   //   async searchDoctors(dto: SearchPagination) {
   //     const page = Math.max(Number(dto.page) || 1, 1);

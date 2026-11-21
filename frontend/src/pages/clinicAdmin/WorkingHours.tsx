@@ -172,10 +172,24 @@ export default function WorkingHours() {
       return;
     }
 
-    // if (dayData.end_time <= dayData.start_time) {
-    //   toast.error("End time must be after start time.");
-    //   return;
-    // }
+    
+    const clinic = clinicWeek.find((d) => d.day_of_week === dayData.day_of_week && d.is_working === true);
+    if (!clinic) {
+      toast.error(`Clinic not working for ${day}.`);
+      return;
+    }
+
+    if (dayData.end_time <= dayData.start_time) {
+      toast.error("End time must be after start time.");
+      return;
+    }
+
+    if (clinic.start_time > dayData.start_time || clinic.end_time < dayData.end_time) {
+      toast.error(
+        `Employee working hours must be within clinic working hours: ${clinic.start_time} - ${clinic.end_time}.`,
+      );
+      return;
+    }
 
     const { id, created_at, updated_at, ...payload } = dayData;
 
@@ -220,6 +234,11 @@ export default function WorkingHours() {
 
     if (!dayData) {
       toast.error(`No data found for ${day}.`);
+      return;
+    }
+
+    if (dayData.end_time <= dayData.start_time) {
+      toast.error("End time must be after start time.");
       return;
     }
 
@@ -380,9 +399,9 @@ export default function WorkingHours() {
                   <TableBody className="w-full">
                     {clinicWeek && clinicWeek.length > 0 && (
                       <TableRow>
-                        <TableCell>
+                        <TableCell className="capitalize font-bold text-slate-900">
                           {"clinic" in profile && "name" in profile.clinic
-                            ? profile?.clinic?.name
+                            ? (profile?.clinic?.name.length > 20) ? `${profile?.clinic?.name.slice(0, 17)}...` : profile?.clinic?.name
                             : "Unknown Clinic"}
                         </TableCell>
 
@@ -426,10 +445,13 @@ export default function WorkingHours() {
                           const workingHours =
                             currentEmployeeSchedule?.workingHours ?? [];
 
+                            const isDoctor = employee.user.role === UserRole.DOCTOR;
+                            const fullName = `${isDoctor ? "Dr. " : ""}${employee.first_name} ${employee.last_name}`;
+
                           return (
                             <TableRow key={employee?.user_id}>
-                              <TableCell>
-                                {employee?.first_name} {employee?.last_name}
+                              <TableCell className="capitalize font-bold text-slate-900">
+                                {fullName.length > 20 ? `${fullName.slice(0, 17)}...` : fullName}
                               </TableCell>
 
                               {DAYS.map((day) => {
@@ -589,7 +611,7 @@ export default function WorkingHours() {
               </CardHeader>
 
               <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="col-span-1 flex flex-col gap-2">
+                <div className="col-span-2 lg:col-span-1 flex flex-col gap-2">
                   {[...clinicDoctors, ...clinicReceptions].map(
                     (employee, idx) => {
                       return (

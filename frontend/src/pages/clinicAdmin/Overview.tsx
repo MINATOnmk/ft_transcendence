@@ -15,9 +15,11 @@ import {
   type DoctorType,
   type PatientType,
   type ReceptionType,
+  type SpecialtiesType,
   type SuperUserType,
   type weekDays,
   type WorkingHourClinic,
+  type WorkingHourEmployee,
 } from "@/types/UsersTypes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -26,8 +28,17 @@ import type { IconType } from "react-icons";
 import { LuBookUser, LuConciergeBell, LuUsers } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import type { User } from "@/types/auth";
 
-const DAYS_ORDER = [
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+
+const DAYS = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -37,6 +48,48 @@ const DAYS_ORDER = [
   "Sunday",
 ];
 
+// enum BookingStatus {
+//   PENDING = "PENDING",
+//   CHECKEDIN = "CHECKED_IN",
+//   NOSHOW = "NO_SHOW",
+//   CANCELLED = "CANCELLED",
+//   COMPLETED = "COMPLETED",
+// }
+
+interface BookingHistoryType {
+  day: string;
+  pendingCount: number;
+  completedCount: number;
+  noshowCount: number;
+  checkedinCount: number;
+  cancelledCount: number;
+}
+
+interface employeeWithUserAndWorkingHours {
+  id: string;
+  user_id: string;
+  user: User & {
+    working_hours_employee: WorkingHourEmployee[];
+  };
+  working_hours_employee: WorkingHourEmployee[];
+  first_name: string;
+  last_name: string;
+  photo_url: string;
+  bio: string;
+  phone: string;
+  cin: string;
+  clinic_id: string;
+  specialty_id?: string;
+  specialty?: SpecialtiesType;
+  clinic?: ClinicType;
+  language?: string;
+  about?: string;
+  education?: string;
+  is_active?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 type CardList = {
   title: string;
   subtitle: string;
@@ -45,9 +98,19 @@ type CardList = {
   primary: boolean;
 };
 
+const showSlotToday = (slot: WorkingHourEmployee[] | undefined) => {
+  if (!slot || slot.length === 0) {
+    return "No working hours";
+  }
+
+  if (slot[0]) {
+    return `${slot[0].start_time} - ${slot[0].end_time}`;
+  } else {
+    return "No working hours";
+  }
+};
+
 export default function OverviewClinicAdmin() {
-  const [schedule, setSchedule] = useState<WorkingHourClinic[]>([]);
-  const [clinic, setClinic] = useState<ClinicType | null>(null);
   const {
     profile,
   }: {
@@ -59,15 +122,29 @@ export default function OverviewClinicAdmin() {
       | SuperUserType
       | null;
   } = useAuth();
+  const [clinic, setClinic] = useState<ClinicType | null>(null);
+  const [bookingHistory, setBookingHistory] = useState<BookingHistoryType[]>(
+    [],
+  );
+  const [todayBookings, setTodayBookings] =
+    useState<BookingHistoryType | null>();
 
-  const [doctors, setDoctors] = useState<DoctorType[]>([]);
-  const [receptions, setReceptions] = useState<ReceptionType[]>([]);
+  const [doctors, setDoctors] = useState<employeeWithUserAndWorkingHours[]>([]);
+  const [receptions, setReceptions] = useState<
+    employeeWithUserAndWorkingHours[]
+  >([]);
 
   const Staffoverview: CardList[] = [
     {
       title: "Appointments today",
-      subtitle: "14 seen, 40 stell to come.",
-      number: 54,
+      subtitle: `${todayBookings?.pendingCount} pending, ${todayBookings?.completedCount} stell to come.`,
+      number: todayBookings
+        ? todayBookings.pendingCount +
+          todayBookings.completedCount +
+          todayBookings.checkedinCount +
+          todayBookings.noshowCount +
+          todayBookings.cancelledCount
+        : 0,
       Icon: LuBookUser,
       primary: true,
     },
@@ -89,11 +166,26 @@ export default function OverviewClinicAdmin() {
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-  const byDay: Record<weekDays, WorkingHourClinic[]> = {} as Record<
-    weekDays,
-    WorkingHourClinic[]
-  >;
-
+  const buildClinicWeek = (api: WorkingHourClinic[]) => {
+    const clinicId = profile && "clinic" in profile && profile?.clinic?.id;
+    if (!clinicId) return [];
+    return DAYS.map((day) => {
+      const row = api.find((r) => r.day_of_week === day);
+      return {
+        id: row?.id ?? "",
+        clinic_id: clinicId,
+        day_of_week: day as weekDays,
+        start_time: row?.start_time ?? "00:00",
+        end_time: row?.end_time ?? "00:00",
+        is_working: row ? String(row.is_working) === "true" : false,
+        created_at: row?.created_at ?? new Date(),
+        updated_at: row?.updated_at ?? new Date(),
+      };
+    });
+  };
+  const [clinicWeek, setClinicWeek] = useState<WorkingHourClinic[]>(
+    buildClinicWeek([]) || [],
+  );
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {
@@ -111,31 +203,109 @@ export default function OverviewClinicAdmin() {
         const resClinic = await api
           .get(`clinic/${clinicId}`)
           .then((res) => res.data);
-        setClinic(resClinic.data);
-        setReceptions(resClinic.data.receptions || []);
-        setDoctors(resClinic.data.doctors || []);
-        setSchedule(resClinic.data.working_hours || []);
+
+        const { working_hours, receptions, doctors, ...rest } = resClinic.data;
+        setClinic(rest);
+        // setReceptions(receptions || []);
+        // setDoctors(doctors || []);
+        setClinicWeek(buildClinicWeek(working_hours || []));
 
         console.log("Fetched clinic:", resClinic.data);
+        console.log("Fetched working hours:", working_hours);
       } catch (error) {
         console.error("Error fetching schedule:", error);
       }
     };
 
+    const getOnDutyEmployees = async () => {
+      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+        return;
+      }
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) {
+        // toast.info("You don't have a clinic yet, please create one.");
+        return;
+      }
+
+      try {
+        const [resDoctors, resReceptions] = await Promise.all([
+          api.get(`/doctor/on-duty/${clinicId}`).then((res) => res.data),
+          api.get(`/reception/on-duty/${clinicId}`).then((res) => res.data),
+        ]);
+
+        console.log("Fetched on-duty doctors:", resDoctors.data);
+        console.log("Fetched on-duty receptions:", resReceptions.data);
+
+        // const { user, ...doctorProfile } = resDoctors.data;
+        // const { working_hours_employee, ...userInfo } = user;
+
+        // const { user, ...receptionProfile } = resReceptions.data;
+        // const { working_hours_employee, ...userInfo } = user;
+
+        setDoctors(resDoctors.data);
+        setReceptions(resReceptions.data);
+      } catch (error) {
+        console.error("Error fetching schedule:", error);
+      }
+    };
+
+    const getBookingClinc = async () => {
+      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+        return;
+      }
+
+      const clinicId = "clinic" in profile ? profile.clinic?.id : null;
+      if (!clinicId) {
+        // toast.info("You don't have a clinic yet, please create one.");
+        return;
+      }
+      const today = new Date();
+
+      try {
+        const resBooking = await api
+          .get(`/booking/history/${clinicId}`)
+          .then((res) => res.data);
+
+        setBookingHistory(resBooking.data.reverse());
+        console.log("Fetched bookings:", resBooking.data);
+
+        const todayBookingsCount = resBooking.data.find(
+          (ele: BookingHistoryType) =>
+            ele.day === today.toISOString().slice(0, 10),
+        );
+        setTodayBookings(todayBookingsCount);
+        console.log("Fetched today's bookings:", todayBookingsCount);
+      } catch (error) {
+        console.error("Error fetching bookings:", error);
+        console.error(error);
+      }
+    };
+
     getClinicAndSchedule();
-  }, [profile]);
+    getOnDutyEmployees();
+    getBookingClinc();
+  }, []);
+
+  const chartConfig = {
+    pendingCount: { label: "Pending", color: "#f59e0b" }, // amber
+    checkedinCount: { label: "Checked in", color: "#1a6cfe" }, // brand blue
+    completedCount: { label: "Completed", color: "#22c55e" }, // green
+    noshowCount: { label: "No show", color: "#94a3b8" }, // slate
+    cancelledCount: { label: "Cancelled", color: "#ef4444" }, // red
+  } satisfies ChartConfig;
 
   return (
     <>
       <div className="flex flex-col justify-between items-center gap-10">
         <div className="w-full">
-            <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-              Clinic <span className="text-[#1a6cfe]">Overview</span>
-            </h1>
-            <p className="text-sm text-gray-500">
-              Set when the clinic is open and when each employee works. Patients
-              can only book inside these hours.
-            </p>
+          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+            Clinic <span className="text-[#1a6cfe]">Overview</span>
+          </h1>
+          <p className="text-sm text-gray-500">
+            Set when the clinic is open and when each employee works. Patients
+            can only book inside these hours.
+          </p>
         </div>
 
         {clinic ? (
@@ -169,6 +339,75 @@ export default function OverviewClinicAdmin() {
                 );
               })}
             </div>
+
+            <Card className="w-full">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                  Clinic <span className="text-[#1a6cfe]">activity</span>
+                </CardTitle>
+                <CardDescription>
+                  Appointments by status, last 7 days
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent>
+                <ChartContainer config={chartConfig} className="h-72 w-full">
+                  <BarChart
+                    accessibilityLayer
+                    data={bookingHistory}
+                    barGap={3}
+                    barCategoryGap="20%"
+                  >
+                    <CartesianGrid vertical={false} />
+
+                    <XAxis
+                      dataKey="day"
+                      tickLine={false}
+                      tickMargin={10}
+                      //   tickFormatter={(v) =>
+                      //     formatDay(v, { month: "short", day: "numeric" })
+                      //   }
+                    />
+
+                    <ChartTooltip
+                      cursor={true}
+                      content={
+                        <ChartTooltipContent
+                          indicator="dot"
+                        />
+                      }
+                    />
+
+                    <Bar
+                      dataKey="pendingCount"
+                      fill="var(--color-pendingCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="checkedinCount"
+                      fill="var(--color-checkedinCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="completedCount"
+                      fill="var(--color-completedCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="noshowCount"
+                      fill="var(--color-noshowCount)"
+                      radius={4}
+                    />
+                    <Bar
+                      dataKey="cancelledCount"
+                      fill="var(--color-cancelledCount)"
+                      radius={4}
+                    />
+                  </BarChart>
+                </ChartContainer>
+              </CardContent>
+            </Card>
+
             <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
               <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
                 <CardHeader>
@@ -188,9 +427,12 @@ export default function OverviewClinicAdmin() {
 
                 <CardContent>
                   <ul>
-                    {schedule.length !== 0 ? (
-                      DAYS_ORDER.map((day: string) => {
-                        const slots = byDay[day] || [];
+                    {clinicWeek.length !== 0 ? (
+                      DAYS.map((day: string) => {
+                        const todaySlots = clinicWeek.find(
+                          (slot) => slot.day_of_week === day,
+                        );
+
                         const isToday = day === todayName;
 
                         return (
@@ -218,25 +460,15 @@ export default function OverviewClinicAdmin() {
                             </div>
 
                             <div className="text-right text-sm text-gray-600">
-                              {slots.length === 0 ? (
+                              {todaySlots?.is_working === false ? (
                                 <span className="font-medium text-red-500">
                                   Closed
                                 </span>
                               ) : (
-                                slots.map((slot: WorkingHourClinic) =>
-                                  slot.is_working === true ? (
-                                    <p key={slot.id}>
-                                      {slot.start_time} – {slot.end_time}
-                                    </p>
-                                  ) : (
-                                    <span
-                                      key={slot.id}
-                                      className="font-medium text-red-500"
-                                    >
-                                      Closed
-                                    </span>
-                                  ),
-                                )
+                                <p key={todaySlots?.id}>
+                                  {todaySlots?.start_time} –{" "}
+                                  {todaySlots?.end_time}
+                                </p>
                               )}
                             </div>
                           </li>
@@ -273,30 +505,42 @@ export default function OverviewClinicAdmin() {
                   <ul>
                     {[...doctors, ...receptions].length !== 0 ? (
                       [...doctors, ...receptions].map(
-                        (ele: DoctorType | ReceptionType, index: number) => (
+                        (
+                          ele: employeeWithUserAndWorkingHours,
+                          index: number,
+                        ) => (
                           <li
                             key={index}
                             className="flex items-center justify-between border-b border-gray-100 px-6 py-3"
                           >
-                            <div className="flex items-center gap-2">
-                              <Avatar>
-                                <AvatarImage
-                                  src={ele.photo_url}
-                                  alt={`${ele.first_name} ${ele.last_name}`}
-                                />
-                                <AvatarFallback>
-                                  {ele.first_name?.[0]}
-                                  {ele.last_name?.[0]}
-                                </AvatarFallback>
-                              </Avatar>
-                              <span className="font-medium text-gray-700">
-                                {ele.first_name} {ele.last_name}
-                              </span>
-                              {"specialty" in ele && (
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center gap-2">
+                                <Avatar>
+                                  <AvatarImage
+                                    src={ele.photo_url}
+                                    alt={`${ele.first_name} ${ele.last_name}`}
+                                  />
+                                  <AvatarFallback>
+                                    {ele.first_name?.[0]}
+                                    {ele.last_name?.[0]}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col">
+                                  <span className="font-medium text-gray-700">
+                                    {ele.first_name} {ele.last_name}
+                                  </span>
+                                  <span className="font-medium text-gray-700">
+                                    {ele.user.email}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="shrink-0">
                                 <span className="text-sm text-gray-500">
-                                  {ele.specialty?.name}
+                                  {showSlotToday(
+                                    ele?.user?.working_hours_employee,
+                                  )}
                                 </span>
-                              )}
+                              </div>
                             </div>
                           </li>
                         ),

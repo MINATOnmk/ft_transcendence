@@ -10,13 +10,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
-import { LuLogOut } from "react-icons/lu";
-import { useAuth } from "@/context/useAuth";
-import { Button } from "../ui/button";
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
-  const { logout } = useAuth();
 
   const pathList = pathname.split("/");
   console.log(pathList);
@@ -25,8 +21,8 @@ export default function DashboardLayout() {
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
-          <header className="flex h-16 items-center justify-between border-b px-4">
-            <div className="flex shrink-0 items-center gap-2"> 
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            {/* <div className="flex shrink-0 items-center gap-2">  */}
               <SidebarTrigger className="-ml-1 cursor-pointer" />
               <Separator orientation="vertical" className="mr-2" />
               <Breadcrumb>
@@ -52,8 +48,8 @@ export default function DashboardLayout() {
                   })}
                 </BreadcrumbList>
               </Breadcrumb>
-            </div>
-            <div>
+            {/* </div> */}
+            {/* <div>
               <Button
                 variant={"ghost"}
                 onClick={logout}
@@ -62,7 +58,7 @@ export default function DashboardLayout() {
                 <LuLogOut />
                 <span>Log out</span>
               </Button>
-            </div>
+            </div> */}
           </header>
           <main className="p-3 sm:p-5 flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
             <Outlet />
