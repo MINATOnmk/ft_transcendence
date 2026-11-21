@@ -27,7 +27,6 @@ import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 
-
 const routes = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -42,49 +41,7 @@ const routes = createBrowserRouter([
         element: <LandingPage />,
       },
       {
-        path: "/find-doctor",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM Find a Doctor
-          </h1>
-        ),
-      },
-      {
-        path: "/doctors/:id",
-        element: <DoctorProfilePage />,
-      },
-      {
-        path: "/about",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">HELLO FROM About</h1>
-        ),
-      },
-      {
-        path: "/features",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM Features
-          </h1>
-        ),
-      },
-      {
-        path: "/how-it-works",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM How it works
-          </h1>
-        ),
-      },
-      {
-        path: "/princing",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM Pricing
-          </h1>
-        ),
-      },
-      {
-        path: "/contact-us",
+        path: "/contact",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
             HELLO FROM Contact Us
@@ -94,8 +51,8 @@ const routes = createBrowserRouter([
     ],
   },
   {
-      element: <GuestRoute />,
-      children: [
+    element: <GuestRoute />,
+    children: [
       {
         path: "/login",
         element: <LoginPage />,
@@ -156,6 +113,14 @@ const routes = createBrowserRouter([
                     path: "clinic-status",
                     element: <h1>hello from reception status</h1>,
                   },
+                  {
+                    path: "chat",
+                    element: <h1>hello from reception chat</h1>,
+                  },
+                  {
+                    path: "profile",
+                    element: <h1>hello from reception profile</h1>,
+                  },
                 ],
               },
             ],
@@ -183,7 +148,11 @@ const routes = createBrowserRouter([
                     element: <WorkingHours />,
                   },
                   {
-                    path: "setting",
+                    path: "chat",
+                    element: <h1>hello from reception chat</h1>,
+                  },
+                  {
+                    path: "profile",
                     element: <Settings />,
                   },
                 ],
@@ -209,6 +178,10 @@ const routes = createBrowserRouter([
                     element: <Clinics />,
                   },
                   {
+                    path: "chat",
+                    element: <h1>hello from reception chat</h1>,
+                  },
+                  {
                     path: "profile",
                     element: <Profile />,
                   },
@@ -218,7 +191,33 @@ const routes = createBrowserRouter([
           },
           {
             element: <RoleRoute allowedRoles={UserRole.DOCTOR} />,
-            children: [],
+            children: [
+              {
+                path: "doctor",
+                children: [
+                  {
+                    index: true,
+                    element: <h1>hello from doctor home</h1>,
+                  },
+                  {
+                    path: "appointments",
+                    element: <h1>hello from doctor appointments</h1>,
+                  },
+                  {
+                    path: "patients",
+                    element: <h1>hello from doctor patients</h1>,
+                  },
+                  {
+                    path: "chat",
+                    element: <h1>hello from reception chat</h1>,
+                  },
+                  {
+                    path: "profile",
+                    element: <h1>hello from doctor profile</h1>,
+                  },
+                ],
+              },
+            ],
           },
           {
             element: <RoleRoute allowedRoles={UserRole.PATIENT} />,
@@ -232,16 +231,20 @@ const routes = createBrowserRouter([
                     element: <SearchPage />,
                   },
                   {
-                    path: "settings",
-                    element: <PatientSettings />,
-                  },
-                  {
                     path: "appointments",
                     element: <MyAppointments />,
                   },
                   {
                     path: "doctors/:id",
                     element: <DoctorProfilePage />,
+                  },
+                  {
+                    path: "chat",
+                    element: <h1>hello from reception chat</h1>,
+                  },
+                  {
+                    path: "profile",
+                    element: <PatientSettings />,
                   },
                 ],
               },
