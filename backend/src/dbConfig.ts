@@ -39,16 +39,6 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
 //     "src/*/entities/*.entity{.js}",
 //   );
 //   console.log(`---------- entities path: ${entitiesFilesPath}`);
-  console.log(`
-        {
-            ${path.resolve(process.cwd(), "../.env")}
-            ${config.get<string>("DATABASE_HOST")},
-            ${config.get<number>("DATABASE_PORT", 5432)},
-            ${config.get<string>("DATABASE_USER")},
-            ${config.get<string>("DATABASE_PASSWORD")},
-            ${config.get<string>("DATABASE_NAME")}
-            ${config.get<string>("JWT_SECRET")}
-        }`);
   return {
     type: "postgres",
     host: config.get<string>("DATABASE_HOST"),

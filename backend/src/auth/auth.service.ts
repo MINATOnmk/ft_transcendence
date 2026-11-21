@@ -190,18 +190,14 @@ export class AuthService {
     // used by the 2fa/verify route
     async verifyTwoFactorLogin(tempToken: string, code: string) {
       let payload: any;
-      console.log("before")
       try {
         payload = this.jwtService.verify(tempToken);
-        console.log("payload");
-        console.log(payload);
       } catch (e : any) {
           console.error('TEMP TOKEN ERROR:', e.name, e.message);
         throw new UnauthorizedException('Session expired, please log in again');
       }
       if (payload.purpose !== '2fa') throw new UnauthorizedException();
 
-      console.log("hahaha")
       const ok = await this.twoFactorAuthService.verifyLoginCode(payload.sub, code);
       if (!ok) throw new UnauthorizedException('Invalid code');
 
