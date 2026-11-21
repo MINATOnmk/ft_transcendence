@@ -139,7 +139,8 @@ export class AuthController {
                 email : req.user.email,
             }
         }
-        return res.redirect('http://localhost:5173/dashboard');
+        // return res.redirect('http://localhost:5173/dashboard');
+        return res.redirect('/dashboard');
         // return response;
     }
 
@@ -183,7 +184,7 @@ export class AuthController {
             httpOnly: true,
             secure: false, // true in prod (HTTPS)
             sameSite: 'lax',
-            path: '/auth', // Restrict cookie transmission strictly to the refresh endpoint
+            path: '/api/auth', // Restrict cookie transmission strictly to the refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
     }

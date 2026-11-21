@@ -30,7 +30,7 @@ export default function LoginForm() {
   const navigate = useNavigate();
 
   const handleClickGoogleButton = async () => {
-    window.location.href = "http://localhost:3000/auth/google";
+    window.location.href = "/api/auth/google";
   };
 
   const onSubmit = async (data: LoginSchema) => {

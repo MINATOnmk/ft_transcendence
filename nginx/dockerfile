@@ -1,0 +1,11 @@
+FROM nginx:alpine
+
+RUN apk add --no-cache openssl
+
+COPY conf/nginx.conf /etc/nginx/conf.d/w.conf
+
+COPY tools/init.sh init.sh
+
+RUN chmod +x /init.sh
+
+ENTRYPOINT ["/init.sh"]
