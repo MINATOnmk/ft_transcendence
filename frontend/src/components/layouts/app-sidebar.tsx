@@ -5,10 +5,9 @@ import {
   LuClock,
   LuHospital,
   LuLayoutDashboard,
-  LuLayoutGrid,
   LuLogOut,
+  LuMessageCircle,
   LuSearch,
-  LuSettings,
   LuTicketPlus,
   LuTicketsPlane,
   LuUser,
@@ -50,41 +49,51 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 interface NavLink {
   name: string;
-  href: string; // absolute path
+  href: string;
   icon: ReactNode;
-  /** true = active only on this exact path (use for "Overview") */
   end?: boolean;
 }
 
 const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
   [UserRole.RECEPTION_EMPLOYEE]: [
-    { name: "Overview", href: "/dashboard", icon: <LuLayoutDashboard />, end: true },
-    { name: "Registration", href: "/dashboard/registration", icon: <LuUserPlus /> },
-    { name: "Online bookings", href: "/dashboard/online-bookings", icon: <LuTicketPlus /> },
-    { name: "Queue monitoring", href: "/dashboard/queue-monitoring", icon: <LuTicketsPlane /> },
-    { name: "Clinic status", href: "/dashboard/clinic-status", icon: <LuCircleCheckBig /> },
+    { name: "Overview", href: "/dashboard/reception", icon: <LuLayoutDashboard />, end: true },
+    { name: "Registration", href: "/dashboard/reception/registration", icon: <LuUserPlus /> },
+    { name: "Online bookings", href: "/dashboard/reception/online-bookings", icon: <LuTicketPlus /> },
+    { name: "Queue monitoring", href: "/dashboard/reception/queue-monitoring", icon: <LuTicketsPlane /> },
+    { name: "Clinic status", href: "/dashboard/reception/clinic-status", icon: <LuCircleCheckBig /> },
+    { name: "Chat", href: "/dashboard/reception/chat", icon: <LuMessageCircle /> },
+    { name: "Profile", href: "/dashboard/reception/profile", icon: <LuUser /> },
   ],
   [UserRole.CLINIC_ADMIN]: [
     { name: "Overview", href: "/dashboard/clinic-admin", icon: <LuLayoutDashboard />, end: true },
     { name: "Clinic", href: "/dashboard/clinic-admin/clinic", icon: <LuHospital /> },
     { name: "Staff", href: "/dashboard/clinic-admin/staff", icon: <LuUsers /> },
     { name: "Working hours", href: "/dashboard/clinic-admin/working-hours", icon: <LuClock /> },
-    { name: "Settings", href: "/dashboard/clinic-admin/setting", icon: <LuSettings /> },
+    { name: "Chat", href: "/dashboard/clinic-admin/chat", icon: <LuMessageCircle /> },
+    { name: "Profile", href: "/dashboard/clinic-admin/profile", icon: <LuUser /> },
   ],
   [UserRole.PATIENT]: [
-    { name: "Dashboard", href: "/dashboard/patient", icon: <LuLayoutDashboard />, end: true },
+    { name: "Overview", href: "/dashboard/patient", icon: <LuLayoutDashboard />, end: true },
     { name: "Find a doctor", href: "/dashboard/patient/search", icon: <LuSearch /> },
     { name: "My appointments", href: "/dashboard/patient/appointments", icon: <LuCalendarCheck /> },
     { name: "My queues", href: "/dashboard/patient/queues", icon: <LuTicketsPlane /> },
-    { name: "Settings", href: "/dashboard/patient/settings", icon: <LuSettings /> },
+    { name: "Chat", href: "/dashboard/patient/chat", icon: <LuMessageCircle /> },
+    { name: "Profile", href: "/dashboard/patient/profile", icon: <LuUser /> },
   ],
   [UserRole.SUPER_ADMIN]: [
-    { name: "Overview", href: "/dashboard/super-user", icon: <LuLayoutGrid />, end: true },
+    { name: "Overview", href: "/dashboard/super-user", icon: <LuLayoutDashboard />, end: true },
     { name: "Admins", href: "/dashboard/super-user/admins", icon: <LuUsers /> },
     { name: "Clinics", href: "/dashboard/super-user/clinics", icon: <LuHospital /> },
+    { name: "Chat", href: "/dashboard/super-user/chat", icon: <LuMessageCircle /> },
     { name: "Profile", href: "/dashboard/super-user/profile", icon: <LuUser /> },
   ],
-  // DOCTOR: add the doctor links here when the pages are ready
+  [UserRole.DOCTOR]: [
+    { name: "Overview", href: "/dashboard/doctor", icon: <LuLayoutDashboard />, end: true },
+    { name: "Appointments", href: "/dashboard/doctor/appointments", icon: <LuCalendarCheck /> },
+    { name: "Patients", href: "/dashboard/doctor/patients", icon: <LuUsers /> },
+    { name: "Chat", href: "/dashboard/doctor/chat", icon: <LuMessageCircle /> },
+    { name: "Profile", href: "/dashboard/doctor/profile", icon: <LuUser /> },
+  ],
 };
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
