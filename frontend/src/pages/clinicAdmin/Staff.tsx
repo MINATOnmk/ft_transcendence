@@ -178,7 +178,7 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
           <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
             <Avatar size="default" className="h-12 w-12">
               <AvatarImage
-                src={`http://localhost:3000/profile/${employeeInfo?.photo_url}`}
+                src={employeeInfo?.photo_url}
                 alt="profile"
               />
               <AvatarFallback>
@@ -339,15 +339,15 @@ export default function StaffPage() {
         `${role === UserRole.DOCTOR ? "Doctor" : "Reception staff"} registered successfully!`,
       );
       if (role === UserRole.DOCTOR) {
-          const newDoctor: DoctorType = response.data.doctor;
-          newDoctor.user = response.data.user;
-          setDoctors((prev) => [...prev, newDoctor]);
-        } else {
-            const newReception: ReceptionType = response.data.reception;
-            newReception.user = response.data.user;
-            setReceptions((prev) => [...prev, newReception]);
-        }
-        reset();
+        const newDoctor: DoctorType = response.data.doctor;
+        newDoctor.user = response.data.user;
+        setDoctors((prev) => [...prev, newDoctor]);
+      } else {
+        const newReception: ReceptionType = response.data.reception;
+        newReception.user = response.data.user;
+        setReceptions((prev) => [...prev, newReception]);
+      }
+      reset();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const message = error.response?.data?.message || "";
@@ -549,7 +549,7 @@ export default function StaffPage() {
                                   <div className="flex items-start gap-2 text-sm font-medium capitalize text-slate-900">
                                     <Avatar>
                                       <AvatarImage
-                                        src={`http://localhost:3000${ele.photo_url}`}
+                                        src={ele.photo_url}
                                         alt="profile"
                                       />
                                       <AvatarFallback>
