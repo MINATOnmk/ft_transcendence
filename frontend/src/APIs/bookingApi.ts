@@ -49,13 +49,10 @@ export interface Booking {
   updated_at: string;
 }
 
-/** All bookings of one patient, with the doctor and clinic of each slot. */
 export async function getPatientBookings(
-  patientId: string,
   signal?: AbortSignal,
 ): Promise<Booking[]> {
-  const { data } = await api.get<Booking[]>("/booking", {
-    params: { patient_id: patientId },
+  const { data } = await api.get<Booking[]>("/booking/me", {
     signal,
   });
   return data;

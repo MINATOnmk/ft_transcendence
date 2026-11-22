@@ -47,7 +47,6 @@ export class TwoFactorAuthService {
     //===================
 
     const secret = generateSecret();
-    console.log("secrect 1 -> " + secret);
     await this.userRepository.update(
       { id: userId },
       { twoFactorPendingSecret: secret },
@@ -66,7 +65,6 @@ export class TwoFactorAuthService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    console.log("secrect 2 -> " + user.twoFactorPendingSecret);
 
     if (!user.twoFactorPendingSecret) {
       throw new BadRequestException(
@@ -109,7 +107,6 @@ async verifyAndEnable(
   }
 
   const secret = user.twoFactorPendingSecret;
-  console.log('Pending secret exists:', secret);
   if (!secret) {
     throw new BadRequestException(
       'You must set up 2FA before verifying a code',
@@ -117,13 +114,6 @@ async verifyAndEnable(
   }
 
   const serverCode = await generate({ secret });
-
-console.log({
-  generatedCodeMatchesSubmitted: serverCode === code,
-  serverTime: new Date().toISOString(),
-  unixTimeSeconds: Math.floor(Date.now() / 1000),
-});
-
 
   if (!/^\d{6}$/.test(code)) {
     throw new BadRequestException(

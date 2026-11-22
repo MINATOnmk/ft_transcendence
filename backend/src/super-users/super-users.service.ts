@@ -117,8 +117,4 @@ export class SuperUsersService {
     await this.usersService.deleteUserById(superUser.user.id); // remove the user in user table
   }
 
-  // update just for test
-  async test(id : string) {
-    await this.usersService.disbale2FA(id);
-  }
 }
