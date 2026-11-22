@@ -38,12 +38,12 @@ export default function DashboardLayout() {
                       );
                     }
                     return (
-                      <>
-                        <BreadcrumbItem key={idx} className="hidden md:block">
+                      <div key={idx} className="hidden md:flex items-center gap-2">
+                        <BreadcrumbItem className="hidden md:block">
                           <BreadcrumbLink href="#">{ele}</BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator className="hidden md:block" />
-                      </>
+                      </div>
                     );
                   })}
                 </BreadcrumbList>

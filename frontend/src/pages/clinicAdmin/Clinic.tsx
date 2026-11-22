@@ -19,7 +19,6 @@ import type {
 } from "@/types/UsersTypes";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
-import { LucideEdit } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import {
   Card,
@@ -163,7 +162,6 @@ export default function ClinicPage() {
       setEditingClinic(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (err) {
-      // ! need fix here in specialities remove
       if (axios.isCancel(err)) return;
       if (axios.isAxiosError(err)) {
         const message =
@@ -338,7 +336,7 @@ export default function ClinicPage() {
                 </Button>
               </CardAction>
             ) : (
-              <CardAction>
+              <CardAction className="flex gap-2">
                 <Button
                   type="button"
                   onClick={() => setEditingClinic(false)}
@@ -351,6 +349,7 @@ export default function ClinicPage() {
                   type="submit"
                   className="btnPrimary"
                   disabled={isSubmitting}
+                  onClick={handleSubmit(onSubmit)}
                 >
                   {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                 </Button>
