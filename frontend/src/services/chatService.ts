@@ -46,6 +46,25 @@
         });
         return response.data;
       },
+
+      // POST /chat/friends?userId=...
+      pinContact: async (userId: string, targetUserId: string): Promise<void> => {
+        await api.post(`/chat/friends`, { targetUserId }, { params: { userId } });
+      },
+
+      // DELETE /chat/friends/:targetId?userId=...
+      unpinContact: async (userId: string, targetUserId: string): Promise<void> => {
+        await api.delete(`/chat/friends/${targetUserId}`, { params: { userId } });
+      },
+
+      // GET /chat/clinic-contacts?userId=...
+      // Returns clinic colleagues the current user hasn't chatted with yet
+      getClinicContacts: async (userId: string): Promise<ChatParticipant[]> => {
+        const response = await api.get<ChatParticipant[]>(`/chat/clinic-contacts`, {
+          params: { userId },
+        });
+        return response.data;
+      },
       
       // POST /chat/:id/messages?userId=...
       sendMessage: async (chatId: string, userId: string, message: string): Promise<ChatMessage> => {
@@ -60,5 +79,20 @@
       // PATCH /chat/:id/read?userId=...
       markChatAsRead: async (chatId: string, userId: string): Promise<void> => {
         await api.patch(`/chat/${chatId}/read`, {}, { params: { userId } });
+      },
+
+      // DELETE /chat/:id/history?userId=...
+      deleteChatHistory: async (chatId: string, userId: string): Promise<void> => {
+        await api.delete(`/chat/${chatId}/history`, { params: { userId } });
+      },
+
+      // DELETE /chat/:id?userId=...
+      deleteChat: async (chatId: string, userId: string): Promise<void> => {
+        await api.delete(`/chat/${chatId}/history`, { params: { userId } });
+      },
+
+      // DELETE /chat/:chatId/messages/:messageId?userId=...
+      deleteMessage: async (chatId: string, messageId: string, userId: string): Promise<void> => {
+        await api.delete(`/chat/${chatId}/messages/${messageId}`, { params: { userId } });
       },
     };

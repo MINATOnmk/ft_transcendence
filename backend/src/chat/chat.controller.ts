@@ -42,6 +42,32 @@ export class ChatController {
       throw new UnauthorizedException('You do not have permission to send messages in this chat');
     return await this.chatService.saveMessage(chatId, userId, message);
   }
+
+  @Delete(':chatId/messages/:messageId')
+  async deleteMessage(
+    @Param('chatId', ParseUUIDPipe) chatId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return await this.chatService.deleteMessage(chatId, messageId, userId);
+  }
+
+  // later 
+  @Delete(':id/history')
+  async deleteChatHistory(
+    @Param('id', ParseUUIDPipe) chatId: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return await this.chatService.deleteChatHistory(chatId, userId);
+  }
+  // later 
+  @Delete(':id')
+  async deleteChat(
+    @Param('id', ParseUUIDPipe) chatId: string,
+    @Query('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return await this.chatService.deleteChatHistory(chatId, userId);
+  }
 // =========================================================
 // ====================== friends =========================
 // =========================================================
@@ -91,12 +117,19 @@ export class ChatController {
     return result;
   }
 
+  // new
+@Get('clinic-contacts')
+  async getClinicContacts(@Query('userId', ParseUUIDPipe) userId: string) {
+    return await this.chatService.getClinicContacts(userId);
+  }
+
+
 @Get('unread')
 async getUnreadCounts(@Query('userId', ParseUUIDPipe) userId: string){
   return await this.chatService.getUnreadMessagesCount(userId);
 }
 
-
+// new
 @Patch(':id/read')
     async markChatAsRead(
       @Param('id', ParseUUIDPipe) chatId: string,
@@ -107,8 +140,5 @@ async getUnreadCounts(@Query('userId', ParseUUIDPipe) userId: string){
         throw new UnauthorizedException('You do not have permission to access this chat');
       return await this.chatService.markChatAsRead(chatId, userId);
     }
-
-
-
 
 }

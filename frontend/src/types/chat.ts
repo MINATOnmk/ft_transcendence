@@ -7,13 +7,21 @@
       lastName?: string;
     }
     
-    export interface ChatItem {
-      id: string;
-      user_1: ChatParticipant;
-      user_2: ChatParticipant;
-      created_at: string;
-      updated_at: string;
-    }
+export interface LastMessagePreview {
+  id: string;
+  message: string;
+  senderId: string;
+  created_at: string;
+}
+
+export interface ChatItem {
+  id: string;
+  user_1: ChatParticipant;
+  user_2: ChatParticipant;
+  lastMessage?: LastMessagePreview | null;
+  created_at: string;
+  updated_at: string;
+}
     
     export interface ChatMessage {
       id: string;

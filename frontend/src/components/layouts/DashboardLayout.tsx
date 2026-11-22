@@ -10,19 +10,18 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
+import { ChatNotificationProvider } from "@/context/ChatNotificationContext";
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
 
   const pathList = pathname.split("/");
-  console.log(pathList);
   return (
-    <>
+    <ChatNotificationProvider>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            {/* <div className="flex shrink-0 items-center gap-2">  */}
               <SidebarTrigger className="-ml-1 cursor-pointer" />
               <Separator orientation="vertical" className="mr-2" />
               <Breadcrumb>
@@ -48,23 +47,13 @@ export default function DashboardLayout() {
                   })}
                 </BreadcrumbList>
               </Breadcrumb>
-            {/* </div> */}
-            {/* <div>
-              <Button
-                variant={"ghost"}
-                onClick={logout}
-                className="cursor-pointer border-2 border-red-400 text-red-400 font-bold hover:border-red-500 hover:text-red-500 hover:bg-red-500/10"
-              >
-                <LuLogOut />
-                <span>Log out</span>
-              </Button>
-            </div> */}
           </header>
-          <main className="p-3 sm:p-5 flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
+          {/* p-3 sm:p-5  */}
+          <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
             <Outlet />
           </main>
         </SidebarInset>
       </SidebarProvider>
-    </>
+    </ChatNotificationProvider>
   );
 }
