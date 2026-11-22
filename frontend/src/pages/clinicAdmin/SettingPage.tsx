@@ -20,7 +20,6 @@ import {
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { LucideEdit } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { IconType } from "react-icons";
@@ -33,7 +32,7 @@ import {
   LuShieldCheck,
   LuKeyRound,
   LuSave,
-  LuX,
+  LuSquarePen,
 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
@@ -227,14 +226,13 @@ export default function Settings() {
                   disabled={isSubmitting}
                   onClick={handleSubmit(onSubmit)}
                 >
-                  {isSubmitting ? "Saving…" : "Save"}
+                  {isSubmitting ? <Spinner /> : <LuSave />} Save
                 </Button>
               </CardAction>
             ) : (
               <CardAction>
                 <Button
                   type="button"
-
                   className="btnPrimary"
                   onClick={() => {
                     reset({
@@ -254,7 +252,7 @@ export default function Settings() {
                   }}
                   disabled={isSubmitting}
                 >
-                  Edit
+                  <LuSquarePen /> Edit
                 </Button>
               </CardAction>
             )}

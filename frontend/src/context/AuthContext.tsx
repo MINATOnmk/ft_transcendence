@@ -63,7 +63,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setProfile(receptionData.data);
       } else if (user.role === UserRole.PATIENT) {
         const patientData = await api
-          .get(`/patient/user/${id}`)
+          .get(`/patient/me`)
           .then((response) => response.data);
         setProfile(patientData.data);
       } else if (user.role === UserRole.SUPER_ADMIN) {

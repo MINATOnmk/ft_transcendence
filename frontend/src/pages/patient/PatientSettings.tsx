@@ -382,7 +382,7 @@ export default function PatientSettings() {
           </h1>
           <p className="max-w-140 text-base leading-relaxed text-ink-soft">
             {fullName ? `${fullName} — ` : ""}keep your personal and medical
-            information up to date so your doctors can take better care of you.
+            information up to date so your doctors cfan take better care of you.
           </p>
         </div>
       </section>

@@ -7,6 +7,7 @@ import {
   LuLocateFixed,
   LuMapPin,
   LuPhone,
+  LuSquarePen,
   LuStethoscope,
   LuX,
 } from "react-icons/lu";
@@ -268,8 +269,9 @@ export default function ClinicPage() {
           What patients see when they find and book your clinic online.
         </p>
       </section>
+
       <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
-        <Card className="w-full gap-5 rounded-2xl border-slate-200 p-5 shadow-sm sm:flex-row sm:items-center">
+        <Card className="w-full globale-card-style sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-4">
             <div
               className="flex size-24 shrink-0 items-center justify-center rounded-full"
@@ -319,22 +321,38 @@ export default function ClinicPage() {
           </div>
         </Card>
 
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <Card className="w-full globale-card-style">
           <CardHeader>
             <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
               My <span className="text-[#1a6cfe]">Clinic</span>
             </CardTitle>
             <CardDescription>How patients reach and find you.</CardDescription>
-            {!editingClinic && (
+            {!editingClinic ? (
               <CardAction>
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={handleStartEdit}
-                  className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100 cursor-pointer"
+                  className="btnPrimary"
                 >
-                  <LucideEdit /> Edit
+                  <LuSquarePen /> Edit
+                </Button>
+              </CardAction>
+            ) : (
+              <CardAction>
+                <Button
+                  type="button"
+                  onClick={() => setEditingClinic(false)}
+                  className="btnGhost"
+                  disabled={isSubmitting}
+                >
+                  <LuX /> Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="btnPrimary"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                 </Button>
               </CardAction>
             )}
@@ -520,24 +538,23 @@ export default function ClinicPage() {
                     </FieldGroup>
                   </FieldSet>
 
-                  <Field orientation="horizontal" className="justify-end">
+                  {/* <Field orientation="horizontal" className="justify-end">
                     <Button
                       type="button"
-                      variant="outline"
                       onClick={() => setEditingClinic(false)}
-                      className="cursor-pointer"
+                      className="btnGhost"
                       disabled={isSubmitting}
                     >
                       <LuX /> Cancel
                     </Button>
                     <Button
                       type="submit"
-                      className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90 cursor-pointer"
+                      className="btnPrimary"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                     </Button>
-                  </Field>
+                  </Field> */}
                 </FieldGroup>
               </form>
             ) : (

@@ -172,8 +172,9 @@ export default function WorkingHours() {
       return;
     }
 
-    
-    const clinic = clinicWeek.find((d) => d.day_of_week === dayData.day_of_week && d.is_working === true);
+    const clinic = clinicWeek.find(
+      (d) => d.day_of_week === dayData.day_of_week && d.is_working === true,
+    );
     if (!clinic) {
       toast.error(`Clinic not working for ${day}.`);
       return;
@@ -184,7 +185,10 @@ export default function WorkingHours() {
       return;
     }
 
-    if (clinic.start_time > dayData.start_time || clinic.end_time < dayData.end_time) {
+    if (
+      clinic.start_time > dayData.start_time ||
+      clinic.end_time < dayData.end_time
+    ) {
       toast.error(
         `Employee working hours must be within clinic working hours: ${clinic.start_time} - ${clinic.end_time}.`,
       );
@@ -358,20 +362,22 @@ export default function WorkingHours() {
 
   return (
     <>
-      <div className="flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
+      {/* <div className="flex flex-col justify-between items-center gap-10"> */}
+        <section className="w-full bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
+          <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99] uppercase">
+            shift
+          </div>
+          <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
             Working <span className="text-[#1a6cfe]">hours</span>
           </h1>
-          <p className="text-sm text-gray-500">
-            Set when the clinic is open and when each employee works. Patients
-            can only book inside these hours.
+          <p className="max-w-full text-base leading-relaxed text-ink-soft">
+            Set when the clinic is open and when each employee works. Patients can only book inside these hours.
           </p>
-        </div>
+        </section>
 
         {profile && "clinic" in profile && profile.clinic ? (
-          <>
-            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+          <div className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
+            <Card className="w-full globale-card-style">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
                   Clinic <span className="text-[#1a6cfe]">schedules</span>
@@ -401,7 +407,9 @@ export default function WorkingHours() {
                       <TableRow>
                         <TableCell className="capitalize font-bold text-slate-900">
                           {"clinic" in profile && "name" in profile.clinic
-                            ? (profile?.clinic?.name.length > 20) ? `${profile?.clinic?.name.slice(0, 17)}...` : profile?.clinic?.name
+                            ? profile?.clinic?.name.length > 20
+                              ? `${profile?.clinic?.name.slice(0, 17)}...`
+                              : profile?.clinic?.name
                             : "Unknown Clinic"}
                         </TableCell>
 
@@ -445,13 +453,16 @@ export default function WorkingHours() {
                           const workingHours =
                             currentEmployeeSchedule?.workingHours ?? [];
 
-                            const isDoctor = employee.user.role === UserRole.DOCTOR;
-                            const fullName = `${isDoctor ? "Dr. " : ""}${employee.first_name} ${employee.last_name}`;
+                          const isDoctor =
+                            employee.user.role === UserRole.DOCTOR;
+                          const fullName = `${isDoctor ? "Dr. " : ""}${employee.first_name} ${employee.last_name}`;
 
                           return (
                             <TableRow key={employee?.user_id}>
                               <TableCell className="capitalize font-bold text-slate-900">
-                                {fullName.length > 20 ? `${fullName.slice(0, 17)}...` : fullName}
+                                {fullName.length > 20
+                                  ? `${fullName.slice(0, 17)}...`
+                                  : fullName}
                               </TableCell>
 
                               {DAYS.map((day) => {
@@ -500,7 +511,7 @@ export default function WorkingHours() {
               </CardContent>
             </Card>
 
-            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+            <Card className="w-full globale-card-style">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
                   Week <span className="text-[#1a6cfe]">at a glance</span>
@@ -576,7 +587,7 @@ export default function WorkingHours() {
                         )}
                         <Button
                           type="submit"
-                          className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                          className="btnPrimary"
                           disabled={saving}
                           onClick={() => onSubmitClinicDate(ele.day_of_week)}
                         >
@@ -599,7 +610,7 @@ export default function WorkingHours() {
               </CardContent>
             </Card>
 
-            <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+            <Card className="w-full globale-card-style">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
                   Employee <span className="text-[#1a6cfe]">schedules</span>
@@ -763,7 +774,7 @@ export default function WorkingHours() {
                                   )}
                                   <Button
                                     type="submit"
-                                    className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90"
+                                    className="btnPrimary"
                                     disabled={saving}
                                     onClick={(e) => {
                                       e.preventDefault();
@@ -799,7 +810,7 @@ export default function WorkingHours() {
                 </div>
               </CardContent>
             </Card>
-          </>
+          </div>
         ) : (
           <div className="w-full flex flex-col items-center justify-center gap-5">
             <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
@@ -816,7 +827,7 @@ export default function WorkingHours() {
             </Link>
           </div>
         )}
-      </div>
+      {/* </div> */}
     </>
   );
 }
