@@ -60,4 +60,29 @@ export class PatientMedicalService {
         return this.medicalRepository.save(medical);
     }
 
+    private async findPatientByUserId(userId: string): Promise<PatientEntity> {
+        const patient = await this.patientRepository.findOne({
+            where: { user: { id: userId } },
+        });
+        if (!patient) {
+            throw new NotFoundException('Patient profile not found');
+        }
+        return patient;
+    }
+
+    async getMedicalByUserId(userId: string): Promise<MedicalEntity> {
+        const patient = await this.findPatientByUserId(userId);
+        return this.getMedicalByPatientId(patient.id);
+    }
+
+    async setMedicalByUserId(userId: string, dto: CreateMedical): Promise<MedicalEntity> {
+        const patient = await this.findPatientByUserId(userId);
+        return this.setMedical(patient.id, dto);
+    }
+
+    async updateMedicalByUserId(userId: string, dto: UpdateMedical): Promise<MedicalEntity> {
+        const patient = await this.findPatientByUserId(userId);
+        return this.updateMedical(patient.id, dto);
+    }
+
 }

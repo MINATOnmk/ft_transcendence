@@ -116,7 +116,6 @@ export class AuthController {
     @UseGuards(GoogleAuthGuard)
     @Get("google")
     googleLogin() {
-        console.log("google here");
     }
 
     @Throttle(AUTH_THROTTLE.google)
@@ -216,7 +215,6 @@ export class AuthController {
 @Post('2fa/setup')
 async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
     const userId = req.user.userId;
-    console.log(userId);
     
     await this.twoFactorAuthService.generateSecret(userId);
     
@@ -240,7 +238,6 @@ async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
 @Post('2fa/verify')
 async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
 
-    console.log(dto)
     const user = await this.authService.verifyTwoFactorLogin(dto.tempToken, dto.code);
     return this.finishLogin(user, res);
 }

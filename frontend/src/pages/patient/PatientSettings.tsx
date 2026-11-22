@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
-import { useAuth } from "@/context/useAuth";
 
 interface PatientForm {
   firstName: string;
@@ -267,12 +266,9 @@ function Section<T extends object>({
 }
 
 export default function PatientSettings() {
-  const { user } = useAuth();
-  const userId = user?.id ?? user?.userId;
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
-  const [patientId, setPatientId] = useState<string | null>(null);
   const [hasMedical, setHasMedical] = useState(false);
 
   const [patient, setPatient] = useState<PatientForm>(EMPTY_PATIENT);
@@ -289,20 +285,18 @@ export default function PatientSettings() {
     const controller = new AbortController();
 
     async function load() {
-      if (!userId) return;
       setStatus("loading");
       try {
-        const res = await api.get(`/patient/user/${userId}`, {
+        const res = await api.get('/patient/me', {
           signal: controller.signal,
         });
-        const data = res.data.data;
-        setPatientId(data.id);
+        const data = res.data;
         const pf = toPatientForm(data);
         setPatient(pf);
         setSavedPatient(pf);
 
         try {
-          const res = await api.get(`/patient-medical/${data.id}`, {
+          const res = await api.get('/patient-medical/me', {
             signal: controller.signal,
           });
           const mf = toMedicalForm(res.data);
@@ -326,21 +320,18 @@ export default function PatientSettings() {
 
     void load();
     return () => controller.abort();
-  }, [userId]);
+  }, []);
 
   async function savePatient() {
-    if (!patientId) return;
     setSavingPatient(true);
     try {
       const body = Object.fromEntries(
         Object.entries(patient)
           .map(([k, v]) => [k, v.trim()])
-          .filter(([, v]) => v !== ""),
       );
-      await api.patch(`/patient/${patientId}`, body);
-      // the PATCH response omits some fields (e.g. names), so reload the profile
-      const res = await api.get(`/patient/user/${userId}`);
-      const pf = toPatientForm(res.data.data);
+      await api.patch('/patient/me', body);
+      const res = await api.get('/patient/me');
+      const pf = toPatientForm(res.data);
       setPatient(pf);
       setSavedPatient(pf);
       setEditPatient(false);
@@ -353,18 +344,16 @@ export default function PatientSettings() {
   }
 
   async function saveMedical() {
-    if (!patientId) return;
     setSavingMedical(true);
     try {
-      // the API rejects empty strings, so blank fields are stored as "None"
       const body = Object.fromEntries(
-        Object.entries(medical).map(([k, v]) => [k, v.trim() || "None"]),
+        Object.entries(medical).map(([k, v]) => [k, v.trim()]),
       );
       let res;
       if (hasMedical) {
-        res = await api.patch(`/patient-medical/${patientId}`, body);
+        res = await api.patch('/patient-medical/me', body);
       } else {
-        res = await api.post(`/patient-medical/${patientId}`, body);
+        res = await api.post('/patient-medical/me', body);
         setHasMedical(true);
       }
       const mf = toMedicalForm(res.data);
