@@ -144,7 +144,6 @@ export default function ClinicPage() {
     // console.log(typeof formData.get("specialtyIds"));
 
     try {
-
       const res = (
         clinicData
           ? await api.patch(`/clinic/${clinicData.id}`, formData)
@@ -166,7 +165,8 @@ export default function ClinicPage() {
       // ! need fix here in specialities remove
       if (axios.isCancel(err)) return;
       if (axios.isAxiosError(err)) {
-        const message = err.response?.data?.message || "Error saving clinic data.";
+        const message =
+          err.response?.data?.message || "Error saving clinic data.";
         console.error("Axios error:", message, err.response?.data);
         toast.error(message);
       } else {
@@ -257,16 +257,18 @@ export default function ClinicPage() {
 
   return (
     <>
-      <div className="flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-            Clinic <span className="text-[#1a6cfe]">profile</span>
-          </h1>
-          <p className="text-sm text-gray-500">
-            What patients see when they find and book your clinic online.
-          </p>
+      <section className="w-full bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
+        <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99] capitalize">
+          CLINIC
         </div>
-
+        <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
+          Clinic <span className="text-[#2563eb]">profile</span>
+        </h1>
+        <p className="max-w-140 text-base leading-relaxed text-ink-soft">
+          What patients see when they find and book your clinic online.
+        </p>
+      </section>
+      <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
         <Card className="w-full gap-5 rounded-2xl border-slate-200 p-5 shadow-sm sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-4">
             <div
@@ -688,7 +690,7 @@ export default function ClinicPage() {
             )}
           </CardContent>
         </Card>
-      </div>
+      </section>
     </>
   );
 }

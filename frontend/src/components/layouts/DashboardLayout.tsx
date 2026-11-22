@@ -60,7 +60,7 @@ export default function DashboardLayout() {
               </Button>
             </div> */}
           </header>
-          <main className="p-3 sm:p-5 flex h-dvh flex-1 flex-col overflow-y-auto bg-slate-100">
+          <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-[#fbfffd]">
             <Outlet />
           </main>
         </SidebarInset>
