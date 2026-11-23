@@ -52,7 +52,7 @@ services:
     container_name: clinic_nginx
     restart: unless-stopped
     ports:
-      - "5000:443"
+      - "5666:443"
     depends_on:
       - backend
       - frontend
