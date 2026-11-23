@@ -55,6 +55,7 @@ import {
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 
 const PROFILE_FIELDS: {
   label: string;
@@ -256,17 +257,11 @@ export default function ClinicPage() {
 
   return (
     <>
-      <section className="w-full bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
-        <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99] capitalize">
-          CLINIC
-        </div>
-        <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
-          Clinic <span className="text-[#2563eb]">profile</span>
-        </h1>
-        <p className="max-w-140 text-base leading-relaxed text-ink-soft">
-          What patients see when they find and book your clinic online.
-        </p>
-      </section>
+      <DashTitle
+        subtitle="CLINIC"
+        title="Clinic profile"
+        Description="What patients see when they find and book your clinic online."
+      />
 
       <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
         <Card className="w-full globale-card-style sm:flex-row sm:items-center">

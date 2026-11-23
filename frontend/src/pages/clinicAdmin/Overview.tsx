@@ -37,6 +37,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { StateCard } from "@/components/custom-ui/StateCard";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 
 const DAYS = [
   "Monday",
@@ -298,49 +300,25 @@ export default function OverviewClinicAdmin() {
   return (
     <>
       {/* <div className="flex flex-col justify-between items-center gap-10"> */}
-      <section className="w-full bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
-        <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99] uppercase">
-          Overview
-        </div>
-        <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
-          Clinic <span className="text-[#1a6cfe]">Overview</span>
-        </h1>
-        <p className="max-w-full text-base leading-relaxed text-ink-soft">
-          Welcome to your clinic dashboard! Here you can monitor your clinic's
-          performance, manage staff, and keep track of appointments. Stay on top
-          of your clinic's operations with ease.
-        </p>
-      </section>
+      <DashTitle
+        subtitle="Overview"
+        title="Clinic Overview"
+        Description="Welcome to your clinic dashboard! Here you can monitor your clinic's performance, manage staff, and keep track of appointments. Stay on top of your clinic's operations with ease."
+      />
 
       {clinic ? (
         <div className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
           <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
             {Staffoverview.map((ele, key) => {
               return (
-                <Card
+                <StateCard
                   key={key}
-                  // className={`w-full ${ele.primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} rounded-2xl shadow-sm`}
-                  className={`w-full globale-card-style ${ele.primary && "bg-(--primary-color)! text-white!"}`}
-                >
-                  <CardHeader>
-                    <CardTitle
-                      className={`flex items-center gap-2 text-sm font-bold capitalize text-slate-900 ${ele.primary ? "text-white" : "text-slate-900"}`}
-                    >
-                      {ele.Icon && (
-                        <ele.Icon
-                          className={`${ele.primary ? "text-white" : "text-slate-900"}`}
-                        />
-                      )}
-                      {ele.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <h2 className="text-3xl font-extrabold capitalize">
-                      {ele.number}
-                    </h2>
-                    <p>{ele.subtitle}</p>
-                  </CardContent>
-                </Card>
+                  title={ele.title}
+                  subtitle={ele.subtitle}
+                  number={ele.number}
+                  Icon={ele.Icon}
+                  primary={ele.primary}
+                />
               );
             })}
           </div>

@@ -119,7 +119,7 @@ const errorMessage = (err: unknown, fallback: string) => {
 
 /* ---------- styles (same look as the search page) ---------- */
 const card =
-  "rounded-[18px] border border-[#e3eaf6] bg-white p-6 shadow-[0_6px_22px_rgba(26,108,255,0.06)] md:p-8";
+  "rounded-[18px] border border-[#e3eaf6] bg-white p-6 md:p-8";
 const btn =
   "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const btnPrimary = "border-brand bg-brand text-white hover:opacity-90";

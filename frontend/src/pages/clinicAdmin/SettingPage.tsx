@@ -1,4 +1,5 @@
 import api from "@/APIs/api";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -184,29 +185,25 @@ export default function Settings() {
 
   return (
     <>
-      <section className="w-full bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
-        <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99]">
-          SETTINGS
-        </div>
-        <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
-          personal <span className="text-[#2563eb]">Settings</span>
-        </h1>
-        <p className="max-w-140 text-base leading-relaxed text-ink-soft">
-          {profile && profile.first_name
+      <DashTitle
+        subtitle="personal"
+        title="personal Settings"
+        Description={`${
+          profile && profile.first_name
             ? `${profile.first_name} ${profile.last_name} — `
-            : ""}
-          keep your personal information up to date.
-        </p>
-      </section>
+            : ""
+        }
+          keep your personal information up to date.`}
+      />
 
       <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
         <Card className="w-full globale-card-style">
           <CardHeader>
             <CardTitle className="text-lg font-bold tracking-tight text-ink">
-              My profile
+              My profile Information
             </CardTitle>
             <CardDescription className="text-sm text-ink-soft">
-              Your personal account details
+              Your personal account details and information
             </CardDescription>
             {editingProfile ? (
               <CardAction className="flex gap-3">
@@ -264,51 +261,59 @@ export default function Settings() {
                 onSubmit={handleSubmit(onSubmit)}
                 className="w-full space-y-5"
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                    <FieldLabel htmlFor="first-name">First name</FieldLabel>{" "}
                     <Input
                       id="first-name"
                       type="text"
                       placeholder="Enter your first name"
+                      autoComplete="given-name"
                       {...register("first_name")}
                     />
                     {errors.first_name && (
                       <FieldError errors={[errors.first_name]} />
                     )}
                   </Field>
+
                   <Field>
-                    <FieldLabel htmlFor="last-name">last Name</FieldLabel>
+                    <FieldLabel htmlFor="last-name">Last name</FieldLabel>{" "}
                     <Input
                       id="last-name"
                       type="text"
                       placeholder="Enter your last name"
+                      autoComplete="family-name"
                       {...register("last_name")}
                     />
                     {errors.last_name && (
                       <FieldError errors={[errors.last_name]} />
                     )}
                   </Field>
+
                   <Field>
-                    <FieldLabel htmlFor="email">email</FieldLabel>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>{" "}
                     <Input
                       id="email"
-                      type="text"
+                      type="email"
                       placeholder="Enter your email"
+                      autoComplete="email"
                       {...register("email")}
                     />
                     {errors.email && <FieldError errors={[errors.email]} />}
                   </Field>
+
                   <Field>
                     <FieldLabel htmlFor="phone">Phone</FieldLabel>
                     <Input
                       id="phone"
-                      type="text"
+                      type="tel"
                       placeholder="Enter your phone number"
+                      autoComplete="tel"
                       {...register("phone")}
                     />
                     {errors.phone && <FieldError errors={[errors.phone]} />}
                   </Field>
+
                   <Field>
                     <FieldLabel htmlFor="cin">CIN</FieldLabel>
                     <Input
@@ -319,51 +324,53 @@ export default function Settings() {
                     />
                     {errors.cin && <FieldError errors={[errors.cin]} />}
                   </Field>
-                  <Field>
-                    <Controller
-                      name="photo"
-                      control={control}
-                      render={({ field, fieldState }) => (
-                        <Field>
-                          <FieldLabel htmlFor="photo">
-                            profile picture
-                          </FieldLabel>{" "}
-                          <Input
-                            id="photo"
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            onChange={(e) =>
-                              field.onChange(e.target.files?.[0] ?? null)
-                            }
-                          />
-                          {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                          )}
-                        </Field>
-                      )}
-                    />
-                  </Field>
+
+                  <Controller
+                    name="photo"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field>
+                        <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
+                        <Input
+                          id="photo"
+                          type="file"
+                          accept="image/png,image/jpeg"
+                          className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-blue-700"
+                          onChange={(e) =>
+                            field.onChange(e.target.files?.[0] ?? null)
+                          }
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
                 </div>
               </form>
             ) : (
-              <div className="flex w-full flex-col gap-6">
-                <div className="flex items-center gap-4">
-                  <Avatar size="default" className="h-20 w-20 shrink-0">
+              <div className="flex w-full flex-col gap-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                  <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
                     <AvatarImage
                       src={`http://localhost:3000${profile?.photo_url}`}
                       alt="Profile picture"
+                      className="object-cover"
                     />
-                    <AvatarFallback>
-                      {profile?.first_name[0] ?? ""}{" "}
-                      {profile?.last_name[0] ?? ""}
+                    <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                      {profile?.first_name?.[0].toUpperCase() ?? ""}$
+                      {profile?.last_name?.[0].toUpperCase() ?? ""}
                     </AvatarFallback>
                   </Avatar>
 
-                  <div className="flex min-w-0 flex-col items-start gap-1.5">
-                    <p className="max-w-full truncate text-base font-bold text-slate-900">
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <p className="max-w-full truncate text-2xl font-extrabold tracking-tight text-(--text-primary-color) lg:text-3xl">
                       {profile?.first_name} {profile?.last_name}
                     </p>
-                    <Badge variant="secondary" className="uppercase">
+                    <Badge
+                      variant="secondary"
+                      className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
+                    >
                       {profile?.user?.role === "clinic_admin"
                         ? "Clinic Admin"
                         : "N/A"}
@@ -371,52 +378,69 @@ export default function Settings() {
                   </div>
                 </div>
 
-                <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-                  <div className="min-w-0 sm:col-span-3">
-                    <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                      <LuUserRoundPen /> Bio
-                    </p>
-                    <p className="text-sm font-medium text-slate-900">
-                      {!profile || !("bio" in profile) || profile?.bio === null
-                        ? "N/A"
-                        : profile?.bio}
-                    </p>
-                  </div>
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {[
+                    {
+                      label: "Email",
+                      value: profile?.user?.email,
+                      icon: <LuMail />,
+                    },
+                    {
+                      label: "Phone",
+                      value:
+                        !profile ||
+                        !("phone" in profile) ||
+                        profile?.phone === null
+                          ? null
+                          : profile?.phone,
+                      icon: <LuPhone />,
+                    },
+                    {
+                      label: "CIN",
+                      value:
+                        !profile || !("cin" in profile) || profile?.cin === null
+                          ? null
+                          : profile?.cin,
+                      icon: <LuIdCard />,
+                    },
+                  ].map(({ label, value, icon }) => (
+                    <div
+                      key={label}
+                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3"
+                    >
+                      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {icon} {label}
+                      </dt>
+                      <dd
+                        className={`mt-1 break-all text-sm font-semibold ${
+                          value ? "text-slate-900" : "text-slate-400"
+                        }`}
+                      >
+                        {value ?? "Not provided"}{" "}
+                        {/* friendlier than "N/A", and greyed out */}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
 
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                      <LuMail /> Email
-                    </p>
-                    <p className="break-all text-sm font-medium text-slate-900">
-                      {!user || !("email" in user) || user?.email === null
-                        ? "N/A"
-                        : user?.email}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                      <LuPhone /> Phone
-                    </p>
-                    <p className="text-sm font-medium text-slate-900">
-                      {!profile ||
-                      !("phone" in profile) ||
-                      profile?.phone === null
-                        ? "N/A"
-                        : profile?.phone}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                      <LuIdCard /> CIN
-                    </p>
-                    <p className="text-sm font-medium text-slate-900">
-                      {!profile || !("cin" in profile) || profile?.cin === null
-                        ? "N/A"
-                        : profile?.cin}
-                    </p>
-                  </div>
+                {/* ── Bio ────────────────────────────────────── */}
+                <div
+                  className={`rounded-xl  border border-slate-200 bg-slate-50/70 px-4 py-3`}
+                >
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <LuUserRoundPen /> Bio
+                  </p>
+                  <p
+                    className={`mt-1 text-sm leading-relaxed ${
+                      !profile || !("bio" in profile) || profile?.bio === null
+                        ? "font-medium text-slate-900"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {!profile || !("bio" in profile) || profile?.bio === null
+                      ? "Not provided"
+                      : profile?.bio}
+                  </p>
                 </div>
               </div>
             )}
