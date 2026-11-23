@@ -1,4 +1,5 @@
 import api from "@/APIs/api";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,6 @@ import {
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { LucideEdit } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { IconType } from "react-icons";
@@ -33,7 +33,7 @@ import {
   LuShieldCheck,
   LuKeyRound,
   LuSave,
-  LuX,
+  LuSquarePen,
 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
@@ -184,264 +184,287 @@ export default function Settings() {
   };
 
   return (
-    <div className="flex flex-col justify-between items-center gap-10">
-      <div className="w-full">
-        <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-          personal <span className="text-[#1a6cfe]">Settings</span>
-        </h1>
-        <p className="text-sm text-gray-500">
-          Manage your personal account settings.
-        </p>
-      </div>
+    <>
+      <DashTitle
+        subtitle="personal"
+        title="personal Settings"
+        Description={`${
+          profile && profile.first_name
+            ? `${profile.first_name} ${profile.last_name} — `
+            : ""
+        }
+          keep your personal information up to date.`}
+      />
 
-      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-            My <span className="text-[#1a6cfe]">profile</span>
-          </CardTitle>
-          <CardDescription>Your personal account details</CardDescription>
-          {!editingProfile && (
-            <CardAction>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  reset({
-                    first_name: profile?.first_name ?? "",
-                    last_name: profile?.last_name ?? "",
-                    email: profile?.user?.email ?? "",
-                    phone:
-                      profile && "phone" in profile && profile?.phone
-                        ? profile?.phone
-                        : "",
-                    cin:
-                      profile && "cin" in profile && profile?.cin
-                        ? profile?.cin
-                        : "",
-                  });
-                  setEditingProfile(true);
-                }}
-                className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100"
-              >
-                <LucideEdit /> Edit
-              </Button>
-            </CardAction>
-          )}
-        </CardHeader>
-
-        <CardContent>
-          {editingProfile && profile ? (
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="w-full space-y-5"
-            >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="first-name">First Name</FieldLabel>
-                  <Input
-                    id="first-name"
-                    type="text"
-                    placeholder="Enter your first name"
-                    {...register("first_name")}
-                  />
-                  {errors.first_name && (
-                    <FieldError errors={[errors.first_name]} />
-                  )}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="last-name">last Name</FieldLabel>
-                  <Input
-                    id="last-name"
-                    type="text"
-                    placeholder="Enter your last name"
-                    {...register("last_name")}
-                  />
-                  {errors.last_name && (
-                    <FieldError errors={[errors.last_name]} />
-                  )}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="email">email</FieldLabel>
-                  <Input
-                    id="email"
-                    type="text"
-                    placeholder="Enter your email"
-                    {...register("email")}
-                  />
-                  {errors.email && <FieldError errors={[errors.email]} />}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                  <Input
-                    id="phone"
-                    type="text"
-                    placeholder="Enter your phone number"
-                    {...register("phone")}
-                  />
-                  {errors.phone && <FieldError errors={[errors.phone]} />}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="cin">CIN</FieldLabel>
-                  <Input
-                    id="cin"
-                    type="text"
-                    placeholder="Enter your CIN"
-                    {...register("cin")}
-                  />
-                  {errors.cin && <FieldError errors={[errors.cin]} />}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="photo">Photo</FieldLabel>
-                  <Controller
-                    name="photo"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <Field>
-                        <FieldLabel htmlFor="photo">profile picture</FieldLabel>{" "}
-                        <Input
-                          id="photo"
-                          type="file"
-                          accept="image/png,image/jpeg"
-                          onChange={(e) =>
-                            field.onChange(e.target.files?.[0] ?? null)
-                          }
-                        />
-                        {fieldState.error && (
-                          <FieldError errors={[fieldState.error]} />
-                        )}
-                      </Field>
-                    )}
-                  />
-                </Field>
-              </div>
-
-              <div className="flex gap-3 pt-2">
+      <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              My profile Information
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Your personal account details and information
+            </CardDescription>
+            {editingProfile ? (
+              <CardAction className="flex gap-3">
+                {!isSubmitting && (
+                  <Button
+                    type="button"
+                    className="btnGhost"
+                    disabled={isSubmitting}
+                    onClick={() => setEditingProfile(false)}
+                  >
+                    Cancel
+                  </Button>
+                )}
                 <Button
                   type="button"
-                  onClick={() => setEditingProfile(false)}
+                  className="btnPrimary"
                   disabled={isSubmitting}
-                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={handleSubmit(onSubmit)}
                 >
-                  <LuX className="mr-2 h-4 w-4" /> Cancel
+                  {isSubmitting ? <Spinner /> : <LuSave />} Save
                 </Button>
+              </CardAction>
+            ) : (
+              <CardAction>
                 <Button
-                  type="submit"
+                  type="button"
+                  className="btnPrimary"
+                  onClick={() => {
+                    reset({
+                      first_name: profile?.first_name ?? "",
+                      last_name: profile?.last_name ?? "",
+                      email: profile?.user?.email ?? "",
+                      phone:
+                        profile && "phone" in profile && profile?.phone
+                          ? profile?.phone
+                          : "",
+                      cin:
+                        profile && "cin" in profile && profile?.cin
+                          ? profile?.cin
+                          : "",
+                    });
+                    setEditingProfile(true);
+                  }}
                   disabled={isSubmitting}
-                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a6cfe] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Spinner className="mr-2 h-4 w-4" /> saving...
-                    </>
-                  ) : (
-                    <>
-                      <LuSave className="mr-2 h-4 w-4" /> save changes
-                    </>
-                  )}
+                  <LuSquarePen /> Edit
                 </Button>
-              </div>
-            </form>
-          ) : (
-            <div className="flex w-full flex-col gap-6">
-              <div className="flex items-center gap-4">
-                <Avatar size="default" className="h-20 w-20 shrink-0">
-                  <AvatarImage
-                    src={profile?.photo_url}
-                    alt="Profile picture"
-                  />
-                  <AvatarFallback>
-                    {profile?.first_name[0] ?? ""} {profile?.last_name[0] ?? ""}
-                  </AvatarFallback>
-                </Avatar>
+              </CardAction>
+            )}
+          </CardHeader>
 
-                <div className="flex min-w-0 flex-col items-start gap-1.5">
-                  <p className="max-w-full truncate text-base font-bold text-slate-900">
-                    {profile?.first_name} {profile?.last_name}
-                  </p>
-                  <Badge variant="secondary" className="uppercase">
-                    {profile?.user?.role === "clinic_admin"
-                      ? "Clinic Admin"
-                      : "N/A"}
-                  </Badge>
+          <CardContent>
+            {editingProfile && profile ? (
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="w-full space-y-5"
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                    <Input
+                      id="first-name"
+                      type="text"
+                      placeholder="Enter your first name"
+                      {...register("first_name")}
+                    />
+                    {errors.first_name && (
+                      <FieldError errors={[errors.first_name]} />
+                    )}
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="last-name">last Name</FieldLabel>
+                    <Input
+                      id="last-name"
+                      type="text"
+                      placeholder="Enter your last name"
+                      {...register("last_name")}
+                    />
+                    {errors.last_name && (
+                      <FieldError errors={[errors.last_name]} />
+                    )}
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="email">email</FieldLabel>
+                    <Input
+                      id="email"
+                      type="text"
+                      placeholder="Enter your email"
+                      {...register("email")}
+                    />
+                    {errors.email && <FieldError errors={[errors.email]} />}
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="phone">Phone</FieldLabel>
+                    <Input
+                      id="phone"
+                      type="text"
+                      placeholder="Enter your phone number"
+                      {...register("phone")}
+                    />
+                    {errors.phone && <FieldError errors={[errors.phone]} />}
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="cin">CIN</FieldLabel>
+                    <Input
+                      id="cin"
+                      type="text"
+                      placeholder="Enter your CIN"
+                      {...register("cin")}
+                    />
+                    {errors.cin && <FieldError errors={[errors.cin]} />}
+                  </Field>
+                  <Field>
+                    <Controller
+                      name="photo"
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <Field>
+                          <FieldLabel htmlFor="photo">
+                            profile picture
+                          </FieldLabel>{" "}
+                          <Input
+                            id="photo"
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            onChange={(e) =>
+                              field.onChange(e.target.files?.[0] ?? null)
+                            }
+                          />
+                          {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </Field>
+                      )}
+                    />
+                  </Field>
                 </div>
-              </div>
+              </form>
+            ) : (
+              <div className="flex w-full flex-col gap-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                  <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
+                    <AvatarImage
+                      src={`${profile?.photo_url}`}
+                      alt="Profile picture"
+                      className="object-cover"
+                    />
+                    <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                      {profile?.first_name?.[0].toUpperCase() ?? ""}{' '}
+                      {profile?.last_name?.[0].toUpperCase() ?? ""}
+                    </AvatarFallback>
+                  </Avatar>
 
-              <div className="grid w-full grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-                <div className="min-w-0 sm:col-span-3">
-                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <p className="max-w-full truncate text-2xl font-extrabold tracking-tight text-(--text-primary-color) lg:text-3xl">
+                      {profile?.first_name} {profile?.last_name}
+                    </p>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
+                    >
+                      {profile?.user?.role === "clinic_admin"
+                        ? "Clinic Admin"
+                        : "N/A"}
+                    </Badge>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {[
+                    {
+                      label: "Email",
+                      value: profile?.user?.email,
+                      icon: <LuMail />,
+                    },
+                    {
+                      label: "Phone",
+                      value:
+                        !profile ||
+                        !("phone" in profile) ||
+                        profile?.phone === null
+                          ? null
+                          : profile?.phone,
+                      icon: <LuPhone />,
+                    },
+                    {
+                      label: "CIN",
+                      value:
+                        !profile || !("cin" in profile) || profile?.cin === null
+                          ? null
+                          : profile?.cin,
+                      icon: <LuIdCard />,
+                    },
+                  ].map(({ label, value, icon }) => (
+                    <div
+                      key={label}
+                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3"
+                    >
+                      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {icon} {label}
+                      </dt>
+                      <dd
+                        className={`mt-1 break-all text-sm font-semibold ${
+                          value ? "text-slate-900" : "text-slate-400"
+                        }`}
+                      >
+                        {value ?? "Not provided"}{" "}
+                        {/* friendlier than "N/A", and greyed out */}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                {/* ── Bio ────────────────────────────────────── */}
+                <div
+                  className={`rounded-xl  border border-slate-200 bg-slate-50/70 px-4 py-3`}
+                >
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <LuUserRoundPen /> Bio
                   </p>
-                  <p className="text-sm font-medium text-slate-900">
+                  <p
+                    className={`mt-1 text-sm leading-relaxed ${
+                      !profile || !("bio" in profile) || profile?.bio === null
+                        ? "font-medium text-slate-900"
+                        : "text-slate-500"
+                    }`}
+                  >
                     {!profile || !("bio" in profile) || profile?.bio === null
-                      ? "N/A"
+                      ? "Not provided"
                       : profile?.bio}
                   </p>
                 </div>
-
-                <div className="min-w-0">
-                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                    <LuMail /> Email
-                  </p>
-                  <p className="break-all text-sm font-medium text-slate-900">
-                    {!user || !("email" in user) || user?.email === null
-                      ? "N/A"
-                      : user?.email}
-                  </p>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                    <LuPhone /> Phone
-                  </p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {!profile ||
-                    !("phone" in profile) ||
-                    profile?.phone === null
-                      ? "N/A"
-                      : profile?.phone}
-                  </p>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-sm text-slate-500 flex justify-start items-center gap-1">
-                    <LuIdCard /> CIN
-                  </p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {!profile || !("cin" in profile) || profile?.cin === null
-                      ? "N/A"
-                      : profile?.cin}
-                  </p>
-                </div>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </CardContent>
+        </Card>
 
-      <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-        <CardHeader>
-          <h2 className="text-lg font-bold capitalize leading-tight tracking-tight text-slate-900 sm:text-xl">
-            Preferences <span className="text-[#1a6cfe]">& tools</span>
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Security, billing and team options
-          </p>
-        </CardHeader>
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              Preferences & tools
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Security, billing and team options
+            </CardDescription>
+          </CardHeader>
 
-        <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SETTINGLIST.map((setting, index) => (
-            <SettingCard
-              key={index}
-              title={setting.title}
-              description={setting.description}
-              action={setting.action}
-              color={setting.color}
-              Icon={setting.Icon}
-            />
-          ))}
-        </CardContent>
-      </Card>
-    </div>
+          <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SETTINGLIST.map((setting, index) => (
+              <SettingCard
+                key={index}
+                title={setting.title}
+                description={setting.description}
+                action={setting.action}
+                color={setting.color}
+                Icon={setting.Icon}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      </section>
+    </>
   );
 }

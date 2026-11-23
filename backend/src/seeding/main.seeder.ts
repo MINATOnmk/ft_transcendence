@@ -113,21 +113,28 @@ export class MainSeeder implements Seeder {
       await medicalFactory.save({ patient_id: patient.id });
     }
 
+    // * ---- custom user for testing
+    // * clinicAdmin
     const user = await userFactory.save({
       email: "admin@gmail.com",
       role: UserRole.CLINIC_ADMIN,
     });
     const admin = await clinicAdminFactory.save({
-        user_id: user.id,
-        first_name: "adminF",
-        last_name: "adminL",
-
-    })
+      user_id: user.id,
+      first_name: "adminF",
+      last_name: "adminL",
+    });
     admin.user = user;
-    console.log(admin); 
+    console.log(admin);
 
+    // * superUser
+    const SuperUserUsers = await userFactory.save({
+      email: "superuser@gmail.com",
+      role: UserRole.SUPER_ADMIN,
+    });
+    console.log(SuperUserUsers);
 
-        // * Casablanca clinic
+    // * Casablanca clinic
     const casablanca = cities.find((c) => c.name === "Casablanca") ?? cities[0];
 
     const casaAdminUsers = await userFactory.saveMany(10, {
@@ -181,6 +188,5 @@ export class MainSeeder implements Seeder {
         user_id: casaReception.user_id,
       });
     }
-
   }
 }

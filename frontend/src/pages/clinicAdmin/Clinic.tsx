@@ -7,6 +7,7 @@ import {
   LuLocateFixed,
   LuMapPin,
   LuPhone,
+  LuSquarePen,
   LuStethoscope,
   LuX,
 } from "react-icons/lu";
@@ -18,7 +19,6 @@ import type {
 } from "@/types/UsersTypes";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
-import { LucideEdit } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import {
   Card,
@@ -55,6 +55,7 @@ import {
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 
 const PROFILE_FIELDS: {
   label: string;
@@ -162,7 +163,6 @@ export default function ClinicPage() {
       setEditingClinic(false);
       toast.success(clinicData ? "Clinic updated." : "Clinic created.");
     } catch (err) {
-      // ! need fix here in specialities remove
       if (axios.isCancel(err)) return;
       if (axios.isAxiosError(err)) {
         const message =
@@ -257,17 +257,14 @@ export default function ClinicPage() {
 
   return (
     <>
-      <div className="flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-            Clinic <span className="text-[#1a6cfe]">profile</span>
-          </h1>
-          <p className="text-sm text-gray-500">
-            What patients see when they find and book your clinic online.
-          </p>
-        </div>
+      <DashTitle
+        subtitle="CLINIC"
+        title="Clinic profile"
+        Description="What patients see when they find and book your clinic online."
+      />
 
-        <Card className="w-full gap-5 rounded-2xl border-slate-200 p-5 shadow-sm sm:flex-row sm:items-center">
+      <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
+        <Card className="w-full globale-card-style sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-4">
             <div
               className="flex size-24 shrink-0 items-center justify-center rounded-full"
@@ -317,22 +314,39 @@ export default function ClinicPage() {
           </div>
         </Card>
 
-        <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
+        <Card className="w-full globale-card-style">
           <CardHeader>
             <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
               My <span className="text-[#1a6cfe]">Clinic</span>
             </CardTitle>
             <CardDescription>How patients reach and find you.</CardDescription>
-            {!editingClinic && (
+            {!editingClinic ? (
               <CardAction>
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={handleStartEdit}
-                  className="border-blue-200 bg-blue-50 text-[#1a6cfe] hover:bg-blue-100 cursor-pointer"
+                  className="btnPrimary"
                 >
-                  <LucideEdit /> Edit
+                  <LuSquarePen /> Edit
+                </Button>
+              </CardAction>
+            ) : (
+              <CardAction className="flex gap-2">
+                <Button
+                  type="button"
+                  onClick={() => setEditingClinic(false)}
+                  className="btnGhost"
+                  disabled={isSubmitting}
+                >
+                  <LuX /> Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="btnPrimary"
+                  disabled={isSubmitting}
+                  onClick={handleSubmit(onSubmit)}
+                >
+                  {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                 </Button>
               </CardAction>
             )}
@@ -518,24 +532,23 @@ export default function ClinicPage() {
                     </FieldGroup>
                   </FieldSet>
 
-                  <Field orientation="horizontal" className="justify-end">
+                  {/* <Field orientation="horizontal" className="justify-end">
                     <Button
                       type="button"
-                      variant="outline"
                       onClick={() => setEditingClinic(false)}
-                      className="cursor-pointer"
+                      className="btnGhost"
                       disabled={isSubmitting}
                     >
                       <LuX /> Cancel
                     </Button>
                     <Button
                       type="submit"
-                      className="bg-[#1a6cfe] hover:bg-[#1a6cfe]/90 cursor-pointer"
+                      className="btnPrimary"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? <Spinner /> : <LuFileText />} Save changes
                     </Button>
-                  </Field>
+                  </Field> */}
                 </FieldGroup>
               </form>
             ) : (
@@ -688,7 +701,7 @@ export default function ClinicPage() {
             )}
           </CardContent>
         </Card>
-      </div>
+      </section>
     </>
   );
 }
