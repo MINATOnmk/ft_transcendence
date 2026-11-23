@@ -1,10 +1,10 @@
 import axios from "axios";
 
 
-const BASE_URL="http://localhost:3000"
+// const BASE_URL="http://localhost:3000/api"
 
 const api = axios.create({
-  baseURL: "http://localhost:3000", // your backend address
+  baseURL: "/api", 
   withCredentials: true,            // send and receive cookies
 });
 
@@ -43,7 +43,7 @@ api.interceptors.response.use(
       // Ask the backend for a new access token
       console.log("refresh token");
       await axios.post(
-        `${BASE_URL}/auth/refresh`,
+        `/api/auth/refresh`,
         {},
         { withCredentials: true }
       );

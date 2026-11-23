@@ -144,7 +144,6 @@ export default function ClinicPage() {
     // console.log(typeof formData.get("specialtyIds"));
 
     try {
-
       const res = (
         clinicData
           ? await api.patch(`/clinic/${clinicData.id}`, formData)
@@ -166,7 +165,8 @@ export default function ClinicPage() {
       // ! need fix here in specialities remove
       if (axios.isCancel(err)) return;
       if (axios.isAxiosError(err)) {
-        const message = err.response?.data?.message || "Error saving clinic data.";
+        const message =
+          err.response?.data?.message || "Error saving clinic data.";
         console.error("Axios error:", message, err.response?.data);
         toast.error(message);
       } else {
@@ -544,7 +544,7 @@ export default function ClinicPage() {
                   {clinicData?.logo_url ? (
                     <img
                       className="size-24 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:size-28"
-                      src={`http://localhost:3000${clinicData.logo_url}`}
+                      src={clinicData.logo_url}
                       alt="clinic logo"
                     />
                   ) : (
