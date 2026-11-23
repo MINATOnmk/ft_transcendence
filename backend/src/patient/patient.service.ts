@@ -40,6 +40,15 @@ export class PatientService {
     }
 
 
+    async updateAvatar(userId: string, photo_url: string) {
+        const patient = await this.patientRepository.findOne({
+            where: { user: { id: userId } },
+        });
+        if (!patient) throw new NotFoundException('Patient profile not found');
+        patient.photo_url = photo_url;
+        return this.patientRepository.save(patient);
+    }
+
     async updateById(id: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
         if (!patient) throw new NotFoundException(`Patient profile whit ${id} not found`);
