@@ -63,6 +63,9 @@ export class PatientEntity {
   @Column({ name: "emergency_contact_phone", type: "varchar", nullable: true })
   emergencyContactPhone: string | null;
 
+  @Column({ type: "varchar", nullable: true })
+  photo_url: string | null;
+
   @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 

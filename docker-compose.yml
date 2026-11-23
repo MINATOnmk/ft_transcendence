@@ -52,7 +52,7 @@ services:
     container_name: clinic_nginx
     restart: unless-stopped
     ports:
-      - "5000:443"
+      - "5666:443"
     depends_on:
       - backend
       - frontend
@@ -66,7 +66,7 @@ volumes:
       type: none
       o: bind
       device: /goinfre/${USER}/data/postgres
-      # device: ${HOME}/Desktop/data/postgres
+      # device: /Users/${USER}/data/postgres
 
 networks:
   app_network:

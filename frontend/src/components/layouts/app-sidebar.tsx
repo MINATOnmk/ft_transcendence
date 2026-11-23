@@ -119,35 +119,10 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
     },
   ],
   [UserRole.PATIENT]: [
-    {
-      name: "Overview",
-      href: "/dashboard/patient",
-      icon: <LuLayoutDashboard />,
-      end: true,
-    },
-    {
-      name: "Find a doctor",
-      href: "/dashboard/patient/search",
-      icon: <LuSearch />,
-    },
-    {
-      name: "My appointments",
-      href: "/dashboard/patient/appointments",
-      icon: <LuCalendarCheck />,
-    },
-    {
-      name: "My queues",
-      href: "/dashboard/patient/queues",
-      icon: <LuTicketsPlane />,
-    },
-    {
-      name: "Chat",
-      href: "/dashboard/patient/chat",
-      icon: <LuMessageCircle />,
-    },
     // { name: "Overview", href: "/dashboard/patient", icon: <LuLayoutDashboard />, end: true },
     { name: "Find a doctor", href: "/dashboard/patient/search", icon: <LuSearch /> },
     { name: "My appointments", href: "/dashboard/patient/appointments", icon: <LuCalendarCheck /> },
+    // { name: "My queues", href: "/dashboard/patient/queues", icon: <LuTicketsPlane /> },
     // { name: "My queues", href: "/dashboard/patient/queues", icon: <LuTicketsPlane /> },
     { name: "Chat", href: "/dashboard/patient/chat", icon: <LuMessageCircle /> },
     { name: "Profile", href: "/dashboard/patient/profile", icon: <LuUser /> },

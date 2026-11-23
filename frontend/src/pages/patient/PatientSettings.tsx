@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface PatientForm {
   firstName: string;
@@ -280,6 +281,8 @@ export default function PatientSettings() {
   const [editMedical, setEditMedical] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
   const [savingMedical, setSavingMedical] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -292,6 +295,7 @@ export default function PatientSettings() {
         });
         const data = res.data;
         const pf = toPatientForm(data);
+        setPhotoUrl(str(data.photo_url));
         setPatient(pf);
         setSavedPatient(pf);
 
@@ -340,6 +344,22 @@ export default function PatientSettings() {
       toast.error(errorMessage(err, "Update failed"));
     } finally {
       setSavingPatient(false);
+    }
+  }
+
+  async function uploadAvatar(file?: File) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("picture", file);
+      const res = await api.patch("/patient/me/avatar", formData);
+      setPhotoUrl(str(res.data.photo_url));
+      toast.success("Profile picture updated");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -401,6 +421,42 @@ export default function PatientSettings() {
             <div className={`${card} text-ink-soft`}>Loading…</div>
           ) : (
             <>
+              <section className={`${card} flex flex-wrap items-center gap-6`}>
+                <Avatar className="size-24 shrink-0 ring-4 ring-blue-100">
+                  <AvatarImage
+                    src={photoUrl}
+                    alt="Profile picture"
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                    {`${savedPatient.firstName[0] ?? ""}${savedPatient.lastName[0] ?? ""}`.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h2 className="text-lg font-bold tracking-tight text-ink">
+                    Profile picture
+                  </h2>
+                  <p className="mb-3 mt-1 text-sm text-ink-soft">
+                    PNG or JPG, up to 5MB
+                  </p>
+                  <label
+                    className={`${btn} ${btnGhost} cursor-pointer ${uploading ? "pointer-events-none opacity-50" : ""}`}
+                  >
+                    {uploading ? "Uploading…" : "Change picture"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) => {
+                        void uploadAvatar(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              </section>
+
               <Section
                 title="Personal information"
                 subtitle="Your identity and contact details"
