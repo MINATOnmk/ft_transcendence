@@ -56,23 +56,95 @@ interface NavLink {
 
 const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
   [UserRole.RECEPTION_EMPLOYEE]: [
-    { name: "Overview", href: "/dashboard/reception", icon: <LuLayoutDashboard />, end: true },
-    { name: "Registration", href: "/dashboard/reception/registration", icon: <LuUserPlus /> },
-    { name: "Online bookings", href: "/dashboard/reception/online-bookings", icon: <LuTicketPlus /> },
-    { name: "Queue monitoring", href: "/dashboard/reception/queue-monitoring", icon: <LuTicketsPlane /> },
-    { name: "Clinic status", href: "/dashboard/reception/clinic-status", icon: <LuCircleCheckBig /> },
-    { name: "Chat", href: "/dashboard/reception/chat", icon: <LuMessageCircle /> },
+    {
+      name: "Overview",
+      href: "/dashboard/reception",
+      icon: <LuLayoutDashboard />,
+      end: true,
+    },
+    {
+      name: "Registration",
+      href: "/dashboard/reception/registration",
+      icon: <LuUserPlus />,
+    },
+    {
+      name: "Online bookings",
+      href: "/dashboard/reception/online-bookings",
+      icon: <LuTicketPlus />,
+    },
+    {
+      name: "Queue monitoring",
+      href: "/dashboard/reception/queue-monitoring",
+      icon: <LuTicketsPlane />,
+    },
+    {
+      name: "Clinic status",
+      href: "/dashboard/reception/clinic-status",
+      icon: <LuCircleCheckBig />,
+    },
+    {
+      name: "Chat",
+      href: "/dashboard/reception/chat",
+      icon: <LuMessageCircle />,
+    },
     { name: "Profile", href: "/dashboard/reception/profile", icon: <LuUser /> },
   ],
   [UserRole.CLINIC_ADMIN]: [
-    { name: "Overview", href: "/dashboard/clinic-admin", icon: <LuLayoutDashboard />, end: true },
-    { name: "Clinic", href: "/dashboard/clinic-admin/clinic", icon: <LuHospital /> },
+    {
+      name: "Overview",
+      href: "/dashboard/clinic-admin",
+      icon: <LuLayoutDashboard />,
+      end: true,
+    },
+    {
+      name: "Clinic",
+      href: "/dashboard/clinic-admin/clinic",
+      icon: <LuHospital />,
+    },
     { name: "Staff", href: "/dashboard/clinic-admin/staff", icon: <LuUsers /> },
-    { name: "Working hours", href: "/dashboard/clinic-admin/working-hours", icon: <LuClock /> },
-    { name: "Chat", href: "/dashboard/clinic-admin/chat", icon: <LuMessageCircle /> },
-    { name: "Profile", href: "/dashboard/clinic-admin/profile", icon: <LuUser /> },
+    {
+      name: "Working hours",
+      href: "/dashboard/clinic-admin/working-hours",
+      icon: <LuClock />,
+    },
+    {
+      name: "Chat",
+      href: "/dashboard/clinic-admin/chat",
+      icon: <LuMessageCircle />,
+    },
+    {
+      name: "Profile",
+      href: "/dashboard/clinic-admin/profile",
+      icon: <LuUser />,
+    },
   ],
   [UserRole.PATIENT]: [
+    {
+      name: "Overview",
+      href: "/dashboard/patient",
+      icon: <LuLayoutDashboard />,
+      end: true,
+    },
+    {
+      name: "Find a doctor",
+      href: "/dashboard/patient/search",
+      icon: <LuSearch />,
+    },
+    {
+      name: "My appointments",
+      href: "/dashboard/patient/appointments",
+      icon: <LuCalendarCheck />,
+    },
+    {
+      name: "My queues",
+      href: "/dashboard/patient/queues",
+      icon: <LuTicketsPlane />,
+    },
+    {
+      name: "Chat",
+      href: "/dashboard/patient/chat",
+      icon: <LuMessageCircle />,
+    },
     // { name: "Overview", href: "/dashboard/patient", icon: <LuLayoutDashboard />, end: true },
     { name: "Find a doctor", href: "/dashboard/patient/search", icon: <LuSearch /> },
     { name: "My appointments", href: "/dashboard/patient/appointments", icon: <LuCalendarCheck /> },
@@ -81,29 +153,55 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
     { name: "Profile", href: "/dashboard/patient/profile", icon: <LuUser /> },
   ],
   [UserRole.SUPER_ADMIN]: [
-    { name: "Overview", href: "/dashboard/super-user", icon: <LuLayoutDashboard />, end: true },
+    {
+      name: "Overview",
+      href: "/dashboard/super-user",
+      icon: <LuLayoutDashboard />,
+      end: true,
+    },
     { name: "Admins", href: "/dashboard/super-user/admins", icon: <LuUsers /> },
-    { name: "Clinics", href: "/dashboard/super-user/clinics", icon: <LuHospital /> },
-    { name: "Chat", href: "/dashboard/super-user/chat", icon: <LuMessageCircle /> },
-    { name: "Profile", href: "/dashboard/super-user/profile", icon: <LuUser /> },
+    {
+      name: "Clinics",
+      href: "/dashboard/super-user/clinics",
+      icon: <LuHospital />,
+    },
+    {
+      name: "Chat",
+      href: "/dashboard/super-user/chat",
+      icon: <LuMessageCircle />,
+    },
+    {
+      name: "Profile",
+      href: "/dashboard/super-user/profile",
+      icon: <LuUser />,
+    },
   ],
   [UserRole.DOCTOR]: [
-    { name: "Overview", href: "/dashboard/doctor", icon: <LuLayoutDashboard />, end: true },
-    { name: "Appointments", href: "/dashboard/doctor/appointments", icon: <LuCalendarCheck /> },
+    {
+      name: "Overview",
+      href: "/dashboard/doctor",
+      icon: <LuLayoutDashboard />,
+      end: true,
+    },
+    {
+      name: "Appointments",
+      href: "/dashboard/doctor/appointments",
+      icon: <LuCalendarCheck />,
+    },
     { name: "Patients", href: "/dashboard/doctor/patients", icon: <LuUsers /> },
     { name: "Chat", href: "/dashboard/doctor/chat", icon: <LuMessageCircle /> },
     { name: "Profile", href: "/dashboard/doctor/profile", icon: <LuUser /> },
   ],
 };
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
-
 const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 
 function isLinkActive(pathname: string, link: NavLink) {
   const path = trimSlash(pathname);
   const href = trimSlash(link.href);
-  return link.end ? path === href : path === href || path.startsWith(href + "/");
+  return link.end
+    ? path === href
+    : path === href || path.startsWith(href + "/");
 }
 
 /** Small logo mark. It stays visible when the sidebar is collapsed. */
@@ -139,12 +237,12 @@ export function AppSidebar() {
   } = useAuth();
 
   // TODO: replace with the real number from your notifications API / WebSocket
-//   const unreadCount = 0;
+  //   const unreadCount = 0;
 
   const links = (user && NAV_BY_ROLE[user.role]) || [];
   const roleLabel = user ? String(user.role).replace(/_/g, " ") : "";
   const fullName = profile ? `${profile.first_name} ${profile.last_name}` : "";
-//   const notificationsActive = pathname.startsWith("/dashboard/notifications");
+  //   const notificationsActive = pathname.startsWith("/dashboard/notifications");
 
   const itemCls = (active: boolean) =>
     [
@@ -209,7 +307,12 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       tooltip={link.name}
                       className={itemCls(active)}
-                      render={<Link to={link.href} aria-current={active ? "page" : undefined} />}
+                      render={
+                        <Link
+                          to={link.href}
+                          aria-current={active ? "page" : undefined}
+                        />
+                      }
                     >
                       {link.icon}
                       <span>{link.name}</span>
@@ -262,7 +365,10 @@ export function AppSidebar() {
         <div className="mt-1 flex items-center gap-3 rounded-2xl border border-[#e8eef9] bg-[#f9fbff] p-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
           <Avatar className="size-9 shrink-0">
             {profile?.photo_url && (
-              <AvatarImage src={`${API_URL}${profile.photo_url}`} alt={`${fullName} profile picture`} />
+              <AvatarImage
+                src={profile.photo_url}
+                alt={`${fullName} profile picture`}
+              />
             )}
             <AvatarFallback className="bg-[#dbe8ff] text-sm font-extrabold text-[#1a56c4]">
               {profile?.first_name?.[0]?.toUpperCase()}
@@ -271,8 +377,12 @@ export function AppSidebar() {
           </Avatar>
           {profile && (
             <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">{fullName}</p>
-              <p className="truncate text-xs capitalize text-[#5b6783]">{roleLabel.toLowerCase()}</p>
+              <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">
+                {fullName}
+              </p>
+              <p className="truncate text-xs capitalize text-[#5b6783]">
+                {roleLabel.toLowerCase()}
+              </p>
             </div>
           )}
         </div>

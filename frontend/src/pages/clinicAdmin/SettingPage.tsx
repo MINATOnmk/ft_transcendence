@@ -261,59 +261,51 @@ export default function Settings() {
                 onSubmit={handleSubmit(onSubmit)}
                 className="w-full space-y-5"
               >
-                <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="first-name">First name</FieldLabel>{" "}
+                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
                     <Input
                       id="first-name"
                       type="text"
                       placeholder="Enter your first name"
-                      autoComplete="given-name"
                       {...register("first_name")}
                     />
                     {errors.first_name && (
                       <FieldError errors={[errors.first_name]} />
                     )}
                   </Field>
-
                   <Field>
-                    <FieldLabel htmlFor="last-name">Last name</FieldLabel>{" "}
+                    <FieldLabel htmlFor="last-name">last Name</FieldLabel>
                     <Input
                       id="last-name"
                       type="text"
                       placeholder="Enter your last name"
-                      autoComplete="family-name"
                       {...register("last_name")}
                     />
                     {errors.last_name && (
                       <FieldError errors={[errors.last_name]} />
                     )}
                   </Field>
-
                   <Field>
-                    <FieldLabel htmlFor="email">Email</FieldLabel>{" "}
+                    <FieldLabel htmlFor="email">email</FieldLabel>
                     <Input
                       id="email"
-                      type="email"
+                      type="text"
                       placeholder="Enter your email"
-                      autoComplete="email"
                       {...register("email")}
                     />
                     {errors.email && <FieldError errors={[errors.email]} />}
                   </Field>
-
                   <Field>
                     <FieldLabel htmlFor="phone">Phone</FieldLabel>
                     <Input
                       id="phone"
-                      type="tel"
+                      type="text"
                       placeholder="Enter your phone number"
-                      autoComplete="tel"
                       {...register("phone")}
                     />
                     {errors.phone && <FieldError errors={[errors.phone]} />}
                   </Field>
-
                   <Field>
                     <FieldLabel htmlFor="cin">CIN</FieldLabel>
                     <Input
@@ -324,28 +316,30 @@ export default function Settings() {
                     />
                     {errors.cin && <FieldError errors={[errors.cin]} />}
                   </Field>
-
-                  <Controller
-                    name="photo"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <Field>
-                        <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
-                        <Input
-                          id="photo"
-                          type="file"
-                          accept="image/png,image/jpeg"
-                          className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-blue-700"
-                          onChange={(e) =>
-                            field.onChange(e.target.files?.[0] ?? null)
-                          }
-                        />
-                        {fieldState.error && (
-                          <FieldError errors={[fieldState.error]} />
-                        )}
-                      </Field>
-                    )}
-                  />
+                  <Field>
+                    <Controller
+                      name="photo"
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <Field>
+                          <FieldLabel htmlFor="photo">
+                            profile picture
+                          </FieldLabel>{" "}
+                          <Input
+                            id="photo"
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            onChange={(e) =>
+                              field.onChange(e.target.files?.[0] ?? null)
+                            }
+                          />
+                          {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </Field>
+                      )}
+                    />
+                  </Field>
                 </div>
               </form>
             ) : (
@@ -353,12 +347,12 @@ export default function Settings() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                   <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
                     <AvatarImage
-                      src={`http://localhost:3000${profile?.photo_url}`}
+                      src={`${profile?.photo_url}`}
                       alt="Profile picture"
                       className="object-cover"
                     />
                     <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
-                      {profile?.first_name?.[0].toUpperCase() ?? ""}$
+                      {profile?.first_name?.[0].toUpperCase() ?? ""}{' '}
                       {profile?.last_name?.[0].toUpperCase() ?? ""}
                     </AvatarFallback>
                   </Avatar>

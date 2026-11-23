@@ -557,7 +557,7 @@ export default function ClinicPage() {
                   {clinicData?.logo_url ? (
                     <img
                       className="size-24 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:size-28"
-                      src={`http://localhost:3000${clinicData.logo_url}`}
+                      src={clinicData.logo_url}
                       alt="clinic logo"
                     />
                   ) : (

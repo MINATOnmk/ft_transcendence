@@ -181,7 +181,7 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
           <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
             <Avatar size="default" className="h-12 w-12">
               <AvatarImage
-                src={`http://localhost:3000/profile/${employeeInfo?.photo_url}`}
+                src={employeeInfo?.photo_url}
                 alt="profile"
               />
               <AvatarFallback>
@@ -475,7 +475,6 @@ export default function StaffPage() {
                 </CardDescription>
               </div>
 
-              {/* Tabs replaces the three clickable spans (toggle only, so no TabsContent) */}
               <Tabs
                 value={filterBy}
                 onValueChange={(v) => setFilterBy(v as typeof filterBy)}
