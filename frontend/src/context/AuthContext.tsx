@@ -54,7 +54,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const clinicAdminData = await api
           .get(`/clinic-admin/user/${id}`)
           .then((response) => response.data);
-        // console.log("Clinic Admin data:", clinicAdminData.data);
         setProfile(clinicAdminData.data);
       } else if (user.role === UserRole.RECEPTION_EMPLOYEE) {
         const receptionData = await api
@@ -62,10 +61,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
           .then((response) => response.data);
         setProfile(receptionData.data);
       } else if (user.role === UserRole.PATIENT) {
-        const patientData = await api
-          .get(`/patient/user/${id}`)
-          .then((response) => response.data);
-        setProfile(patientData.data);
+        const patientData = await api.get(`/patient/me`).then((response) => {
+          console.log(response.data);
+          return response.data;
+        });
+        setProfile((prev) => ({
+          ...prev,
+          id: patientData.id,
+          user_id: id,
+          user: user,
+          first_name: patientData.firstName,
+          last_name: patientData.lastName,
+          photo_url: patientData.photo_url,
+          phone: patientData.phone,
+          cin: patientData.cin,
+          dateOfBirth: patientData.dateOfBirth,
+          gender: patientData.gender,
+          address: patientData.address,
+          emergencyContactPhone: patientData.emergencyContactPhone,
+          isProfileComplete: patientData.isProfileComplete,
+          created_at: patientData.created_at,
+          updated_at: patientData.updated_at,
+        }));
       } else if (user.role === UserRole.SUPER_ADMIN) {
         const superAdminData = await api
           .get(`/super-admin/user/${id}`)
@@ -87,7 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await setProfileData(user);
       } catch {
         setUser(null);
-      }finally {
+      } finally {
         setLoading(false);
       }
     }

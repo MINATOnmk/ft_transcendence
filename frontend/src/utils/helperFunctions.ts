@@ -13,13 +13,13 @@ export const hasChanges = (
   originalLastName: string
 ) => {
   return (
-    firstName.trim() !== originalFirstName ||
-    lastName.trim() !== originalLastName
+    firstName?.trim() !== originalFirstName ||
+    lastName?.trim() !== originalLastName
   );
 };
 
 export const getInitials = (firstName: string, lastName: string) => {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  return `${firstName?.charAt(0)}${lastName?.charAt(0)}`.toUpperCase();
 };
 
 export type PageItem = number | "...";

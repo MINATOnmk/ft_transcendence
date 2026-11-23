@@ -37,6 +37,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { StateCard } from "@/components/custom-ui/StateCard";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
 
 const DAYS = [
   "Monday",
@@ -297,281 +299,255 @@ export default function OverviewClinicAdmin() {
 
   return (
     <>
-      <div className="flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-          <h1 className="text-poppins text-3xl font-extrabold capitalize text-slate-900 sm:text-4xl">
-            Clinic <span className="text-[#1a6cfe]">Overview</span>
-          </h1>
-          <p className="text-sm text-gray-500">
-            Set when the clinic is open and when each employee works. Patients
-            can only book inside these hours.
-          </p>
-        </div>
+      {/* <div className="flex flex-col justify-between items-center gap-10"> */}
+      <DashTitle
+        subtitle="Overview"
+        title="Clinic Overview"
+        Description="Welcome to your clinic dashboard! Here you can monitor your clinic's performance, manage staff, and keep track of appointments. Stay on top of your clinic's operations with ease."
+      />
 
-        {clinic ? (
-          <>
-            <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
-              {Staffoverview.map((ele, key) => {
-                return (
-                  <Card
-                    key={key}
-                    className={`w-full ${ele.primary ? "bg-[#1a6cfe] text-white" : "bg-white text-slate-600"} rounded-2xl shadow-sm`}
-                  >
-                    <CardHeader>
-                      <CardTitle
-                        className={`flex items-center gap-2 text-sm font-bold capitalize text-slate-900 ${ele.primary ? "text-white" : "text-slate-900"}`}
-                      >
-                        {ele.Icon && (
-                          <ele.Icon
-                            className={`${ele.primary ? "text-white" : "text-slate-900"}`}
-                          />
-                        )}
-                        {ele.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <h2 className="text-3xl font-extrabold capitalize">
-                        {ele.number}
-                      </h2>
-                      <p>{ele.subtitle}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+      {clinic ? (
+        <div className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
+          <div className="w-full flex flex-col md:flex-row items-start justify-between gap-5">
+            {Staffoverview.map((ele, key) => {
+              return (
+                <StateCard
+                  key={key}
+                  title={ele.title}
+                  subtitle={ele.subtitle}
+                  number={ele.number}
+                  Icon={ele.Icon}
+                  primary={ele.primary}
+                />
+              );
+            })}
+          </div>
 
-            <Card className="w-full">
+          <Card className="w-full globale-card-style">
+            <CardHeader>
+              <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                Clinic <span className="text-[#1a6cfe]">activity</span>
+              </CardTitle>
+              <CardDescription>
+                Appointments by status, last 7 days
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-72 w-full">
+                <BarChart
+                  accessibilityLayer
+                  data={bookingHistory}
+                  barGap={3}
+                  barCategoryGap="20%"
+                >
+                  <CartesianGrid vertical={false} />
+
+                  <XAxis
+                    dataKey="day"
+                    tickLine={false}
+                    tickMargin={10}
+                    //   tickFormatter={(v) =>
+                    //     formatDay(v, { month: "short", day: "numeric" })
+                    //   }
+                  />
+
+                  <ChartTooltip
+                    cursor={true}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+
+                  <Bar
+                    dataKey="pendingCount"
+                    fill="var(--color-pendingCount)"
+                    radius={4}
+                  />
+                  <Bar
+                    dataKey="checkedinCount"
+                    fill="var(--color-checkedinCount)"
+                    radius={4}
+                  />
+                  <Bar
+                    dataKey="completedCount"
+                    fill="var(--color-completedCount)"
+                    radius={4}
+                  />
+                  <Bar
+                    dataKey="noshowCount"
+                    fill="var(--color-noshowCount)"
+                    radius={4}
+                  />
+                  <Bar
+                    dataKey="cancelledCount"
+                    fill="var(--color-cancelledCount)"
+                    radius={4}
+                  />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+
+          <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
+            <Card className="w-full globale-card-style">
               <CardHeader>
                 <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-                  Clinic <span className="text-[#1a6cfe]">activity</span>
+                  Working <span className="text-[#1a6cfe]">hours</span>
                 </CardTitle>
-                <CardDescription>
-                  Appointments by status, last 7 days
-                </CardDescription>
+                <CardDescription>Clinic schedule</CardDescription>
+                <CardAction>
+                  <Link
+                    to="working-hours"
+                    className="text-sm font-medium text-blue-600 hover:underline"
+                  >
+                    View all schedule
+                  </Link>
+                </CardAction>
               </CardHeader>
 
               <CardContent>
-                <ChartContainer config={chartConfig} className="h-72 w-full">
-                  <BarChart
-                    accessibilityLayer
-                    data={bookingHistory}
-                    barGap={3}
-                    barCategoryGap="20%"
-                  >
-                    <CartesianGrid vertical={false} />
+                <ul>
+                  {clinicWeek.length !== 0 ? (
+                    DAYS.map((day: string) => {
+                      const todaySlots = clinicWeek.find(
+                        (slot) => slot.day_of_week === day,
+                      );
 
-                    <XAxis
-                      dataKey="day"
-                      tickLine={false}
-                      tickMargin={10}
-                      //   tickFormatter={(v) =>
-                      //     formatDay(v, { month: "short", day: "numeric" })
-                      //   }
-                    />
+                      const isToday = day === todayName;
 
-                    <ChartTooltip
-                      cursor={true}
-                      content={
-                        <ChartTooltipContent
-                          indicator="dot"
-                        />
-                      }
-                    />
+                      return (
+                        <li
+                          key={day}
+                          className={`flex items-center justify-between border-b px-6 py-3 ${
+                            isToday
+                              ? "border-l-4 border-blue-600 bg-blue-50"
+                              : "border-gray-100"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`font-medium ${
+                                isToday ? "text-blue-700" : "text-gray-700"
+                              }`}
+                            >
+                              {day}
+                            </span>
+                            {isToday && (
+                              <Badge className="bg-blue-600 text-xs text-white">
+                                Today
+                              </Badge>
+                            )}
+                          </div>
 
-                    <Bar
-                      dataKey="pendingCount"
-                      fill="var(--color-pendingCount)"
-                      radius={4}
-                    />
-                    <Bar
-                      dataKey="checkedinCount"
-                      fill="var(--color-checkedinCount)"
-                      radius={4}
-                    />
-                    <Bar
-                      dataKey="completedCount"
-                      fill="var(--color-completedCount)"
-                      radius={4}
-                    />
-                    <Bar
-                      dataKey="noshowCount"
-                      fill="var(--color-noshowCount)"
-                      radius={4}
-                    />
-                    <Bar
-                      dataKey="cancelledCount"
-                      fill="var(--color-cancelledCount)"
-                      radius={4}
-                    />
-                  </BarChart>
-                </ChartContainer>
+                          <div className="text-right text-sm text-gray-600">
+                            {todaySlots?.is_working === false ? (
+                              <span className="font-medium text-red-500">
+                                Closed
+                              </span>
+                            ) : (
+                              <p key={todaySlots?.id}>
+                                {todaySlots?.start_time} –{" "}
+                                {todaySlots?.end_time}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })
+                  ) : (
+                    <li className="px-6 py-3 text-sm text-gray-500">
+                      No working hours found.
+                    </li>
+                  )}
+                </ul>
               </CardContent>
             </Card>
 
-            <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
-              <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-                    Working <span className="text-[#1a6cfe]">hours</span>
-                  </CardTitle>
-                  <CardDescription>Clinic schedule</CardDescription>
-                  <CardAction>
-                    <Link
-                      to="working-hours"
-                      className="text-sm font-medium text-blue-600 hover:underline"
-                    >
-                      View all schedule
-                    </Link>
-                  </CardAction>
-                </CardHeader>
+            <Card className="w-full globale-card-style">
+              <CardHeader>
+                <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+                  staff <span className="text-[#1a6cfe]">today</span>
+                </CardTitle>
+                <CardDescription>
+                  Live status of each staff member.
+                </CardDescription>
+                <CardAction>
+                  <Link
+                    to="staff"
+                    className="text-sm font-medium text-blue-600 hover:underline"
+                  >
+                    All staff
+                  </Link>
+                </CardAction>
+              </CardHeader>
 
-                <CardContent>
-                  <ul>
-                    {clinicWeek.length !== 0 ? (
-                      DAYS.map((day: string) => {
-                        const todaySlots = clinicWeek.find(
-                          (slot) => slot.day_of_week === day,
-                        );
-
-                        const isToday = day === todayName;
-
-                        return (
-                          <li
-                            key={day}
-                            className={`flex items-center justify-between border-b px-6 py-3 ${
-                              isToday
-                                ? "border-l-4 border-blue-600 bg-blue-50"
-                                : "border-gray-100"
-                            }`}
-                          >
+              <CardContent>
+                <ul>
+                  {[...doctors, ...receptions].length !== 0 ? (
+                    [...doctors, ...receptions].map(
+                      (ele: employeeWithUserAndWorkingHours, index: number) => (
+                        <li
+                          key={index}
+                          className="flex items-center justify-between border-b border-gray-100 px-6 py-3"
+                        >
+                          <div className="flex items-center justify-between w-full">
                             <div className="flex items-center gap-2">
-                              <span
-                                className={`font-medium ${
-                                  isToday ? "text-blue-700" : "text-gray-700"
-                                }`}
-                              >
-                                {day}
+                              <Avatar>
+                                <AvatarImage
+                                  src={ele.photo_url}
+                                  alt={`${ele.first_name} ${ele.last_name}`}
+                                />
+                                <AvatarFallback>
+                                  {ele.first_name?.[0]}
+                                  {ele.last_name?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col">
+                                <span className="font-medium text-gray-700">
+                                  {ele.first_name} {ele.last_name}
+                                </span>
+                                <span className="font-medium text-gray-700">
+                                  {ele.user.email}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="shrink-0">
+                              <span className="text-sm text-gray-500">
+                                {showSlotToday(
+                                  ele?.user?.working_hours_employee,
+                                )}
                               </span>
-                              {isToday && (
-                                <Badge className="bg-blue-600 text-xs text-white">
-                                  Today
-                                </Badge>
-                              )}
                             </div>
-
-                            <div className="text-right text-sm text-gray-600">
-                              {todaySlots?.is_working === false ? (
-                                <span className="font-medium text-red-500">
-                                  Closed
-                                </span>
-                              ) : (
-                                <p key={todaySlots?.id}>
-                                  {todaySlots?.start_time} –{" "}
-                                  {todaySlots?.end_time}
-                                </p>
-                              )}
-                            </div>
-                          </li>
-                        );
-                      })
-                    ) : (
-                      <li className="px-6 py-3 text-sm text-gray-500">
-                        No working hours found.
-                      </li>
-                    )}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card className="w-full rounded-2xl border-slate-200 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-                    staff <span className="text-[#1a6cfe]">today</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Live status of each staff member.
-                  </CardDescription>
-                  <CardAction>
-                    <Link
-                      to="staff"
-                      className="text-sm font-medium text-blue-600 hover:underline"
-                    >
-                      All staff
-                    </Link>
-                  </CardAction>
-                </CardHeader>
-
-                <CardContent>
-                  <ul>
-                    {[...doctors, ...receptions].length !== 0 ? (
-                      [...doctors, ...receptions].map(
-                        (
-                          ele: employeeWithUserAndWorkingHours,
-                          index: number,
-                        ) => (
-                          <li
-                            key={index}
-                            className="flex items-center justify-between border-b border-gray-100 px-6 py-3"
-                          >
-                            <div className="flex items-center justify-between w-full">
-                              <div className="flex items-center gap-2">
-                                <Avatar>
-                                  <AvatarImage
-                                    src={ele.photo_url}
-                                    alt={`${ele.first_name} ${ele.last_name}`}
-                                  />
-                                  <AvatarFallback>
-                                    {ele.first_name?.[0]}
-                                    {ele.last_name?.[0]}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="flex flex-col">
-                                  <span className="font-medium text-gray-700">
-                                    {ele.first_name} {ele.last_name}
-                                  </span>
-                                  <span className="font-medium text-gray-700">
-                                    {ele.user.email}
-                                  </span>
-                                </div>
-                              </div>
-                              <div className="shrink-0">
-                                <span className="text-sm text-gray-500">
-                                  {showSlotToday(
-                                    ele?.user?.working_hours_employee,
-                                  )}
-                                </span>
-                              </div>
-                            </div>
-                          </li>
-                        ),
-                      )
-                    ) : (
-                      <li className="px-6 py-3 text-sm text-gray-500">
-                        No staff members found.
-                      </li>
-                    )}
-                  </ul>
-                </CardContent>
-              </Card>
-            </div>
-          </>
-        ) : (
-          <div className="w-full flex flex-col items-center justify-center gap-5">
-            <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
-              You don't have a clinic yet.
-            </h2>
-            <p className="text-sm text-gray-500">
-              Please create a clinic to manage your staff and working hours.
-            </p>
-            <Link
-              to="/dashboard/clinic-admin/clinic"
-              className="text-sm font-medium text-blue-600 hover:underline"
-            >
-              Create a clinic
-            </Link>
+                          </div>
+                        </li>
+                      ),
+                    )
+                  ) : (
+                    <li className="px-6 py-3 text-sm text-gray-500">
+                      No staff members found.
+                    </li>
+                  )}
+                </ul>
+              </CardContent>
+            </Card>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="w-full flex flex-col items-center justify-center gap-5">
+          <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+            You don't have a clinic yet.
+          </h2>
+          <p className="text-sm text-gray-500">
+            Please create a clinic to manage your staff and working hours.
+          </p>
+          <Link
+            to="/dashboard/clinic-admin/clinic"
+            className="text-sm font-medium text-blue-600 hover:underline"
+          >
+            Create a clinic
+          </Link>
+        </div>
+      )}
+      {/* </div> */}
     </>
   );
 }
