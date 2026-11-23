@@ -9,8 +9,8 @@ services:
       - app_network
     volumes:
       - pg_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    # ports:
+    #   - "5432:5432"
 
   backend:
     build:
@@ -20,8 +20,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
-    ports:
-      - "3000:3000"
+    # ports:
+    #   - "3000:3000"
     depends_on:
       - database
     volumes:
@@ -37,13 +37,25 @@ services:
       target: development
     container_name: clinic_frontend
     restart: unless-stopped
-    ports:
-      - "5173:5173"
+    # ports:
+    #   - "5173:5173"
     depends_on:
       - backend
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    networks:
+      - app_network
+
+  nginx:
+    build: ./nginx
+    container_name: clinic_nginx
+    restart: unless-stopped
+    ports:
+      - "5000:443"
+    depends_on:
+      - backend
+      - frontend
     networks:
       - app_network
 

@@ -24,11 +24,13 @@ export class PatientController {
     }
 
     @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
+    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Get()
     findAll() {
         return this.patientService.findAll();
     }
 
+    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Get('user/:id')
     findByUserIdParam(@Param('id', ParseUUIDPipe) id: string) {
@@ -36,17 +38,20 @@ export class PatientController {
     }
 
     @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
+    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Get(':id')
     findPatientById(@Param('id', ParseUUIDPipe) id: string) {
         return this.patientService.findPatientById(id); 
     }
     
     @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
+    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Patch(':id')
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreatePatientDto) {
         return this.patientService.updateById(id, dto);
     }
 
+    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
     @Delete(":id")
     async deletePatientById(@Param('id', ParseUUIDPipe) id : string) {

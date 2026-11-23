@@ -390,22 +390,15 @@ export default function Clinics() {
                   {/* Clinic header */}
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#DBE8FD] text-sm font-bold text-[#1D4ED8]">
-
-                      {/* i have to use this when there is real photos */}
-                      {/* {clinic.logo_url 
-                      ? 
-                      (
+                      {clinic.logo_url ? (
                         <img
                           src={clinic.logo_url}
                           alt={`${clinic.name} logo`}
                           className="h-full w-full object-cover"
                         />
-                      ) 
-                      :  */}
-
-                      {clinic.name?.[0]?.toUpperCase() || "C"}
-
-                      {/* } */}
+                      ) : (
+                        clinic.name?.[0]?.toUpperCase() || "C"
+                      )}
                     </div>
 
                     <div className="min-w-0 flex-1">

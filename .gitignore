@@ -19,6 +19,7 @@ package-lock.json
 ./backend/.DS_Store
 ./backend/public/
 ./backend/public/*
+backend/public/assets/logos/*
 
 ./frontend/package-lock.json
 ./frontend/node_modules/
@@ -26,3 +27,5 @@ package-lock.json
 ./frontend/.env
 ./frontend/.DS_Store
 ./frontend/.next/
+
+TODO

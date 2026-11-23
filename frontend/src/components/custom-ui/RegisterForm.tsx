@@ -32,7 +32,7 @@ export default function RegisterForm() {
 
 
   const handleClickGoogleButton = async () => {
-    window.location.href = 'http://localhost:3000/auth/google';
+    window.location.href = '/api/auth/google';
   }
 
   const onSubmit = async (data : registerSchema) => {
