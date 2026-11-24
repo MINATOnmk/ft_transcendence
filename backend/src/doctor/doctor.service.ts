@@ -318,39 +318,26 @@ export class DoctorService {
     const query = this.DoctorRepository.createQueryBuilder("doctor")
       .innerJoinAndSelect("doctor.clinic", "clinic")
       .innerJoinAndSelect("clinic.city", "city")
-      .innerJoinAndSelect("doctor.specialty", "specialty");
+      .leftJoinAndSelect("doctor.specialty", "specialty");
 
-    if (name) {
-      query.andWhere(
-        "(LOWER(doctor.first_name) LIKE LOWER(:name) OR LOWER(doctor.last_name) LIKE LOWER(:name) OR LOWER(CONCAT(doctor.first_name, ' ', doctor.last_name)) LIKE LOWER(:name))",
-        { name: `%${name.trim()}%` },
-      );
-    }
+    if (name)
+      query.andWhere("CONCAT(doctor.first_name, ' ', doctor.last_name) ILIKE :name", { name: `%${name.trim()}%` });
 
-    if (speciality) {
-      query.andWhere("specialty.name ILIKE :speciality", {
-        speciality: `%${speciality.trim()}%`,
-      });
-    }
+    if (speciality)
+      query.andWhere("specialty.name ILIKE :speciality", { speciality: `%${speciality.trim()}%` });
 
-    if (city) {
+    if (city)
       query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
-    }
 
-    const [doctor, total] = await query
+    const [doctors, total] = await query
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
 
     return {
       success: true,
-      data: doctor,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      data: doctors,
+      pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
       timestamp: new Date().toISOString(),
     };
   }

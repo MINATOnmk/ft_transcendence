@@ -23,11 +23,11 @@ import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 
 export function BookingDialog({
-  test,
+  className,
   doctor,
   patientId,
 }: {
-  test: string;
+  className: string;
   doctor: DoctorProfileData;
   patientId: string;
 }) {
@@ -73,7 +73,13 @@ export function BookingDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<div className={test}>Book appointment</div>} />
+      <DialogTrigger
+        render={
+          <Button type="button" className={className}>
+            Book appointment
+          </Button>
+        }
+      />
       <DialogContent className="sm:max-w-sm">
         <DialogHeader className="flex-row">
           <Avatar className="h-11 w-11">
