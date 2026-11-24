@@ -1,6 +1,4 @@
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
-import { Link } from "react-router-dom";
-import { useDoctorPaths } from "@/hooks/useDoctorPaths";
 import type { Doctor } from "@/types/doctor";
 import { useAuth } from "@/context/useAuth";
 import { UserRole } from "@/types/UsersTypes";
@@ -41,20 +39,11 @@ function Section({
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const { user, profile } = useAuth();
-  const bookingPath = useDoctorPaths().booking(doctor.id);
-  const bookBtn =
-    "inline-flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white px-8 text-[15px] font-bold text-brand transition hover:bg-gray-200";
+  const bookBtn = "inline-flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white px-8 text-[15px] font-bold text-brand transition hover:bg-gray-200";
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
-      {/* <Link
-        to="/search"
-        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4.5 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft hover:-translate-y-0.2 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]"
-      >
-        <span aria-hidden="true">←</span> Back to all doctors
-      </Link> */}
 
-      {/* Header card */}
       <header className="relative mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 md:flex-row md:items-center md:p-8">
         <DoctorAvatar
           id={doctor.id}
@@ -166,7 +155,6 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           </Section>
         ) : null}
 
-        {/* Call to action */}
         <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-brand p-8 text-white md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">

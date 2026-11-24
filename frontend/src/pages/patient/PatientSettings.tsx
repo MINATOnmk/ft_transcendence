@@ -312,7 +312,7 @@ export default function PatientSettings() {
           const code = (err as { response?: { status?: number } })?.response
             ?.status;
           if (code !== 404) throw err;
-          // no medical profile yet → open the form so the patient can add one
+
           setEditMedical(true);
         }
         setStatus("ready");
@@ -332,7 +332,8 @@ export default function PatientSettings() {
     try {
       const body = Object.fromEntries(
         Object.entries(patient)
-          .map(([k, v]) => [k, v.trim()])
+          .map(([k, v]) => [k, k === "cin" ? v.trim().toUpperCase() : v.trim()])
+          .filter(([, v]) => v !== "")
       );
       await api.patch('/patient/me', body);
       const res = await api.get('/patient/me');
