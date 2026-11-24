@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera } from "lucide-react";
+import { Camera } from "lucide-react";  
 
 interface PatientForm {
   firstName: string;
