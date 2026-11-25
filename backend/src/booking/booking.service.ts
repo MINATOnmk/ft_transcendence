@@ -128,7 +128,7 @@ export class BookingService {
       where,
       relations: {
         slot: {
-          doctor: true,
+          doctor: { specialty: true },
           clinic: true,
         },
         patient: true,

@@ -26,6 +26,7 @@ import Admins from "@/pages/super-user/Admins.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
+import ReceptionOverview from "@/pages/reception/Overview";
 
 const routes = createBrowserRouter([
   {
@@ -95,7 +96,7 @@ const routes = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <h1>hello from reception home</h1>,
+                    element: <ReceptionOverview />,
                   },
                   {
                     path: "registration",
