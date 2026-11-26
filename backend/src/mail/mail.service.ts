@@ -1,7 +1,7 @@
 // mail/mail.service.ts
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import * as nodemailer from "nodemailer";
 
 @Injectable()
 export class MailService {
@@ -9,22 +9,27 @@ export class MailService {
 
   constructor(private config: ConfigService) {
     this.transporter = nodemailer.createTransport({
-      host: config.getOrThrow('MAIL_HOST'),
-      port: Number(config.getOrThrow('MAIL_PORT')),
+      host: config.getOrThrow("MAIL_HOST"),
+      port: Number(config.getOrThrow("MAIL_PORT")),
+      secure: false, // Port 587 uses STARTTLS
+      requireTLS: true,
       auth: {
-        user: config.getOrThrow('MAIL_USER'),
-        pass: config.getOrThrow('MAIL_PASS'),
+        user: config.getOrThrow("MAIL_USER"),
+        pass: config.getOrThrow("MAIL_PASS"),
       },
     });
   }
 
   async sendResetLink(to: string, token: string) {
-    const link = `${this.config.getOrThrow('FRONTEND_URL')}/reset-password?token=${token}`;
+    const link = `${this.config.getOrThrow("FRONTEND_URL")}/reset-password?token=${token}`;
 
     await this.transporter.sendMail({
-      from: this.config.getOrThrow('MAIL_FROM'),
+      from: {
+        name: "ClinicFlow",
+        address: this.config.getOrThrow("MAIL_FROM"),
+      },
       to,
-      subject: 'Reset your password',
+      subject: "Reset your password",
       html: `
         <p>You asked to reset your password.</p>
         <p><a href="${link}">Choose a new password</a></p>
