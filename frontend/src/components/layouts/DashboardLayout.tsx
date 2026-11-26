@@ -15,7 +15,6 @@ export default function DashboardLayout() {
   const { pathname } = useLocation();
 
   const pathList = pathname.split("/");
-  console.log(pathList);
   return (
     <>
       <SidebarProvider>
