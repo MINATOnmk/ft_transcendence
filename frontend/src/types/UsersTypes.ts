@@ -65,7 +65,7 @@ export interface ClinicType {
 interface BaseProfile {
   id: string;
   user_id: string;
-  user: User;
+  user?: User;
   first_name: string;
   last_name: string;
   photo_url: string;
