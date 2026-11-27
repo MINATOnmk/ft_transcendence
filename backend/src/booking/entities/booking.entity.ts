@@ -7,7 +7,7 @@ import { PatientEntity } from "@/patient/entities/patient.entity.js";
 @Entity('bookings')
 @Index('idx_unique_active_slot',
      ['slot_id'], { unique: true, 
-    where: `"status" <> 'CANCELLED'` })
+    where: `"status" <> 'CANCELLED'` }) 
 export class Booking {
     @PrimaryGeneratedColumn('uuid')
     id:string;

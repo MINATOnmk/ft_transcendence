@@ -67,7 +67,7 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
-    
+
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
@@ -247,7 +247,24 @@ export class BookingService {
       },
     });
   }
+  async markOverdueAsNoShow() {
+    const date = new Date();
+    date.setUTCHours(date.getUTCHours() - 2);
 
+    console.log("end date :", date);
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .select("booking.id")
+      .innerJoin("booking.slot", "slot")
+      .where("slot.date < :date", { date })
+      .andWhere("booking.status = :status", { status: BookingStatus.PENDING })
+      .getMany();
+
+    query.forEach(async element =>  {
+        const result = await this.bookingRepository.update({id:element.id},{status:BookingStatus.NOSHOW});
+    });
+
+  }
   // * #############################################################
   async findHistory(clinicId: string): Promise<{
     success: boolean;
@@ -293,7 +310,7 @@ export class BookingService {
 
     for (let i = 0; i < 7; i++) {
       const startDateFilter = new Date();
-      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i); 
+      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i);
       startDateFilter.setUTCHours(0, 0, 0, 0);
       const key = startDateFilter.toISOString().slice(0, 10);
 
@@ -336,5 +353,3 @@ export class BookingService {
     return { success: true, data, timestamp: new Date().toISOString() };
   }
 }
-
-
