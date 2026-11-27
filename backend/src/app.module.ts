@@ -17,6 +17,7 @@ import { getDbConfig } from "./dbConfig.js";
 import { ChatModule } from './chat/chat.module.js';
 import { NotificationModule } from './notification/notification.module.js';
 import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
+import { ScheduleModule } from '@nestjs/schedule';
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -28,6 +29,7 @@ import { BookingModule } from './booking/booking.module.js';
 import { SlotsModule } from './slots/slots.module.js';
 
 import { DashboardModule } from "./dashboard/dashboard.module.js";
+import { TasksService } from './tasks/tasks.service.js';
 
 @Module({
   imports: [
@@ -43,6 +45,7 @@ import { DashboardModule } from "./dashboard/dashboard.module.js";
       },
  
     }),
+    ScheduleModule.forRoot(),
 
     ClinicModule,
     ClinicAdminModule,
@@ -65,6 +68,7 @@ import { DashboardModule } from "./dashboard/dashboard.module.js";
     SlotsModule,
     DashboardModule,
   ],
+  providers: [TasksService],
 })
 export class AppModule {}
 
