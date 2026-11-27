@@ -247,7 +247,28 @@ export class BookingService {
       },
     });
   }
+  async markOverdueAsNoShow() {
+   
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .select("booking.id")
+      .innerJoin("booking.slot", "slot")
+      .where(
+        `
+        ((slot.date + slot.end_time::time)
+        AT TIME ZONE 'Africa/Casablanca')
+        <= NOW() - INTERVAL '2 hours'`,
+      )
+      .andWhere("booking.status = :status", { status: BookingStatus.PENDING })
+      .getMany();
 
+    for (const booking of query) {
+      await this.bookingRepository.update(
+        { id: booking.id, status: BookingStatus.PENDING },
+        { status: BookingStatus.NOSHOW },
+      );
+    }
+  }
   // * #############################################################
   async findHistory(clinicId: string): Promise<{
     success: boolean;
