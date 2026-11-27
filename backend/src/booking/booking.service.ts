@@ -248,22 +248,26 @@ export class BookingService {
     });
   }
   async markOverdueAsNoShow() {
-    const date = new Date();
-    date.setUTCHours(date.getUTCHours() - 2);
-
-    console.log("end date :", date);
+   
     const query = await this.bookingRepository
       .createQueryBuilder("booking")
       .select("booking.id")
       .innerJoin("booking.slot", "slot")
-      .where("slot.date < :date", { date })
+      .where(
+        `
+        ((slot.date + slot.end_time::time)
+        AT TIME ZONE 'Africa/Casablanca')
+        <= NOW() - INTERVAL '2 hours'`,
+      )
       .andWhere("booking.status = :status", { status: BookingStatus.PENDING })
       .getMany();
 
-    query.forEach(async element =>  {
-        const result = await this.bookingRepository.update({id:element.id},{status:BookingStatus.NOSHOW});
-    });
-
+    for (const booking of query) {
+      await this.bookingRepository.update(
+        { id: booking.id, status: BookingStatus.PENDING },
+        { status: BookingStatus.NOSHOW },
+      );
+    }
   }
   // * #############################################################
   async findHistory(clinicId: string): Promise<{

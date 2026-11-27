@@ -5,7 +5,7 @@ import { Cron, CronExpression, Interval, Timeout } from "@nestjs/schedule";
 @Injectable()
 export class TasksService {
   constructor(private readonly bookingService: BookingService) {}
-  @Cron(CronExpression.EVERY_SECOND, {
+  @Cron(CronExpression.EVERY_HOUR, {
     waitForCompletion: true,
   })
   async markMissedAppointments() {
