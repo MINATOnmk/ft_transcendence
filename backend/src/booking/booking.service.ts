@@ -67,7 +67,18 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
-
+    const now = new Date();
+    const casablancaTime = now.toLocaleTimeString("en-CA", {
+      timeZone: "Africa/Casablanca",
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    if (dto.start_time < casablancaTime) {
+      throw new BadRequestException(
+        "you have passed the booking window for this slot",
+      );
+    }
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
