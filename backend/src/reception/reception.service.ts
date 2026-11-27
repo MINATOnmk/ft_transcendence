@@ -16,6 +16,7 @@ import { User } from "../users/entities/user.entity.js";
 import { UserRole } from "../common/enums/role.enum.js";
 import { RegisterReceptionDto } from "./dto/register-reception.dto.js";
 import * as argon2 from "argon2";
+import { UpdateRegisterReceptionDto } from "./dto/update-register-reception.dto.js";
 
 @Injectable()
 export class ReceptionService {
@@ -88,6 +89,45 @@ export class ReceptionService {
       success: true,
       timestamp: new Date().toISOString(),
       data: { reception, user },
+    };
+  }
+
+  // * ############################################################
+  async UpdateRegister(user_id: string, dto: UpdateRegisterReceptionDto) {
+    let { first_name, last_name, email } = dto;
+    if (!email) {
+      throw new BadRequestException("Email is required");
+    }
+
+    const reception: Reception | null = await this.receptionRepository.findOne({
+      where: { user_id: user_id },
+      relations: {
+        user: true,
+      },
+    });
+    if (!reception || reception.user.role !== UserRole.RECEPTION_EMPLOYEE) {
+      throw new NotFoundException(
+        `Reception with user ID ${user_id} not found`,
+      );
+    }
+    const existingUser = await this.usersService.findByEmail(email);
+    if (existingUser && existingUser.id !== user_id) {
+      throw new ConflictException("A user with this email already exists");
+    }
+
+    if (!first_name) first_name = reception.first_name;
+    if (!last_name) last_name = reception.last_name;
+    if (!email) email = reception.user.email;
+
+    Object.assign(reception, { first_name, last_name });
+    await this.receptionRepository.save(reception);
+    await this.usersService.updateEmail(user_id, email);
+    reception.user.email = email;
+
+    return {
+      success: true,
+      data: { reception },
+      timestamp: new Date().toISOString(),
     };
   }
 
@@ -195,12 +235,11 @@ export class ReceptionService {
     return { success: true, timestamp: new Date().toISOString() };
   }
 
-    async countReceptionists(): Promise<number> {
+  async countReceptionists(): Promise<number> {
     return this.receptionRepository.count();
-    }
+  }
   // * ############################################################
   async getReceptionClinic(id: string) {
-
     await this.clinicService.findOne(id);
 
     const reception: Reception[] = await this.receptionRepository.find({
@@ -217,37 +256,46 @@ export class ReceptionService {
     };
   }
 
-    // * ############################################################
-    async getOnDutyReception(id: string) {
-        const currentDate = new Date();
-        const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-        const currentDay = daysOfWeek[currentDate.getDay()];
-      //     console.log(`Current Day: ${currentDate.getDay()}`);
-      //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
-  
-  
-      await this.clinicService.findOne(id);
-  
-      const doctors: Reception[] = await this.receptionRepository.createQueryBuilder(
-        "reception",
+  // * ############################################################
+  async getOnDutyReception(id: string) {
+    const currentDate = new Date();
+    const daysOfWeek = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+    const currentDay = daysOfWeek[currentDate.getDay()];
+    //     console.log(`Current Day: ${currentDate.getDay()}`);
+    //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+
+    await this.clinicService.findOne(id);
+
+    const doctors: Reception[] = await this.receptionRepository
+      .createQueryBuilder("reception")
+      .innerJoinAndSelect("reception.user", "users")
+      .innerJoinAndSelect(
+        "users.working_hours_employee",
+        "working_hour_employee",
       )
-        .innerJoinAndSelect("reception.user", "users")
-        .innerJoinAndSelect("users.working_hours_employee", "working_hour_employee")
-        .where("reception.clinic_id = :clinic_id", {
-          clinic_id: id,
-        })
-        .andWhere("working_hour_employee.day_of_week = :day_of_week", {
-          day_of_week: currentDay,
-        })
-        .andWhere("working_hour_employee.is_working = :is_working", {
-          is_working: true,
-        })
-        .getMany(); 
-  
-      return {
-        success: true,
-        data: doctors,
-        timestamp: new Date().toISOString(),
-      };
-    }
+      .where("reception.clinic_id = :clinic_id", {
+        clinic_id: id,
+      })
+      .andWhere("working_hour_employee.day_of_week = :day_of_week", {
+        day_of_week: currentDay,
+      })
+      .andWhere("working_hour_employee.is_working = :is_working", {
+        is_working: true,
+      })
+      .getMany();
+
+    return {
+      success: true,
+      data: doctors,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }

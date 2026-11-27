@@ -278,9 +278,12 @@ export class BookingService {
     }[];
     timestamp: string;
   }> {
+    const endDate = new Date();
+    endDate.setUTCHours(23, 59, 59, 999);
+
     const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 7);
-    startDate.setHours(0, 0, 0, 0);
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+    startDate.setUTCHours(0, 0, 0, 0);
 
     const query: {
       status: string;
@@ -291,12 +294,13 @@ export class BookingService {
       .innerJoin("booking.slot", "slot")
       .innerJoin("slot.doctor", "doctor")
       .select("booking.status", "status")
-      .addSelect("DATE(booking.created_at)::text", "day")
+      .addSelect("DATE(slot.date)::text", "day")
       .addSelect("COUNT(booking.id)", "count")
       .where("doctor.clinic_id = :clinicId", { clinicId })
-      .andWhere("booking.created_at >= :startDate", { startDate })
+      .andWhere("slot.date >= :startDate", { startDate })
+      .andWhere("slot.date <= :endDate", { endDate })
       .groupBy("booking.status")
-      .addGroupBy("DATE(booking.created_at)")
+      .addGroupBy("DATE(slot.date)")
       .getRawMany<{ status: string; day: string; count: string }>();
 
     let data: {
