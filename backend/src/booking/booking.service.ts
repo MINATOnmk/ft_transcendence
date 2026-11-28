@@ -74,11 +74,16 @@ export class BookingService {
       hour: "2-digit",
       minute: "2-digit",
     });
-    if (dto.start_time < casablancaTime) {
+    const casablancaDate = now.toLocaleDateString("en-CA", {
+      timeZone: "Africa/Casablanca"
+    });
+    console.log(casablancaDate,"--", casablancaTime);
+    if (dto.start_time < casablancaTime || dto.date < casablancaDate) {
       throw new BadRequestException(
         "you have passed the booking window for this slot",
       );
     }
+    console.log("here");
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
