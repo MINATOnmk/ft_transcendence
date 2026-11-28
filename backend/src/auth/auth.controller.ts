@@ -116,7 +116,6 @@ export class AuthController {
     @UseGuards(GoogleAuthGuard)
     @Get("google")
     googleLogin() {
-        console.log("google here");
     }
 
     @Throttle(AUTH_THROTTLE.google)
@@ -139,7 +138,8 @@ export class AuthController {
                 email : req.user.email,
             }
         }
-        return res.redirect('http://localhost:5173/dashboard');
+        // return res.redirect('http://localhost:5173/dashboard');
+        return res.redirect('/dashboard');
         // return response;
     }
 
@@ -183,7 +183,7 @@ export class AuthController {
             httpOnly: true,
             secure: false, // true in prod (HTTPS)
             sameSite: 'lax',
-            path: '/auth', // Restrict cookie transmission strictly to the refresh endpoint
+            path: '/api/auth', // Restrict cookie transmission strictly to the refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
     }
@@ -215,7 +215,6 @@ export class AuthController {
 @Post('2fa/setup')
 async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
     const userId = req.user.userId;
-    console.log(userId);
     
     await this.twoFactorAuthService.generateSecret(userId);
     
@@ -239,7 +238,6 @@ async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
 @Post('2fa/verify')
 async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
 
-    console.log(dto)
     const user = await this.authService.verifyTwoFactorLogin(dto.tempToken, dto.code);
     return this.finishLogin(user, res);
 }

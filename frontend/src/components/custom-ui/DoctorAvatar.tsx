@@ -1,12 +1,5 @@
 import { useState } from "react";
-import api from "@/APIs/api";
 import { avatarTint, initialsOf } from "@/components/layouts/DoctorRow.utils";
-
-function resolvePhotoUrl(url?: string | null): string | null {
-  if (!url) return null;
-  if (url.startsWith("/")) return `${api.defaults.baseURL ?? ""}${url}`;
-  return url;
-}
 
 /**
  * Round avatar: shows the initials right away and swaps in the photo once it
@@ -24,7 +17,7 @@ export function DoctorAvatar({
   photoUrl?: string | null;
   className?: string;
 }) {
-  const src = resolvePhotoUrl(photoUrl);
+  const src = photoUrl || null;
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const loaded = src !== null && loadedSrc === src;

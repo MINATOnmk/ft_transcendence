@@ -40,6 +40,8 @@ function mapDoctor(doctor: ApiDoctor): Doctor {
 
   return {
     id: doctor.id,
+    clinic_id:doctor.clinic_id,
+    user_id:doctor.user_id,
     name:
       doctor.name ??
       `${doctor.first_name ?? ""} ${doctor.last_name ?? ""}`.trim(),

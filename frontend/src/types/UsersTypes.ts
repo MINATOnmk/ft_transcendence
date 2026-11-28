@@ -65,14 +65,13 @@ export interface ClinicType {
 interface BaseProfile {
   id: string;
   user_id: string;
-  user: User;
+  user?: User;
   first_name: string;
   last_name: string;
   photo_url: string;
   created_at: string;
   updated_at: string;
 }
-
 
 export interface DoctorType extends BaseProfile {
   specialty_id: string;
@@ -88,7 +87,7 @@ export interface DoctorType extends BaseProfile {
   is_active: boolean;
 }
 
-export interface ReceptionType extends BaseProfile{
+export interface ReceptionType extends BaseProfile {
   clinic_id: string;
   clinic: ClinicType;
   phone: string;
@@ -96,17 +95,18 @@ export interface ReceptionType extends BaseProfile{
   is_active: boolean;
 }
 
-export interface PatientType extends BaseProfile{
-//   medicalProfile: MedicalEntity;
+export interface PatientType extends BaseProfile {
+  //   medicalProfile: MedicalEntity;
   phone: string | null;
   cin: string | null;
   dateOfBirth: string | null;
   gender: Gender | null;
   address: string | null;
   emergencyContactPhone: string | null;
+  isProfileComplete: boolean;
 }
 
-export interface ClinicAdminType extends BaseProfile{
+export interface ClinicAdminType extends BaseProfile {
   clinic?: ClinicAdminType | null;
   phone: string;
   cin: string;
@@ -118,13 +118,13 @@ export interface SuperUserType extends BaseProfile {
 }
 
 export enum weekDays {
-    MONDAY="Monday",
-    TUESDAY="Tuesday",
-    WEDNESDAY="Wednesday",
-    THURSDAY="Thursday",
-    FRIDAY="Friday",
-    SATURDAY="Saturday",
-    SUNDAY="Sunday",
+  MONDAY = "Monday",
+  TUESDAY = "Tuesday",
+  WEDNESDAY = "Wednesday",
+  THURSDAY = "Thursday",
+  FRIDAY = "Friday",
+  SATURDAY = "Saturday",
+  SUNDAY = "Sunday",
 }
 
 export interface WorkingHourClinic {

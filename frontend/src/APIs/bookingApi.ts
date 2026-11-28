@@ -1,6 +1,6 @@
 import api from "./api";
 
-// mirrors backend/src/booking/enums/booking-status.enum.ts
+
 export const BookingStatus = {
   PENDING: "PENDING",
   CHECKED_IN: "CHECKED_IN",
@@ -16,6 +16,7 @@ export interface BookingDoctor {
   last_name: string;
   photo_url?: string | null;
   phone?: string | null;
+  specialty?: { id: string; name: string } | null;
 }
 
 export interface BookingClinic {
@@ -49,13 +50,44 @@ export interface Booking {
   updated_at: string;
 }
 
-/** All bookings of one patient, with the doctor and clinic of each slot. */
+export interface ReceptionBooking extends Booking {
+  patient: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phone: string | null;
+  } | null;
+}
+
+export interface BookingUpdate {
+  id: string;
+  status: BookingStatus;
+  updated_at: string;
+  cancellation_reason?: string | null;
+}
+
+export async function getReceptionBookings(
+  date: string,
+  signal?: AbortSignal,
+): Promise<ReceptionBooking[]> {
+  const { data } = await api.get<ReceptionBooking[]>("/booking", {
+    params: { date },
+    signal,
+  });
+  return data;
+}
+
+export async function checkInBooking(id: string): Promise<BookingUpdate> {
+  const { data } = await api.patch<BookingUpdate>(`/booking/${id}`, {
+    status: BookingStatus.CHECKED_IN,
+  });
+  return data;
+}
+
 export async function getPatientBookings(
-  patientId: string,
   signal?: AbortSignal,
 ): Promise<Booking[]> {
-  const { data } = await api.get<Booking[]>("/booking", {
-    params: { patient_id: patientId },
+  const { data } = await api.get<Booking[]>("/booking/me", {
     signal,
   });
   return data;
@@ -64,9 +96,10 @@ export async function getPatientBookings(
 export async function cancelBooking(
   id: string,
   cancellationReason?: string,
-): Promise<void> {
-  await api.patch(`/booking/${id}`, {
+): Promise<BookingUpdate> {
+  const { data } = await api.patch<BookingUpdate>(`/booking/${id}`, {
     status: BookingStatus.CANCELLED,
     ...(cancellationReason ? { cancellation_reason: cancellationReason } : {}),
   });
+  return data;
 }

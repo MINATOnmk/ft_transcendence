@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../services/authService.js";
 
@@ -15,8 +15,11 @@ import { Spinner } from "../ui/spinner.js";
 import { toast } from "react-toastify";
 import { Button } from "../ui/button.js";
 import { useAuth } from "@/context/useAuth.js";
+import { useState } from "react";
 
 export default function LoginForm() {
+
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -30,7 +33,7 @@ export default function LoginForm() {
   const navigate = useNavigate();
 
   const handleClickGoogleButton = async () => {
-    window.location.href = "http://localhost:3000/auth/google";
+    window.location.href = "/api/auth/google";
   };
 
   const onSubmit = async (data: LoginSchema) => {
@@ -93,12 +96,37 @@ export default function LoginForm() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              {/* <Input
                 {...register("password")}
                 aria-invalid={!!errors.password}
                 placeholder="Enter your password"
                 className="h-9.5 rounded-xl border border-slate-200 bg-[#F5F8FF] px-10 placeholder:text-slate-400 text-[13px] text-slate-800 transition-colors focus:bg-white focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100"
-              />
+              /> */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className=" absolute right-3 top-1/2
+                     -translate-y-1/2
+                     text-muted-foreground
+                     hover:text-foreground"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <Eye className="size-4" />
+                  ) : (
+                    <EyeOff className="size-4" />
+                  )}
+                </button>
+
+                <Input
+                  {...register("password")}
+                  aria-invalid={!!errors.password}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  className="h-9.5 rounded-xl border border-slate-200 bg-[#F5F8FF] px-10 placeholder:text-slate-400 text-[13px] text-slate-800 transition-colors focus:bg-white focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100"
+                />
+              </div>
               {errors.password && (
                 <FieldError>{errors.password.message}</FieldError>
               )}

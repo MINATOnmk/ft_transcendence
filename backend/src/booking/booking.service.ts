@@ -67,7 +67,7 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
-    
+
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
@@ -128,7 +128,7 @@ export class BookingService {
       where,
       relations: {
         slot: {
-          doctor: true,
+          doctor: { specialty: true },
           clinic: true,
         },
         patient: true,
@@ -242,11 +242,33 @@ export class BookingService {
         patient: { user_id: userId },
       },
       relations: {
-        slot: true,
+        // the "My appointments" page shows the doctor and clinic of each slot , added clinic: true here
+        slot: { doctor: true, clinic: true }, //, added clinic: true here
       },
     });
   }
+  async markOverdueAsNoShow() {
+   
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .select("booking.id")
+      .innerJoin("booking.slot", "slot")
+      .where(
+        `
+        ((slot.date + slot.end_time::time)
+        AT TIME ZONE 'Africa/Casablanca')
+        <= NOW() - INTERVAL '2 hours'`,
+      )
+      .andWhere("booking.status = :status", { status: BookingStatus.PENDING })
+      .getMany();
 
+    for (const booking of query) {
+      await this.bookingRepository.update(
+        { id: booking.id, status: BookingStatus.PENDING },
+        { status: BookingStatus.NOSHOW },
+      );
+    }
+  }
   // * #############################################################
   async findHistory(clinicId: string): Promise<{
     success: boolean;
@@ -260,9 +282,12 @@ export class BookingService {
     }[];
     timestamp: string;
   }> {
+    const endDate = new Date();
+    endDate.setUTCHours(23, 59, 59, 999);
+
     const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 7);
-    startDate.setHours(0, 0, 0, 0);
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+    startDate.setUTCHours(0, 0, 0, 0);
 
     const query: {
       status: string;
@@ -273,12 +298,13 @@ export class BookingService {
       .innerJoin("booking.slot", "slot")
       .innerJoin("slot.doctor", "doctor")
       .select("booking.status", "status")
-      .addSelect("DATE(booking.created_at)::text", "day")
+      .addSelect("DATE(slot.date)::text", "day")
       .addSelect("COUNT(booking.id)", "count")
       .where("doctor.clinic_id = :clinicId", { clinicId })
-      .andWhere("booking.created_at >= :startDate", { startDate })
+      .andWhere("slot.date >= :startDate", { startDate })
+      .andWhere("slot.date <= :endDate", { endDate })
       .groupBy("booking.status")
-      .addGroupBy("DATE(booking.created_at)")
+      .addGroupBy("DATE(slot.date)")
       .getRawMany<{ status: string; day: string; count: string }>();
 
     let data: {
@@ -292,7 +318,7 @@ export class BookingService {
 
     for (let i = 0; i < 7; i++) {
       const startDateFilter = new Date();
-      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i); 
+      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i);
       startDateFilter.setUTCHours(0, 0, 0, 0);
       const key = startDateFilter.toISOString().slice(0, 10);
 
@@ -335,5 +361,3 @@ export class BookingService {
     return { success: true, data, timestamp: new Date().toISOString() };
   }
 }
-
-

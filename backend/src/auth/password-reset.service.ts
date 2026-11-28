@@ -21,7 +21,6 @@ export class PasswordResetService {
         private readonly tokenRepository: Repository<PasswordResetToken>,
         private readonly usersService: UsersService,
         private readonly mailService: MailService, // just for testing
-        // private readonly dataSource: DataSource,
     ) {}
 
     private hash(token: string) {
@@ -40,7 +39,6 @@ export class PasswordResetService {
 
             // 3. create the secret code
             const rawToken = randomBytes(32).toString('hex');
-            console.log('token -> ' + rawToken);
 
             // 4. hash the rawToken
             const tokenHash = createHash('sha256').update(rawToken).digest('hex');
@@ -54,9 +52,6 @@ export class PasswordResetService {
             })
     
             const savedPasswordResetToken = await this.tokenRepository.save(newPasswordResetToken);
-
-            // 6. TEMPORARY: print the original code (email comes later)
-            console.log('RESET TOKEN:', rawToken);
 
              await this.mailService.sendResetLink(user.email, rawToken);   // sends the email
         }

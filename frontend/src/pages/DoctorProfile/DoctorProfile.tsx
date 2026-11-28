@@ -1,6 +1,4 @@
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
-import { Link } from "react-router-dom";
-import { useDoctorPaths } from "@/hooks/useDoctorPaths";
 import type { Doctor } from "@/types/doctor";
 import { useAuth } from "@/context/useAuth";
 import { UserRole } from "@/types/UsersTypes";
@@ -15,7 +13,7 @@ export type DoctorProfileData = Doctor & {
   languages?: string[];
   education?: string[];
   services?: string[];
-  phone?: string;
+  phone?: string | null;
 };
 
 function Section({
@@ -29,7 +27,7 @@ function Section({
 }) {
   return (
     <section
-      className={` transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)] shadow-[0_16px_44px_rgba(26,108,255,0.08)] rounded-3xl border border-[#e3eaf6] bg-white p-6 md:p-8 ${className}`}
+      className={`rounded-3xl border border-[#e3eaf6] bg-white p-6 md:p-8 ${className}`}
     >
       <h2 className="mb-4 text-2xl font-extrabold tracking-tight text-gray-800">
         {title}
@@ -41,21 +39,12 @@ function Section({
 
 function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const { user, profile } = useAuth();
-  const bookingPath = useDoctorPaths().booking(doctor.id);
-  const bookBtn =
-    "inline-flex shrink-0 items-center justify-center rounded-2xl bg-brand px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  const bookBtn = "inline-flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white px-8 text-[15px] font-bold text-brand transition hover:bg-gray-200";
 
   return (
     <div className="mx-auto w-full max-w-275 px-6 py-8 md:px-12">
-      {/* <Link
-        to="/search"
-        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4.5 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft hover:-translate-y-0.2 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]"
-      >
-        <span aria-hidden="true">←</span> Back to all doctors
-      </Link> */}
 
-      {/* Header card */}
-      <header className="relative mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 shadow-[0_16px_44px_rgba(26,108,255,0.08)] md:flex-row md:items-center md:p-8 transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
+      <header className="relative mt-6 flex flex-col gap-6 rounded-3xl border border-[#e3eaf6] bg-white p-6 md:flex-row md:items-center md:p-8">
         <DoctorAvatar
           id={doctor.id}
           name={doctor.name}
@@ -78,9 +67,11 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           </h1>
 
           <div className="mt-3 flex flex-col items-start gap-2 text-sm">
-            <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-brand">
-              {doctor.speciality}
-            </span>
+            {doctor.speciality && (
+              <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-brand">
+                {doctor.speciality}
+              </span>
+            )}
             {doctor.phone && (
               <span className="rounded-full border-brand-line px-3 py-1 font-light text-ink-soft">
                 Phone: {doctor.phone}
@@ -99,16 +90,6 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
             </div>
           )}
         </div>
-        {user?.role === UserRole.PATIENT && profile && (
-          <BookingDialog
-            doctor={doctor}
-            test={bookBtn}
-            patientId={profile.id}
-          />
-        )}
-        {/* <Link to={bookingPath} className={bookBtn}>
-          Book appointment
-        </Link> */}
       </header>
 
       <div className="mt-6 flex flex-col gap-6">
@@ -118,7 +99,8 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           </p>
         </Section>
 
-        {(doctor.languages?.length || doctor.education?.length) && (
+        {((doctor.languages?.length ?? 0) > 0 ||
+          (doctor.education?.length ?? 0) > 0) && (
           <div className=" flex flex-col gap-6">
             {doctor.languages?.length ? (
               <Section title="Languages spoken">
@@ -173,7 +155,6 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           </Section>
         ) : null}
 
-        {/* Call to action */}
         <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-brand p-8 text-white md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">
@@ -183,12 +164,13 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
               Choose a day and time that suits you. It takes less than a minute.
             </p>
           </div>
-          <Link
-            to={bookingPath}
-            className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white px-8 py-3.5 text-[15px] font-bold text-brand transition hover:bg-gray-200"
-          >
-            Book appointment
-          </Link>
+          {user?.role === UserRole.PATIENT && (
+          <BookingDialog
+            doctor={doctor}
+            className={bookBtn}
+            patientId={profile?.id ?? ""}
+          />
+        )}
         </section>
       </div>
     </div>

@@ -17,7 +17,7 @@ export class SearchPagination{
     @Type(() => Number)
     @IsInt()
     @IsOptional()
-    @Min(10)
+    @Min(1)
     @Max(100)
     limit = 10;
 

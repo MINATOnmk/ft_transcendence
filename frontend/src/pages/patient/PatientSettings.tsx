@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
-import { useAuth } from "@/context/useAuth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Camera } from "lucide-react";  
 
 interface PatientForm {
   firstName: string;
@@ -120,7 +121,7 @@ const errorMessage = (err: unknown, fallback: string) => {
 
 /* ---------- styles (same look as the search page) ---------- */
 const card =
-  "rounded-[18px] border border-[#e3eaf6] bg-white p-6 shadow-[0_6px_22px_rgba(26,108,255,0.06)] md:p-8";
+  "rounded-[18px] bg-white p-6 md:p-8";
 const btn =
   "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const btnPrimary = "border-brand bg-brand text-white hover:opacity-90";
@@ -165,7 +166,7 @@ function Section<T extends object>({
   onSave: () => void;
 }) {
   return (
-    <section className={card}>
+    <section className={` ${card} border-b border-[#e3eaf6] `}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
@@ -267,12 +268,9 @@ function Section<T extends object>({
 }
 
 export default function PatientSettings() {
-  const { user } = useAuth();
-  const userId = user?.id ?? user?.userId;
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
-  const [patientId, setPatientId] = useState<string | null>(null);
   const [hasMedical, setHasMedical] = useState(false);
 
   const [patient, setPatient] = useState<PatientForm>(EMPTY_PATIENT);
@@ -284,25 +282,26 @@ export default function PatientSettings() {
   const [editMedical, setEditMedical] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
   const [savingMedical, setSavingMedical] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function load() {
-      if (!userId) return;
       setStatus("loading");
       try {
-        const res = await api.get(`/patient/user/${userId}`, {
+        const res = await api.get('/patient/me', {
           signal: controller.signal,
         });
-        const data = res.data.data;
-        setPatientId(data.id);
+        const data = res.data;
         const pf = toPatientForm(data);
+        setPhotoUrl(str(data.photo_url));
         setPatient(pf);
         setSavedPatient(pf);
 
         try {
-          const res = await api.get(`/patient-medical/${data.id}`, {
+          const res = await api.get('/patient-medical/me', {
             signal: controller.signal,
           });
           const mf = toMedicalForm(res.data);
@@ -313,7 +312,7 @@ export default function PatientSettings() {
           const code = (err as { response?: { status?: number } })?.response
             ?.status;
           if (code !== 404) throw err;
-          // no medical profile yet → open the form so the patient can add one
+
           setEditMedical(true);
         }
         setStatus("ready");
@@ -326,21 +325,19 @@ export default function PatientSettings() {
 
     void load();
     return () => controller.abort();
-  }, [userId]);
+  }, []);
 
   async function savePatient() {
-    if (!patientId) return;
     setSavingPatient(true);
     try {
       const body = Object.fromEntries(
         Object.entries(patient)
-          .map(([k, v]) => [k, v.trim()])
-          .filter(([, v]) => v !== ""),
+          .map(([k, v]) => [k, k === "cin" ? v.trim().toUpperCase() : v.trim()])
+          .filter(([, v]) => v !== "")
       );
-      await api.patch(`/patient/${patientId}`, body);
-      // the PATCH response omits some fields (e.g. names), so reload the profile
-      const res = await api.get(`/patient/user/${userId}`);
-      const pf = toPatientForm(res.data.data);
+      await api.patch('/patient/me', body);
+      const res = await api.get('/patient/me');
+      const pf = toPatientForm(res.data);
       setPatient(pf);
       setSavedPatient(pf);
       setEditPatient(false);
@@ -352,19 +349,33 @@ export default function PatientSettings() {
     }
   }
 
+  async function uploadAvatar(file?: File) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("picture", file);
+      const res = await api.patch("/patient/me/avatar", formData);
+      setPhotoUrl(str(res.data.photo_url));
+      toast.success("Profile picture updated");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function saveMedical() {
-    if (!patientId) return;
     setSavingMedical(true);
     try {
-      // the API rejects empty strings, so blank fields are stored as "None"
       const body = Object.fromEntries(
-        Object.entries(medical).map(([k, v]) => [k, v.trim() || "None"]),
+        Object.entries(medical).map(([k, v]) => [k, v.trim()]),
       );
       let res;
       if (hasMedical) {
-        res = await api.patch(`/patient-medical/${patientId}`, body);
+        res = await api.patch('/patient-medical/me', body);
       } else {
-        res = await api.post(`/patient-medical/${patientId}`, body);
+        res = await api.post('/patient-medical/me', body);
         setHasMedical(true);
       }
       const mf = toMedicalForm(res.data);
@@ -382,28 +393,8 @@ export default function PatientSettings() {
   const fullName = `${savedPatient.firstName} ${savedPatient.lastName}`.trim();
 
   return (
-    <div className="relative min-h-screen flex-1 bg-[#fbfffd]">
-      <section className="bg-[#e9f1ff] px-6 pb-22 pt-16 md:px-12">
-        <div className="mx-auto max-w-275">
-          <div className="text-xs font-semibold tracking-[0.12em] text-[#3d5a99]">
-            SETTINGS
-          </div>
-          <h1 className="mb-3.5 mt-3 text-[40px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
-            My <span className="text-[#2563eb]">Profile</span>
-          </h1>
-          <p className="max-w-140 text-base leading-relaxed text-ink-soft">
-            {fullName ? `${fullName} — ` : ""}keep your personal and medical
-            information up to date so your doctors can take better care of you.
-          </p>
-        </div>
-      </section>
-
-      <section className="-mt-12 px-6 pb-18 md:px-12">
-        <div
-          className={`mx-auto flex max-w-275 flex-col gap-7 transition-opacity ${
-            status === "loading" ? "opacity-60" : ""
-          }`}
-        >
+    <div className="relative min-h-screen flex-1 bg-[#fbfffe]">
+      <section className="mt-12 px-6 pb-18 md:px-12">
           {status === "error" ? (
             <div className={card} role="alert">
               Could not load your profile. Please try again.
@@ -412,46 +403,86 @@ export default function PatientSettings() {
             <div className={`${card} text-ink-soft`}>Loading…</div>
           ) : (
             <>
-              <Section
-                title="Personal information"
-                subtitle="Your identity and contact details"
-                fields={PATIENT_FIELDS}
-                values={patient}
-                editing={editPatient}
-                saving={savingPatient}
-                onChange={(k, v) => setPatient((p) => ({ ...p, [k]: v }))}
-                onEdit={() => setEditPatient(true)}
-                onCancel={() => {
-                  setPatient(savedPatient);
-                  setEditPatient(false);
-                }}
-                onSave={savePatient}
-              />
+              <section className={`${card} flex flex-col gap-8 border border-[#eef2fa] `}>
+                <div className="flex flex-wrap items-center gap-5 border-b border-[#e3eaf6] pb-8">
+                  <div className="relative shrink-0">
+                    <Avatar className="size-24 ring-4 ring-blue-100">
+                      <AvatarImage
+                        src={photoUrl}
+                        alt="Profile picture"
+                        className="object-cover"
+                      />
+                      <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                        {`${savedPatient.firstName[0] ?? ""}${savedPatient.lastName[0] ?? ""}`.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <label
+                      title="Change picture"
+                      aria-label="Change picture"
+                      className={`absolute right-0 bottom-0 flex size-8 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand/90 ${uploading ? "pointer-events-none opacity-50" : ""}`}
+                    >
+                      <Camera className="size-4" aria-hidden="true" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          void uploadAvatar(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
 
-              <Section
-                title="Medical information"
-                subtitle={
-                  hasMedical
-                    ? "Shared with your doctors during your appointments"
-                    : "You haven't added your medical information yet"
-                }
-                fields={MEDICAL_FIELDS}
-                values={medical}
-                editing={editMedical}
-                saving={savingMedical}
-                saveLabel={hasMedical ? "Save" : "Create"}
-                canCancel={hasMedical}
-                onChange={(k, v) => setMedical((m) => ({ ...m, [k]: v }))}
-                onEdit={() => setEditMedical(true)}
-                onCancel={() => {
-                  setMedical(savedMedical);
-                  setEditMedical(false);
-                }}
-                onSave={saveMedical}
-              />
+                  <div>
+                    <p className="mb-3 text-3xl font-bold capitalize text-[#0b1437]">
+                      {fullName}
+                    </p>
+                  </div>
+                </div>
+
+                <Section
+                  title="Personal information"
+                  subtitle="Your identity and contact details"
+                  fields={PATIENT_FIELDS}
+                  values={patient}
+                  editing={editPatient}
+                  saving={savingPatient}
+                  onChange={(k, v) => setPatient((p) => ({ ...p, [k]: v }))}
+                  onEdit={() => setEditPatient(true)}
+                  onCancel={() => {
+                    setPatient(savedPatient);
+                    setEditPatient(false);
+                  }}
+                  onSave={savePatient}
+                />
+
+                <Section
+                  title="Medical information"
+                  subtitle={
+                    hasMedical
+                      ? "Shared with your doctors during your appointments"
+                      : "You haven't added your medical information yet"
+                  }
+                  fields={MEDICAL_FIELDS}
+                  values={medical}
+                  editing={editMedical}
+                  saving={savingMedical}
+                  saveLabel={hasMedical ? "Save" : "Create"}
+                  canCancel={hasMedical}
+                  onChange={(k, v) => setMedical((m) => ({ ...m, [k]: v }))}
+                  onEdit={() => setEditMedical(true)}
+                  onCancel={() => {
+                    setMedical(savedMedical);
+                    setEditMedical(false);
+                  }}
+                  onSave={saveMedical}
+                />
+              </section>
             </>
           )}
-        </div>
+        {/* </div> */}
       </section>
     </div>
   );

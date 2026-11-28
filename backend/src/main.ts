@@ -21,13 +21,10 @@ async function bootstrap() {
   
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  // enable cors
-  app.enableCors({
-    origin: 'http://localhost:5173', // Allow your frontend origin
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
-  });
+  // this for our app to trust the headers that come from nginx
+  app.set('trust proxy', 1);
 
+  app.setGlobalPrefix('api');
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();   

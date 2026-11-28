@@ -62,11 +62,4 @@ export class SuperUsersController {
         return {message : "deleted successfully"}
     }
 
-
-    // // just for test
-    @Post(":id")
-    test(@Param('id') id : string) {
-        console.log(`id --> ${id}`);
-        this.superUsersService.test(id);
-    }
 }

@@ -2,6 +2,9 @@ import { Link } from "react-router-dom";
 import type { Doctor } from "@/types/doctor";
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
 import { useDoctorPaths } from "@/hooks/useDoctorPaths";
+import { BookingDialog } from "@/components/custom-ui/BookingDialog";
+import { useAuth } from "@/context/useAuth";
+import { UserRole } from "@/types/UsersTypes";
 
 export function DoctorRow({
   doctor,
@@ -9,10 +12,14 @@ export function DoctorRow({
   doctor: Doctor;
 }) {
   const paths = useDoctorPaths();
-  const profile = paths.profile(doctor.id);
+  const profilePath = paths.profile(doctor.id);
+  const bookingPath = paths.booking(doctor.id);
+  const { user, profile } = useAuth();
+  const bookBtn =
+    "inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-4.5 text-center text-sm font-bold text-white hover:bg-brand/90";
 
   return (
-    <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-10 shadow-[0_6px_22px_rgba(26,108,255,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
+    <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7">
 
       {/* Doctor information */}
       <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
@@ -24,7 +31,7 @@ export function DoctorRow({
         />
 
         <div className="min-w-0">
-          <Link to={profile} className="m-0 text-lg font-bold tracking-tight">
+          <Link to={profilePath} className="m-0 text-lg font-bold tracking-tight">
             Dr. {doctor.name}
           </Link>
 
@@ -83,15 +90,20 @@ export function DoctorRow({
 
       {/* Actions */}
       <div className="flex flex-none gap-2.5">
-        <Link
-          to={paths.booking(doctor.id)}
-          className="rounded-xl bg-brand px-4.5 py-3 text-center text-sm font-bold text-white hover:bg-brand/90"
-        >
-          Book appointment
-        </Link>
+        {user?.role === UserRole.PATIENT ? (
+          <BookingDialog
+            doctor={doctor}
+            className={bookBtn}
+            patientId={profile?.id ?? ""}
+          />
+        ) : (
+          <Link to={bookingPath} className={bookBtn}>
+            Book appointment
+          </Link>
+        )}
 
         <Link
-          to={profile}
+          to={profilePath}
           className="rounded-xl border border-slate-200 bg-white px-4.5 py-3 text-sm font-semibold text-brand hover:bg-gray-100"
         >
           Profile

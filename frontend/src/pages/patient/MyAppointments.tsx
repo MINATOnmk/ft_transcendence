@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import api from "@/APIs/api";
 import {
   BookingStatus,
   cancelBooking,
@@ -91,7 +90,7 @@ function AppointmentRow({
   }
 
   return (
-    <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(26,108,255,0.14)]">
+    <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)]">
       <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
         <DoctorAvatar
           id={doctor?.id ?? booking.id}
@@ -208,10 +207,7 @@ export default function MyAppointments() {
     async function load() {
       setStatus("loading");
       try {
-        const res = await api.get(`/patient/user/${userId}`, {
-          signal: controller.signal,
-        });
-        const data = await getPatientBookings(res.data.data.id, controller.signal);
+        const data = await getPatientBookings(controller.signal);
         setBookings(data);
         setStatus("success");
       } catch (err) {
@@ -225,7 +221,7 @@ export default function MyAppointments() {
     return () => controller.abort();
   }, [userId]);
 
-  function getCounts() {
+  const counts = useMemo(() => {
     const c: Record<Filter, number> = {
       ALL: bookings.length,
       PENDING: 0,
@@ -238,9 +234,9 @@ export default function MyAppointments() {
       if (b.status in c) c[b.status] += 1;
     });
     return c;
-  }
+  }, [bookings]);
 
-  function getVisibleBookings() {
+  const visible = useMemo(() => {
     const list = bookings.filter((b) => filter === "ALL" || b.status === filter);
     const upcoming = list
       .filter((b) => startOf(b).getTime() >= now)
@@ -249,10 +245,7 @@ export default function MyAppointments() {
       .filter((b) => startOf(b).getTime() < now)
       .sort((a, b) => startOf(b).getTime() - startOf(a).getTime());
     return [...upcoming, ...past];
-  }
-
-  const counts = getCounts();
-  const visible = getVisibleBookings();
+  }, [bookings, filter, now]);
 
   function selectFilter(value: Filter) {
     setParams(value === "ALL" ? {} : { status: value }, { replace: true });
