@@ -14,6 +14,8 @@ export interface User {
   email: string;
   role: UserRole;
   // Add other fields your backend returns.
+  twoFactorEnabled: boolean;
+  pinnedContacts: string[];
 }
 
 export interface LoginCredentials {

@@ -1,5 +1,6 @@
 import api from "@/APIs/api";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import { SettingCard } from "@/components/custom-ui/SettingCard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,6 @@ import {
   LuPhone,
   LuMail,
   LuUserRoundPen,
-  LuArrowRightToLine,
   LuShieldCheck,
   LuKeyRound,
   LuSave,
@@ -84,33 +84,9 @@ const SETTINGLIST: SettingType[] = [
   },
 ];
 
-const SettingCard = ({
-  title,
-  description,
-  action,
-  color,
-  Icon,
-}: SettingType) => {
-  return (
-    <Card className={`cursor-pointer ${color}`} onClick={() => action()}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm font-bold capitalize text-slate-900">
-          <Icon />
-          {title}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-        <CardAction>
-          <Button variant="link">
-            <LuArrowRightToLine />
-          </Button>
-        </CardAction>
-      </CardHeader>
-    </Card>
-  );
-};
 
 export default function Settings() {
-  const { user, setProfile, profile } = useAuth();
+  const { setUser, setProfile, profile } = useAuth();
   const {
     register,
     handleSubmit,
@@ -145,17 +121,15 @@ export default function Settings() {
     profileformData.append("last_name", data.last_name);
     profileformData.append("phone", data.phone);
     profileformData.append("cin", data.cin);
+    profileformData.append("email", data.email);
     if (data.photo) profileformData.append("picture", data.photo);
-
-    const userFormData = new FormData();
-    userFormData.append("email", data.email);
 
     try {
       const resProfile = await api
         .patch(`/clinic-admin/${profileId}`, profileformData)
         .then((res) => res.data);
 
-      console.log("Profile updated successfully:", resProfile);
+        console.log("Profile update response:", resProfile);
 
       setProfile((prevProfile) => {
         if (!prevProfile) return prevProfile;
@@ -166,9 +140,19 @@ export default function Settings() {
           phone: resProfile.data.phone,
           cin: resProfile.data.cin,
           photo_url: resProfile.data.photo_url,
+          user: resProfile.data.user,
         };
       });
 
+      setUser((prevUser) => {
+        if (!prevUser) return prevUser;
+        return {
+          ...prevUser,
+          email: resProfile.data.user.email,
+        };
+      });
+
+      toast.success("Profile updated successfully!");
       setEditingProfile(false);
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {

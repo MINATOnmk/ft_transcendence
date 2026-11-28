@@ -6,9 +6,10 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 // import { ClinicAdminModule } from "../clinic-admin/clinic-admin.module.js";
 import { ClinicModule } from "../clinic/clinic.module.js";
 import { UsersModule } from "../users/users.module.js";
+import { SpecialtiesModule } from "@/specialties/specialties.module.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Doctor]), ClinicModule, UsersModule],
+  imports: [TypeOrmModule.forFeature([Doctor]), ClinicModule, UsersModule, SpecialtiesModule],
   controllers: [DoctorController],
   providers: [DoctorService],
   exports: [DoctorService],
