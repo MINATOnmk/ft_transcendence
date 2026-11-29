@@ -1,26 +1,15 @@
 import api from "@/APIs/api";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/services/authService";
 import { formatDate, getInitials, hasChanges } from "@/utils/helperFunctions";
-import { LockKeyhole } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-
-// return to this save are if you ctrl+z
 
 export default function Profile() {
   const [error, setError] = useState(false);
@@ -35,19 +24,10 @@ export default function Profile() {
 
   // FOR 2FA
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
-  const [is2FASetupLoading, setIs2FASetupLoading] = useState(false);
-  const [is2FAVerifying, setIs2FAVerifying] = useState(false);
-  const [is2FADialogOpen, setIs2FADialogOpen] = useState(false);
-  const [is2FADisabling, setIs2FADisabling] = useState(false);
-  const [qrCode, setQrCode] = useState("");
-  const [otpValue, setOtpValue] = useState("");
-
-  const setupRequestInProgress = useRef(false);
 
   useEffect(() => {
     const getSuperUserProfile = async () => {
       try {
-        // await new Promise((resolve) => setTimeout(resolve, 2000));
         const res = await api.get("super-users/me").then((r) => r.data);
         console.log(res);
         setFirstName(res.firstName);
@@ -66,28 +46,6 @@ export default function Profile() {
     getSuperUserProfile();
   }, []);
 
-  const onDisable2FA = async () => {
-    if (is2FADisabling) return;
-
-    try {
-      setIs2FADisabling(true);
-      // await new Promise((resolve) => setTimeout(resolve, 2000));
-      await api.post("auth/2fa/disable");
-
-      setIs2FAEnabled(false);
-      setIs2FADialogOpen(false);
-
-      setQrCode("");
-      setOtpValue("");
-
-      toast.success("Two-factor authentication disabled successfully.");
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIs2FADisabling(false);
-    }
-  };
-
   const onSaveChanges = async () => {
     const cleanFirstName = firstName.trim();
     const cleanLastName = lastName.trim();
@@ -100,7 +58,6 @@ export default function Profile() {
     setError(false);
     setIsLoading(true);
     try {
-      // await new Promise((resolve) => setTimeout(resolve, 2000));
       const res = await api.patch("super-users/me", {
         firstName: cleanFirstName,
         lastName: cleanLastName,
@@ -123,59 +80,6 @@ export default function Profile() {
     setFirstName(originalFirstName);
     setLastName(originalLastName);
     setError(false);
-  };
-
-  const onEnable2FA = async () => {
-    if (is2FAEnabled || qrCode || setupRequestInProgress.current) return;
-
-    setupRequestInProgress.current = true;
-    setIs2FASetupLoading(true);
-    setQrCode("");
-    setOtpValue("");
-
-    try {
-      const res = await api.post("auth/2fa/setup");
-
-      if (!res.data.qrCode) {
-        toast.error("Unable to generate the QR code.");
-        return;
-      }
-
-      setQrCode(res.data.qrCode);
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIs2FASetupLoading(false);
-      setupRequestInProgress.current = false;
-    }
-  };
-
-  const onSendOtp = async () => {
-    if (is2FAVerifying) return;
-
-    if (!/^\d{6}$/.test(otpValue)) {
-      toast.error("Please enter a valid 6-digit code.");
-      return;
-    }
-
-    setIs2FAVerifying(true);
-
-    try {
-      await api.post("auth/2fa/enable", {
-        code: otpValue,
-      });
-
-      setIs2FAEnabled(true);
-      setIs2FADialogOpen(false);
-      setOtpValue("");
-      setQrCode("");
-
-      toast.success("Two-factor authentication enabled successfully.");
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIs2FAVerifying(false);
-    }
   };
 
   const isProfileChange = hasChanges(
@@ -319,158 +223,12 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className=" mt-5 mb-20 md:mb-0 rounded-[24px] shadow-sm p-6 flex flex-col gap-5 md:gap-0 md:flex-row items-center justify-between  w-full  bg-white">
-            <div>
-              <div className="flex items-center w-full gap-2.5">
-                <h1 className="text-xl">Two-Factor Authentication</h1>
-                <span
-                  className={`text-[13px] px-3 font-semibold h-9 py-0.5 flex items-center justify-center rounded-full ${
-                    is2FAEnabled
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-100 border border-gray-300 text-gray-600"
-                  }`}
-                >
-                  {is2FAEnabled ? "Enabled" : "Disabled"}
-                </span>
-              </div>
-              <p className=" mt-2 text-gray-400 max-w-125">
-                Add an extra layer of security to your super admin account using
-                a TOTP authenticator app (Google Authenticator, 1Password,
-                Authy).
-              </p>
-            </div>
-
-            <Dialog
-              open={is2FADialogOpen}
-              onOpenChange={(open) => {
-                if (!open && (is2FAVerifying || is2FADisabling)) return;
-
-                setIs2FADialogOpen(open);
-
-                if (open && !is2FAEnabled) {
-                  onEnable2FA();
-                }
-
-                if (!open) {
-                  setOtpValue("");
-                }
-              }}
-            >
-              <DialogTrigger
-                render={
-                  <Button
-                    disabled={isFetching || is2FADisabling}
-                    className="bg-blue-600 hover:bg-blue-700 px-6 py-5"
-                  >
-                    <LockKeyhole />
-                    {is2FAEnabled ? "Disable 2FA" : "Enable 2FA"}
-                  </Button>
-                }
-              />
-
-              {is2FAEnabled ? (
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Change 2FA state</DialogTitle>
-                    <DialogDescription>
-                      Are you sure you want to disable 2FA
-                    </DialogDescription>
-                  </DialogHeader>
-                  <DialogFooter>
-                    <DialogClose
-                      render={<Button variant="outline">Cancel</Button>}
-                    />
-                    <Button
-                      onClick={onDisable2FA}
-                      disabled={is2FADisabling}
-                      className="bg-red-500 transition-colors hover:bg-red-600"
-                    >
-                      {is2FADisabling ? <Spinner /> : "Disable 2FA"}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              ) : (
-                <DialogContent className="sm:max-w-sm">
-                  <DialogHeader>
-                    <DialogTitle>Set up Two-Factor Authentication</DialogTitle>
-
-                    <DialogDescription>
-                      Scan the QR code with your authenticator app, then enter
-                      the 6-digit code below.
-                    </DialogDescription>
-                  </DialogHeader>
-
-                  <div className="w-full">
-                    <div className="flex flex-col items-center justify-center p-4">
-                      {is2FASetupLoading ? (
-                        <Skeleton className="w-48 h-48 rounded-[14px]" />
-                      ) : qrCode ? (
-                        <img
-                          src={qrCode}
-                          alt="2FA QR Code"
-                          className="w-48 h-48 object-contain"
-                        />
-                      ) : (
-                        <div className="w-48 h-48 flex items-center justify-center text-sm text-red-500 text-center">
-                          QR code could not be loaded.
-                        </div>
-                      )}
-                    </div>
-
-                    <p className="text-sm text-slate-500 mt-2 text-center">
-                      Scan this QR code with your authenticator app.
-                    </p>
-
-                    <label className="block mt-4 text-sm font-medium">
-                      Verification Code
-                    </label>
-
-                    <Input
-                      value={otpValue}
-                      onChange={(e) => {
-                        setOtpValue(
-                          e.target.value.replace(/\D/g, "").slice(0, 6),
-                        );
-                      }}
-                      disabled={is2FASetupLoading || is2FAVerifying || !qrCode}
-                      placeholder="000000"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      className="mt-2.5 h-10 text-center tracking-[0.4em]"
-                    />
-                  </div>
-
-                  <DialogFooter>
-                    <DialogClose
-                      render={
-                        <Button variant="outline" disabled={is2FAVerifying}>
-                          Cancel
-                        </Button>
-                      }
-                    />
-
-                    <Button
-                      type="button"
-                      onClick={onSendOtp}
-                      disabled={
-                        is2FASetupLoading ||
-                        is2FAVerifying ||
-                        !qrCode ||
-                        otpValue.length !== 6
-                      }
-                    >
-                      {is2FAVerifying ? (
-                        <Spinner fontSize={15} />
-                      ) : (
-                        "Verify and enable"
-                      )}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              )}
-            </Dialog>
-          </div>
+          <Card className="w-full globale-card-style mt-5">
+            <TwoFactorSettings
+              is2FAEnabled={is2FAEnabled}
+              setIs2FAEnabled={setIs2FAEnabled}
+            />
+          </Card>
         </div>
       </section>
     </>
