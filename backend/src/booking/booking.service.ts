@@ -16,6 +16,7 @@ import { BookingStatus } from "./enums/booking-status.enum.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Slot } from "@/slots/entities/slot.entity.js";
 import { PatientService } from "@/patient/patient.service.js";
+import moment from "moment-timezone";
 
 @Injectable()
 export class BookingService {
@@ -67,23 +68,20 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
-    const now = new Date();
-    const casablancaTime = now.toLocaleTimeString("en-CA", {
-      timeZone: "Africa/Casablanca",
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const casablancaDate = now.toLocaleDateString("en-CA", {
-      timeZone: "Africa/Casablanca"
-    });
-    console.log(casablancaDate,"--", casablancaTime);
-    if (dto.start_time < casablancaTime || dto.date < casablancaDate) {
+    const bookingStart = moment.tz(
+      `${dto.date} ${dto.start_time}`,
+      "YYYY-MM-DD HH:mm",
+      true,
+      "Africa/Casablanca",
+    );
+    if (!bookingStart.isValid()) {
+      throw new BadRequestException("Invalid booking date or start time");
+    }
+    if (bookingStart.isBefore(moment().add(5, "minutes"))) {
       throw new BadRequestException(
-        "you have passed the booking window for this slot",
+        "Bookings must be made at least 5 minutes before the start time",
       );
     }
-    console.log("here");
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
