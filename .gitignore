@@ -20,6 +20,7 @@ package-lock.json
 ./backend/public/
 ./backend/public/*
 backend/public/assets/logos/*
+/backend/public/assets/profiles/*
 
 ./frontend/package-lock.json
 ./frontend/node_modules/

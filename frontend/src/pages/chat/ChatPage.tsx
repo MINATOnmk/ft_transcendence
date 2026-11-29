@@ -7,25 +7,41 @@ import ChatWindow from "@/components/custom-ui/ChatWindow";
 import { useChatNotification } from "@/context/ChatNotificationContext";
 
 export default function ChatPage() {
+  // get current user ID from auth context
   const { user } = useAuth();
+  // get refreshUnread function from chat notification context to get the latest unread counts after marking messages as read
+  const { refreshUnread } = useChatNotification(); // throw error  
+  // get current user ID from auth context or fallback to userId if id is not available
   const currentUserId = user?.id ?? user?.userId ?? "";
-  const { refreshUnread } = useChatNotification();
 
+  // State for chats,
+  //  selected chat, 
+  //  messages,
+  //  unread counts,
+  //  pinned contacts,
+  //  loading states (chats and messages)
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [selectedChat, setSelectedChat] = useState<ChatItem | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // stores how many unread messages each conversation has, for the sidebar badges
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
   const [pinnedContactIds, setPinnedContactIds] = useState<string[]>([]);
-
   const [isLoadingChats, setIsLoadingChats] = useState(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  // need to track the error instead of just logging it to console, so i can show a user-friendly message in the UI
+  // const [error, setError] = useState<string | null>(null);
+
 
   // 1. Fetch conversations, unread badges & pinned contacts on mount
   useEffect(() => {
     if (!currentUserId) return;
 
     setIsLoadingChats(true);
+    //request at same time to get the latest chats, unread counts and pinned contacts for the current user
     Promise.all([
+      /// those service requested from the backend to get the latest chats,
+      //  unread counts 
+      //  and pinned contacts for the current user //  from the backend
       chatService.getLatestChats(currentUserId),
       chatService.getUnreadCounts(currentUserId),
       chatService.getPinnedContacts(currentUserId),
@@ -37,7 +53,7 @@ export default function ChatPage() {
           setPinnedContactIds(pinnedData.map((c) => c.id));
         }
       })
-      .catch((err) => console.error("Error fetching chats:", err))
+      .catch((err) => console.error("Error fetching chats:", err)) // setError("Failed to load chats. Please try again later.")
       .finally(() => setIsLoadingChats(false));
   }, [currentUserId]);
 
@@ -55,12 +71,14 @@ export default function ChatPage() {
           setUnreadCounts(unreadData);
         })
         .catch(() => {});
-
+      // If a chat is selected, refresh its messages as well 
       if (selectedChat && !selectedChat.id.startsWith("temp-")) {
         chatService
           .getMessages(selectedChat.id, currentUserId)
           .then((data) => {
             setMessages((prev) => {
+              //check if the last message is the same as before,
+              //  if so, dont update the state to avoid re-renders
               if (prev.length === data.length) {
                 const prevLast = prev[prev.length - 1];
                 const dataLast = data[data.length - 1];
@@ -74,6 +92,7 @@ export default function ChatPage() {
               }
               return data;
             });
+            // mark messages as read on the server and update notification context
             chatService
               .markChatAsRead(selectedChat.id, currentUserId)
               .then(() => refreshUnread())

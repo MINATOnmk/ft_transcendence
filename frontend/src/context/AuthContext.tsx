@@ -17,6 +17,8 @@ import {
   type ReceptionType,
   type SuperUserType,
 } from "@/types/UsersTypes";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -24,6 +26,13 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 interface AuthProviderProps {
   children: ReactNode;
 }
+
+const PROFILE_ENDPOINTS: Partial<Record<UserRole, (id: string) => string>> = {
+  [UserRole.DOCTOR]: (id) => `/doctor/user/${id}`,
+  [UserRole.CLINIC_ADMIN]: (id) => `/clinic-admin/user/${id}`,
+  [UserRole.RECEPTION_EMPLOYEE]: (id) => `/reception/user/${id}`,
+  [UserRole.PATIENT]: () => `/patient/me`,
+};
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null); // null = nobody is logged in
@@ -38,58 +47,67 @@ export function AuthProvider({ children }: AuthProviderProps) {
   >(null);
 
   const setProfileData = async (user: User | null) => {
-    // console.log("Setting profile data for user:", user);
     if (!user) return null;
 
     const id = user.id ?? user.userId;
     if (!id) return null;
 
     try {
-      if (user.role === UserRole.DOCTOR) {
-        const doctorData = await api
-          .get(`/doctor/user/${id}`)
-          .then((response) => response.data);
-        setProfile(doctorData.data);
-      } else if (user.role === UserRole.CLINIC_ADMIN) {
-        const clinicAdminData = await api
-          .get(`/clinic-admin/user/${id}`)
-          .then((response) => response.data);
-        setProfile(clinicAdminData.data);
-      } else if (user.role === UserRole.RECEPTION_EMPLOYEE) {
-        const receptionData = await api
-          .get(`/reception/user/${id}`)
-          .then((response) => response.data);
-        setProfile(receptionData.data);
-      } else if (user.role === UserRole.PATIENT) {
-        const patientData = await api.get(`/patient/me`).then((response) => {
-          console.log(response.data);
-          return response.data;
-        });
-        setProfile((prev) => ({
-          ...prev,
-          id: patientData.id,
-          user_id: id,
-          user: user,
-          first_name: patientData.firstName,
-          last_name: patientData.lastName,
-          photo_url: patientData.photo_url,
-          phone: patientData.phone,
-          cin: patientData.cin,
-          dateOfBirth: patientData.dateOfBirth,
-          gender: patientData.gender,
-          address: patientData.address,
-          emergencyContactPhone: patientData.emergencyContactPhone,
-          isProfileComplete: patientData.isProfileComplete,
-          created_at: patientData.created_at,
-          updated_at: patientData.updated_at,
-        }));
-      } else if (user.role === UserRole.SUPER_ADMIN) {
-        const superAdminData = await api
-          .get(`/super-admin/user/${id}`)
-          .then((response) => response.data);
-        setProfile(superAdminData.data);
-      }
+        const getEndpoint = PROFILE_ENDPOINTS[user.role];
+    
+        if (getEndpoint) {
+          const res = await api.get(getEndpoint(id)).then((response) => {
+            if (
+              user.role === UserRole.PATIENT ||
+              user.role === UserRole.SUPER_ADMIN
+            ) {
+              return response.data;
+            }
+            return response.data.data;
+          });
+          console.log("Profile data fetched successfully:");
+          console.log(res);
+          if (user.role === UserRole.PATIENT) {
+            setProfile((prev) => ({
+              ...prev,
+              id: res.id,
+              user_id: id,
+              user: user,
+              first_name: res.firstName,
+              last_name: res.lastName,
+              photo_url: res.photo_url,
+              phone: res.phone,
+              cin: res.cin,
+              dateOfBirth: res.dateOfBirth,
+              gender: res.gender,
+              address: res.address,
+              emergencyContactPhone: res.emergencyContactPhone,
+              isProfileComplete: res.isProfileComplete,
+              created_at: res.created_at,
+              updated_at: res.updated_at,
+            }));
+          } else if (user.role === UserRole.SUPER_ADMIN) {
+            setProfile((prev) => ({
+              ...prev,
+              idd: "",
+              id: res.id,
+              user_id: id,
+              user: user,
+              first_name: res.firstName,
+              last_name: res.lastName,
+              photo_url: res.photo_url,
+              created_at: res.created_at,
+              updated_at: res.updated_at,
+            }));
+          } else {
+            setProfile(res);
+          }
+        }
     } catch (err) {
+        if (axios.isAxiosError(err)) {
+            const message = err.response?.data?.message || "can't fetch profile data, please try again later.";
+            toast.error(message);
+        }
       console.error("Failed to load user info:", err);
       setProfile(null);
     }

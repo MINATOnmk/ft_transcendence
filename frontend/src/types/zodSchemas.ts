@@ -144,3 +144,9 @@ export const settingsFormSchema = z.object({
 
 export type settingsFormSchemaType = z.infer<typeof settingsFormSchema>;
 
+export const changePasswordFormSchema = z.object({
+  currentPassword: z.string().min(1, "Old password is required"),
+  newPassword: z.string().min(8, "At least 8 characters"),
+});
+
+export type changePasswordFormSchemaType = z.infer<typeof changePasswordFormSchema>;

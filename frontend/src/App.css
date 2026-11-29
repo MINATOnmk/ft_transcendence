@@ -44,7 +44,18 @@ h6 {
     cursor: pointer;
 }
 
-hover .btnGhost{
+.btnDestructive{
+    border: 1px solid #fb2c36;
+    background-color: #fb2c36;
+    color: white;
+    cursor: pointer;
+}
+
+.btnDestructive:hover{
+    opacity: 0.9;
+}
+
+.btnGhost:hover{
     background-color: #e3eaf6;
     color: #3d5a99;
 }
