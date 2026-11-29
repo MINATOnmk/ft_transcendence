@@ -24,7 +24,6 @@ import api from "@/APIs/api";
 interface ModalResetPasswordProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (values: changePasswordFormSchemaType) => Promise<void>;
 }
 
 const getErrorMessage = (error: unknown) => {
