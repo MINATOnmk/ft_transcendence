@@ -1,5 +1,11 @@
 import api from "@/APIs/api";
+import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import {
+    ModalDeleteAccount,
+  SettingCard,
+  type SettingType,
+} from "@/components/custom-ui/SettingCard";
 import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -23,183 +29,144 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import type { IconType } from "react-icons";
+import { useForm } from "react-hook-form";
 import {
   LuIdCard,
-  LuPhone,
-  LuMail,
-  LuUserRoundPen,
-  LuArrowRightToLine,
-  LuShieldCheck,
   LuKeyRound,
+  LuMail,
+  LuPhone,
   LuSave,
   LuSquarePen,
+  LuTrash,
+  LuUserRoundPen,
 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
-interface SettingType {
-  title: string;
-  description: string;
-  Icon: IconType;
-  color: string;
-  action: () => void;
-}
+const STYLE_BOX = "rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3";
+const STYLE_LABEL =
+  "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500";
 
-const SETTINGLIST: SettingType[] = [
-  {
-    title: "Talk to Staff",
-    description: "Message your team or send announcements",
-    Icon: LuUserRoundPen,
-    color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
-    action: () => {
-      console.log("Navigating to Talk to Staff");
-    },
-  },
-  {
-    title: "2 factor authentication",
-    description: "Add an extra layer of security to your account",
-    Icon: LuShieldCheck,
-    color: "border-green-200 bg-green-50 text-green-600",
-    action: () => {
-      console.log("Navigating to Security");
-    },
-  },
-  {
-    title: "forgot password",
-    description: "Reset your password and recover your account",
-    Icon: LuKeyRound,
-    color: "border-yellow-200 bg-yellow-50 text-yellow-600",
-    action: () => {
-      console.log("Navigating to Security");
-    },
-  },
-  {
-    title: "Delete Account",
-    description: "Permanently remove all data and access",
-    Icon: LuUserRoundPen,
-    color: "border-red-200 bg-red-50 text-red-600",
-    action: () => {
-      console.log("Navigating to Delete Account");
-    },
-  },
-];
-
-const SettingCard = ({
-  title,
-  description,
-  action,
-  color,
-  Icon,
-}: SettingType) => {
-  return (
-    <Card className={`cursor-pointer ${color}`} onClick={() => action()}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm font-bold capitalize text-slate-900">
-          <Icon />
-          {title}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-        <CardAction>
-          <Button variant="link">
-            <LuArrowRightToLine />
-          </Button>
-        </CardAction>
-      </CardHeader>
-    </Card>
-  );
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message || error.message;
+  }
+  return "Something went wrong";
 };
 
 export default function Settings() {
-  const { user, setProfile, profile } = useAuth();
-  // 2fa
-  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const { setUser, setProfile, profile } = useAuth();
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(profile?.user?.twoFactorEnabled ?? false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const SETTINGLIST: SettingType[] = [
+    // {
+    //   title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
+    //   description: "Add an extra layer of security to your account",
+    //   Icon: LuShieldCheck,
+    //   color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
+    //   action: () => console.log("2FA"),
+    // },
+    {
+      title: "Change password",
+      description: "Update your password to keep your account secure",
+      Icon: LuKeyRound,
+      color: "border-yellow-200 bg-yellow-50 text-yellow-600",
+      action: () => setResetPasswordOpen(true)
+    },
+    {
+      title: "Delete Account",
+      description: "Permanently remove all data and access",
+      Icon: LuTrash,
+      color: "border-red-200 bg-red-50 text-red-600",
+      action: () => setDeleteOpen(true),
+    },
+  ];
+
+  const phone = profile && "phone" in profile ? profile.phone : null;
+  const cin = profile && "cin" in profile ? profile.cin : null;
+  const bio = profile && "bio" in profile ? profile.bio : null;
+
+  const getFormValues = () => ({
+    first_name: profile?.first_name ?? "",
+    last_name: profile?.last_name ?? "",
+    email: profile?.user?.email ?? "",
+    phone: phone ?? "",
+    cin: cin ?? "",
+  });
+
   const {
     register,
     handleSubmit,
     reset,
-    control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<settingsFormSchemaType>({
     resolver: zodResolver(settingsFormSchema),
-    defaultValues: {
-      first_name: profile?.first_name ?? "",
-      last_name: profile?.last_name ?? "",
-      email: profile?.user?.email ?? "",
-      phone:
-        profile && "phone" in profile && profile?.phone ? profile?.phone : "",
-      cin: profile && "cin" in profile && profile?.cin ? profile?.cin : "",
-    },
+    defaultValues: getFormValues(),
   });
 
-  const [editingProfile, setEditingProfile] = useState(false);
-
   const onSubmit = async (data: settingsFormSchemaType) => {
-    console.log(data);
-
-    const profileId = profile?.id;
-    if (!profile || !profileId) {
+    if (!profile?.id) {
       toast.error("User profile not found. Please log in again.");
       return;
     }
 
-    const profileformData = new FormData();
-    profileformData.append("first_name", data.first_name);
-    profileformData.append("last_name", data.last_name);
-    profileformData.append("phone", data.phone);
-    profileformData.append("cin", data.cin);
-    if (data.photo) profileformData.append("picture", data.photo);
-
-    const userFormData = new FormData();
-    userFormData.append("email", data.email);
+    const formData = new FormData();
+    formData.append("first_name", data.first_name);
+    formData.append("last_name", data.last_name);
+    formData.append("phone", data.phone);
+    formData.append("cin", data.cin);
+    formData.append("email", data.email);
+    if (data.photo) formData.append("picture", data.photo);
 
     try {
-      const resProfile = await api
-        .patch(`/clinic-admin/${profileId}`, profileformData)
-        .then((res) => res.data);
+      const res = await api
+        .patch(`/clinic-admin/${profile.id}`, formData)
+        .then((response) => response.data.data);
 
-      console.log("Profile updated successfully:", resProfile);
+      setProfile((prev) => (prev ? { ...prev, ...res } : prev));
+      setUser((prev) => (prev ? { ...prev, email: res.user.email } : prev));
 
-      setProfile((prevProfile) => {
-        if (!prevProfile) return prevProfile;
-        return {
-          ...prevProfile,
-          first_name: resProfile.data.first_name,
-          last_name: resProfile.data.last_name,
-          phone: resProfile.data.phone,
-          cin: resProfile.data.cin,
-          photo_url: resProfile.data.photo_url,
-        };
-      });
-
+      toast.success("Profile updated successfully!");
       setEditingProfile(false);
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        toast.error(
-          `${error.response.data.message || "An error occurred while updating your profile."}`,
-        );
-        console.error("Error updating profile:", error.response?.data ?? error);
-      } else {
-        console.error("Unexpected error:", error);
-        toast.error("An error occurred while updating your profile.");
-      }
+      toast.error(`Error updating profile: ${getErrorMessage(error)}`);
     }
   };
+
+  const infoItems = [
+    { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
+    { label: "Phone", value: phone, icon: <LuPhone /> },
+    { label: "CIN", value: cin, icon: <LuIdCard /> },
+  ];
+
+  const formFields = [
+    {
+      name: "first_name",
+      label: "First Name",
+      placeholder: "Enter your first name",
+    },
+    {
+      name: "last_name",
+      label: "Last Name",
+      placeholder: "Enter your last name",
+    },
+    { name: "email", label: "Email", placeholder: "Enter your email" },
+    { name: "phone", label: "Phone", placeholder: "Enter your phone number" },
+    { name: "cin", label: "CIN", placeholder: "Enter your CIN" },
+  ] as const;
 
   return (
     <>
       <DashTitle
         subtitle="personal"
-        title="personal Settings"
-        Description={`${
-          profile && profile.first_name
-            ? `${profile.first_name} ${profile.last_name} — `
-            : ""
-        }
-          keep your personal information up to date.`}
+        title="Personal Settings"
+        Description={`${profile?.first_name ? `${profile.first_name} ${profile.last_name} — ` : ""}keep your personal information up to date.`}
       />
 
-      <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
+      <section className="-mt-12 flex flex-col items-center justify-between gap-10 px-6 pb-18 md:px-12">
         <Card className="w-full globale-card-style">
           <CardHeader>
             <CardTitle className="text-lg font-bold tracking-tight text-ink">
@@ -208,140 +175,76 @@ export default function Settings() {
             <CardDescription className="text-sm text-ink-soft">
               Your personal account details and information
             </CardDescription>
-            {editingProfile ? (
-              <CardAction className="flex gap-3">
-                {!isSubmitting && (
+
+            <CardAction className="flex gap-3">
+              {editingProfile ? (
+                <>
+                  {!isSubmitting && (
+                    <Button
+                      type="button"
+                      className="btnGhost"
+                      onClick={() => setEditingProfile(false)}
+                    >
+                      Cancel
+                    </Button>
+                  )}
                   <Button
                     type="button"
-                    className="btnGhost"
+                    className="btnPrimary"
                     disabled={isSubmitting}
-                    onClick={() => setEditingProfile(false)}
+                    onClick={handleSubmit(onSubmit)}
                   >
-                    Cancel
+                    {isSubmitting ? <Spinner /> : <LuSave />} Save
                   </Button>
-                )}
-                <Button
-                  type="button"
-                  className="btnPrimary"
-                  disabled={isSubmitting}
-                  onClick={handleSubmit(onSubmit)}
-                >
-                  {isSubmitting ? <Spinner /> : <LuSave />} Save
-                </Button>
-              </CardAction>
-            ) : (
-              <CardAction>
+                </>
+              ) : (
                 <Button
                   type="button"
                   className="btnPrimary"
                   onClick={() => {
-                    reset({
-                      first_name: profile?.first_name ?? "",
-                      last_name: profile?.last_name ?? "",
-                      email: profile?.user?.email ?? "",
-                      phone:
-                        profile && "phone" in profile && profile?.phone
-                          ? profile?.phone
-                          : "",
-                      cin:
-                        profile && "cin" in profile && profile?.cin
-                          ? profile?.cin
-                          : "",
-                    });
+                    reset(getFormValues());
                     setEditingProfile(true);
                   }}
-                  disabled={isSubmitting}
                 >
                   <LuSquarePen /> Edit
                 </Button>
-              </CardAction>
-            )}
+              )}
+            </CardAction>
           </CardHeader>
 
           <CardContent>
-            {editingProfile && profile ? (
+            {editingProfile ? (
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 className="w-full space-y-5"
               >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="first-name">First Name</FieldLabel>
-                    <Input
-                      id="first-name"
-                      type="text"
-                      placeholder="Enter your first name"
-                      {...register("first_name")}
-                    />
-                    {errors.first_name && (
-                      <FieldError errors={[errors.first_name]} />
-                    )}
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="last-name">last Name</FieldLabel>
-                    <Input
-                      id="last-name"
-                      type="text"
-                      placeholder="Enter your last name"
-                      {...register("last_name")}
-                    />
-                    {errors.last_name && (
-                      <FieldError errors={[errors.last_name]} />
-                    )}
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="email">email</FieldLabel>
-                    <Input
-                      id="email"
-                      type="text"
-                      placeholder="Enter your email"
-                      {...register("email")}
-                    />
-                    {errors.email && <FieldError errors={[errors.email]} />}
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                    <Input
-                      id="phone"
-                      type="text"
-                      placeholder="Enter your phone number"
-                      {...register("phone")}
-                    />
-                    {errors.phone && <FieldError errors={[errors.phone]} />}
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="cin">CIN</FieldLabel>
-                    <Input
-                      id="cin"
-                      type="text"
-                      placeholder="Enter your CIN"
-                      {...register("cin")}
-                    />
-                    {errors.cin && <FieldError errors={[errors.cin]} />}
-                  </Field>
-                  <Field>
-                    <Controller
-                      name="photo"
-                      control={control}
-                      render={({ field, fieldState }) => (
-                        <Field>
-                          <FieldLabel htmlFor="photo">
-                            profile picture
-                          </FieldLabel>{" "}
-                          <Input
-                            id="photo"
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            onChange={(e) =>
-                              field.onChange(e.target.files?.[0] ?? null)
-                            }
-                          />
-                          {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                          )}
-                        </Field>
+                  {formFields.map((field) => (
+                    <Field key={field.name}>
+                      <FieldLabel htmlFor={field.name}>
+                        {field.label}
+                      </FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="text"
+                        placeholder={field.placeholder}
+                        {...register(field.name)}
+                      />
+                      {errors[field.name] && (
+                        <FieldError errors={[errors[field.name]]} />
                       )}
+                    </Field>
+                  ))}
+
+                  <Field>
+                    <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
+                    <Input
+                      id="photo"
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      onChange={(e) => setValue("photo", e.target.files?.[0])}
                     />
+                    {errors.photo && <FieldError errors={[errors.photo]} />}
                   </Field>
                 </div>
               </form>
@@ -350,13 +253,13 @@ export default function Settings() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                   <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
                     <AvatarImage
-                      src={`${profile?.photo_url}`}
+                      src={profile?.photo_url}
                       alt="Profile picture"
                       className="object-cover"
                     />
                     <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
-                      {profile?.first_name?.[0].toUpperCase() ?? ""}{' '}
-                      {profile?.last_name?.[0].toUpperCase() ?? ""}
+                      {profile?.first_name?.[0]?.toUpperCase()}
+                      {profile?.last_name?.[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
 
@@ -376,73 +279,38 @@ export default function Settings() {
                 </div>
 
                 <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {[
-                    {
-                      label: "Email",
-                      value: profile?.user?.email,
-                      icon: <LuMail />,
-                    },
-                    {
-                      label: "Phone",
-                      value:
-                        !profile ||
-                        !("phone" in profile) ||
-                        profile?.phone === null
-                          ? null
-                          : profile?.phone,
-                      icon: <LuPhone />,
-                    },
-                    {
-                      label: "CIN",
-                      value:
-                        !profile || !("cin" in profile) || profile?.cin === null
-                          ? null
-                          : profile?.cin,
-                      icon: <LuIdCard />,
-                    },
-                  ].map(({ label, value, icon }) => (
-                    <div
-                      key={label}
-                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3"
-                    >
-                      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {icon} {label}
+                  {infoItems.map((item) => (
+                    <div key={item.label} className={`min-w-0 ${STYLE_BOX}`}>
+                      <dt className={STYLE_LABEL}>
+                        {item.icon} {item.label}
                       </dt>
                       <dd
-                        className={`mt-1 break-all text-sm font-semibold ${
-                          value ? "text-slate-900" : "text-slate-400"
-                        }`}
+                        className={`mt-1 break-all text-sm font-semibold ${item.value ? "text-slate-900" : "text-slate-400"}`}
                       >
-                        {value ?? "Not provided"}{" "}
-                        {/* friendlier than "N/A", and greyed out */}
+                        {item.value || "Not provided"}
                       </dd>
                     </div>
                   ))}
                 </dl>
 
-                {/* ── Bio ────────────────────────────────────── */}
-                <div
-                  className={`rounded-xl  border border-slate-200 bg-slate-50/70 px-4 py-3`}
-                >
-                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className={STYLE_BOX}>
+                  <p className={STYLE_LABEL}>
                     <LuUserRoundPen /> Bio
                   </p>
                   <p
-                    className={`mt-1 text-sm leading-relaxed ${
-                      !profile || !("bio" in profile) || profile?.bio === null
-                        ? "font-medium text-slate-900"
-                        : "text-slate-500"
-                    }`}
+                    className={`mt-1 text-sm leading-relaxed ${bio ? "text-slate-900" : "text-slate-400"}`}
                   >
-                    {!profile || !("bio" in profile) || profile?.bio === null
-                      ? "Not provided"
-                      : profile?.bio}
+                    {bio || "Not provided"}
                   </p>
                 </div>
               </div>
             )}
           </CardContent>
         </Card>
+
+          <Card className="w-full globale-card-style">
+             <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
+          </Card>
 
         <Card className="w-full globale-card-style">
           <CardHeader>
@@ -455,9 +323,9 @@ export default function Settings() {
           </CardHeader>
 
           <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SETTINGLIST.map((setting, index) => (
+            {SETTINGLIST.map((setting) => (
               <SettingCard
-                key={index}
+                key={setting.title}
                 title={setting.title}
                 description={setting.description}
                 action={setting.action}
@@ -465,12 +333,11 @@ export default function Settings() {
                 Icon={setting.Icon}
               />
             ))}
+            <ModalDeleteAccount open={deleteOpen} onOpenChange={setDeleteOpen} />
+            <ModalResetPassword open={resetPasswordOpen} onOpenChange={setResetPasswordOpen} />
           </CardContent>
         </Card>
 
-        <Card className="w-full globale-card-style">
-            <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
-        </Card>
       </section>
     </>
   );

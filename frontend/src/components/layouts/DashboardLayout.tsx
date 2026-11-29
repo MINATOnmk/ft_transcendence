@@ -47,17 +47,6 @@ export default function DashboardLayout() {
                   })}
                 </BreadcrumbList>
               </Breadcrumb>
-            {/* </div> */}
-            {/* <div>
-              <Button
-                variant={"ghost"}
-                onClick={logout}
-                className="cursor-pointer border-2 border-red-400 text-red-400 font-bold hover:border-red-500 hover:text-red-500 hover:bg-red-500/10"
-              >
-                <LuLogOut />
-                <span>Log out</span>
-              </Button>
-            </div> */}
           </header>
           <main className="flex h-dvh flex-1 flex-col overflow-y-auto bg-[#fbfffd]">
             <Outlet />
