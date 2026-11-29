@@ -16,6 +16,7 @@ import { BookingStatus } from "./enums/booking-status.enum.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Slot } from "@/slots/entities/slot.entity.js";
 import { PatientService } from "@/patient/patient.service.js";
+import moment from "moment-timezone";
 
 @Injectable()
 export class BookingService {
@@ -67,7 +68,20 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
-
+    const bookingStart = moment.tz(
+      `${dto.date} ${dto.start_time}`,
+      "YYYY-MM-DD HH:mm",
+      true,
+      "Africa/Casablanca",
+    );
+    if (!bookingStart.isValid()) {
+      throw new BadRequestException("Invalid booking date or start time");
+    }
+    if (bookingStart.isBefore(moment().add(5, "minutes"))) {
+      throw new BadRequestException(
+        "Bookings must be made at least 5 minutes before the start time",
+      );
+    }
     const hasBookingForDay = await this.bookingRepository.exists({
       where: {
         patient_id: dto.patient_id,
@@ -247,7 +261,28 @@ export class BookingService {
       },
     });
   }
+  async markOverdueAsNoShow() {
+   
+    const query = await this.bookingRepository
+      .createQueryBuilder("booking")
+      .select("booking.id")
+      .innerJoin("booking.slot", "slot")
+      .where(
+        `
+        ((slot.date + slot.end_time::time)
+        AT TIME ZONE 'Africa/Casablanca')
+        <= NOW() - INTERVAL '2 hours'`,
+      )
+      .andWhere("booking.status = :status", { status: BookingStatus.PENDING })
+      .getMany();
 
+    for (const booking of query) {
+      await this.bookingRepository.update(
+        { id: booking.id, status: BookingStatus.PENDING },
+        { status: BookingStatus.NOSHOW },
+      );
+    }
+  }
   // * #############################################################
   async findHistory(clinicId: string): Promise<{
     success: boolean;

@@ -1,22 +1,25 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
+import type { IconType } from "react-icons";
 import {
-  Activity,
   Bell,
-  CalendarDays,
-  Hospital,
   Search,
-  Users,
-  type LucideIcon,
 } from "lucide-react";
+StateCard;
 import api from "@/APIs/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getInitials } from "@/utils/helperFunctions";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "@/services/authService";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import { StateCard } from "@/components/custom-ui/StateCard";
+import {
+  LuActivity,
+  LuCalendarDays,
+  LuHospital,
+  LuUsers,
+} from "react-icons/lu";
 
 export function StatCardSkeleton() {
   return (
@@ -129,7 +132,7 @@ function OverviewPagedHeader({ setSearch, search }: OverviewPagedHeaderProps) {
 }
 
 type CardValues = {
-  icon: LucideIcon;
+  icon: IconType;
   iconColor: string;
   iconBg: string;
   title: string;
@@ -174,7 +177,7 @@ const statistics: {
   title: string;
   key: keyof DashboardStats;
   subtitle: string;
-  icon: LucideIcon;
+  icon: IconType;
   iconBg: string;
   iconColor: string;
 }[] = [
@@ -182,7 +185,7 @@ const statistics: {
     key: "clinics",
     title: "Total clinics",
     subtitle: "Across all clinics",
-    icon: Hospital,
+    icon: LuHospital,
     iconBg: "bg-[#DBE8FD]",
     iconColor: "text-[#1D4ED8]",
   },
@@ -190,7 +193,7 @@ const statistics: {
     key: "patients",
     title: "Patients",
     subtitle: "Across all clinics",
-    icon: Users,
+    icon: LuUsers,
     iconBg: "bg-[#D1FAE5]",
     iconColor: "text-[#047857]",
   },
@@ -198,7 +201,7 @@ const statistics: {
     key: "doctors",
     title: "Doctors",
     subtitle: "Across all clinics",
-    icon: Activity,
+    icon: LuActivity,
     iconBg: "bg-[#EDE9FE]",
     iconColor: "text-[#6D28D9]",
   },
@@ -206,7 +209,7 @@ const statistics: {
     key: "receptionists",
     title: "Receptionists",
     subtitle: "Across all clinics",
-    icon: CalendarDays,
+    icon: LuCalendarDays,
     iconBg: "bg-[#FFEDD5]",
     iconColor: "text-[#C2410C]",
   },
@@ -214,7 +217,7 @@ const statistics: {
 
 function StatsSection({ stats, isLoading }: statsSectionProps) {
   return (
-    <div className="w-full grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       {isLoading ? (
         Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
       ) : !stats ? (
@@ -222,15 +225,22 @@ function StatsSection({ stats, isLoading }: statsSectionProps) {
           Statistics are currently unavailable.
         </div>
       ) : (
-        statistics.map((stat) => (
-          <OverviewCard
-            key={stat.key}
-            icon={stat.icon}
+        statistics.map((stat, index) => (
+          // <OverviewCard
+          //   key={stat.key}
+          //   icon={stat.icon}
+          //   title={stat.title}
+          //   value={stats[stat.key]}
+          //   subtitle={stat.subtitle}
+          //   iconColor={stat.iconColor}
+          //   iconBg={stat.iconBg}
+          // />
+          <StateCard
             title={stat.title}
-            value={stats[stat.key]}
             subtitle={stat.subtitle}
-            iconColor={stat.iconColor}
-            iconBg={stat.iconBg}
+            number={stats[stat.key]}
+            Icon={stat.icon}
+            primary={index === 0}
           />
         ))
       )}

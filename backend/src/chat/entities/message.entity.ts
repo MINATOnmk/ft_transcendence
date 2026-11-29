@@ -12,11 +12,11 @@ export class Message {
   @Column({ type: 'text' })
   message: string;
   
-  @CreateDateColumn()
-  created_at: Date;
-  
-  @UpdateDateColumn()
-  updated_at: Date;
+    @Column({ name: 'is_read', type: 'boolean', default: false })
+    isRead: boolean;
+
+
+
 
   @ManyToOne(() => Chat, (chat) => chat.messages, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'chat_id' })
@@ -25,4 +25,10 @@ export class Message {
   @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
   sender: User;
+
+  @CreateDateColumn()
+  created_at: Date;
+  
+  @UpdateDateColumn()
+  updated_at: Date;
 }

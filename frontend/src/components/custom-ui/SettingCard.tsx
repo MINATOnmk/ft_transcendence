@@ -23,7 +23,6 @@ import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 
 export interface SettingType {
   title: string;
@@ -136,44 +135,3 @@ export const ModalDeleteAccount = ({
   );
 };
 
-export const ModalResetPassword = ({
-  open,
-  onOpenChange,
-}: ModalDeleteAccountProps) => {
-  const navigate = useNavigate();
-
-  const handleOpenChange = (value: boolean) => {
-    onOpenChange(value);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="globale-card-style p-4! sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            Reset <span className="text-[#2563eb]">Password</span>
-          </DialogTitle>
-          <DialogDescription>
-            You will be redirected to the reset password page. Please follow the instructions to reset your password and recover your account.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2">
-          <DialogClose
-            render={
-              <Button variant="ghost" className="btnGhost">
-                Cancel
-              </Button>
-            }
-          />
-          <Button
-            variant="ghost"
-            className="btnPrimary"
-            onClick={() => navigate("/reset-password")}
-          >
-            reset password
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};

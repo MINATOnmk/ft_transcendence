@@ -348,6 +348,8 @@ export class DoctorService {
       query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
 
     const [doctors, total] = await query
+      .orderBy("doctor.last_name", "ASC")
+      .addOrderBy("doctor.id", "ASC")
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
