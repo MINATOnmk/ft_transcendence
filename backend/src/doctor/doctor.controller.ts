@@ -13,6 +13,7 @@ import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
 import { UpdateDoctorDto } from "./dto/update-doctor.dto.js";
 import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 import { get } from "http";
+import { UpdateRegisterDoctorDto } from "./dto/update-register-doctor.dto.js";
 
 @Controller("doctor")
 export class DoctorController {
@@ -26,6 +27,11 @@ export class DoctorController {
   @Post("register")
   register(@Body() dto: RegisterDoctorDto) {
     return this.doctorService.register(dto);
+  }
+
+  @Patch("register/:id")
+  updateRegister(@Param("id", ParseUUIDPipe) id: string, @Body() dto: UpdateRegisterDoctorDto) {
+    return this.doctorService.UpdateRegister(id, dto)
   }
 
   @Get()

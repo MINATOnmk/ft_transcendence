@@ -3,6 +3,7 @@ import {
   LuConciergeBell,
   LuInfo,
   LuSave,
+  LuSquarePen,
   LuTrash,
   LuTriangleAlert,
   LuUserPlus,
@@ -51,7 +52,12 @@ import {
 } from "@/components/ui/dialog";
 import axios from "axios";
 import { Controller, useForm } from "react-hook-form";
-import { staffFormSchema, type staffFormSchemaType } from "@/types/zodSchemas";
+import {
+  staffFormSchema,
+  staffUpdtaeFormSchema,
+  type staffFormSchemaType,
+  type staffUpdtaeFormSchemaType,
+} from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StateCard } from "@/components/custom-ui/StateCard";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
@@ -139,6 +145,7 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
   const [employeeInfo, setEmployeeInfo] = useState<
     DoctorType | ReceptionType | null
   >(null);
+
   useEffect(() => {
     const getEmployeeInfo = async () => {
       const response =
@@ -180,10 +187,7 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
         <div className="grid gap-4">
           <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
             <Avatar size="default" className="h-12 w-12">
-              <AvatarImage
-                src={employeeInfo?.photo_url}
-                alt="profile"
-              />
+              <AvatarImage src={employeeInfo?.photo_url} alt="profile" />
               <AvatarFallback>
                 {employeeInfo?.first_name?.[0]?.toUpperCase()}
                 {employeeInfo?.last_name?.[0]?.toUpperCase()}
@@ -287,6 +291,186 @@ const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
               </>
             )}
           </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const ModalUpdate = ({ id, role }: { id: string; role: UserRole }) => {
+  const [employeeInfo, setEmployeeInfo] = useState<
+    DoctorType | ReceptionType | null
+  >(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<staffUpdtaeFormSchemaType>({
+    resolver: zodResolver(staffUpdtaeFormSchema),
+    defaultValues: {
+      first_name: employeeInfo?.first_name || "",
+      last_name: employeeInfo?.last_name || "",
+      email: employeeInfo?.user?.email || "",
+      //   password: "",
+    },
+  });
+
+  useEffect(() => {
+    const getEmployeeInfo = async () => {
+      const response =
+        role === UserRole.DOCTOR
+          ? await api.get(`/doctor/${id}`).then((res) => res.data)
+          : await api.get(`/reception/${id}`).then((res) => res.data);
+
+        console.log("Employee info:", response.data);
+      setEmployeeInfo(response.data);
+      reset({
+        first_name: response.data.first_name || "",
+        last_name: response.data.last_name || "",
+        email: response.data.user?.email || "",
+      });
+    };
+
+    getEmployeeInfo();
+  }, [id, role]);
+
+  const onUpdate = async (data: staffUpdtaeFormSchemaType) => {
+    const payload = {
+      first_name: data.first_name,
+      last_name: data.last_name,
+      email: data.email,
+    };
+
+    try {
+      const res = await (
+        role === UserRole.DOCTOR
+          ? api.patch(`/doctor/register/${employeeInfo?.user?.id}`, payload)
+          : api.patch(`/reception/register/${employeeInfo?.user?.id}`, payload)
+      ).then((res) => res.data);
+
+      toast.success(
+        `Successfully updated ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message || "Something went wrong";
+        toast.error(
+          `Error updating ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${message}`,
+        );
+        console.error("Error updating employee:", error);
+      } else {
+        console.error("Unexpected error:", error);
+      }
+    }
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            variant="secondary"
+            className="cursor-pointer bg-amber-50 text-amber-500 hover:bg-amber-100 hover:text-amber-800"
+          >
+            <LuSquarePen />
+          </Button>
+        }
+      />
+      <DialogContent className="min-w-75 sm:max-w-4xl globale-card-style">
+        <DialogHeader>
+          <DialogTitle>
+            Update profile <span className="text-[#2563eb]">info</span>
+          </DialogTitle>
+          <DialogDescription>
+            Update Employee profile information here.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4">
+          <div className="flex flex-col items-start justify-start gap-2 sm:flex-row sm:items-center">
+            <Avatar size="default" className="h-12 w-12">
+              <AvatarImage src={employeeInfo?.photo_url} alt="profile" />
+              <AvatarFallback>
+                {employeeInfo?.first_name?.[0]?.toUpperCase()}
+                {employeeInfo?.last_name?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col items-start justify-start">
+              <p className="text-sm font-bold flex items-center gap-1 capitalize text-slate-900">
+                <span>
+                  {employeeInfo?.user?.role === UserRole.DOCTOR && "Dr."}{" "}
+                  {employeeInfo?.last_name} {employeeInfo?.first_name}
+                </span>
+                <Badge
+                  variant="secondary"
+                  className={`capitalize ${employeeInfo?.user?.role === UserRole.DOCTOR ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800"}`}
+                >
+                  {employeeInfo?.user?.role}
+                </Badge>
+              </p>
+              <p className="text-xs text-slate-600">
+                {employeeInfo?.user?.email}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit(onUpdate)} className="w-full">
+            <FieldGroup>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                <Field>
+                  <FieldLabel htmlFor="first-name">First Name</FieldLabel>
+                  <Input {...register("first_name")} />
+                  {errors.first_name && (
+                    <FieldError errors={[errors.first_name]} />
+                  )}
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
+                  <Input {...register("last_name")} />
+                  {errors.last_name && (
+                    <FieldError errors={[errors.last_name]} />
+                  )}
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                <Field>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input {...register("email")} />
+                  {errors.email && <FieldError errors={[errors.email]} />}
+                </Field>
+              </div>
+
+              <Field
+                orientation="horizontal"
+                className="justify-end border-t border-slate-100 pt-5"
+              >
+                <div className="flex items-center justify-end gap-2">
+                  <DialogClose
+                    render={<Button className="btnGhost">Cancel</Button>}
+                  />
+                  <Button
+                    className="btnPrimary"
+                    onClick={handleSubmit(onUpdate)}
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center gap-2">
+                        <Spinner />
+                        Updating...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <LuSquarePen />
+                        Update
+                      </span>
+                    )}
+                  </Button>
+                </div>
+              </Field>
+            </FieldGroup>
+          </form>
         </div>
       </DialogContent>
     </Dialog>
@@ -536,7 +720,7 @@ export default function StaffPage() {
                             >
                               <td className="px-4 py-3">
                                 {/* flex moved to an inner div: display:flex on a <td> breaks table layout */}
-                                <div className="flex items-start gap-2 text-sm font-medium capitalize text-slate-900">
+                                <div className="flex items-start gap-2 text-sm font-medium text-slate-900">
                                   <Avatar>
                                     <AvatarImage
                                       src={`http://localhost:3000${ele.photo_url}`}
@@ -548,7 +732,7 @@ export default function StaffPage() {
                                     </AvatarFallback>
                                   </Avatar>
                                   <div className="flex flex-col items-start justify-between">
-                                    <p className="text-sm font-bold">
+                                    <p className="text-sm font-bold capitalize">
                                       {ele?.user?.role === UserRole.DOCTOR &&
                                         "Dr."}{" "}
                                       {ele.last_name} {ele.first_name}
@@ -580,8 +764,15 @@ export default function StaffPage() {
                                 {ele.is_active ? "Active" : "On leave"}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-end">
-                                <ModalInfo id={ele.id} role={ele.user.role} />
-                                <ModalDelete id={ele.id} role={ele.user.role} />
+                                <ModalInfo id={ele.id} role={ele.user?.role} />
+                                <ModalUpdate
+                                  id={ele.id}
+                                  role={ele.user?.role}
+                                />
+                                <ModalDelete
+                                  id={ele.id}
+                                  role={ele.user?.role}
+                                />
                               </td>
                             </tr>
                           );

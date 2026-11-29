@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -16,15 +17,16 @@ import { UsersService } from "../users/users.service.js";
 import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
+import { UpdateRegisterDoctorDto } from "./dto/update-register-doctor.dto.js";
 
 enum weekDays {
-    MONDAY="Monday",
-    TUESDAY="Tuesday",
-    WEDNESDAY="Wednesday",
-    THURSDAY="Thursday",
-    FRIDAY="Friday",
-    SATURDAY="Saturday",
-    SUNDAY="Sunday",
+  MONDAY = "Monday",
+  TUESDAY = "Tuesday",
+  WEDNESDAY = "Wednesday",
+  THURSDAY = "Thursday",
+  FRIDAY = "Friday",
+  SATURDAY = "Saturday",
+  SUNDAY = "Sunday",
 }
 
 @Injectable()
@@ -98,6 +100,43 @@ export class DoctorService {
       success: true,
       timestamp: new Date().toISOString(),
       data: { doctor, user },
+    };
+  }
+
+  // * ############################################################
+  async UpdateRegister(user_id: string, dto: UpdateRegisterDoctorDto) {
+    let { first_name, last_name, email } = dto;
+
+    const doctor: Doctor | null = await this.DoctorRepository.findOne({
+      where: { user_id: user_id },
+      relations: {
+        user: true,
+      },
+    });
+    if (!doctor || doctor.user.role !== UserRole.DOCTOR) {
+      throw new NotFoundException(`Doctor with user ID ${user_id} not found`);
+    }
+
+    if (email) {
+      const existingUser = await this.usersService.findByEmail(email);
+      if (existingUser && existingUser.id !== user_id) {
+        throw new ConflictException("A user with this email already exists");
+      }
+    }
+
+    if (!first_name) first_name = doctor.first_name;
+    if (!last_name) last_name = doctor.last_name;
+    if (!email) email = doctor.user.email;
+
+    Object.assign(doctor, { first_name, last_name });
+    await this.DoctorRepository.save(doctor);
+    await this.usersService.updateEmail(user_id, email);
+    doctor.user.email = email;
+
+    return {
+      success: true,
+      data: { doctor },
+      timestamp: new Date().toISOString(),
     };
   }
 
@@ -228,12 +267,19 @@ export class DoctorService {
 
   // * ############################################################
   async getOnDutyDoctors(id: string) {
-      const currentDate = new Date();
-      const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const currentDay = daysOfWeek[currentDate.getDay()];
+    const currentDate = new Date();
+    const daysOfWeek = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+    const currentDay = daysOfWeek[currentDate.getDay()];
     //     console.log(`Current Day: ${currentDate.getDay()}`);
     //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
-
 
     await this.clinicService.findOne(id);
 
@@ -241,7 +287,10 @@ export class DoctorService {
       "doctor",
     )
       .innerJoinAndSelect("doctor.user", "users")
-      .innerJoinAndSelect("users.working_hours_employee", "working_hour_employee")
+      .innerJoinAndSelect(
+        "users.working_hours_employee",
+        "working_hour_employee",
+      )
       .where("doctor.clinic_id = :clinic_id", {
         clinic_id: id,
       })
@@ -251,7 +300,7 @@ export class DoctorService {
       .andWhere("working_hour_employee.is_working = :is_working", {
         is_working: true,
       })
-      .getMany(); 
+      .getMany();
 
     return {
       success: true,
@@ -273,10 +322,15 @@ export class DoctorService {
       .leftJoinAndSelect("doctor.specialty", "specialty");
 
     if (name)
-      query.andWhere("CONCAT(doctor.first_name, ' ', doctor.last_name) ILIKE :name", { name: `%${name.trim()}%` });
+      query.andWhere(
+        "CONCAT(doctor.first_name, ' ', doctor.last_name) ILIKE :name",
+        { name: `%${name.trim()}%` },
+      );
 
     if (speciality)
-      query.andWhere("specialty.name ILIKE :speciality", { speciality: `%${speciality.trim()}%` });
+      query.andWhere("specialty.name ILIKE :speciality", {
+        speciality: `%${speciality.trim()}%`,
+      });
 
     if (city)
       query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
