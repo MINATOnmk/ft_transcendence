@@ -1,8 +1,8 @@
 import api from "@/APIs/api";
+import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
     ModalDeleteAccount,
-  ModalResetPassword,
   SettingCard,
   type SettingType,
 } from "@/components/custom-ui/SettingCard";
@@ -61,15 +61,15 @@ export default function Settings() {
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const SETTINGLIST: SettingType[] = [
     {
-      title: "2 factor authentication",
+      title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
       description: "Add an extra layer of security to your account",
       Icon: LuShieldCheck,
       color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
       action: () => console.log("2FA"),
     },
     {
-      title: "Forgot password",
-      description: "Reset your password and recover your account",
+      title: "Change password",
+      description: "Update your password to keep your account secure",
       Icon: LuKeyRound,
       color: "border-yellow-200 bg-yellow-50 text-yellow-600",
       action: () => setResetPasswordOpen(true)
@@ -77,7 +77,7 @@ export default function Settings() {
     {
       title: "Delete Account",
       description: "Permanently remove all data and access",
-      Icon: LuTrash, // was LuUserRoundPen (same icon as "Talk to Staff")
+      Icon: LuTrash,
       color: "border-red-200 bg-red-50 text-red-600",
       action: () => setDeleteOpen(true),
     },
