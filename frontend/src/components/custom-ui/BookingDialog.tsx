@@ -63,6 +63,12 @@ export function BookingDialog({
       if (isAxiosError(error) && error.response?.status === 409) {
         toast.error("This time slot was just booked. Please choose another.");
         setSelectedSlot(null);
+      } else if (
+        isAxiosError(error) &&
+        error.response?.status === 400 &&
+        typeof error.response.data?.message === "string"
+      ) {
+        toast.error(error.response.data.message);
       } else {
         toast.error("Could not book your appointment. Please try again.");
       }
