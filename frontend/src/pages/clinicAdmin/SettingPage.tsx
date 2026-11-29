@@ -1,5 +1,6 @@
 import api from "@/APIs/api";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -111,6 +112,8 @@ const SettingCard = ({
 
 export default function Settings() {
   const { user, setProfile, profile } = useAuth();
+  // 2fa
+  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
   const {
     register,
     handleSubmit,
@@ -463,6 +466,10 @@ export default function Settings() {
               />
             ))}
           </CardContent>
+        </Card>
+
+        <Card className="w-full globale-card-style">
+            <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
         </Card>
       </section>
     </>

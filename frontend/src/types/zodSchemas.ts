@@ -117,6 +117,14 @@ export const staffFormSchema = z.object({
 
 export type staffFormSchemaType = z.infer<typeof staffFormSchema>;
 
+export const staffUpdtaeFormSchema = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(50),
+  last_name: z.string().trim().min(1, "Last name is required").max(50),
+  email: z.string().email("Please enter a valid email address"),
+});
+
+export type staffUpdtaeFormSchemaType = z.infer<typeof staffUpdtaeFormSchema>;
+
 export const settingsFormSchema = z.object({
   first_name: z.string().trim().min(1, "First name is required").max(50),
   last_name: z.string().trim().min(1, "Last name is required").max(50),
