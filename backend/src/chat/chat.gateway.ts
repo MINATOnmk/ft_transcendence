@@ -61,6 +61,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
   
   // the core messaging 
+  // update this later 
+
   @SubscribeMessage('sendMessage')
   async handleSend(@ConnectedSocket() client: Socket, @MessageBody() {chatID, text}: SendMessageDto) { 
     const senderId = client.handshake.query.userId as string;
@@ -75,6 +77,34 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect
       text
     );
     this.server.to(chatID).emit('receiveNewMessage', savedMsg);
+  
+  // live notification logic
+  
+    const receiverId = await this.chatService.getChatReceiverId(chatID, senderId);
+    
+    if (receiverId) 
+    {
+      const receiverSocketId = this.activeUsers.get(receiverId);
+      if (receiverSocketId) { // the senderid is online 
+        this.server.to(receiverSocketId).emit('newNotification', { chatId: chatID });
+      }
+    }
+
+  }
+
+  @SubscribeMessage('markAsRead')
+  
+  async handleMarkAsread(
+        @ConnectedSocket() client: Socket,
+        @MessageBody(){ chatID }: JoinRoomDto
+  )
+  {
+    const userId = client.handshake.query.userId as string;
+    const hasAccess = await this.chatService.verifyChatAccess(chatID, userId);
+    
+    if (hasAccess) {
+      await this.chatService.markChatAsRead(chatID, userId);
+    }
   }
 
   // is typing 
