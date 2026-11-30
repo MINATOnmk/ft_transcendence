@@ -282,7 +282,7 @@ export default function ChatPage() {
 
   if (!currentUserId) {
     return (
-      <div className="h-screen flex items-center justify-center">
+      <div className="h-dvh flex items-center justify-center">
         <p className="text-muted-foreground text-sm">Please log in to access your messages.</p>
       </div>
     );
@@ -294,27 +294,33 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="flex h-[calc(100vh-65px)] w-full overflow-hidden border-t border-border">
-      <ChatSidebar
-        chats={chats}
-        selectedChat={selectedChat}
-        onSelectChat={setSelectedChat}
-        unreadCounts={unreadCounts}
-        currentUserId={currentUserId}
-        isLoading={isLoadingChats}
-        pinnedContactIds={pinnedContactIds}
-        onTogglePin={handleTogglePin}
-      />
-      <ChatWindow
-        chat={selectedChat}
-        messages={messages}
-        onSendMessage={handleSendMessage}
-        currentUserId={currentUserId}
-        isLoadingMessages={isLoadingMessages}
-        isPinned={isSelectedChatPinned}
-        onTogglePin={handleTogglePin}
-        onDeleteMessage={handleDeleteMessage}
-      />
+    <div className="flex h-[calc(100dvh-65px)] min-h-0 w-full overflow-hidden border-t border-border">
+      <div className={selectedChat ? "hidden h-full md:flex md:w-80 lg:w-96" : "flex h-full w-full md:w-80 lg:w-96"}>
+        <ChatSidebar
+          chats={chats}
+          selectedChat={selectedChat}
+          onSelectChat={setSelectedChat}
+          unreadCounts={unreadCounts}
+          currentUserId={currentUserId}
+          isLoading={isLoadingChats}
+          pinnedContactIds={pinnedContactIds}
+          onTogglePin={handleTogglePin}
+        />
+      </div>
+
+      <div className={selectedChat ? "flex min-w-0 flex-1" : "hidden min-w-0 md:flex md:flex-1"}>
+        <ChatWindow
+          chat={selectedChat}
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          currentUserId={currentUserId}
+          isLoadingMessages={isLoadingMessages}
+          isPinned={isSelectedChatPinned}
+          onTogglePin={handleTogglePin}
+          onDeleteMessage={handleDeleteMessage}
+          onBack={() => setSelectedChat(null)}
+        />
+      </div>
     </div>
   );
 }

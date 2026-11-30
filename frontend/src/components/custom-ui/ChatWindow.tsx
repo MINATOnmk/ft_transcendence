@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, MessageSquare, Loader2, Pin, ChevronDown, Trash2 } from "lucide-react";
+import { Send, MessageSquare, Loader2, Pin, ChevronDown, Trash2, ChevronLeft } from "lucide-react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ interface ChatWindowProps {
   isPinned?: boolean;
   onTogglePin?: (targetUserId: string) => void;
   onDeleteMessage?: (messageId: string) => void;
+  onBack?: () => void;
 }
 
 export default function ChatWindow({
@@ -26,6 +28,7 @@ export default function ChatWindow({
   isPinned = false,
   onTogglePin,
   onDeleteMessage,
+  onBack,
 }: ChatWindowProps) {
   const [inputText, setInputText] = useState("");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -144,6 +147,18 @@ export default function ChatWindow({
       {/* Header */}
       <div className="h-16 border-b border-border px-6 flex items-center justify-between bg-card shrink-0">
         <div className="flex items-center gap-3">
+          {onBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onBack}
+              className="md:hidden"
+              aria-label="Back to conversations"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+          )}
           <div className="relative">
             <Avatar className="h-10 w-10">
               <AvatarImage src={partner.avatar} />
