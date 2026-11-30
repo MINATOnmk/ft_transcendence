@@ -74,7 +74,7 @@ export default function ForgotPasswordForm() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="mt-6 space-y-[18px] rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_36px_-14px_rgba(30,90,200,0.18)]"
+        className="mt-6 space-y-4.5 rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_36px_-14px_rgba(30,90,200,0.18)]"
       >
 
           <Field className="gap-1.5">
