@@ -27,6 +27,8 @@ import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
+import PrivacyPolicy from "@/pages/PrivacyPolicy.tsx";
+import TermsOfService from "@/pages/TermsOfService.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -42,13 +44,21 @@ const routes = createBrowserRouter([
         element: <LandingPage />,
       },
       {
-        path: "/contact",
+        path: "contact",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
             HELLO FROM Contact Us
           </h1>
         ),
       },
+      {
+        path: "/privacy-policy",
+        element: (<PrivacyPolicy />),
+      },
+            {
+        path: "terms-of-service",
+        element: (<TermsOfService />),
+      }
     ],
   },
   {
