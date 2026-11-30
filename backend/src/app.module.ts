@@ -15,7 +15,6 @@ import { PasswordResetToken } from "./auth/entities/password-reset-token.entity.
 import { MailModule } from "./mail/mail.module.js";
 import { getDbConfig } from "./dbConfig.js";
 import { ChatModule } from './chat/chat.module.js';
-import { NotificationModule } from './notification/notification.module.js';
 import { ClinicSearchModule } from "./clinic-search/clinic-search.module.js";
 import { ScheduleModule } from '@nestjs/schedule';
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -60,7 +59,6 @@ import { TasksService } from './tasks/tasks.service.js';
     SuperUsersModule,
     MailModule, // must selete (just for testing)
     ChatModule,
-    NotificationModule,
     SpecialtiesModule,
     PatientMedicalModule,
     RateLimitModule,

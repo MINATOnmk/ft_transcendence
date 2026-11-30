@@ -27,6 +27,7 @@ import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
+import ChatPage from "@/pages/chat/ChatPage.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -111,12 +112,16 @@ const routes = createBrowserRouter([
                     element: <h1>hello from reception monitoring</h1>,
                   },
                   {
+                    path : "chat",
+                    element : <ChatPage />
+                  },
+                  {
                     path: "clinic-status",
                     element: <h1>hello from reception status</h1>,
                   },
                   {
                     path: "chat",
-                    element: <h1>hello from reception chat</h1>,
+                    element: <ChatPage />,
                   },
                   {
                     path: "profile",
@@ -150,11 +155,15 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "chat",
-                    element: <h1>hello from reception chat</h1>,
+                    element: <ChatPage />,
                   },
                   {
                     path: "profile",
                     element: <Settings />,
+                  },
+                  {
+                    path : "chat",
+                    element : <ChatPage />
                   },
                 ],
               },
@@ -177,10 +186,6 @@ const routes = createBrowserRouter([
                   {
                     path: "clinics",
                     element: <Clinics />,
-                  },
-                  {
-                    path: "chat",
-                    element: <h1>hello from reception chat</h1>,
                   },
                   {
                     path: "profile",
@@ -210,7 +215,7 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "chat",
-                    element: <h1>hello from reception chat</h1>,
+                    element: <ChatPage />,
                   },
                   {
                     path: "profile",
@@ -238,10 +243,6 @@ const routes = createBrowserRouter([
                   {
                     path: "doctors/:id",
                     element: <DoctorProfilePage />,
-                  },
-                  {
-                    path: "chat",
-                    element: <h1>hello from reception chat</h1>,
                   },
                   {
                     path: "profile",
