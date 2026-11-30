@@ -28,6 +28,10 @@ import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
+import DoctorOverview from "@/pages/doctor/DoctorOverview.tsx";
+import DoctorAppointments from "@/pages/doctor/DoctorAppointments.tsx";
+import DoctorPatients from "@/pages/doctor/DoctorPatients.tsx";
+import DoctorProfileSettings from "@/pages/doctor/DoctorProfileSettings.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -203,15 +207,15 @@ const routes = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <h1>hello from doctor home</h1>,
+                    element: <DoctorOverview />,
                   },
                   {
                     path: "appointments",
-                    element: <h1>hello from doctor appointments</h1>,
+                    element: <DoctorAppointments />,
                   },
                   {
                     path: "patients",
-                    element: <h1>hello from doctor patients</h1>,
+                    element: <DoctorPatients />,
                   },
                   {
                     path: "chat",
@@ -219,7 +223,7 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "profile",
-                    element: <h1>hello from doctor profile</h1>,
+                    element: <DoctorProfileSettings />,
                   },
                 ],
               },
