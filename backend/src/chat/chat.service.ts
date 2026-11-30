@@ -450,19 +450,17 @@ export class ChatService {
 
     return unread;
   }
-
-  // 2. Clear the red badges when the chat is opened
+  
+  // 2. clear the red badges when the chat is opened
   async markChatAsRead(chatID: string, userId: string) {
-    await this.messageRepository.update(
-      {
-        chat : {id : chatID},
-        sender : {id : Not(userId)},
-        isRead : false,
-      }, 
-      { 
-        isRead : true
-      }
-    );
+    await this.messageRepository
+      .createQueryBuilder()
+      .update(Message)
+      .set({ isRead: true })
+      .where('chat_id = :chatID', { chatID })
+      .andWhere('user_id != :userId', { userId })
+      .andWhere('is_read = false')
+      .execute();
   }
 
   // 3. Helper to find who receives the notification

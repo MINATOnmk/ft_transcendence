@@ -10,18 +10,18 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
+import { ChatNotificationProvider } from "@/context/ChatNotificationContext";
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
 
   const pathList = pathname.split("/");
   return (
-    <>
+    <ChatNotificationProvider>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            {/* <div className="flex shrink-0 items-center gap-2">  */}
               <SidebarTrigger className="-ml-1 cursor-pointer" />
               <Separator orientation="vertical" className="mr-2" />
               <Breadcrumb>
@@ -53,6 +53,6 @@ export default function DashboardLayout() {
           </main>
         </SidebarInset>
       </SidebarProvider>
-    </>
+    </ChatNotificationProvider>
   );
 }
