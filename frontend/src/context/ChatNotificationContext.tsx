@@ -49,7 +49,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
     }
   }, [currentUserId]);
 
-  // Initial fetch and polling every 5 seconds
+  // Initial fetch only
   useEffect(() => {
     if (!currentUserId) {
       setUnreadCount(0);
@@ -60,8 +60,6 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
     }
 
     fetchUnread();
-    const interval = setInterval(fetchUnread, 5000);
-    return () => clearInterval(interval);
   }, [currentUserId, fetchUnread]);
 
   // When user clicks the Chat button in sidebar:

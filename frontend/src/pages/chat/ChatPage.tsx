@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/useAuth";
 import { chatService } from "@/services/chatService";
 import { getOtherUser, type ChatItem, type ChatMessage } from "@/types/chat";
 import ChatSidebar from "@/components/custom-ui/ChatSidebar";
 import ChatWindow from "@/components/custom-ui/ChatWindow";
 import { useChatNotification } from "@/context/ChatNotificationContext";
+import { useChatSocket } from "@/hooks/useChatSocket";
 
 export default function ChatPage() {
   // get current user ID from auth context
@@ -31,7 +32,6 @@ export default function ChatPage() {
   // need to track the error instead of just logging it to console, so i can show a user-friendly message in the UI
   // const [error, setError] = useState<string | null>(null);
 
-
   // 1. Fetch conversations, unread badges & pinned contacts on mount
   useEffect(() => {
     if (!currentUserId) return;
@@ -57,63 +57,16 @@ export default function ChatPage() {
       .finally(() => setIsLoadingChats(false));
   }, [currentUserId]);
 
-  // Periodic background refresh for chats & messages when on chat page
+  // 2. Subscribe to socket events for real-time updates
   useEffect(() => {
     if (!currentUserId) return;
 
-    const interval = setInterval(() => {
-      Promise.all([
-        chatService.getLatestChats(currentUserId),
-        chatService.getUnreadCounts(currentUserId),
-      ])
-        .then(([chatsData, unreadData]) => {
-          setChats(chatsData);
-          setUnreadCounts(unreadData);
-        })
-        .catch(() => {});
-      // If a chat is selected, refresh its messages as well 
-      if (selectedChat && !selectedChat.id.startsWith("temp-")) {
-        chatService
-          .getMessages(selectedChat.id, currentUserId)
-          .then((data) => {
-            setMessages((prev) => {
-              //check if the last message is the same as before,
-              //  if so, dont update the state to avoid re-renders
-              if (prev.length === data.length) {
-                const prevLast = prev[prev.length - 1];
-                const dataLast = data[data.length - 1];
-                if (
-                  prevLast?.id === dataLast?.id &&
-                  prevLast?.message === dataLast?.message &&
-                  prevLast?.isRead === dataLast?.isRead
-                ) {
-                  return prev;
-                }
-              }
-              return data;
-            });
-            // mark messages as read on the server and update notification context
-            chatService
-              .markChatAsRead(selectedChat.id, currentUserId)
-              .then(() => refreshUnread())
-              .catch(() => {});
-          })
-          .catch(() => {});
-      }
-    }, 4000);
+    return () => {};
+  }, [currentUserId, selectedChat]);
 
-    return () => clearInterval(interval);
-  }, [currentUserId, selectedChat, refreshUnread]);
-
-  // 2. Fetch message history when selected chat changes
+  // 3. Fetch message history when selected chat changes
   useEffect(() => {
     if (!selectedChat || !currentUserId) return;
-
-    // If it's a pending optimistic chat without an ID on server yet, skip fetching messages
-    if (selectedChat.id.startsWith("temp-")) {
-      setMessages([]);
-      return;
-    }
 
     setIsLoadingMessages(true);
     chatService
@@ -126,34 +79,120 @@ export default function ChatPage() {
           [selectedChat.id]: 0,
         }));
         // Mark messages as read on the server and update notification context
-        chatService
-          .markChatAsRead(selectedChat.id, currentUserId)
-          .then(() => refreshUnread())
+        markAsRead(selectedChat.id);
+        chatService.markChatAsRead(selectedChat.id, currentUserId)
+          .then(() => void refreshUnread())
           .catch(() => {});
       })
       .catch((err) => console.error("Error fetching messages:", err))
       .finally(() => setIsLoadingMessages(false));
-  }, [selectedChat, currentUserId, refreshUnread]);
+  }, [selectedChat, currentUserId, refreshUnread]); // later 
 
-  // 3. Send message optimistically
+  // Socket event callbacks keep state updates and the UI components isolated.
+  const handleSocketMessage = useCallback((newMessage: ChatMessage) => {
+    setMessages((previous) => {
+      if (previous.some((message) => message.id === newMessage.id)) {
+        return previous;
+      }
+
+      if (newMessage.sender.id === currentUserId) {
+        const optimisticIndex = previous.findIndex(
+          (message) => message.id.startsWith("local-") && message.message === newMessage.message
+        );
+
+        if (optimisticIndex !== -1) {
+          return previous.map((message, index) =>
+            index === optimisticIndex ? newMessage : message
+          );
+        }
+      }
+
+      return [...previous, newMessage];
+    });
+
+    setChats((previous) => {
+      const chatId = newMessage.chat?.id;
+      if (!chatId) return previous;
+
+      const updated = previous.map((chat) =>
+        chat.id === chatId
+          ? {
+              ...chat,
+              updated_at: newMessage.created_at,
+              lastMessage: {
+                id: newMessage.id,
+                message: newMessage.message,
+                senderId: newMessage.sender.id,
+                created_at: newMessage.created_at,
+              },
+            }
+          : chat
+      );
+
+      return updated.sort((a, b) => {
+        const timeA = new Date(a.lastMessage?.created_at || a.updated_at).getTime();
+        const timeB = new Date(b.lastMessage?.created_at || b.updated_at).getTime();
+        return timeB - timeA;
+      });
+    });
+
+    if (newMessage.sender.id !== currentUserId) {
+      const chatId = newMessage.chat?.id;
+
+      if (chatId && selectedChat?.id !== chatId) {
+        setUnreadCounts((previous) => ({
+          ...previous,
+          [chatId]: (previous[chatId] || 0) + 1,
+        }));
+      } else if (chatId) {
+        setUnreadCounts((previous) => ({
+          ...previous,
+          [chatId]: 0,
+        }));
+      }
+    }
+
+    void chatService.getLatestChats(currentUserId).then(setChats).catch(() => {});
+  }, [currentUserId, refreshUnread, selectedChat?.id]);
+
+  const handleSocketNotification = useCallback((payload: { chatId: string }) => {
+    if (selectedChat?.id !== payload.chatId) {
+      setUnreadCounts((previous) => ({
+        ...previous,
+        [payload.chatId]: (previous[payload.chatId] || 0) + 1,
+      }));
+    }
+
+    void refreshUnread();
+    void chatService.getLatestChats(currentUserId).then(setChats).catch(() => {});
+  }, [currentUserId, refreshUnread, selectedChat?.id]);
+
+  const handleChatMarkedAsRead = useCallback((payload: { chatId: string }) => {
+    setUnreadCounts((previous) => ({
+      ...previous,
+      [payload.chatId]: 0,
+    }));
+    void refreshUnread();
+  }, [refreshUnread]);
+
+  const {
+    sendMessage: sendChatMessage,
+    markAsRead,
+  } = useChatSocket(
+    currentUserId,
+    selectedChat?.id ?? null,
+    {
+      onMessage: handleSocketMessage,
+      onNotification: handleSocketNotification,
+      onChatMarkedAsRead: handleChatMarkedAsRead,
+    }
+  );
+
+  // 4. Send message optimistically
   const handleSendMessage = async (text: string) => {
     if (!selectedChat || !currentUserId) return;
 
-    let targetChat = selectedChat;
-
-    // If chat has not been created in backend yet, create it now
-    if (targetChat.id.startsWith("temp-")) {
-      try {
-        const partner = getOtherUser(targetChat, currentUserId);
-        const created = await chatService.createChat(currentUserId, partner.id);
-        targetChat = created;
-        setSelectedChat(created);
-        setChats((prev) => [created, ...prev.filter((c) => c.id !== created.id && c.id !== selectedChat.id)]);
-      } catch (err) {
-        console.error("Failed to initialize chat before sending:", err);
-        return;
-      }
-    }
+    const targetChat = selectedChat;
 
     const optimisticMessage: ChatMessage = {
       id: `local-${Date.now()}`,
@@ -189,11 +228,7 @@ export default function ChatPage() {
     });
 
     try {
-      const saved = await chatService.sendMessage(targetChat.id, currentUserId, text);
-      // Replace the optimistic message with the real one from the server
-      setMessages((prev) =>
-        prev.map((m) => (m.id === optimisticMessage.id ? saved : m))
-      );
+      sendChatMessage(targetChat.id, text);
     } catch (err) {
       console.error("Failed to send message:", err);
       // Rollback: remove the optimistic message
@@ -201,7 +236,7 @@ export default function ChatPage() {
     }
   };
 
-  // 4. Toggle Pin / Favorite contact
+  // 5. Toggle Pin / Favorite contact
   const handleTogglePin = async (targetUserId: string) => {
     const isCurrentlyPinned = pinnedContactIds.includes(targetUserId);
 
@@ -229,7 +264,7 @@ export default function ChatPage() {
     }
   };
 
-  // 5. Delete a message
+  // 6. Delete a message
   const handleDeleteMessage = async (messageId: string) => {
     if (!selectedChat || !currentUserId) return;
 
