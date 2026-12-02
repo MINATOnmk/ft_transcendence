@@ -304,7 +304,7 @@ export default function StaffPage() {
                                 <div className="flex items-start gap-2 text-sm font-medium text-slate-900">
                                   <Avatar>
                                     <AvatarImage
-                                      src={`http://localhost:3000${ele.photo_url}`}
+                                      src={`${ele.photo_url}`}
                                       alt="profile"
                                     />
                                     <AvatarFallback>

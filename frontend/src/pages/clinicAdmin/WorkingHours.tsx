@@ -625,7 +625,7 @@ export default function WorkingHours() {
                         <CardContent className="flex items-center gap-4">
                           <Avatar size="lg" className="h-20 w-20 shrink-0">
                             <AvatarImage
-                              src={`http://localhost:3000${employee?.photo_url}`}
+                              src={`${employee?.photo_url}`}
                               alt="Profile picture"
                             />
                             <AvatarFallback>
@@ -673,7 +673,7 @@ export default function WorkingHours() {
                         <CardTitle className="flex items-center justify-start flex-row gap-0">
                           <Avatar size="default" className="h-20 w-20 shrink-0">
                             <AvatarImage
-                              src={`http://localhost:3000${selectedEmployee?.photo_url}`}
+                              src={`${selectedEmployee?.photo_url}`}
                               alt="Profile picture"
                             />
                             <AvatarFallback>
