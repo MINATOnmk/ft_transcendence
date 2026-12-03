@@ -151,8 +151,8 @@ export class AuthService {
         const newHashedPassword = await argon2.hash(newPassword);
         await this.usersService.updatePassword(userId, newHashedPassword);
 
-        // TODO: revoke the user's refresh tokens / sessions here
-        // TODO: send a "your password was changed" email
+        // Revoke the user's refresh tokens / sessions here
+				await this.sessionService.deleteAllForUser(userId);
 
         return { message: 'Password changed successfully' };
     }

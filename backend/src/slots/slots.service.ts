@@ -10,6 +10,7 @@ import { DoctorService } from "@/doctor/doctor.service.js";
 import { WorkingHoursService } from "@/working-hours/working-hours.service.js";
 import { SlotRequestDto } from "./dto/slot-request.dto.js";
 import { BookingStatus } from "@/booking/enums/booking-status.enum.js";
+import moment from "moment-timezone";
 
 type hourString = `${string}:${string}`;
 interface SlotRequest {
@@ -112,6 +113,19 @@ export class SlotsService {
     start_time: hourString,
     end_time: hourString,
   ): Promise<boolean> {
+    const bookingStart = moment.tz(
+      `${dto.date} ${start_time}`,
+      "YYYY-MM-DD HH:mm",
+      true,
+      "Africa/Casablanca",
+    );
+    if (
+      !bookingStart.isValid() ||
+      bookingStart.isBefore(moment().add(5, "minutes"))
+    ) {
+      return false;
+    }
+
     const slot = await this.slotRepository.findOne({
       where: {
         date: dto.date,
