@@ -1,6 +1,5 @@
 import api from "./api";
 
-
 export const BookingStatus = {
   PENDING: "PENDING",
   CHECKED_IN: "CHECKED_IN",
@@ -80,6 +79,13 @@ export async function getReceptionBookings(
 export async function checkInBooking(id: string): Promise<BookingUpdate> {
   const { data } = await api.patch<BookingUpdate>(`/booking/${id}`, {
     status: BookingStatus.CHECKED_IN,
+  });
+  return data;
+}
+
+export async function completeBooking(id: string): Promise<BookingUpdate> {
+  const { data } = await api.patch<BookingUpdate>(`/booking/${id}`, {
+    status: BookingStatus.COMPLETED,
   });
   return data;
 }
