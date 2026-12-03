@@ -11,6 +11,8 @@ import {
   UseInterceptors,
   UploadedFile,
   UseGuards,
+  Req,
+  ForbiddenException,
 } from "@nestjs/common";
 import { ClinicAdminService } from "./clinic-admin.service.js";
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
@@ -25,6 +27,7 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 const pictureUpload = FileInterceptor("picture", {
   storage: diskStorage({
@@ -39,10 +42,13 @@ const pictureUpload = FileInterceptor("picture", {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("clinic-admin")
 export class ClinicAdminController {
-  constructor(private readonly clinicAdminService: ClinicAdminService) {}
+  constructor(
+    private readonly clinicAdminService: ClinicAdminService,
+    private readonly access: ClinicAccessService,
+  ) {}
 
   @Post()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.SUPER_ADMIN)
   @UseInterceptors(pictureUpload)
   create(
     @Body() dto: CreateClinicAdminDto,
@@ -78,8 +84,10 @@ export class ClinicAdminController {
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  findOne(@Param("id", ParseUUIDPipe) id: string) {
-    return this.clinicAdminService.findOne(id);
+  async findOne(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    const res = await this.clinicAdminService.findOne(id);
+    await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
+    return res;
   }
 
   @Get("user/:id")
@@ -89,18 +97,25 @@ export class ClinicAdminController {
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  findOneByUserId(@Param("id", ParseUUIDPipe) id: string) {
-    return this.clinicAdminService.findOneByUserId(id);
+  async findOneByUserId(
+    @Req() req: any,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    const res = await this.clinicAdminService.findOneByUserId(id);
+    await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
+    return res;
   }
 
   @Patch(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
   @UseInterceptors(pictureUpload)
-  update(
+  async update(
+    @Req() req: any,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateClinicAdminDto,
     @UploadedFile() picture?: Express.Multer.File,
   ) {
+    await this.access.assertSelfOrSuper(req.user, id);
     if (picture)
       dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
     return this.clinicAdminService.update(id, dto);
@@ -108,7 +123,8 @@ export class ClinicAdminController {
 
   @Delete(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  remove(@Param("id", ParseUUIDPipe) id: string) {
+  async remove(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    await this.access.assertSelfOrSuper(req.user, id);
     return this.clinicAdminService.remove(id);
   }
 }
