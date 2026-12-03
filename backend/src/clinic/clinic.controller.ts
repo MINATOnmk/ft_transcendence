@@ -11,6 +11,7 @@ import {
   Query,
   ParseUUIDPipe,
   UseGuards,
+  Req,
 } from "@nestjs/common";
 import { ClinicService } from "./clinic.service.js";
 import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
@@ -25,6 +26,7 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 const logoUpload = FileInterceptor("logo", {
   storage: diskStorage({
@@ -39,29 +41,32 @@ const logoUpload = FileInterceptor("logo", {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("clinic")
 export class ClinicController {
-  constructor(private readonly clinicService: ClinicService) {}
+  constructor(
+    private readonly clinicService: ClinicService,
+    private readonly access: ClinicAccessService,
+  ) {}
 
   @Post()
   @Roles(UserRole.CLINIC_ADMIN)
   @UseInterceptors(logoUpload)
-  create(
+  async create(
+    @Req() req: any,
     @Body() dto: CreateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
+    await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
-
-    console.log(dto);
     return this.clinicService.create(dto);
   }
 
   @Get()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.SUPER_ADMIN)
   findAll() {
     return this.clinicService.findAll();
   }
 
   @Get("pagination")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.SUPER_ADMIN)
   findWhitPagination(@Query() dto: PaginationDto): Promise<Clinic[]> {
     return this.clinicService.findWhitPagination(dto);
   }
@@ -74,31 +79,40 @@ export class ClinicController {
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  findOne(@Param("id") id: string) {
+  findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.clinicService.findOne(id);
   }
 
   @Get("byAdmin/:id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  findOneByAdminId(@Param("id") id: string) {
+  async findOneByAdminId(
+    @Req() req: any,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    await this.access.assertSelfOrSuper(req.user, id);
     return this.clinicService.findOneByAdminId(id);
   }
 
   @Patch(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
   @UseInterceptors(logoUpload)
-  update(
-    @Param("id") id: string,
+  async update(
+    @Req() req: any,
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
+    await this.access.assertClinic(req.user, id);
+    if (dto.clinic_Admin_id)
+      await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
     return this.clinicService.update(id, dto);
   }
 
   @Delete(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  remove(@Param("id") id: string) {
+  async remove(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    await this.access.assertClinic(req.user, id);
     return this.clinicService.remove(id);
   }
 }
