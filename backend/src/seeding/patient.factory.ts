@@ -23,6 +23,7 @@ export const patientFactory = setSeederFactory(PatientEntity, () => {
   patient.emergencyContactPhone = faker.phone.number({
     style: "international",
   });
+  patient.photo_url = faker.image.avatar();
 
   return patient;
 });

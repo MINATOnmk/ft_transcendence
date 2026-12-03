@@ -106,7 +106,7 @@ export class AuthController {
         const refreshToken = req.cookies?.refreshToken;
         await this.authService.logout(refreshToken);
         // clear refresh and access token
-        this.clearCookie("refreshToken", "/auth", res);
+				this.clearCookie("refreshToken", "/api/auth", res);
         this.clearCookie("accessToken", "/", res);
 
         return { message: 'Logged out' };
