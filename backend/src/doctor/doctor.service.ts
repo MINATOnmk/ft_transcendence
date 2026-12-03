@@ -325,8 +325,9 @@ export class DoctorService {
 
   // this function is used to search for doctors based on the provided search criteria (name, speciality, city) and returns a paginated list of matching doctors.
 
+
   async searchDoctors(dto: SearchPagination) {
-    const { page = 1, limit = 10, name, speciality, city } = dto;
+    const { page = 1, limit = 10, name, speciality, city, sort = "name_asc" } = dto;
 
     const query = this.DoctorRepository.createQueryBuilder("doctor")
       .innerJoinAndSelect("doctor.clinic", "clinic")
@@ -347,9 +348,18 @@ export class DoctorService {
     if (city)
       query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
 
+    // fixed ORDER BY per allowed value (the DTO only accepts these keys)
+    const orderBy = {
+      name_asc: ["doctor.last_name", "ASC"],
+      name_desc: ["doctor.last_name", "DESC"],
+      city: ["city.name", "ASC"],
+      newest: ["doctor.created_at", "DESC"],
+    } as const;
+    const [column, direction] = orderBy[sort];
+
     const [doctors, total] = await query
-      .orderBy("doctor.last_name", "ASC")
-      .addOrderBy("doctor.id", "ASC")
+      .orderBy(column, direction)
+      .addOrderBy("doctor.id", "ASC") // stable order between pages
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
@@ -361,6 +371,7 @@ export class DoctorService {
       timestamp: new Date().toISOString(),
     };
   }
+
 
   async findDocProfile(id: string) {
     const doctors: Doctor | null = await this.DoctorRepository.findOne({
