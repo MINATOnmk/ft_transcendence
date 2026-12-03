@@ -225,8 +225,12 @@ export const ModalUpdate = ({ id, role }: { id: string; role: UserRole }) => {
   }, [employee, reset]);
 
   const onUpdate = async (data: staffUpdtaeFormSchemaType) => {
+    const payload = {
+    //   clinic_id: clinicId,
+      ...data,
+    };
     try {
-      await api.patch(`/${getPath(role)}/register/${employee?.user?.id}`, data);
+      await api.patch(`/${getPath(role)}/register/${employee?.user?.id}`, payload);
       toast.success(`Successfully updated ${getName(role)}`);
       setOpen(false);
     } catch (error) {

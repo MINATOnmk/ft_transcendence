@@ -23,6 +23,7 @@ import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Reception } from "./entities/reception.entity.js";
 import { checkClinicId, checkUserId } from "@/common/utils/check-access.js";
+import { Clinic } from "@/clinic/entities/clinic.entity.js";
 
 @Controller("reception")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -66,7 +67,15 @@ export class ReceptionController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateRegisterReceptionDto,
   ) {
-    await checkClinicId(req, this.dataSource, dto?.clinic_id ?? "");
+    const user = req.user as {
+      userId: string;
+      email: string;
+      role: UserRole;
+    };
+    const clinic = await this.dataSource.getRepository(Clinic).findOne({
+      where: { created_by: { user_id: user.userId } },
+    });
+    await checkClinicId(req, this.dataSource, clinic?.id ?? "");
     return this.receptionService.UpdateRegister(id, dto);
   }
 
@@ -99,8 +108,8 @@ export class ReceptionController {
     UserRole.DOCTOR,
   )
   async findOne(@Req() req: Request, @Param("id", ParseUUIDPipe) id: string) {
-    const result = (await this.receptionService.findOne(id)).data;
-    await checkClinicId(req, this.dataSource, result.clinic_id);
+    const result = (await this.receptionService.findOne(id));
+    await checkClinicId(req, this.dataSource, result.data.clinic_id);
     return result;
   }
 

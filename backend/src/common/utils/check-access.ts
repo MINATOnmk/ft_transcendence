@@ -35,7 +35,7 @@ export async function checkClinicId(
 
   if (user.role === UserRole.CLINIC_ADMIN) {
     const clinic = await dataSource.getRepository(Clinic).findOne({
-      where: { clinic_Admin_id: user.userId },
+      where: { created_by: { user_id: user.userId } },
     });
     userClinicId = clinic?.id;
   }

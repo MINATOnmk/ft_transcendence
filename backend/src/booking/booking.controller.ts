@@ -40,7 +40,8 @@ export class BookingController {
 
   // * ##########################################################
   @Get("history/:clinic")
-  findHistory(@Param("clinic", ParseUUIDPipe) id: string) {
+  @Roles(UserRole.SUPER_ADMIN, UserRole.CLINIC_ADMIN)
+  async findHistory(@Param("clinic", ParseUUIDPipe) id: string) {
     return this.bookingService.findHistory(id);
   }
 

@@ -23,6 +23,7 @@ import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Doctor } from "./entities/doctor.entity.js";
 import { checkClinicId, checkUserId } from "@/common/utils/check-access.js";
+import { Clinic } from "@/clinic/entities/clinic.entity.js";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("doctor")
@@ -57,13 +58,21 @@ export class DoctorController {
   }
 
   @Patch("register/:id")
-  @Roles(UserRole.CLINIC_ADMIN)
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
   async updateRegister(
     @Req() req: Request,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateRegisterDoctorDto,
   ) {
-    await checkClinicId(req, this.dataSource, dto?.clinic_id ?? "");
+    const user = req.user as {
+      userId: string;
+      email: string;
+      role: UserRole;
+    };
+    const clinic = await this.dataSource.getRepository(Clinic).findOne({
+      where: { created_by: { user_id: user.userId } },
+    });
+    await checkClinicId(req, this.dataSource, clinic?.id ?? "");
     return this.doctorService.UpdateRegister(id, dto);
   }
 

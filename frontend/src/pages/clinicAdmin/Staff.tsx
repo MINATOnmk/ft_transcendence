@@ -95,17 +95,17 @@ export default function StaffPage() {
     const clinicId = profile.clinic?.id;
     const { role, ...dataToSubmit } = data;
 
+    const payload = {
+      clinic_id: clinicId,
+      ...dataToSubmit,
+    };
+
     try {
+        console.log(payload);
       const response = (
         role === UserRole.DOCTOR
-          ? await api.post(`/doctor/register`, {
-              clinic_id: clinicId,
-              ...dataToSubmit,
-            })
-          : await api.post(`/reception/register`, {
-              clinic_id: clinicId,
-              ...dataToSubmit,
-            })
+          ? await api.post(`/doctor/register`, payload)
+          : await api.post(`/reception/register`, payload)
       ).data;
 
       toast.success(
