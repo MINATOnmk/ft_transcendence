@@ -29,7 +29,7 @@ export class ClinicAccessService {
     private readonly patients: Repository<PatientEntity>,
   ) {}
 
-  // The clinic a staff member works in, or null.
+  // * jib clinic id for staff
   async getStaffClinicId(user: AuthUser): Promise<string | null> {
     if (user.role === UserRole.DOCTOR) {
       return (
@@ -54,11 +54,12 @@ export class ClinicAccessService {
     return null;
   }
 
-  // The clinic_admin row id of the logged-in clinic admin.
+  // * jib admin id
   async getAdminProfileId(user: AuthUser): Promise<string | null> {
     return (await this.admins.findOneBy({ user_id: user.userId }))?.id ?? null;
   }
 
+  // * check wax ana
   async assertSelfOrSuper(user: AuthUser, adminId: string): Promise<void> {
     if (user.role === UserRole.SUPER_ADMIN) return;
     if ((await this.getAdminProfileId(user)) !== adminId) {
@@ -66,7 +67,7 @@ export class ClinicAccessService {
     }
   }
 
-  // 403 unless the caller is super admin or works in this clinic.
+  // * check wax fi clinic
   async assertClinic(user: AuthUser, clinicId: string): Promise<void> {
     if (user.role === UserRole.SUPER_ADMIN) return;
     const own = await this.getStaffClinicId(user);
