@@ -192,10 +192,6 @@ const routes = createBrowserRouter([
                     element: <DoctorOverview />,
                   },
                   {
-                    path: "appointments",
-                    element: <h1>hello from doctor appointments</h1>,
-                  },
-                  {
                     path: "schedule",
                     element: <WeeklySchedulePage />,
                   },
