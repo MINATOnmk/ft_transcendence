@@ -134,11 +134,6 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       end: true,
     },
     {
-      name: "Appointments",
-      href: "/dashboard/doctor/appointments",
-      icon: <LuCalendarCheck />,
-    },
-    {
       name: "My schedule",
       href: "/dashboard/doctor/schedule",
       icon: <LuClock />,
