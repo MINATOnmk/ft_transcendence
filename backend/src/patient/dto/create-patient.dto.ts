@@ -1,3 +1,4 @@
+import { IsAddress, IsPassword, IsPersonName, IsPhone } from "@/common/validation-rules.js";
 // patient/dto/update-patient.dto.ts
 import { IsDateString, IsEnum, IsOptional, IsString, Matches } from 'class-validator';
 import { Gender } from '../../common/enums/gender.enum.js';
@@ -5,12 +6,15 @@ import { Gender } from '../../common/enums/gender.enum.js';
 
 export class CreatePatientDto {
   @IsOptional() @IsString()
+  @IsPersonName()
   firstName?: string;
 
   @IsOptional() @IsString()
+  @IsPersonName()
   lastName?: string;
 
   @IsOptional() @IsString()
+  @IsPhone()
   phone?: string;
 
   @IsOptional()
@@ -25,8 +29,10 @@ export class CreatePatientDto {
   gender?: Gender;               // or @IsEnum(Gender) if you made an enum
 
   @IsOptional() @IsString()
+  @IsAddress()
   address?: string;
 
   @IsOptional() @IsString()
+  @IsPhone()
   emergencyContactPhone?: string;
 }
