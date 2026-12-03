@@ -1,6 +1,5 @@
 import { setSeederFactory } from "typeorm-extension";
 import { faker } from "@faker-js/faker";
-import { NotFoundException } from "@nestjs/common";
 import { ClinicAdmin } from "../clinic-admin/entities/clinic-admin.entity.js";
 
 enum register_status {
@@ -18,7 +17,7 @@ export const ClinicAdminFactory = setSeederFactory(ClinicAdmin, () => {
   clinicAdmin.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
     faker.number.int({ min: 1000, max: 10000 });
-  clinicAdmin.photo_url = faker.image.url();
+  clinicAdmin.photo_url = faker.image.avatar();
   clinicAdmin.status = register_status.PENDING;
 
   return clinicAdmin;

@@ -13,8 +13,8 @@ export const receptionFactory = setSeederFactory(Reception, () => {
   reception.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
     faker.number.int({ min: 1000, max: 10000 });
-  reception.photo_url = faker.image.url();
-  reception.is_active = faker.helpers.arrayElement([true, false]);
+  reception.photo_url = faker.image.avatar();
+  reception.is_active = true;
 
   return reception;
 });

@@ -14,7 +14,7 @@ export const clinicFactory = setSeederFactory(Clinic, () => {
   // clinic.branch_id = faker.string.uuid();
   clinic.name = faker.company.name();
   clinic.description = faker.person.bio();
-  clinic.logo_url = faker.image.url();
+  clinic.logo_url = faker.image.avatar();;
   clinic.phone = faker.phone.number({ style: "international" });
 //   clinic.city = faker.location.city();
   clinic.address = faker.location.postalAddress();
