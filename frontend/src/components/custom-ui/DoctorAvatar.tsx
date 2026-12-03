@@ -22,7 +22,6 @@ export function DoctorAvatar({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const loaded = src !== null && loadedSrc === src;
 
-  console.log("DoctorAvatar", { id, name, photoUrl, src, loadedSrc, failedSrc, loaded });
 
   return (
     <span

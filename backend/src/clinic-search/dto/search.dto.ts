@@ -1,11 +1,15 @@
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
   Max,
   Min,
 } from 'class-validator';
+
+export const DOCTOR_SORTS = ['name_asc', 'name_desc', 'city', 'newest'] as const;
+export type DoctorSort = (typeof DOCTOR_SORTS)[number];
 
 export class SearchPagination{
     @Type(() => Number)
@@ -32,4 +36,8 @@ export class SearchPagination{
     @IsString()
     @IsOptional()
     city?: string;
+
+    @IsIn(DOCTOR_SORTS)
+    @IsOptional()
+    sort: DoctorSort = 'name_asc';
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
+import { medicalSettingsSchema, patientSettingsSchema } from "@/types/zodSchemas";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera } from "lucide-react";  
+import { Camera } from "lucide-react";
+import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
 
 interface PatientForm {
   firstName: string;
@@ -284,6 +286,7 @@ export default function PatientSettings() {
   const [savingMedical, setSavingMedical] = useState(false);
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -297,6 +300,7 @@ export default function PatientSettings() {
         const data = res.data;
         const pf = toPatientForm(data);
         setPhotoUrl(str(data.photo_url));
+        setIs2FAEnabled(Boolean(data.twoFactorEnabled));
         setPatient(pf);
         setSavedPatient(pf);
 
@@ -328,13 +332,21 @@ export default function PatientSettings() {
   }, []);
 
   async function savePatient() {
+    const body = Object.fromEntries(
+      Object.entries(patient)
+        .map(([k, v]) => [k, k === "cin" ? v.trim().toUpperCase() : v.trim()])
+        .filter(([, v]) => v !== "")
+    );
+    // validate before sending (the backend checks the same rules)
+    const check = patientSettingsSchema.safeParse({
+      phone: "", emergencyContactPhone: "", cin: "", address: "", ...body,
+    });
+    if (!check.success) {
+      toast.error(check.error.issues[0].message);
+      return;
+    }
     setSavingPatient(true);
     try {
-      const body = Object.fromEntries(
-        Object.entries(patient)
-          .map(([k, v]) => [k, k === "cin" ? v.trim().toUpperCase() : v.trim()])
-          .filter(([, v]) => v !== "")
-      );
       await api.patch('/patient/me', body);
       const res = await api.get('/patient/me');
       const pf = toPatientForm(res.data);
@@ -366,11 +378,16 @@ export default function PatientSettings() {
   }
 
   async function saveMedical() {
+    const body = Object.fromEntries(
+      Object.entries(medical).map(([k, v]) => [k, v.trim()]),
+    );
+    const check = medicalSettingsSchema.safeParse(body);
+    if (!check.success) {
+      toast.error(check.error.issues[0].message);
+      return;
+    }
     setSavingMedical(true);
     try {
-      const body = Object.fromEntries(
-        Object.entries(medical).map(([k, v]) => [k, v.trim()]),
-      );
       let res;
       if (hasMedical) {
         res = await api.patch('/patient-medical/me', body);
@@ -478,6 +495,13 @@ export default function PatientSettings() {
                     setEditMedical(false);
                   }}
                   onSave={saveMedical}
+                />
+              </section>
+
+              <section className={`${card} mt-6 border border-[#eef2fa]`}>
+                <TwoFactorSettings
+                  is2FAEnabled={is2FAEnabled}
+                  setIs2FAEnabled={setIs2FAEnabled}
                 />
               </section>
             </>

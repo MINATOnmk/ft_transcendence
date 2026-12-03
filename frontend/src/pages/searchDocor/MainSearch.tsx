@@ -2,7 +2,7 @@ import SearchBarPatient from "@/components/layouts/SearchBarPatient";
 import { useEffect, useState } from "react";
 import { DoctorRow } from "@/components/layouts/DoctorRow";
 import type { Doctor, DoctorSearchFilters } from "@/types/doctor";
-import { searchDoctors } from "@/APIs/doctorSearchApi";
+import { DOCTOR_SORT_OPTIONS, searchDoctors, type DoctorSort } from "@/APIs/doctorSearchApi";
 import type { ApiDoctor, Pagination, SearchResponse } from "@/APIs/doctorSearchApi";
 
 const pageBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
@@ -58,7 +58,12 @@ function mapDoctor(doctor: ApiDoctor): Doctor {
   };
 }
 
-function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number) {
+function useDoctorSearch(
+  query: DoctorSearchFilters,
+  sort: DoctorSort,
+  page: number,
+  limit: number,
+) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [status, setStatus] = useState<
@@ -73,7 +78,7 @@ function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number
       setStatus("loading");
 
       try {
-        const searchParams = { name, speciality, city, page, limit };
+        const searchParams = { name, speciality, city, sort, page, limit };
         const response: SearchResponse = await searchDoctors(searchParams, controller.signal);
 
         setDoctors(response.data.map(mapDoctor));
@@ -92,7 +97,7 @@ function useDoctorSearch(query: DoctorSearchFilters, page: number, limit: number
     void fetchDoctors();
 
     return () => controller.abort();
-  }, [name, speciality, city, page, limit]);
+  }, [name, speciality, city, sort, page, limit]);
 
   return { doctors, pagination, status };
 }
@@ -103,10 +108,12 @@ function MainSearch() {
     speciality: "",
     city: "",
   });
+  const [sort, setSort] = useState<DoctorSort>("name_asc");
   const [currentPage, setCurrentPage] = useState(1);
 
   const { doctors, pagination, status } = useDoctorSearch(
     filters,
+    sort,
     currentPage,
     PAGE_SIZE,
   );
@@ -159,6 +166,29 @@ function MainSearch() {
           {status === "error" && (
             <p role="alert">Could not load doctors. Please try again.</p>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink-soft">
+              {pagination ? `${pagination.total} doctor${pagination.total === 1 ? "" : "s"} found` : ""}
+            </p>
+            <label className="flex items-center gap-2 text-sm font-medium text-[#3d5a99]">
+              Sort by
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as DoctorSort);
+                  setCurrentPage(1);
+                }}
+                className="h-10 rounded-xl border border-brand-line bg-white px-3 text-sm text-foreground"
+              >
+                {DOCTOR_SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <div
             className={`flex flex-col gap-3.5 transition-opacity ${

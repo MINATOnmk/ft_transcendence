@@ -1,6 +1,15 @@
 import api from "./api";
 
+export const DOCTOR_SORT_OPTIONS = [
+  { value: "name_asc", label: "Name (A–Z)" },
+  { value: "name_desc", label: "Name (Z–A)" },
+  { value: "city", label: "City" },
+  { value: "newest", label: "Newest doctors" },
+] as const;
+export type DoctorSort = (typeof DOCTOR_SORT_OPTIONS)[number]["value"];
+
 export interface DoctorSearchParams {
+  sort?: DoctorSort;
   name?: string;
   speciality?: string;
   city?: string;
@@ -69,6 +78,7 @@ export const searchDoctors = async (
         ? { speciality: filters.speciality.trim() }
         : {}),
       ...(filters.city?.trim() ? { city: filters.city.trim() } : {}),
+      sort: filters.sort ?? "name_asc",
       page: filters.page ?? 1,
       limit: filters.limit ?? 10,
     },
