@@ -17,7 +17,7 @@ import { diskStorage } from "multer";
 import { extname } from "path";
 import { randomUUID } from "crypto";
 import { PatientService } from "./patient.service.js";
-import { CreatePatientDto } from "./dto/update-patient.dto.js";
+import { CreatePatientDto } from "./dto/create-patient.dto.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../common/decorators/roles.decorator.js";

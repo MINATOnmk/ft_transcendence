@@ -1,7 +1,7 @@
-import { IsAddress, IsPassword, IsPersonName, IsPhone } from "@/common/validation-rules.js";
-// patient/dto/update-patient.dto.ts
+// patient/dto/create-patient.dto.ts
 import { IsDateString, IsEnum, IsOptional, IsString, Matches } from 'class-validator';
 import { Gender } from '../../common/enums/gender.enum.js';
+import { IsAddress, IsPersonName, IsPhone } from '../../common/validation-rules.js';
 
 
 export class CreatePatientDto {
