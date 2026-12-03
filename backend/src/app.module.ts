@@ -29,6 +29,7 @@ import { SlotsModule } from './slots/slots.module.js';
 
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { TasksService } from './tasks/tasks.service.js';
+import { AccessModule } from "./common/access/access.module.js";
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { TasksService } from './tasks/tasks.service.js';
     }),
     ScheduleModule.forRoot(),
 
+    AccessModule,
     ClinicModule,
     ClinicAdminModule,
     DoctorModule,
