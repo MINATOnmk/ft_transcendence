@@ -17,6 +17,7 @@ import { UserRole } from "@/common/enums/role.enum.js";
 import { Slot } from "@/slots/entities/slot.entity.js";
 import { PatientService } from "@/patient/patient.service.js";
 import moment from "moment-timezone";
+import { isUniqueViolation } from "@/common/db-errors.js";
 
 @Injectable()
 export class BookingService {
@@ -118,7 +119,14 @@ export class BookingService {
       slot,
       slot_id: slot.id,
     });
-    return this.bookingRepository.save(booking);
+    try {
+      return await this.bookingRepository.save(booking);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException("slot alredy booked");
+      }
+      throw error;
+    }
   }
 
   async findAll(
