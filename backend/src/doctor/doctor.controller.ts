@@ -8,6 +8,8 @@ import {
   Delete,
   ParseUUIDPipe,
   UseGuards,
+  Req,
+  ForbiddenException,
 } from "@nestjs/common";
 import { DoctorService } from "./doctor.service.js";
 import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
@@ -18,30 +20,39 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("doctor")
 export class DoctorController {
-  constructor(private readonly doctorService: DoctorService) {}
+  constructor(
+    private readonly doctorService: DoctorService,
+    private readonly access: ClinicAccessService,
+  ) {}
 
   @Post()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.CLINIC_ADMIN)
-  create(@Body() createDoctorDto: CreateDoctorDto) {
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  async create(@Req() req: any, @Body() createDoctorDto: CreateDoctorDto) {
+    await this.access.assertClinic(req.user, createDoctorDto.clinic_id);
     return this.doctorService.create(createDoctorDto);
   }
 
   @Post("register")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.CLINIC_ADMIN)
-  register(@Body() dto: RegisterDoctorDto) {
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  async register(@Req() req: any, @Body() dto: RegisterDoctorDto) {
+    await this.access.assertClinic(req.user, dto.clinic_id);
     return this.doctorService.register(dto);
   }
 
   @Patch("register/:id")
   @Roles(UserRole.CLINIC_ADMIN)
-  updateRegister(
+  async updateRegister(
+    @Req() req: any,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateRegisterDoctorDto,
   ) {
+    const clinicId = await this.access.getStaffClinicId({ userId: id, role: UserRole.DOCTOR }) ?? "";
+    await this.access.assertClinic(req.user, clinicId);
     return this.doctorService.UpdateRegister(id, dto);
   }
 
@@ -53,7 +64,11 @@ export class DoctorController {
 
   @Get("on-duty/:id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
-  getOnDutyDoctors(@Param("id", ParseUUIDPipe) id: string) {
+  async getOnDutyDoctors(
+    @Req() req: any,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    await this.access.assertClinic(req.user, id);
     return this.doctorService.getOnDutyDoctors(id);
   }
 
@@ -71,10 +86,15 @@ export class DoctorController {
 
   @Patch(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR)
-  update(
+  async update(
+    @Req() req: any,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() updateDoctorDto: UpdateDoctorDto,
   ) {
+    const doctor = (await this.doctorService.findOne(id)).data;
+    if (req.user.role === UserRole.DOCTOR && doctor.user_id !== req.user.userId)
+      throw new ForbiddenException("You can only manage your own profile");
+    await this.access.assertClinic(req.user, doctor.clinic_id);
     return this.doctorService.update(id, updateDoctorDto);
   }
 
@@ -90,7 +110,11 @@ export class DoctorController {
 
   @Delete(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR)
-  remove(@Param("id", ParseUUIDPipe) id: string) {
+  async remove(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    const doctor = (await this.doctorService.findOne(id)).data;
+    if (req.user.role === UserRole.DOCTOR && doctor.user_id !== req.user.userId)
+      throw new ForbiddenException("You can only manage your own profile");
+    await this.access.assertClinic(req.user, doctor.clinic_id);
     return this.doctorService.remove(id);
   }
 
