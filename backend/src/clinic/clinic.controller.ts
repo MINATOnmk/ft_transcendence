@@ -11,7 +11,11 @@ import {
   Query,
   ParseUUIDPipe,
   UseGuards,
+  Req,
+  NotFoundException,
 } from "@nestjs/common";
+import type { Request } from "express";
+import { DataSource } from "typeorm";
 import { ClinicService } from "./clinic.service.js";
 import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
 import { UpdateClinicDto } from "./dto/clinic-dto/update-clinic.dto.js";
@@ -25,6 +29,8 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { ClinicAdmin } from "@/clinic-admin/entities/clinic-admin.entity.js";
+import { checkClinicId, checkUserId } from "@/common/utils/check-access.js";
 
 const logoUpload = FileInterceptor("logo", {
   storage: diskStorage({
@@ -39,15 +45,31 @@ const logoUpload = FileInterceptor("logo", {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("clinic")
 export class ClinicController {
-  constructor(private readonly clinicService: ClinicService) {}
+  constructor(
+    private readonly clinicService: ClinicService,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  private async checkIsMyAdminId(req: Request, clinicAdminId: string) {
+    const admin = await this.dataSource
+      .getRepository(ClinicAdmin)
+      .findOneBy({ id: clinicAdminId });
+    if (!admin) {
+      throw new NotFoundException(`a admin with id ${clinicAdminId} not found`);
+    }
+    checkUserId(req, admin.user_id);
+  }
 
   @Post()
   @Roles(UserRole.CLINIC_ADMIN)
   @UseInterceptors(logoUpload)
-  create(
+  async create(
+    @Req() req: Request,
     @Body() dto: CreateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
+    await this.checkIsMyAdminId(req, dto.clinic_Admin_id);
+
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
 
     console.log(dto);
@@ -55,13 +77,13 @@ export class ClinicController {
   }
 
   @Get()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.SUPER_ADMIN)
   findAll() {
     return this.clinicService.findAll();
   }
 
   @Get("pagination")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.SUPER_ADMIN)
   findWhitPagination(@Query() dto: PaginationDto): Promise<Clinic[]> {
     return this.clinicService.findWhitPagination(dto);
   }
@@ -79,26 +101,36 @@ export class ClinicController {
   }
 
   @Get("byAdmin/:id")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  findOneByAdminId(@Param("id") id: string) {
+  @Roles(
+    UserRole.CLINIC_ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.PATIENT,
+    UserRole.DOCTOR,
+    UserRole.RECEPTION_EMPLOYEE,
+  )
+  async findOneByAdminId(@Req() req: Request, @Param("id") id: string) {
     return this.clinicService.findOneByAdminId(id);
   }
 
   @Patch(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
   @UseInterceptors(logoUpload)
-  update(
+  async update(
+    @Req() req: Request,
     @Param("id") id: string,
     @Body() dto: UpdateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
+    await checkClinicId(req, this.dataSource, id);
     if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
     return this.clinicService.update(id, dto);
   }
 
   @Delete(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  remove(@Param("id") id: string) {
+  async remove(@Req() req: Request, @Param("id") id: string) {
+    // only the admin of this clinic
+    await checkClinicId(req, this.dataSource, id);
     return this.clinicService.remove(id);
   }
 }

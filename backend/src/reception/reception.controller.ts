@@ -9,7 +9,10 @@ import {
   Delete,
   ParseUUIDPipe,
   UseGuards,
+  Req,
 } from "@nestjs/common";
+import type { Request } from "express";
+import { DataSource } from "typeorm";
 import { ReceptionService } from "./reception.service.js";
 import { CreateReceptionDto } from "./dto/create-reception.dto.js";
 import { UpdateReceptionDto } from "./dto/update-reception.dto.js";
@@ -18,30 +21,52 @@ import { UpdateRegisterReceptionDto } from "./dto/update-register-reception.dto.
 import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { Reception } from "./entities/reception.entity.js";
+import { checkClinicId, checkUserId } from "@/common/utils/check-access.js";
 
 @Controller("reception")
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ReceptionController {
-  constructor(private readonly receptionService: ReceptionService) {}
+  constructor(
+    private readonly receptionService: ReceptionService,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  private async checkCanEditReception(req: Request, reception: Reception) {
+    const user = req.user as { role: UserRole };
+
+    if (user.role === UserRole.RECEPTION_EMPLOYEE) {
+      checkUserId(req, reception.user_id);
+    } else {
+      await checkClinicId(req, this.dataSource, reception.clinic_id);
+    }
+  }
 
   @Post()
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  create(@Body() createReceptionDto: CreateReceptionDto) {
+  async create(
+    @Req() req: Request,
+    @Body() createReceptionDto: CreateReceptionDto,
+  ) {
+    await checkClinicId(req, this.dataSource, createReceptionDto.clinic_id);
     return this.receptionService.create(createReceptionDto);
   }
 
   @Post("register")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  register(@Body() dto: RegisterReceptionDto) {
+  async register(@Req() req: Request, @Body() dto: RegisterReceptionDto) {
+    await checkClinicId(req, this.dataSource, dto.clinic_id);
     return this.receptionService.register(dto);
   }
 
   @Patch("register/:id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  updateRegister(
+  async updateRegister(
+    @Req() req: Request,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateRegisterReceptionDto,
   ) {
+    await checkClinicId(req, this.dataSource, dto?.clinic_id ?? "");
     return this.receptionService.UpdateRegister(id, dto);
   }
 
@@ -58,7 +83,11 @@ export class ReceptionController {
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  getOnDutyReception(@Param("id", ParseUUIDPipe) id: string) {
+  async getOnDutyReception(
+    @Req() req: Request,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    await checkClinicId(req, this.dataSource, id);
     return this.receptionService.getOnDutyReception(id);
   }
 
@@ -69,8 +98,10 @@ export class ReceptionController {
     UserRole.RECEPTION_EMPLOYEE,
     UserRole.DOCTOR,
   )
-  findOne(@Param("id", ParseUUIDPipe) id: string) {
-    return this.receptionService.findOne(id);
+  async findOne(@Req() req: Request, @Param("id", ParseUUIDPipe) id: string) {
+    const result = (await this.receptionService.findOne(id)).data;
+    await checkClinicId(req, this.dataSource, result.clinic_id);
+    return result;
   }
 
   @Get("user/:id")
@@ -80,8 +111,13 @@ export class ReceptionController {
     UserRole.RECEPTION_EMPLOYEE,
     UserRole.DOCTOR,
   )
-  findOneByUSerId(@Param("id", ParseUUIDPipe) id: string) {
-    return this.receptionService.findOneByUSerId(id);
+  async findOneByUSerId(
+    @Req() req: Request,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    const result = (await this.receptionService.findOneByUSerId(id)).data;
+    await checkClinicId(req, this.dataSource, result.clinic_id);
+    return result;
   }
 
   @Patch(":id")
@@ -90,10 +126,13 @@ export class ReceptionController {
     UserRole.SUPER_ADMIN,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  update(
+  async update(
+    @Req() req: Request,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() updateReceptionDto: UpdateReceptionDto,
   ) {
+    const { data: reception } = await this.receptionService.findOne(id);
+    await this.checkCanEditReception(req, reception);
     return this.receptionService.update(id, updateReceptionDto);
   }
 
@@ -103,7 +142,9 @@ export class ReceptionController {
     UserRole.SUPER_ADMIN,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  remove(@Param("id", ParseUUIDPipe) id: string) {
+  async remove(@Req() req: Request, @Param("id", ParseUUIDPipe) id: string) {
+    const { data: reception } = await this.receptionService.findOne(id);
+    await this.checkCanEditReception(req, reception);
     return this.receptionService.remove(id);
   }
 
@@ -114,7 +155,11 @@ export class ReceptionController {
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  getReceptionClinic(@Param("id", ParseUUIDPipe) id: string) {
+  async getReceptionClinic(
+    @Req() req: Request,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    await checkClinicId(req, this.dataSource, id);
     return this.receptionService.getReceptionClinic(id);
   }
 }
