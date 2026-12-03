@@ -10,6 +10,8 @@ import {
   UseGuards,
   Req,
   ForbiddenException,
+  UseInterceptors,
+  UploadedFile,
 } from "@nestjs/common";
 import { DoctorService } from "./doctor.service.js";
 import { CreateDoctorDto } from "./dto/create-doctor.dto.js";
@@ -21,6 +23,7 @@ import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
+import { imageUpload } from "@/common/upload/image-upload.js";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("doctor")
@@ -32,9 +35,12 @@ export class DoctorController {
 
   @Post()
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  async create(@Req() req: any, @Body() createDoctorDto: CreateDoctorDto) {
-    await this.access.assertClinic(req.user, createDoctorDto.clinic_id);
-    return this.doctorService.create(createDoctorDto);
+  @UseInterceptors(imageUpload("picture", "profiles/doctors"))
+  async create(@Req() req: any, @Body() dto: CreateDoctorDto, @UploadedFile() picture?: Express.Multer.File) {
+    await this.access.assertClinic(req.user, dto.clinic_id);
+
+    if (picture) dto.photo_url = `/public/assets/doctors/${picture.filename}`;
+    return this.doctorService.create(dto);
   }
 
   @Post("register")
@@ -86,16 +92,20 @@ export class DoctorController {
 
   @Patch(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR)
+  @UseInterceptors(imageUpload("picture", "profiles/doctors"))
   async update(
     @Req() req: any,
     @Param("id", ParseUUIDPipe) id: string,
-    @Body() updateDoctorDto: UpdateDoctorDto,
+    @Body() dto: UpdateDoctorDto,
+    @UploadedFile() picture?: Express.Multer.File
   ) {
     const doctor = (await this.doctorService.findOne(id)).data;
     if (req.user.role === UserRole.DOCTOR && doctor.user_id !== req.user.userId)
       throw new ForbiddenException("You can only manage your own profile");
     await this.access.assertClinic(req.user, doctor.clinic_id);
-    return this.doctorService.update(id, updateDoctorDto);
+
+    if (picture) dto.photo_url = `/public/assets/doctors/${picture.filename}`;
+    return this.doctorService.update(id, dto);
   }
 
   // my method endpoint for doctor profile
