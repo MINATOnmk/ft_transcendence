@@ -126,7 +126,7 @@ export class WorkingHoursController {
     UserRole.RECEPTION_EMPLOYEE,
   )
   findOneEmployee(@Param("id", ParseUUIDPipe) id: string) {
-    return this.workingHoursService.findOneWorkingHourEmployee(id);
+    return this.workingHoursService.findOneWorkingHourEmployee(id); 
   }
 
   @Get("employee/ByEmpoyee/:id")
