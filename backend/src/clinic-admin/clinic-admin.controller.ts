@@ -130,8 +130,7 @@ export class ClinicAdminController {
     @Body() dto: UpdateClinicAdminDto,
     @UploadedFile() picture?: Express.Multer.File,
   ) {
-    const { data: admin } = await this.clinicAdminService.findOne(id);
-    checkUserId(req, admin.user_id);
+    checkUserId(req, id);
 
     if (picture)
       dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
@@ -141,9 +140,7 @@ export class ClinicAdminController {
   @Delete(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
   async remove(@Req() req: Request, @Param("id", ParseUUIDPipe) id: string) {
-    const { data: admin } = await this.clinicAdminService.findOne(id);
-    checkUserId(req, admin.user_id);
-
+    checkUserId(req, id);
     return this.clinicAdminService.remove(id);
   }
 }

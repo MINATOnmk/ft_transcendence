@@ -53,7 +53,7 @@ export class MainSeeder implements Seeder {
     console.log('\x1b[1m\x1b[32m   Cities created successfully \x1b[0m');
 
 
-    // * specialties
+    // * specialties 
     console.log('\x1b[1m\x1b[33m   Creating specialties... \x1b[0m');
     const specialties: Specialties[] = [];
     for (const specialty of doctorSpecialities) {
@@ -67,7 +67,7 @@ export class MainSeeder implements Seeder {
 
     // * clinicAdmin
     console.log('\x1b[1m\x1b[33m   Creating clinics... \x1b[0m');
-    const clinicAdminUsers = await userFactory.saveMany(30, {
+    const clinicAdminUsers = await userFactory.saveMany(20, {
       role: UserRole.CLINIC_ADMIN,
     });
 
@@ -242,6 +242,5 @@ export class MainSeeder implements Seeder {
       });
     }
     console.log('\x1b[1m\x1b[32m   all casablanca clinics created successfully successfully \x1b[0m');
-
   }
 }
