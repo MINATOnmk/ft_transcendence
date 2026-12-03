@@ -76,7 +76,7 @@ export class ClinicAccessService {
     }
   }
 
-  // 403 unless the employee (doctor or receptionist user id) works in this clinic.
+  // * check employee in clinic
   async assertEmployeeInClinic(
     employeeUserId: string,
     clinicId: string,
@@ -93,7 +93,7 @@ export class ClinicAccessService {
     }
   }
 
-  // 403 unless the caller may see/edit this patient's data.
+  // * check patient access
   async assertCanAccessPatient(
     user: AuthUser,
     patientId: string,
@@ -108,7 +108,7 @@ export class ClinicAccessService {
       throw new ForbiddenException("You can only access your own data");
     }
 
-    // staff: the patient must have a booking in the staff member's clinic
+    // * khas patient ikon 3ndo booking f clinic
     const clinicId = await this.getStaffClinicId(user);
     const hasBookingHere =
       !!clinicId &&
