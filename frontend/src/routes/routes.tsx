@@ -27,6 +27,7 @@ import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
+import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 
 const routes = createBrowserRouter([
@@ -100,24 +101,8 @@ const routes = createBrowserRouter([
                     element: <ReceptionOverview />,
                   },
                   {
-                    path: "registration",
-                    element: <h1>hello from reception registration</h1>,
-                  },
-                  {
-                    path: "online-bookings",
-                    element: <h1>hello from reception bookings</h1>,
-                  },
-                  {
-                    path: "queue-monitoring",
-                    element: <h1>hello from reception monitoring</h1>,
-                  },
-                  {
-                    path : "chat",
-                    element : <ChatPage />
-                  },
-                  {
-                    path: "clinic-status",
-                    element: <h1>hello from reception status</h1>,
+                    path: "schedule",
+                    element: <WeeklySchedulePage />,
                   },
                   {
                     path: "chat",
@@ -208,6 +193,10 @@ const routes = createBrowserRouter([
                   {
                     path: "appointments",
                     element: <h1>hello from doctor appointments</h1>,
+                  },
+                  {
+                    path: "schedule",
+                    element: <WeeklySchedulePage />,
                   },
                   {
                     path: "patients",

@@ -1,16 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import {
   LuCalendarCheck,
-  LuCircleCheckBig,
   LuClock,
   LuHospital,
   LuLayoutDashboard,
   LuMessageCircle,
   LuSearch,
-  LuTicketPlus,
-  LuTicketsPlane,
   LuUser,
-  LuUserPlus,
   LuUsers,
 } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
@@ -48,24 +44,9 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       end: true,
     },
     {
-      name: "Registration",
-      href: "/dashboard/reception/registration",
-      icon: <LuUserPlus />,
-    },
-    {
-      name: "Online bookings",
-      href: "/dashboard/reception/online-bookings",
-      icon: <LuTicketPlus />,
-    },
-    {
-      name: "Queue monitoring",
-      href: "/dashboard/reception/queue-monitoring",
-      icon: <LuTicketsPlane />,
-    },
-    {
-      name: "Clinic status",
-      href: "/dashboard/reception/clinic-status",
-      icon: <LuCircleCheckBig />,
+      name: "Schedules",
+      href: "/dashboard/reception/schedule",
+      icon: <LuClock />,
     },
     {
       name: "Chat",
@@ -157,6 +138,11 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       href: "/dashboard/doctor/appointments",
       icon: <LuCalendarCheck />,
     },
+    {
+      name: "My schedule",
+      href: "/dashboard/doctor/schedule",
+      icon: <LuClock />,
+    },
     { name: "Patients", href: "/dashboard/doctor/patients", icon: <LuUsers /> },
     { name: "Chat", href: "/dashboard/doctor/chat", icon: <LuMessageCircle /> },
     { name: "Profile", href: "/dashboard/doctor/profile", icon: <LuUser /> },
@@ -173,12 +159,63 @@ export function AppSidebar() {
   const { pathname } = useLocation();
   const { user, profile, logout } = useAuth();
 
-  const links = user ? (NAV_BY_ROLE[user.role] ?? []) : [];
-  const roleLabel = user ? String(user.role).replace(/_/g, " ") : "";
-  const fullName = profile ? `${profile.first_name} ${profile.last_name}` : "";
+  let links: NavLink[] = [];
+  let roleLabel = "";
+  if (user) {
+    const roleLinks = NAV_BY_ROLE[user.role];
+    if (roleLinks) {
+      links = roleLinks;
+    }
+    roleLabel = String(user.role).replace(/_/g, " ");
+  }
 
-  const isActive = (link: NavLink) =>
-    link.end ? pathname === link.href : pathname.startsWith(link.href);
+  function isActive(link: NavLink) {
+    if (link.end) {
+      return pathname === link.href;
+    }
+    return pathname.startsWith(link.href);
+  }
+
+  function getLinkClassName(link: NavLink) {
+    if (isActive(link)) {
+      return LINK_BASE + " " + LINK_ACTIVE;
+    }
+    return LINK_BASE + " " + LINK_NORMAL;
+  }
+
+  let profileImage = null;
+  let profileDetails = null;
+  let initials = "";
+
+  if (profile) {
+    const fullName = profile.first_name + " " + profile.last_name;
+    if (profile.first_name) {
+      initials = profile.first_name.charAt(0).toUpperCase();
+    }
+    if (profile.last_name) {
+      initials = initials + profile.last_name.charAt(0).toUpperCase();
+    }
+
+    if (profile.photo_url) {
+      profileImage = (
+        <AvatarImage
+          src={profile.photo_url}
+          alt={fullName + " profile picture"}
+        />
+      );
+    }
+
+    profileDetails = (
+      <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+        <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">
+          {fullName}
+        </p>
+        <p className="truncate text-xs capitalize text-[#5b6783]">
+          {roleLabel.toLowerCase()}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <Sidebar
@@ -199,7 +236,6 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* ########################3 links  */}
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-xs font-bold uppercase tracking-widest text-[#5b6783]">
@@ -207,18 +243,20 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {links.map((link) => (
-                <SidebarMenuItem key={link.href}>
-                  <SidebarMenuButton
-                    tooltip={link.name}
-                    className={`${LINK_BASE} ${isActive(link) ? LINK_ACTIVE : LINK_NORMAL}`}
-                    render={<Link to={link.href} />}
-                  >
-                    {link.icon}
-                    <span>{link.name}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {links.map(function (link) {
+                return (
+                  <SidebarMenuItem key={link.href}>
+                    <SidebarMenuButton
+                      tooltip={link.name}
+                      className={getLinkClassName(link)}
+                      render={<Link to={link.href} />}
+                    >
+                      {link.icon}
+                      <span>{link.name}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -229,28 +267,13 @@ export function AppSidebar() {
 
         <div className="mt-1 flex items-center gap-3 rounded-2xl border border-[#e8eef9] bg-[#f9fbff] p-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
           <Avatar className="size-9 shrink-0">
-            {profile?.photo_url && (
-              <AvatarImage
-                src={profile.photo_url}
-                alt={`${fullName} profile picture`}
-              />
-            )}
+            {profileImage}
             <AvatarFallback className="bg-[#dbe8ff] text-sm font-extrabold text-[#1a56c4]">
-              {profile?.first_name?.[0]?.toUpperCase()}
-              {profile?.last_name?.[0]?.toUpperCase()}
+              {initials}
             </AvatarFallback>
           </Avatar>
 
-          {profile && (
-            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">
-                {fullName}
-              </p>
-              <p className="truncate text-xs capitalize text-[#5b6783]">
-                {roleLabel.toLowerCase()}
-              </p>
-            </div>
-          )}
+          {profileDetails}
         </div>
       </SidebarFooter>
     </Sidebar>
