@@ -1,13 +1,13 @@
-import { IsDateString, IsOptional, IsString, MaxLength, Matches } from "class-validator";
+import { IsDateString, IsOptional, IsString, MaxLength, Matches, IsUUID } from "class-validator";
 type hourString = `${string}:${string}`;
 export class CreateBookingDto {
-  @IsString()
+  @IsUUID()
   patient_id: string;
 
-  @IsString()
+  @IsUUID()
   doctor_id: string;
 
-  @IsString()
+  @IsUUID()
   clinic_id: string;
 
   @IsDateString()
