@@ -5,7 +5,7 @@ FROM node:22-alpine AS base
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++
-RUN npm install -g npm@11
+RUN npm install -g npm@12
 
 COPY package.json ./
 RUN npm install 
