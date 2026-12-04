@@ -147,6 +147,27 @@ export class AuthController {
         // return response;
     }
 
+    @Throttle(AUTH_THROTTLE.session)
+    @Get("session")
+    async session(@Req() req : Request, @Res({ passthrough: true }) res : Response) {
+        const user = this.authService.getUserInfoFromAccessToken(req.cookies?.accessToken);
+        if (user) return { user };
+
+        const oldRefreshToken = req.cookies?.refreshToken;
+        if (!oldRefreshToken) return { user: null };
+        try {
+            const { accessToken, refreshToken, user } = await this.authService.refresh(oldRefreshToken);
+            this.setRefreshTokenCookie(res, refreshToken);
+            this.setAccessTokenCookie(res, accessToken);
+            return { user: { userId: user.id, email: user.email, role: user.role } };
+        } catch {
+            // expired or revoked session: forget the old cookies
+            this.clearCookie("refreshToken", "/api/auth", res);
+            this.clearCookie("accessToken", "/", res);
+            return { user: null };
+        }
+    }
+
 
     // for test guards
     @UseGuards(JwtAuthGuard)
