@@ -8,7 +8,7 @@ export const Navbare = () => {
   const navigate = useNavigate();
 
   return (
-    <nav className="h-16 border-b bg-background">
+    <nav className="h-16 border-b bg-background shadow-md sticky top-0 z-50">
       <div className="container mx-auto flex h-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Logo />
 

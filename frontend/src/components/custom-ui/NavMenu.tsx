@@ -10,8 +10,9 @@ import type { ComponentProps } from "react";
 
 const LINKS = [
   { name: "Home", href: "/" },
-  { name: "About", href: "#about" },
-  { name: "Features", href: "#features" },
+  { name: "About", href: "/#about" },
+  { name: "Features", href: "/#features" },
+  { name: "How it works", href: "/#how-it-works" },
   { name: "Contact", href: "/contact" },
 ];
 export const NavMenu = (props: ComponentProps<typeof NavigationMenu>) => (
