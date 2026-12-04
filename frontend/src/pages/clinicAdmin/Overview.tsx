@@ -191,7 +191,7 @@ export default function OverviewClinicAdmin() {
 
   useEffect(() => {
     const getClinicAndSchedule = async () => {
-      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+      if (!profile || profile.user?.role !== UserRole.CLINIC_ADMIN) {
         return;
       }
 
@@ -220,7 +220,7 @@ export default function OverviewClinicAdmin() {
     };
 
     const getOnDutyEmployees = async () => {
-      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+      if (!profile || profile.user?.role !== UserRole.CLINIC_ADMIN) {
         return;
       }
 
@@ -253,7 +253,7 @@ export default function OverviewClinicAdmin() {
     };
 
     const getBookingClinc = async () => {
-      if (!profile || profile.user.role !== UserRole.CLINIC_ADMIN) {
+      if (!profile || profile.user?.role !== UserRole.CLINIC_ADMIN) {
         return;
       }
 

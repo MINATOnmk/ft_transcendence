@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
 
 interface ModalLogOutProps {
   logout: () => void;
@@ -18,17 +19,21 @@ interface ModalLogOutProps {
 export const ModalLogOut = ({ logout }: ModalLogOutProps) => {
   return (
     <Dialog>
-      <DialogTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="h-11 w-full cursor-pointer justify-start rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 hover:text-red-800"
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DialogTrigger
+            render={
+              <SidebarMenuButton
+                tooltip="Log out"
+                className="h-11 cursor-pointer rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 hover:text-red-800"
+              />
+            }
           >
             <LuLogOut aria-hidden="true" />
-            Log out
-          </Button>
-        }
-      />
+            <span>Log out</span>
+          </DialogTrigger>
+        </SidebarMenuItem>
+      </SidebarMenu>
       <DialogContent className="globale-card-style p-4! sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
