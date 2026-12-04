@@ -12,27 +12,13 @@ import {
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname } from "path";
-import { randomUUID } from "crypto";
 import { PatientService } from "./patient.service.js";
 import { CreatePatientDto } from "./dto/create-patient.dto.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../common/decorators/roles.decorator.js";
 import { UserRole } from "../common/enums/role.enum.js";
-import { ClinicAccessService, type AuthUser } from "../common/access/clinic-access.service.js";
-
-const avatarUpload = FileInterceptor("picture", {
-  storage: diskStorage({
-    destination: "./public/assets/profiles/patients",
-    filename: (_req, file, cb) =>
-      cb(null, `${randomUUID()}${extname(file.originalname)}`),
-  }),
-  fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")),
-  limits: { fileSize: 5 * 1024 * 1024 },
-});
+import { imageUpload } from "@/common/upload/image-upload.js";
 
 type AuthRequest = { user: AuthUser };
 
@@ -65,8 +51,8 @@ export class PatientController {
 
   @Roles(UserRole.PATIENT)
   @Patch("me/avatar")
-  @UseInterceptors(avatarUpload)
-  updateAvatar(@UploadedFile() picture: Express.Multer.File, @Req() req: AuthRequest) {
+  @UseInterceptors(imageUpload("picture", "profiles/patients"))
+  updateAvatar(@UploadedFile() picture: Express.Multer.File, @Req() req: any) {
     if (!picture) throw new BadRequestException("Please upload an image");
     return this.patientService.updateAvatar(
       req.user.userId,
