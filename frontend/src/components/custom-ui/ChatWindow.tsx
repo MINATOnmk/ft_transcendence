@@ -17,6 +17,7 @@ interface ChatWindowProps {
   onTogglePin?: (targetUserId: string) => void;
   onDeleteMessage?: (messageId: string) => void;
   onBack?: () => void;
+  isPartnerOnline?: boolean;
 }
 
 export default function ChatWindow({
@@ -29,6 +30,7 @@ export default function ChatWindow({
   onTogglePin,
   onDeleteMessage,
   onBack,
+  isPartnerOnline = false,
 }: ChatWindowProps) {
   const [inputText, setInputText] = useState("");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -171,6 +173,13 @@ export default function ChatWindow({
                 <Pin className="h-2.5 w-2.5 fill-white" />
               </span>
             )}
+            {isPartnerOnline && (
+              <span
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-background"
+                aria-label="Online"
+                title="Online"
+              />
+            )}
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground leading-none flex items-center gap-1.5">
@@ -178,6 +187,9 @@ export default function ChatWindow({
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
               {roleLabel}
+              <span className={isPartnerOnline ? "text-green-600" : ""}>
+                {" · "}{isPartnerOnline ? "Online" : "Offline"}
+              </span>
             </p>
           </div>
         </div>

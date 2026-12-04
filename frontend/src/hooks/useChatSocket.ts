@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { ChatMessage } from "@/types/chat";
 import { chatSocketService } from "@/services/chatSocketService";
 
@@ -14,10 +14,17 @@ export function useChatSocket(
   selectedChatId: string | null,
   callbacks: ChatSocketCallbacks,
 ) {
+  // connect only one time per user (not every time we change the chat)
   useEffect(() => {
     if (!userId) return;
+    chatSocketService.connect();
+    return () => chatSocketService.disconnect();
+  }, [userId]);
 
-    const socket = chatSocketService.connect(userId);
+  useEffect(() => {
+    if (!userId) return;
+    const socket = chatSocketService.getSocket();
+    if (!socket) return;
 
     const handleMessage = (message: ChatMessage) => {
       callbacks.onMessage?.(message);
@@ -27,33 +34,16 @@ export function useChatSocket(
       }
     };
 
-    if (callbacks.onMessage) {
-      socket.on("receiveNewMessage", handleMessage);
-    }
-    if (callbacks.onNotification) {
-      socket.on("newNotification", callbacks.onNotification);
-    }
-    if (callbacks.onChatMarkedAsRead) {
-      socket.on("chatMarkedAsRead", callbacks.onChatMarkedAsRead);
-    }
-    if (callbacks.onTyping) {
-      socket.on("userTyping", callbacks.onTyping);
-    }
+    if (callbacks.onMessage) socket.on("receiveNewMessage", handleMessage);
+    if (callbacks.onNotification) socket.on("newNotification", callbacks.onNotification);
+    if (callbacks.onChatMarkedAsRead) socket.on("chatMarkedAsRead", callbacks.onChatMarkedAsRead);
+    if (callbacks.onTyping) socket.on("userTyping", callbacks.onTyping);
 
     return () => {
-      if (callbacks.onMessage) {
-        socket.off("receiveNewMessage", handleMessage);
-      }
-      if (callbacks.onNotification) {
-        socket.off("newNotification", callbacks.onNotification);
-      }
-      if (callbacks.onChatMarkedAsRead) {
-        socket.off("chatMarkedAsRead", callbacks.onChatMarkedAsRead);
-      }
-      if (callbacks.onTyping) {
-        socket.off("userTyping", callbacks.onTyping);
-      }
-      chatSocketService.disconnect();
+      if (callbacks.onMessage) socket.off("receiveNewMessage", handleMessage);
+      if (callbacks.onNotification) socket.off("newNotification", callbacks.onNotification);
+      if (callbacks.onChatMarkedAsRead) socket.off("chatMarkedAsRead", callbacks.onChatMarkedAsRead);
+      if (callbacks.onTyping) socket.off("userTyping", callbacks.onTyping);
     };
   }, [
     userId,
@@ -64,18 +54,26 @@ export function useChatSocket(
     callbacks.onTyping,
   ]);
 
+  // join the room of the selected chat (and join again after a reconnect)
   useEffect(() => {
-    if (!selectedChatId) return;
-
+    if (!userId || !selectedChatId) return;
     const socket = chatSocketService.getSocket();
     if (!socket) return;
 
-    socket.emit("joinRoom", { chatID: selectedChatId });
+    const joinRoom = () => socket.emit("joinRoom", { chatID: selectedChatId });
+    if (socket.connected) joinRoom();
+    socket.on("connect", joinRoom);
 
     return () => {
-      socket.emit("leaveRoom", { chatID: selectedChatId });
+      socket.off("connect", joinRoom);
+      if (socket.connected) socket.emit("leaveRoom", { chatID: selectedChatId });
     };
-  }, [selectedChatId]);
+  }, [userId, selectedChatId]);
+
+  const onlineUserIds = useSyncExternalStore(
+    chatSocketService.subscribeOnlineUsers,
+    chatSocketService.getOnlineUsers,
+  );
 
   const sendMessage = (chatId: string, text: string) => {
     chatSocketService.getSocket()?.emit("sendMessage", {
@@ -97,5 +95,5 @@ export function useChatSocket(
     });
   };
 
-  return { sendMessage, markAsRead, setTyping };
+  return { sendMessage, markAsRead, setTyping, onlineUserIds };
 }
