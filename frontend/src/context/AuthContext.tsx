@@ -65,8 +65,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
             return response.data.data;
           });
-          console.log("Profile data fetched successfully:");
-          console.log(res);
           if (user.role === UserRole.PATIENT) {
             setProfile((prev) => ({
               ...prev,
@@ -113,13 +111,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // When the app opens, ask the backend: "is someone logged in?"
-  useEffect(() => {
+		// check if the user is logged in
+	  useEffect(() => {
     async function checkLogin() {
       try {
-        const user = await authService.me();
+        const user = await authService.session();
         setUser(user);
-        await setProfileData(user);
+        if (user) await setProfileData(user);
       } catch {
         setUser(null);
       } finally {
@@ -128,6 +126,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
     checkLogin();
   }, []);
+
+	// refresh the session every 10 minutes
+  useEffect(() => {
+    if (!user) return;
+    const timer = setInterval(() => {
+      api.post("/auth/refresh").catch(() => setUser(null));
+    }, 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [user]);
 
   const login = async (
     credentials: LoginCredentials,
@@ -154,8 +161,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const resetPassword = async (credentials: ResetPasswordCredentials) => {
-    const data = await authService.resetPassword(credentials);
-    console.log(data);
+    await authService.resetPassword(credentials);
   };
 
   const logout = async (): Promise<void> => {

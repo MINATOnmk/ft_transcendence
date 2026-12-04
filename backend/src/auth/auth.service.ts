@@ -186,6 +186,16 @@ export class AuthService {
         return {accessToken, refreshToken};
     }
 
+    getUserInfoFromAccessToken(token : string | undefined) {
+        if (!token) return null;
+        try {
+            const payload = this.jwtService.verify(token);
+            if (payload.purpose || !payload.role) return null;
+            return { userId: payload.sub, email: payload.email, role: payload.role };
+        } catch {
+            return null;
+        }
+    }
 
     // used by the 2fa/verify route
     async verifyTwoFactorLogin(tempToken: string, code: string) {
