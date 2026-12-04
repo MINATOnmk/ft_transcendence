@@ -31,6 +31,8 @@ import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
 
 const routes = createBrowserRouter([
   {
@@ -46,13 +48,21 @@ const routes = createBrowserRouter([
         element: <LandingPage />,
       },
       {
-        path: "/contact",
+        path: "contact",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
             HELLO FROM Contact Us
           </h1>
         ),
       },
+      {
+        path: "/privacy-policy",
+        element: (<PrivacyPolicy />),
+      },
+            {
+        path: "terms-of-service",
+        element: (<TermsOfService />),
+      }
     ],
   },
   {
