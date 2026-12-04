@@ -22,6 +22,7 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../common/decorators/roles.decorator.js";
 import { UserRole } from "../common/enums/role.enum.js";
+import { ClinicAccessService, type AuthUser } from "../common/access/clinic-access.service.js";
 
 const avatarUpload = FileInterceptor("picture", {
   storage: diskStorage({
@@ -33,27 +34,39 @@ const avatarUpload = FileInterceptor("picture", {
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
+type AuthRequest = { user: AuthUser };
+
+const STAFF = [
+  UserRole.CLINIC_ADMIN,
+  UserRole.DOCTOR,
+  UserRole.RECEPTION_EMPLOYEE,
+  UserRole.SUPER_ADMIN,
+];
+
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("patient")
 export class PatientController {
-  constructor(private readonly patientService: PatientService) {}
+  constructor(
+    private readonly patientService: PatientService,
+    private readonly access: ClinicAccessService,
+  ) {}
 
   @Roles(UserRole.PATIENT)
   @Get("me")
-  getMe(@Req() req: any) {
+  getMe(@Req() req: AuthRequest) {
     return this.patientService.findByUserId(req.user.userId);
   }
 
   @Roles(UserRole.PATIENT)
   @Patch("me")
-  updateMe(@Body() dto: CreatePatientDto, @Req() req: any) {
+  updateMe(@Body() dto: CreatePatientDto, @Req() req: AuthRequest) {
     return this.patientService.updateByUserId(req.user.userId, dto);
   }
 
   @Roles(UserRole.PATIENT)
   @Patch("me/avatar")
   @UseInterceptors(avatarUpload)
-  updateAvatar(@UploadedFile() picture: Express.Multer.File, @Req() req: any) {
+  updateAvatar(@UploadedFile() picture: Express.Multer.File, @Req() req: AuthRequest) {
     if (!picture) throw new BadRequestException("Please upload an image");
     return this.patientService.updateAvatar(
       req.user.userId,
@@ -61,89 +74,44 @@ export class PatientController {
     );
   }
 
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
+  // lists every patient of the platform, so it can't be scoped to one clinic: super admin only
+  @Roles(UserRole.SUPER_ADMIN)
   @Get()
   findAll() {
     return this.patientService.findAll();
   }
 
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
+  // The routes below only work on patients who have a booking in the caller's clinic
+  // (see ClinicAccessService.assertCanAccessPatient). Super admin can reach any patient.
+
+  @Roles(...STAFF)
   @Get("user/:id")
-  findByUserIdParam(@Param("id", ParseUUIDPipe) id: string) {
-    return this.patientService.findOneByUserId(id);
+  async findByUserIdParam(@Param("id", ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
+    const result = await this.patientService.findOneByUserId(id);
+    await this.access.assertCanAccessPatient(req.user, result.data.id);
+    return result;
   }
 
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
+  @Roles(...STAFF)
   @Get(":id")
-  findPatientById(@Param("id", ParseUUIDPipe) id: string) {
+  async findPatientById(@Param("id", ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
+    await this.access.assertCanAccessPatient(req.user, id);
     return this.patientService.findPatientById(id);
   }
 
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
+  @Roles(...STAFF)
   @Patch(":id")
-  update(
+  async update(
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: CreatePatientDto,
+    @Req() req: AuthRequest,
   ) {
+    await this.access.assertCanAccessPatient(req.user, id);
     return this.patientService.updateById(id, dto);
   }
 
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
-  @Roles(
-    UserRole.CLINIC_ADMIN,
-    UserRole.DOCTOR,
-    UserRole.RECEPTION_EMPLOYEE,
-    UserRole.SUPER_ADMIN,
-  )
+  // deleting a patient deletes their whole user account: super admin only
+  @Roles(UserRole.SUPER_ADMIN)
   @Delete(":id")
   async deletePatientById(@Param("id", ParseUUIDPipe) id: string) {
     await this.patientService.deletePatientById(id);
