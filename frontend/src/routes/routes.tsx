@@ -31,6 +31,8 @@ import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
+import DoctorProfile from "@/pages/doctor/ProfilePage.tsx";
+
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
 
