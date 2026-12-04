@@ -19,7 +19,7 @@ import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../common/decorators/roles.decorator.js";
 import { UserRole } from "../common/enums/role.enum.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
-import { AuthUser, ClinicAccessService } from "@/common/access/clinic-access.service.js";
+import { ClinicAccessService, type AuthUser } from "../common/access/clinic-access.service.js";
 
 type AuthRequest = { user: AuthUser };
 

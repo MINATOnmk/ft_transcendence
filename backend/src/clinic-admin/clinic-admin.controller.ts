@@ -63,6 +63,12 @@ export class ClinicAdminController {
     return this.clinicAdminService.findWhitPagination(dto);
   }
 
+  @Get("me")
+  @Roles(UserRole.CLINIC_ADMIN)
+  getMe(@Req() req: any) {
+    return this.clinicAdminService.findOneByUserId(req.user.userId);
+  }
+
   @Get(":id")
   @Roles(
     UserRole.CLINIC_ADMIN,
@@ -72,7 +78,8 @@ export class ClinicAdminController {
   )
   async findOne(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
     const res = await this.clinicAdminService.findOne(id);
-    await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
+    if (res.data.user_id !== req.user.userId)
+        await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
     return res;
   }
 
@@ -88,7 +95,8 @@ export class ClinicAdminController {
     @Param("id", ParseUUIDPipe) id: string,
   ) {
     const res = await this.clinicAdminService.findOneByUserId(id);
-    await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
+    if (res.data.user_id !== req.user.userId)
+        await this.access.assertClinic(req.user, res.data.clinic?.id ?? "");
     return res;
   }
 
