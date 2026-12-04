@@ -6,7 +6,6 @@ import { MedicalEntity } from './entities/medical.entity.js';
 import { PatientEntity } from '../patient/entities/patient.entity.js';
 
 @Module({
- // imports: [TypeOrmModule.forFeature([MedicalEntity])],
   imports: [TypeOrmModule.forFeature([MedicalEntity, PatientEntity])],
   providers: [PatientMedicalService],
   controllers: [PatientMedicalController]
