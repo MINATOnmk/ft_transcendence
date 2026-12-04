@@ -1,4 +1,4 @@
-import { IsString, MinLength } from "class-validator";
+import { IsString, MinLength, MaxLength} from "class-validator";
 
 
 export class ResetPasswordDto {
@@ -7,7 +7,8 @@ export class ResetPasswordDto {
     token : string
 
     @IsString()
-    @MinLength(8) 
+    @MinLength(8, {message : "password must be at least 8 characters"})
+		@MaxLength(50, {message : "password must be at most 50 characters"})
     newPassword : string
 }
 
