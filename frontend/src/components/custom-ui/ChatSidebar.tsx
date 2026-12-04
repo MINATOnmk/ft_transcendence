@@ -16,6 +16,7 @@ interface ChatSidebarProps {
   isLoading: boolean;
   pinnedContactIds?: string[];
   onTogglePin?: (targetUserId: string) => void;
+  onlineUserIds?: ReadonlySet<string>;
 }
 
 export default function ChatSidebar({
@@ -27,6 +28,7 @@ export default function ChatSidebar({
   isLoading,
   pinnedContactIds = [],
   onTogglePin,
+  onlineUserIds,
 }: ChatSidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "pinned" | "unpinned">("all");
@@ -145,6 +147,7 @@ export default function ChatSidebar({
     const isSelected = selectedChat?.id === chat.id;
     const displayName = getDisplayName(partner);
     const initials = getInitials(partner);
+    const isOnline = onlineUserIds?.has(partner.id) ?? false;
 
     const lastMessage = chat.lastMessage;
     const isMe = lastMessage?.senderId === currentUserId;
@@ -175,6 +178,13 @@ export default function ChatSidebar({
             <span className="absolute -top-1 -right-1 bg-amber-500 text-white rounded-full p-0.5 shadow-xs">
               <Pin className="h-2.5 w-2.5 fill-white" />
             </span>
+          )}
+          {isOnline && (
+            <span
+              className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-background"
+              aria-label="Online"
+              title="Online"
+            />
           )}
         </div>
 

@@ -42,9 +42,9 @@ export default function ChatPage() {
       /// those service requested from the backend to get the latest chats,
       //  unread counts 
       //  and pinned contacts for the current user //  from the backend
-      chatService.getLatestChats(currentUserId),
-      chatService.getUnreadCounts(currentUserId),
-      chatService.getPinnedContacts(currentUserId),
+      chatService.getLatestChats(),
+      chatService.getUnreadCounts(),
+      chatService.getPinnedContacts(),
     ])
       .then(([chatsData, unreadData, pinnedData]) => {
         setChats(chatsData);
@@ -70,7 +70,7 @@ export default function ChatPage() {
 
     setIsLoadingMessages(true);
     chatService
-      .getMessages(selectedChat.id, currentUserId)
+      .getMessages(selectedChat.id)
       .then((data) => {
         setMessages(data);
         // Clear unread badge locally for this chat
@@ -80,7 +80,7 @@ export default function ChatPage() {
         }));
         // Mark messages as read on the server and update notification context
         markAsRead(selectedChat.id);
-        chatService.markChatAsRead(selectedChat.id, currentUserId)
+        chatService.markChatAsRead(selectedChat.id)
           .then(() => void refreshUnread())
           .catch(() => {});
       })
@@ -152,7 +152,7 @@ export default function ChatPage() {
       }
     }
 
-    void chatService.getLatestChats(currentUserId).then(setChats).catch(() => {});
+    void chatService.getLatestChats().then(setChats).catch(() => {});
   }, [currentUserId, refreshUnread, selectedChat?.id]);
 
   const handleSocketNotification = useCallback((payload: { chatId: string }) => {
@@ -164,7 +164,7 @@ export default function ChatPage() {
     }
 
     void refreshUnread();
-    void chatService.getLatestChats(currentUserId).then(setChats).catch(() => {});
+    void chatService.getLatestChats().then(setChats).catch(() => {});
   }, [currentUserId, refreshUnread, selectedChat?.id]);
 
   const handleChatMarkedAsRead = useCallback((payload: { chatId: string }) => {
@@ -178,6 +178,7 @@ export default function ChatPage() {
   const {
     sendMessage: sendChatMessage,
     markAsRead,
+    onlineUserIds,
   } = useChatSocket(
     currentUserId,
     selectedChat?.id ?? null,
@@ -249,9 +250,9 @@ export default function ChatPage() {
 
     try {
       if (isCurrentlyPinned) {
-        await chatService.unpinContact(currentUserId, targetUserId);
+        await chatService.unpinContact(targetUserId);
       } else {
-        await chatService.pinContact(currentUserId, targetUserId);
+        await chatService.pinContact(targetUserId);
       }
     } catch (err) {
       console.error("Failed to update pin state:", err);
@@ -272,11 +273,11 @@ export default function ChatPage() {
     setMessages((prev) => prev.filter((m) => m.id !== messageId));
 
     try {
-      await chatService.deleteMessage(selectedChat.id, messageId, currentUserId);
+      await chatService.deleteMessage(selectedChat.id, messageId);
     } catch (err) {
       console.error("Failed to delete message:", err);
       // Re-fetch to restore state if deletion failed
-      chatService.getMessages(selectedChat.id, currentUserId).then(setMessages).catch(() => {});
+      chatService.getMessages(selectedChat.id).then(setMessages).catch(() => {});
     }
   };
 
@@ -305,6 +306,7 @@ export default function ChatPage() {
           isLoading={isLoadingChats}
           pinnedContactIds={pinnedContactIds}
           onTogglePin={handleTogglePin}
+          onlineUserIds={onlineUserIds}
         />
       </div>
 
@@ -319,6 +321,9 @@ export default function ChatPage() {
           onTogglePin={handleTogglePin}
           onDeleteMessage={handleDeleteMessage}
           onBack={() => setSelectedChat(null)}
+          isPartnerOnline={
+            selectedChat ? onlineUserIds.has(getOtherUser(selectedChat, currentUserId).id) : false
+          }
         />
       </div>
     </div>
