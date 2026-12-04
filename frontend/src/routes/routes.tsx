@@ -31,6 +31,9 @@ import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
+import DoctorProfile from "@/pages/doctor/ProfilePage.tsx";
+import PrivacyPolicy from "@/pages/PrivacyPolicy.tsx";
+import TermsOfService from "@/pages/TermsOfService.tsx";  
 
 const routes = createBrowserRouter([
   {
@@ -214,8 +217,9 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "profile",
-                    element: <h1>hello from doctor profile</h1>,
+                    element: <DoctorProfile />,
                   },
+
                 ],
               },
             ],
