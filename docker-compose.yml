@@ -77,6 +77,7 @@ volumes:
       type: none
       o: bind
       device: /goinfre/${USER}/data/postgres
+      # device: /home/${USER}/goinfre/data/postgres
       # device: /Users/${USER}/data/postgres
 
 networks:

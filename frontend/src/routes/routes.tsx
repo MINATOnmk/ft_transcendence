@@ -30,6 +30,7 @@ import ReceptionOverview from "@/pages/reception/Overview";
 import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
+import DoctorOverview from "@/pages/doctor/Overview";
 
 const routes = createBrowserRouter([
   {
@@ -189,11 +190,7 @@ const routes = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <h1>hello from doctor home</h1>,
-                  },
-                  {
-                    path: "appointments",
-                    element: <h1>hello from doctor appointments</h1>,
+                    element: <DoctorOverview />,
                   },
                   {
                     path: "schedule",
