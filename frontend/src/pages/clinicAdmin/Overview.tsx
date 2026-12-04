@@ -25,7 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
-import { LuBookUser, LuConciergeBell, LuUsers } from "react-icons/lu";
+import { LuBookUser, LuClock, LuConciergeBell, LuUsers } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import type { User } from "@/types/auth";
@@ -102,13 +102,13 @@ type CardList = {
 
 const showSlotToday = (slot: WorkingHourEmployee[] | undefined) => {
   if (!slot || slot.length === 0) {
-    return "No working hours";
+    return null;
   }
 
   if (slot[0]) {
-    return `${slot[0].start_time} - ${slot[0].end_time}`;
+    return slot[0];
   } else {
-    return "No working hours";
+    return null;
   }
 };
 
@@ -440,13 +440,25 @@ export default function OverviewClinicAdmin() {
 
                           <div className="text-right text-sm text-gray-600">
                             {todaySlots?.is_working === false ? (
-                              <span className="font-medium text-red-500">
+                              <span className="whitespace-nowrap rounded-lg px-2.5 py-2 font-semibold text-xs text-red-600">
                                 Closed
                               </span>
                             ) : (
-                              <p key={todaySlots?.id}>
-                                {todaySlots?.start_time} –{" "}
-                                {todaySlots?.end_time}
+                              <p
+                                key={todaySlots?.id}
+                                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-semibold text-xs ${isToday ? "bg-(--primary-color) text-blue-50" : "bg-blue-50"}`}
+                              >
+                                <LuClock
+                                  className="hidden shrink-0 sm:block font-extrabold"
+                                  aria-hidden="true"
+                                />
+                                <time dateTime={todaySlots?.start_time}>
+                                  {todaySlots?.start_time}
+                                </time>
+                                <span>–</span>
+                                <time dateTime={todaySlots?.end_time}>
+                                  {todaySlots?.end_time}
+                                </time>
                               </p>
                             )}
                           </div>
@@ -510,11 +522,39 @@ export default function OverviewClinicAdmin() {
                                 </span>
                               </div>
                             </div>
-                            <div className="shrink-0">
-                              <span className="text-sm text-gray-500">
-                                {showSlotToday(
-                                  ele?.user?.working_hours_employee,
-                                )}
+                            <div className="shrink-0 text-gray-600">
+                              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-semibold text-xs bg-blue-50">
+                                <LuClock
+                                  className="hidden shrink-0 sm:block font-extrabold"
+                                  aria-hidden="true"
+                                />
+                                <time
+                                  dateTime={
+                                    showSlotToday(
+                                      ele?.user?.working_hours_employee,
+                                    )?.start_time
+                                  }
+                                >
+                                  {
+                                    showSlotToday(
+                                      ele?.user?.working_hours_employee,
+                                    )?.start_time
+                                  }
+                                </time>
+                                <span>–</span>
+                                <time
+                                  dateTime={
+                                    showSlotToday(
+                                      ele?.user?.working_hours_employee,
+                                    )?.end_time
+                                  }
+                                >
+                                  {
+                                    showSlotToday(
+                                      ele?.user?.working_hours_employee,
+                                    )?.end_time
+                                  }
+                                </time>
                               </span>
                             </div>
                           </div>

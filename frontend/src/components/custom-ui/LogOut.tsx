@@ -49,7 +49,7 @@ export const ModalLogOut = ({ logout }: ModalLogOutProps) => {
             }
           />
           <Button onClick={logout} className="btnDestructive">
-            <LuLogOut aria-hidden="true" />Log out
+            <LuLogOut aria-hidden="true" /> Log out
           </Button>
         </DialogFooter>
       </DialogContent>
