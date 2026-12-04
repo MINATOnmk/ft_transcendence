@@ -13,7 +13,7 @@ export const WHClinicFactory = setSeederFactory(WorkingHourClinic, () => {
   const whClinic = new WorkingHourClinic();
 
   whClinic.day_of_week = workingDays[clinicDayIndex++ % workingDays.length];
-  whClinic.start_time = "08:00";
+  whClinic.start_time = "07:00";
   whClinic.end_time = "18:00";
   whClinic.is_working = true;
 

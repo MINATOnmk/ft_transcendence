@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { MedicalEntity } from './entities/medical.entity.js';
 import { CreateMedical } from './dto/create-medical.dto.js';
 import { UpdateMedical } from './dto/update-medical.dto.js';
@@ -41,10 +41,19 @@ export class PatientMedicalService {
 
         const medical = this.medicalRepository.create({
             ...dto,
+            blood_type: dto.blood_type || null,
             patient_id: patient.id,
             patient,
         });
-        return this.medicalRepository.save(medical);
+        try {
+            return await this.medicalRepository.save(medical);
+        } catch (err) {
+            // two requests raced past the check above: patient_id is unique
+            if (err instanceof QueryFailedError && (err as any).driverError?.code === '23505') {
+                throw new ConflictException('This patient already has a medical profile');
+            }
+            throw err;
+        }
     }
 
     async updateMedical(
@@ -57,6 +66,7 @@ export class PatientMedicalService {
         }
 
         Object.assign(medical, dto);
+        if (dto.blood_type === '') medical.blood_type = null; // "" from the form = not set
         return this.medicalRepository.save(medical);
     }
 

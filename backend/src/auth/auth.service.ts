@@ -151,8 +151,8 @@ export class AuthService {
         const newHashedPassword = await argon2.hash(newPassword);
         await this.usersService.updatePassword(userId, newHashedPassword);
 
-        // TODO: revoke the user's refresh tokens / sessions here
-        // TODO: send a "your password was changed" email
+        // Revoke the user's refresh tokens / sessions here
+				await this.sessionService.deleteAllForUser(userId);
 
         return { message: 'Password changed successfully' };
     }
@@ -186,6 +186,16 @@ export class AuthService {
         return {accessToken, refreshToken};
     }
 
+    getUserInfoFromAccessToken(token : string | undefined) {
+        if (!token) return null;
+        try {
+            const payload = this.jwtService.verify(token);
+            if (payload.purpose || !payload.role) return null;
+            return { userId: payload.sub, email: payload.email, role: payload.role };
+        } catch {
+            return null;
+        }
+    }
 
     // used by the 2fa/verify route
     async verifyTwoFactorLogin(tempToken: string, code: string) {

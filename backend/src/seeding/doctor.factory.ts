@@ -26,7 +26,7 @@ export const DoctorFactory = setSeederFactory(Doctor, () => {
       "PhD in Medical Sciences",
     ]);
   doctor.about = faker.lorem.paragraphs({ min: 3, max: 6 });
-  doctor.photo_url = faker.image.url();
+  doctor.photo_url = faker.image.avatar();
   doctor.is_active = true;
 
   return doctor;

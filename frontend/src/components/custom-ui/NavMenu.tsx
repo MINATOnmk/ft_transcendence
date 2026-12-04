@@ -12,21 +12,24 @@ const LINKS = [
   { name: "Home", href: "/" },
   { name: "About", href: "/#about" },
   { name: "Features", href: "/#features" },
-  { name: "How it works", href: "/#how-it-works" },
   { name: "Contact", href: "/contact" },
 ];
-export const NavMenu = (props: ComponentProps<typeof NavigationMenu>) => (
-  <NavigationMenu {...props}>
-    <NavigationMenuList className="data-[orientation=vertical]:-ms-2 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start data-[orientation=vertical]:justify-start">
-        <NavigationMenuItem>
-            {LINKS.map((link) => (
-                <NavigationMenuLink
-                key={link.href}
-                className={navigationMenuTriggerStyle()}
-                render={<Link to={link.href}>{link.name}</Link>}
-                />
-            ))}
-        </NavigationMenuItem>
-    </NavigationMenuList>
-  </NavigationMenu>
-);
+
+export const NavMenu = (props: ComponentProps<typeof NavigationMenu>) => {
+  const vertical = props.orientation === "vertical";
+
+  return (
+    <NavigationMenu {...props}>
+      <NavigationMenuList className={vertical ? "-ms-2 flex-col items-start justify-start gap-1" : ""}>
+        {LINKS.map((link) => (
+          <NavigationMenuItem key={link.href} className={vertical ? "w-full" : ""}>
+            <NavigationMenuLink
+              className={navigationMenuTriggerStyle({ className: vertical ? "w-full justify-start" : "" })}
+              render={<Link to={link.href}>{link.name}</Link>}
+            />
+          </NavigationMenuItem>
+        ))}
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+};

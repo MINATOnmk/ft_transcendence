@@ -144,3 +144,32 @@ export const settingsFormSchema = z.object({
 
 export type settingsFormSchemaType = z.infer<typeof settingsFormSchema>;
 
+export const changePasswordFormSchema = z.object({
+  currentPassword: z.string().min(1, "Old password is required"),
+  newPassword: z.string().min(8, "At least 8 characters"),
+});
+
+export type changePasswordFormSchemaType = z.infer<typeof changePasswordFormSchema>;
+const optionalPhone = z
+  .string()
+  .regex(/^(\+?\d{10,15})?$/, "Phone must contain 10 to 15 digits (optional +)");
+
+export const patientSettingsSchema = z.object({
+  firstName: z.string().min(1, "First name is required").max(50, "First name is too long"),
+  lastName: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
+  phone: optionalPhone,
+  emergencyContactPhone: optionalPhone,
+  cin: z.string().regex(/^([A-Z0-9]{6,8})?$/, "CIN must be 6 to 8 capital letters or digits"),
+  address: z.string().max(200, "Address is too long (max 200 characters)"),
+});
+
+const medicalText = z.string().max(1000, "Each medical field is limited to 1000 characters");
+
+export const medicalSettingsSchema = z.object({
+  blood_type: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", ""]),
+  allergies: medicalText,
+  medical_history: medicalText,
+  chronic_conditions: medicalText,
+  current_medications: medicalText,
+  emergency_medical_notes: medicalText,
+});

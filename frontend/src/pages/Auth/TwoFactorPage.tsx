@@ -28,13 +28,13 @@ export default function TwoFactorPage() {
 
     const { verifyTwoFactor } = useAuth();
     
-
     const location = useLocation();
 
-    const tempToken = location.state?.tempToken;
+    const tempToken =
+      location.state?.tempToken ??
+      new URLSearchParams(location.hash.slice(1)).get("tempToken");
 
     const onSubmit = async (data : VerifyOtpSchema) => {
-      console.log(data);
       await new Promise((resolve) => setTimeout(resolve, 2000));
         try {
           await verifyTwoFactor(data.code, tempToken)

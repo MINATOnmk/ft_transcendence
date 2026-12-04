@@ -149,32 +149,22 @@ export class ClinicAdminService {
     return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 
-  //   * ##############################
+ //   * ##############################
   async update(id: string, updateClinicAdminDto: UpdateClinicAdminDto) {
-    const admin = await this.clinicAdminRepository.findOneBy({ id });
+    let { email, user_id, ...dto } = updateClinicAdminDto;
+    const admin = await this.clinicAdminRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+      },
+    });
     if (!admin) {
       throw new NotFoundException(`a admin with id ${id} not found`);
     }
 
-    if (
-      updateClinicAdminDto?.user_id !== undefined &&
-      updateClinicAdminDto?.user_id !== null &&
-      updateClinicAdminDto?.user_id !== admin.user_id
-    ) {
-      const user_id = updateClinicAdminDto.user_id;
-
-      const user: User | null = await this.usersService.findById(user_id);
-      if (!user) throw new NotFoundException("User not found");
-      if (user.role !== UserRole.CLINIC_ADMIN)
-        throw new ConflictException("User is not a clinic admin!");
-    }
-
-    if (updateClinicAdminDto?.cin !== undefined &&
-        updateClinicAdminDto?.cin !== null &&
-        updateClinicAdminDto?.cin !== admin.cin
-    ) {
+    if (dto?.cin !== undefined && dto?.cin !== null && dto?.cin !== admin.cin) {
       const sameData = await this.clinicAdminRepository.findOneBy([
-        { cin: updateClinicAdminDto?.cin },
+        { cin: dto?.cin },
       ]);
 
       if (sameData) {
@@ -182,10 +172,19 @@ export class ClinicAdminService {
       }
     }
 
-    Object.assign(admin, updateClinicAdminDto);
-    console.log("Updating admin with data:", updateClinicAdminDto);
-    console.log("Updated admin data:", admin);
+    if (email !== undefined && email !== null && email !== admin.user.email) {
+      const sameData = await this.usersService.findByEmail(email);
+
+      if (sameData) {
+        throw new ConflictException("User email already exists");
+      }
+    }
+
+    if (!email) email = admin.user.email;
+    Object.assign(admin, dto);
     await this.clinicAdminRepository.save(admin);
+    await this.usersService.updateEmail(admin.user_id, email);
+    admin.user.email = email;
     return { success: true, timestamp: new Date().toISOString(), data: admin };
   }
 

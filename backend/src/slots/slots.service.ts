@@ -10,6 +10,8 @@ import { DoctorService } from "@/doctor/doctor.service.js";
 import { WorkingHoursService } from "@/working-hours/working-hours.service.js";
 import { SlotRequestDto } from "./dto/slot-request.dto.js";
 import { BookingStatus } from "@/booking/enums/booking-status.enum.js";
+import moment from "moment-timezone";
+import { isUniqueViolation } from "@/common/db-errors.js";
 
 type hourString = `${string}:${string}`;
 interface SlotRequest {
@@ -105,13 +107,40 @@ export class SlotsService {
       return existingSlot;
     }
     const slot = this.slotRepository.create(dto);
-    return await this.slotRepository.save(slot);
+    try {
+      return await this.slotRepository.save(slot);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return await this.slotRepository.findOne({
+          where: {
+            doctor_id: dto.doctor_id,
+            date: dto.date,
+            start_time: dto.start_time,
+            end_time: dto.end_time,
+          },
+        });
+      }
+      throw error;
+    }
   }
   async checkAvailability(
     dto: SlotRequestDto,
     start_time: hourString,
     end_time: hourString,
   ): Promise<boolean> {
+    const bookingStart = moment.tz(
+      `${dto.date} ${start_time}`,
+      "YYYY-MM-DD HH:mm",
+      true,
+      "Africa/Casablanca",
+    );
+    if (
+      !bookingStart.isValid() ||
+      bookingStart.isBefore(moment().add(5, "minutes"))
+    ) {
+      return false;
+    }
+
     const slot = await this.slotRepository.findOne({
       where: {
         date: dto.date,

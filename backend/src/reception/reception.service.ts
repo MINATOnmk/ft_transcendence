@@ -190,33 +190,36 @@ export class ReceptionService {
 
   // * ############################################################
   async update(id: string, updateReceptionDto: UpdateReceptionDto) {
+    let { email, clinic_id, user_id, ...dto } = updateReceptionDto;
     const reception: Reception = (await this.findOne(id)).data;
 
     if (
-      updateReceptionDto?.clinic_id !== undefined &&
-      updateReceptionDto?.clinic_id !== null &&
-      updateReceptionDto?.clinic_id !== reception.clinic_id
-    ) {
-      await this.clinicService.findOne(updateReceptionDto.clinic_id);
-    }
-
-    if (
-      updateReceptionDto?.cin !== undefined &&
-      updateReceptionDto?.cin !== null &&
-      updateReceptionDto?.cin !== reception.cin
+      dto?.cin !== undefined &&
+      dto?.cin !== null &&
+      dto?.cin !== reception.cin
     ) {
       const sameCIN: Reception | null = await this.receptionRepository.findOne({
-        where: { cin: updateReceptionDto.cin },
+        where: { cin: dto.cin },
       });
       if (sameCIN) {
         throw new ConflictException(
-          `a reception with this cin ${updateReceptionDto.cin} already exist!`,
+          `a reception with this cin ${dto.cin} already exist!`,
         );
       }
     }
 
-    Object.assign(reception, updateReceptionDto);
+    if (email && email !== reception.user.email) {
+      const existingUser = await this.usersService.findByEmail(email);
+      if (existingUser && existingUser.id !== reception.user_id) {
+        throw new ConflictException("A user with this email already exists");
+      }
+    }
+
+    if (!email) email = reception.user.email;
+    Object.assign(reception, dto);
     await this.receptionRepository.save(reception);
+    await this.usersService.updateEmail(reception.user_id, email);
+    reception.user.email = email;
 
     return {
       success: true,

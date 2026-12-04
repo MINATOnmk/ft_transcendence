@@ -18,6 +18,7 @@ import { RegisterDoctorDto } from "./dto/register-doctor.dto.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
 import { UpdateRegisterDoctorDto } from "./dto/update-register-doctor.dto.js";
+import { SpecialtiesService } from "@/specialties/specialties.service.js";
 
 enum weekDays {
   MONDAY = "Monday",
@@ -36,6 +37,7 @@ export class DoctorService {
     private DoctorRepository: Repository<Doctor>,
     private usersService: UsersService,
     private clinicService: ClinicService,
+    private specialtiesService: SpecialtiesService,
   ) {}
 
   // * ############################################################
@@ -195,41 +197,51 @@ export class DoctorService {
 
   // * ############################################################
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
+    let { email, user_id, clinic_id, language, ...dto } = updateDoctorDto;
     const doctor: Doctor = (await this.findOne(id)).data;
 
     if (
-      updateDoctorDto?.clinic_id !== undefined &&
-      updateDoctorDto?.clinic_id !== null &&
-      updateDoctorDto?.clinic_id !== doctor.clinic_id
+      dto?.specialty_id !== undefined &&
+      dto?.specialty_id !== null &&
+      dto?.specialty_id !== doctor.specialty_id
     ) {
-      await this.clinicService.findOne(updateDoctorDto.clinic_id);
-    }
-
-    if (updateDoctorDto?.specialty_id !== undefined) {
-      // const specialty: Clinic | null = (await this.specialtyService.findOne(updateDoctorDto.specialty_id)).data;
-      // if (!specialty) {
-      //     throw new NotFoundException(`a specialty with id ${updateDoctorDto.specialty_id} not found!`);
-      // }
+      await this.specialtiesService.findOne(dto.specialty_id);
     }
 
     if (
-      updateDoctorDto?.cin !== undefined &&
-      updateDoctorDto?.cin !== null &&
-      updateDoctorDto?.cin !== doctor.cin
+      dto?.cin !== undefined &&
+      dto?.cin !== null &&
+      dto?.cin !== doctor.cin
     ) {
       const sameCIN: Doctor | null = await this.DoctorRepository.findOne({
-        where: { cin: updateDoctorDto.cin },
+        where: { cin: dto.cin },
       });
 
       if (sameCIN) {
-        throw new ConflictException(
-          `a Docotr with this cin ${updateDoctorDto.cin} already exist!`,
-        );
+        throw new ConflictException(`a Docotr with this cin already exist!`);
       }
     }
 
-    Object.assign(doctor, updateDoctorDto);
+    if (
+      language !== undefined &&
+      language !== null &&
+      language !== doctor.language
+    ) {
+      doctor.language = language;
+    }
+
+    if (email && email !== doctor.user.email) {
+      const existingUser = await this.usersService.findByEmail(email);
+      if (existingUser && existingUser.id !== doctor.user_id) {
+        throw new ConflictException("A user with this email already exists");
+      }
+    }
+
+    if (!email) email = doctor.user.email;
+    Object.assign(doctor, dto);
     await this.DoctorRepository.save(doctor);
+    await this.usersService.updateEmail(doctor.user_id, email);
+    doctor.user.email = email;
 
     return {
       success: true,
@@ -313,8 +325,9 @@ export class DoctorService {
 
   // this function is used to search for doctors based on the provided search criteria (name, speciality, city) and returns a paginated list of matching doctors.
 
+
   async searchDoctors(dto: SearchPagination) {
-    const { page = 1, limit = 10, name, speciality, city } = dto;
+    const { page = 1, limit = 10, name, speciality, city, sort = "name_asc" } = dto;
 
     const query = this.DoctorRepository.createQueryBuilder("doctor")
       .innerJoinAndSelect("doctor.clinic", "clinic")
@@ -335,7 +348,18 @@ export class DoctorService {
     if (city)
       query.andWhere("city.name ILIKE :city", { city: `%${city.trim()}%` });
 
+    // fixed ORDER BY per allowed value (the DTO only accepts these keys)
+    const orderBy = {
+      name_asc: ["doctor.last_name", "ASC"],
+      name_desc: ["doctor.last_name", "DESC"],
+      city: ["city.name", "ASC"],
+      newest: ["doctor.created_at", "DESC"],
+    } as const;
+    const [column, direction] = orderBy[sort];
+
     const [doctors, total] = await query
+      .orderBy(column, direction)
+      .addOrderBy("doctor.id", "ASC") // stable order between pages
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
@@ -347,6 +371,7 @@ export class DoctorService {
       timestamp: new Date().toISOString(),
     };
   }
+
 
   async findDocProfile(id: string) {
     const doctors: Doctor | null = await this.DoctorRepository.findOne({

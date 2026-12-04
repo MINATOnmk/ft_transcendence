@@ -8,6 +8,7 @@ import { User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import * as argon2  from 'argon2';
 import { MailService } from '../mail/mail.service.js';
+import { SessionService } from '@/session/session.service.js';
 // import { MailService } from '../mail/mail.service.js';
 
 const TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -20,7 +21,8 @@ export class PasswordResetService {
         @InjectRepository(PasswordResetToken)
         private readonly tokenRepository: Repository<PasswordResetToken>,
         private readonly usersService: UsersService,
-        private readonly mailService: MailService, // just for testing
+        private readonly mailService: MailService,
+				private readonly sessionService: SessionService,
     ) {}
 
     private hash(token: string) {
@@ -77,6 +79,9 @@ export class PasswordResetService {
         // hash the new password
         const hashedPassword = await argon2.hash(newPassword);
         await this.usersService.updatePassword(record.userId, hashedPassword);
+				
+				// Revoke the user's refresh tokens / sessions here
+				await this.sessionService.deleteAllForUser(record.userId);
 
         // 5. delete the token so the link works only once
         await this.tokenRepository.delete({ id: record.id });

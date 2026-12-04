@@ -1,31 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
 import {
   LuCalendarCheck,
-  LuCircleCheckBig,
   LuClock,
   LuHospital,
   LuLayoutDashboard,
-  LuLogOut,
   LuMessageCircle,
   LuSearch,
-  LuTicketPlus,
-  LuTicketsPlane,
   LuUser,
-  LuUserPlus,
   LuUsers,
 } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
 import { LogoDashboard } from "../custom-ui/Logo";
-import {
-  UserRole,
-  type ClinicAdminType,
-  type DoctorType,
-  type PatientType,
-  type ReceptionType,
-  type SuperUserType,
-} from "@/types/UsersTypes";
+import { UserRole } from "@/types/UsersTypes";
 import { useAuth } from "@/context/useAuth";
-import type { User } from "@/types/auth";
 import {
   Sidebar,
   SidebarContent,
@@ -37,15 +24,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-
-/* ---------- Colors (same as the Patient Workspace design) ----------
-   brand        #1a6cff      active background  #dbe8ff   active text  #0f55d6
-   hover bg     #eaf2ff      normal text        #3b4766   label        #5b6783
-   border       #e8eef9      danger             #c62828   danger hover #fdf0f0
--------------------------------------------------------------------- */
+import { ModalLogOut } from "../custom-ui/LogOut";
 
 interface NavLink {
   name: string;
@@ -54,7 +35,7 @@ interface NavLink {
   end?: boolean;
 }
 
-const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
+const NAV_BY_ROLE: Record<string, NavLink[]> = {
   [UserRole.RECEPTION_EMPLOYEE]: [
     {
       name: "Overview",
@@ -63,24 +44,9 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
       end: true,
     },
     {
-      name: "Registration",
-      href: "/dashboard/reception/registration",
-      icon: <LuUserPlus />,
-    },
-    {
-      name: "Online bookings",
-      href: "/dashboard/reception/online-bookings",
-      icon: <LuTicketPlus />,
-    },
-    {
-      name: "Queue monitoring",
-      href: "/dashboard/reception/queue-monitoring",
-      icon: <LuTicketsPlane />,
-    },
-    {
-      name: "Clinic status",
-      href: "/dashboard/reception/clinic-status",
-      icon: <LuCircleCheckBig />,
+      name: "Schedules",
+      href: "/dashboard/reception/schedule",
+      icon: <LuClock />,
     },
     {
       name: "Chat",
@@ -119,12 +85,21 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
     },
   ],
   [UserRole.PATIENT]: [
-    // { name: "Overview", href: "/dashboard/patient", icon: <LuLayoutDashboard />, end: true },
-    { name: "Find a doctor", href: "/dashboard/patient/search", icon: <LuSearch /> },
-    { name: "My appointments", href: "/dashboard/patient/appointments", icon: <LuCalendarCheck /> },
-    // { name: "My queues", href: "/dashboard/patient/queues", icon: <LuTicketsPlane /> },
-    // { name: "My queues", href: "/dashboard/patient/queues", icon: <LuTicketsPlane /> },
-    { name: "Chat", href: "/dashboard/patient/chat", icon: <LuMessageCircle /> },
+    {
+      name: "Find a doctor",
+      href: "/dashboard/patient/search",
+      icon: <LuSearch />,
+    },
+    {
+      name: "My appointments",
+      href: "/dashboard/patient/appointments",
+      icon: <LuCalendarCheck />,
+    },
+    {
+      name: "Chat",
+      href: "/dashboard/patient/chat",
+      icon: <LuMessageCircle />,
+    },
     { name: "Profile", href: "/dashboard/patient/profile", icon: <LuUser /> },
   ],
   [UserRole.SUPER_ADMIN]: [
@@ -159,9 +134,9 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
       end: true,
     },
     {
-      name: "Appointments",
-      href: "/dashboard/doctor/appointments",
-      icon: <LuCalendarCheck />,
+      name: "My schedule",
+      href: "/dashboard/doctor/schedule",
+      icon: <LuClock />,
     },
     { name: "Patients", href: "/dashboard/doctor/patients", icon: <LuUsers /> },
     { name: "Chat", href: "/dashboard/doctor/chat", icon: <LuMessageCircle /> },
@@ -169,69 +144,77 @@ const NAV_BY_ROLE: Partial<Record<UserRole, NavLink[]>> = {
   ],
 };
 
-const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
-
-function isLinkActive(pathname: string, link: NavLink) {
-  const path = trimSlash(pathname);
-  const href = trimSlash(link.href);
-  return link.end
-    ? path === href
-    : path === href || path.startsWith(href + "/");
-}
-
-/** Small logo mark. It stays visible when the sidebar is collapsed. */
-function LogoMark() {
-  return (
-    <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#1a6cfe] shadow-sm">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff" />
-      </svg>
-    </span>
-  );
-}
+const LINK_BASE =
+  "h-11 cursor-pointer rounded-xl text-[14px] hover:bg-[#eaf2ff] hover:text-[#0f55d6]";
+const LINK_NORMAL = "font-medium text-[#3b4766]";
+const LINK_ACTIVE =
+  "bg-[#dbe8ff] font-bold text-[#0f55d6] shadow-[inset_4px_0_0_#1a6cff]";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
-  const { state, toggleSidebar } = useSidebar();
-  const collapsed = state === "collapsed";
+  const { user, profile, logout } = useAuth();
 
-  const {
-    user,
-    profile,
-    logout,
-  }: {
-    user: User | null;
-    profile:
-      | DoctorType
-      | ClinicAdminType
-      | ReceptionType
-      | PatientType
-      | SuperUserType
-      | null;
-    logout: () => Promise<void>;
-  } = useAuth();
+  let links: NavLink[] = [];
+  let roleLabel = "";
+  if (user) {
+    const roleLinks = NAV_BY_ROLE[user.role];
+    if (roleLinks) {
+      links = roleLinks;
+    }
+    roleLabel = String(user.role).replace(/_/g, " ");
+  }
 
-  // TODO: replace with the real number from your notifications API / WebSocket
-  //   const unreadCount = 0;
+  function isActive(link: NavLink) {
+    if (link.end) {
+      return pathname === link.href;
+    }
+    return pathname.startsWith(link.href);
+  }
 
-  const links = (user && NAV_BY_ROLE[user.role]) || [];
-  const roleLabel = user ? String(user.role).replace(/_/g, " ") : "";
-  const fullName = profile ? `${profile.first_name} ${profile.last_name}` : "";
-  //   const notificationsActive = pathname.startsWith("/dashboard/notifications");
+  function getLinkClassName(link: NavLink) {
+    if (isActive(link)) {
+      return LINK_BASE + " " + LINK_ACTIVE;
+    }
+    return LINK_BASE + " " + LINK_NORMAL;
+  }
 
-  const itemCls = (active: boolean) =>
-    [
-      "relative h-11 cursor-pointer rounded-xl text-[14px] transition-colors",
-      "hover:bg-[#eaf2ff] hover:text-[#0f55d6]",
-      active
-        ? "bg-[#dbe8ff] font-bold text-[#0f55d6] shadow-[inset_4px_0_0_#1a6cff]"
-        : "font-medium text-[#3b4766]",
-    ].join(" ");
+  let profileImage = null;
+  let profileDetails = null;
+  let initials = "";
+
+  if (profile) {
+    const fullName = profile.first_name + " " + profile.last_name;
+    if (profile.first_name) {
+      initials = profile.first_name.charAt(0).toUpperCase();
+    }
+    if (profile.last_name) {
+      initials = initials + profile.last_name.charAt(0).toUpperCase();
+    }
+
+    if (profile.photo_url) {
+      profileImage = (
+        <AvatarImage
+          src={profile.photo_url}
+          alt={fullName + " profile picture"}
+        />
+      );
+    }
+
+    profileDetails = (
+      <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+        <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">
+          {fullName}
+        </p>
+        <p className="truncate text-xs capitalize text-[#5b6783]">
+          {roleLabel.toLowerCase()}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <Sidebar
       collapsible="icon"
-      // white sidebar with a light blue border, like the design
       style={
         {
           "--sidebar": "#ffffff",
@@ -240,34 +223,14 @@ export function AppSidebar() {
         } as CSSProperties
       }
     >
-      {/* Logo: full logo + collapse button when open, logo mark (click = open) when collapsed */}
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem
-            className={`flex items-center gap-2 ${collapsed ? "justify-center" : "justify-between"}`}
-          >
-            {collapsed ? (
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                aria-label="Open sidebar"
-                title="Open sidebar"
-                className="cursor-pointer rounded-xl outline-none transition hover:scale-105 hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#1a6cfe] focus-visible:ring-offset-2"
-              >
-                <LogoMark />
-              </button>
-            ) : (
-              <>
-                <div className="overflow-hidden">
-                  <LogoDashboard />
-                </div>
-              </>
-            )}
+          <SidebarMenuItem>
+            <LogoDashboard />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* Links of the current role */}
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-xs font-bold uppercase tracking-widest text-[#5b6783]">
@@ -275,19 +238,13 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {links.map((link) => {
-                const active = isLinkActive(pathname, link);
+              {links.map(function (link) {
                 return (
                   <SidebarMenuItem key={link.href}>
                     <SidebarMenuButton
                       tooltip={link.name}
-                      className={itemCls(active)}
-                      render={
-                        <Link
-                          to={link.href}
-                          aria-current={active ? "page" : undefined}
-                        />
-                      }
+                      className={getLinkClassName(link)}
+                      render={<Link to={link.href} />}
                     >
                       {link.icon}
                       <span>{link.name}</span>
@@ -300,66 +257,18 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Notifications, logout, profile */}
       <SidebarFooter>
-        <SidebarMenu className="gap-1">
-          {/* <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Notifications"
-              className={itemCls(notificationsActive)}
-              render={
-                <Link
-                  to="/dashboard/notifications"
-                  aria-current={notificationsActive ? "page" : undefined}
-                />
-              }
-            >
-              <LuBell />
-              <span>Notifications</span>
-            </SidebarMenuButton>
-            {unreadCount > 0 && (
-              <SidebarMenuBadge className="bg-[#c62828] text-white">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </SidebarMenuBadge>
-            )}
-          </SidebarMenuItem> */}
+        <ModalLogOut logout={logout} />
 
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Log out"
-              onClick={logout}
-              className="h-11 cursor-pointer rounded-xl text-[14px] font-medium text-[#c62828] hover:bg-[#fdf0f0] hover:text-[#a11d1d]"
-            >
-              <LuLogOut />
-              <span>Log out</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-
-        {/* Profile card (only the avatar shows when collapsed) */}
         <div className="mt-1 flex items-center gap-3 rounded-2xl border border-[#e8eef9] bg-[#f9fbff] p-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
           <Avatar className="size-9 shrink-0">
-            {profile?.photo_url && (
-              <AvatarImage
-                src={profile.photo_url}
-                alt={`${fullName} profile picture`}
-              />
-            )}
+            {profileImage}
             <AvatarFallback className="bg-[#dbe8ff] text-sm font-extrabold text-[#1a56c4]">
-              {profile?.first_name?.[0]?.toUpperCase()}
-              {profile?.last_name?.[0]?.toUpperCase()}
+              {initials}
             </AvatarFallback>
           </Avatar>
-          {profile && (
-            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-sm font-extrabold capitalize text-[#0b1437]">
-                {fullName}
-              </p>
-              <p className="truncate text-xs capitalize text-[#5b6783]">
-                {roleLabel.toLowerCase()}
-              </p>
-            </div>
-          )}
+
+          {profileDetails}
         </div>
       </SidebarFooter>
     </Sidebar>

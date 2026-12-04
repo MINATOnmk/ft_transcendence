@@ -104,6 +104,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect
     
     if (hasAccess) {
       await this.chatService.markChatAsRead(chatID, userId);
+      client.emit('chatMarkedAsRead', { chatId: chatID });
     }
   }
 
