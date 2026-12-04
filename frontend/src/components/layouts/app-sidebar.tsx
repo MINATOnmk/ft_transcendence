@@ -95,11 +95,6 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       href: "/dashboard/patient/appointments",
       icon: <LuCalendarCheck />,
     },
-    {
-      name: "Chat",
-      href: "/dashboard/patient/chat",
-      icon: <LuMessageCircle />,
-    },
     { name: "Profile", href: "/dashboard/patient/profile", icon: <LuUser /> },
   ],
   [UserRole.SUPER_ADMIN]: [
@@ -114,11 +109,6 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       name: "Clinics",
       href: "/dashboard/super-user/clinics",
       icon: <LuHospital />,
-    },
-    {
-      name: "Chat",
-      href: "/dashboard/super-user/chat",
-      icon: <LuMessageCircle />,
     },
     {
       name: "Profile",
