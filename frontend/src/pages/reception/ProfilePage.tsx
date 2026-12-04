@@ -1,0 +1,344 @@
+import api from "@/APIs/api";
+import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import { DashTitle } from "@/components/custom-ui/DashTitle";
+import {
+    ModalDeleteAccount,
+  SettingCard,
+  type SettingType,
+} from "@/components/custom-ui/SettingCard";
+import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { useAuth } from "@/context/useAuth";
+import {
+  settingsFormSchema,
+  type settingsFormSchemaType,
+} from "@/types/zodSchemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  LuIdCard,
+  LuKeyRound,
+  LuMail,
+  LuPhone,
+  LuSave,
+  LuSquarePen,
+  LuTrash,
+  LuUserRoundPen,
+} from "react-icons/lu";
+import { toast } from "react-toastify";
+
+const STYLE_BOX = "rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3";
+const STYLE_LABEL =
+  "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500";
+
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message || error.message;
+  }
+  return "Something went wrong";
+};
+
+export default function Profile() {
+  const { setUser, setProfile, profile } = useAuth();
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(profile?.user?.twoFactorEnabled ?? false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const SETTINGLIST: SettingType[] = [
+    // {
+    //   title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
+    //   description: "Add an extra layer of security to your account",
+    //   Icon: LuShieldCheck,
+    //   color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
+    //   action: () => console.log("2FA"),
+    // },
+    {
+      title: "Change password",
+      description: "Update your password to keep your account secure",
+      Icon: LuKeyRound,
+      color: "border-yellow-200 bg-yellow-50 text-yellow-600",
+      action: () => setResetPasswordOpen(true)
+    },
+    {
+      title: "Delete Account",
+      description: "Permanently remove all data and access",
+      Icon: LuTrash,
+      color: "border-red-200 bg-red-50 text-red-600",
+      action: () => setDeleteOpen(true),
+    },
+  ];
+
+  const phone = profile && "phone" in profile ? profile.phone : null;
+  const cin = profile && "cin" in profile ? profile.cin : null;
+  const bio = profile && "bio" in profile ? profile.bio : null;
+
+  const getFormValues = () => ({
+    first_name: profile?.first_name ?? "",
+    last_name: profile?.last_name ?? "",
+    email: profile?.user?.email ?? "",
+    phone: phone ?? "",
+    cin: cin ?? "",
+  });
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors, isSubmitting }, 
+  } = useForm<settingsFormSchemaType>({
+    resolver: zodResolver(settingsFormSchema),
+    defaultValues: getFormValues(),
+  });
+
+  const onSubmit = async (data: settingsFormSchemaType) => {
+    if (!profile?.id) {
+      toast.error("User profile not found. Please log in again.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("first_name", data.first_name);
+    formData.append("last_name", data.last_name);
+    formData.append("phone", data.phone);
+    formData.append("cin", data.cin);
+    formData.append("email", data.email);
+    if (data.photo) formData.append("picture", data.photo);
+
+    try {
+      const res = await api
+        .patch(`/reception/${profile.id}`, formData)
+        .then((response) => response.data.data);
+
+      setProfile((prev) => (prev ? { ...prev, ...res } : prev));
+      setUser((prev) => (prev ? { ...prev, email: res.user.email } : prev));
+
+      toast.success("Profile updated successfully!");
+      setEditingProfile(false);
+    } catch (error) {
+      toast.error(`Error updating profile: ${getErrorMessage(error)}`);
+    }
+  };
+
+  const infoItems = [
+    { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
+    { label: "Phone", value: phone, icon: <LuPhone /> },
+    { label: "CIN", value: cin, icon: <LuIdCard /> },
+  ];
+
+  const formFields = [
+    {
+      name: "first_name",
+      label: "First Name",
+      placeholder: "Enter your first name",
+    },
+    {
+      name: "last_name",
+      label: "Last Name",
+      placeholder: "Enter your last name",
+    },
+    { name: "email", label: "Email", placeholder: "Enter your email" },
+    { name: "phone", label: "Phone", placeholder: "Enter your phone number" },
+    { name: "cin", label: "CIN", placeholder: "Enter your CIN" },
+  ] as const;
+
+  return (
+    <>
+      <DashTitle
+        subtitle="personal"
+        title="Personal Settings"
+        Description={`${profile?.first_name ? `${profile.first_name} ${profile.last_name} — ` : ""}keep your personal information up to date.`}
+      />
+
+      <section className="-mt-12 flex flex-col items-center justify-between gap-10 px-6 pb-18 md:px-12">
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              My profile Information
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Your personal account details and information
+            </CardDescription>
+
+            <CardAction className="flex gap-3">
+              {editingProfile ? (
+                <>
+                  {!isSubmitting && (
+                    <Button
+                      type="button"
+                      className="btnGhost"
+                      onClick={() => setEditingProfile(false)}
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    className="btnPrimary"
+                    disabled={isSubmitting}
+                    onClick={handleSubmit(onSubmit)}
+                  >
+                    {isSubmitting ? <Spinner /> : <LuSave />} Save
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  className="btnPrimary"
+                  onClick={() => {
+                    reset(getFormValues());
+                    setEditingProfile(true);
+                  }}
+                >
+                  <LuSquarePen /> Edit
+                </Button>
+              )}
+            </CardAction>
+          </CardHeader>
+
+          <CardContent>
+            {editingProfile ? (
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="w-full space-y-5"
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {formFields.map((field) => (
+                    <Field key={field.name}>
+                      <FieldLabel htmlFor={field.name}>
+                        {field.label}
+                      </FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="text"
+                        placeholder={field.placeholder}
+                        {...register(field.name)}
+                      />
+                      {errors[field.name] && (
+                        <FieldError errors={[errors[field.name]]} />
+                      )}
+                    </Field>
+                  ))}
+
+                  <Field>
+                    <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
+                    <Input
+                      id="photo"
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      onChange={(e) => setValue("photo", e.target.files?.[0])}
+                    />
+                    {errors.photo && <FieldError errors={[errors.photo]} />}
+                  </Field>
+                </div>
+              </form>
+            ) : (
+              <div className="flex w-full flex-col gap-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                  <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
+                    <AvatarImage
+                      src={profile?.photo_url}
+                      alt="Profile picture"
+                      className="object-cover"
+                    />
+                    <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                      {profile?.first_name?.[0]?.toUpperCase()}
+                      {profile?.last_name?.[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <p className="max-w-full truncate text-2xl font-extrabold tracking-tight text-(--text-primary-color) lg:text-3xl">
+                      {profile?.first_name} {profile?.last_name}
+                    </p>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
+                    >
+                      {profile?.user?.role === "clinic_admin"
+                        ? "Clinic Admin"
+                        : "N/A"}
+                    </Badge>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {infoItems.map((item) => (
+                    <div key={item.label} className={`min-w-0 ${STYLE_BOX}`}>
+                      <dt className={STYLE_LABEL}>
+                        {item.icon} {item.label}
+                      </dt>
+                      <dd
+                        className={`mt-1 break-all text-sm font-semibold ${item.value ? "text-slate-900" : "text-slate-400"}`}
+                      >
+                        {item.value || "Not provided"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className={STYLE_BOX}>
+                  <p className={STYLE_LABEL}>
+                    <LuUserRoundPen /> Bio
+                  </p>
+                  <p
+                    className={`mt-1 text-sm leading-relaxed ${bio ? "text-slate-900" : "text-slate-400"}`}
+                  >
+                    {bio || "Not provided"}
+                  </p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+          <Card className="w-full globale-card-style">
+             <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
+          </Card>
+
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              Preferences & tools
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Security, billing and team options
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SETTINGLIST.map((setting) => (
+              <SettingCard
+                key={setting.title}
+                title={setting.title}
+                description={setting.description}
+                action={setting.action}
+                color={setting.color}
+                Icon={setting.Icon}
+              />
+            ))}
+            <ModalDeleteAccount open={deleteOpen} onOpenChange={setDeleteOpen} />
+            <ModalResetPassword open={resetPasswordOpen} onOpenChange={setResetPasswordOpen} />
+          </CardContent>
+        </Card>
+
+      </section>
+    </>
+  );
+}

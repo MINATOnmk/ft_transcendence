@@ -1,9 +1,11 @@
 // src/common/rate-limit/smart-throttler.guard.ts
-import { Injectable } from '@nestjs/common';
+import { Injectable, type ExecutionContext } from '@nestjs/common';
+import { WsException } from '@nestjs/websockets';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import {
   ThrottlerGuard,
+	type ThrottlerLimitDetail,
   type ThrottlerModuleOptions,
   ThrottlerStorage,
   InjectThrottlerOptions,
@@ -21,7 +23,24 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     super(options, storage, reflector);
   }
 
+	protected getRequestResponse(context: ExecutionContext) {
+    if (context.getType() === 'ws') {
+      return { req: context.switchToWs().getClient(), res: {} };
+    }
+    return super.getRequestResponse(context);
+  }
+
+  protected async throwThrottlingException(context: ExecutionContext, detail: ThrottlerLimitDetail) {
+    if (context.getType() === 'ws') throw new WsException('Too many requests');
+    return super.throwThrottlingException(context, detail);
+  }
+
   protected async getTracker(req: Record<string, any>): Promise<string> {
+
+		if (req.data?.userId) {
+      return `user:${req.data.userId}`;
+    }
+
     // 1. Logged in? Count by user ID
     const token = req.cookies?.accessToken;
     if (token) {

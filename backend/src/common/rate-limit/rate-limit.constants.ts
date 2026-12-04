@@ -9,6 +9,7 @@ export const AUTH_THROTTLE = {
   login:          { long: { limit: 5,  ttl: MINUTE } },
   register:       { long: { limit: 10, ttl: 60 * MINUTE } },
   refresh:        { long: { limit: 20, ttl: MINUTE } },
+	session:        { long: { limit: 60, ttl: MINUTE } },
   logout:         { long: { limit: 10, ttl: MINUTE } },
   google:         { long: { limit: 20, ttl: MINUTE } },
   changePassword: { long: { limit: 5,  ttl: 15 * MINUTE } },

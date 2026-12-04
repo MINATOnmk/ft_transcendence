@@ -51,7 +51,7 @@ export class PatientService {
 
     async updateById(id: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
-        if (!patient) throw new NotFoundException(`Patient profile whit ${id} not found`);
+        if (!patient) throw new NotFoundException(`Patient profile with ${id} not found`);
         Object.assign(patient, dto);
         const savedPatient = await this.patientRepository.save(patient);
         return {
@@ -64,11 +64,15 @@ export class PatientService {
     async findByUserId(userId: string) {
         const patient =  await this.patientRepository.findOne({
             where: { user: { id: userId } },
+            relations: { user: true },
         });
-        if (!patient) 
+        if (!patient)
             throw new NotFoundException('Patient profile not found');
+        // Only the 2FA flag is needed from the user row (for the settings page)
+        const { user, ...rest } = patient;
         return {
-            ...patient,
+            ...rest,
+            twoFactorEnabled: Boolean(user?.twoFactorEnabled),
             isProfileComplete: Boolean(patient.cin && patient.dateOfBirth && patient.gender && patient.address),
         }
     }
@@ -113,21 +117,15 @@ export class PatientService {
         return patient;
     }
 
-        // delete a super user by id
+    // deletes the patient's user account (patient + medical profile cascade from it)
     async deletePatientById(id: string) {
-        // const superUser = await this.superUserRepo.findOne({
-        //     where: { id },
-        //     relations: {
-        //         user: true,
-        //     },
-        // });
         const patient = await this.patientRepository.findOne({
             where: { id },
             relations: {
                 user: true,
             },
         });
-        if (!patient) throw new NotFoundException(`Patient whit ${id} not found`);
+        if (!patient) throw new NotFoundException(`Patient with ${id} not found`);
 
         await this.usersRepository.delete({ id: patient.user.id });  // remove the user in user table
     }
