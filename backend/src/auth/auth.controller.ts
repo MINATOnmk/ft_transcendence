@@ -123,6 +123,10 @@ export class AuthController {
     @Get("google/callback")
     async googleCallback(@Req() req : any, @Res() res : Response) {
         
+				const tempToken = this.authService.checkIf2faEnable(req.user);
+        if (tempToken != null) {
+            return res.redirect(`/verify-2fa#tempToken=${tempToken}`);
+        }
         // get access token and refresh token
         const {accessToken, refreshToken, user} = await this.authService.login(req.user);
 
@@ -181,7 +185,7 @@ export class AuthController {
     private setRefreshTokenCookie(res : Response, refreshToken : string) {
         res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
-            secure: false, // true in prod (HTTPS)
+            secure: true,
             sameSite: 'lax',
             path: '/api/auth', // Restrict cookie transmission strictly to the refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -192,7 +196,7 @@ export class AuthController {
     private setAccessTokenCookie(res : Response, accessToken : string) {
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
-            secure: false, // true in prod (HTTPS)
+            secure: true,
             sameSite: 'lax',
             path: '/', // send the cookie to all the endpoint
             maxAge: 20 * 60 * 1000,
@@ -203,7 +207,7 @@ export class AuthController {
         res.clearCookie(tokenName, {
             path: tokenPath, // must match the path used when the cookie was set
             httpOnly: true,
-            secure: false,
+            secure: true,
             sameSite: 'lax',
         });
     }
