@@ -86,6 +86,12 @@ export class ReceptionController {
     return this.receptionService.getOnDutyReception(id);
   }
 
+  @Get("me")
+  @Roles(UserRole.RECEPTION_EMPLOYEE)
+  getMe(@Req() req: any) {
+    return this.receptionService.findOneByUSerId(req.user.userId);
+  }
+
   @Get(":id")
   @Roles(
     UserRole.CLINIC_ADMIN,
