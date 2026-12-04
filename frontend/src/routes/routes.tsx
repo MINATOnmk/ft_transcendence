@@ -46,13 +46,21 @@ const routes = createBrowserRouter([
         element: <LandingPage />,
       },
       {
-        path: "/contact",
+        path: "contact",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
             HELLO FROM Contact Us
           </h1>
         ),
       },
+      {
+        path: "/privacy-policy",
+        element: (<PrivacyPolicy />),
+      },
+            {
+        path: "terms-of-service",
+        element: (<TermsOfService />),
+      }
     ],
   },
   {

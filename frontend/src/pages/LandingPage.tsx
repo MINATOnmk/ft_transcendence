@@ -10,6 +10,8 @@ import {
   LuShieldCheck,
   LuUsers,
 } from "react-icons/lu";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Title } from "../components/custom-ui/Title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ const ABOUT_POINTS = [
   {
     icon: <LuClock className="size-6" />,
     title: "Less waiting, less paperwork.",
-    text: "Online booking and a live queue replace phone calls and paper files.",
+    text: "Online booking and digital patient files replace phone calls and paper.",
   },
   {
     icon: <LuRocket className="size-6" />,
@@ -46,20 +48,12 @@ const FEATURES = [
       "Patients book appointments from anywhere, at any time. No phone calls needed.",
   },
   {
-    textColor: "text-amber-600",
-    bgColor: "bg-amber-200",
-    icon: <LuClock />,
-    title: "Live Queue ",
-    description:
-      "Patients see how many people are ahead of them and get notified when they are next.",
-  },
-  {
     textColor: "text-green-600",
     bgColor: "bg-green-200",
     icon: <LuCalendarCheck />,
     title: "Complete Management",
     description:
-      "Manage patients, doctors, appointments and clinic resources in one place.",
+      "Manage patients, doctors and appointments in one place.",
   },
   {
     textColor: "text-orange-600",
@@ -75,7 +69,7 @@ const FEATURES = [
     icon: <LuAlignVerticalJustifyEnd />,
     title: "Reports & Analytics",
     description:
-      "Track waiting times, patients seen and clinic activity at a glance.",
+      "Track appointments, patients seen and clinic activity at a glance.",
   },
   {
     textColor: "text-red-600",
@@ -83,13 +77,19 @@ const FEATURES = [
     icon: <LuShieldCheck />,
     title: "Secure & Private",
     description:
-      "Doctor access is protected with a PIN, and your data is kept safe and private.",
+      "We protect your data with HTTPS, hashed passwords and role-based access. We never sell your data.",
   },
 ];
 
 const ROLES = ["Patients", "Doctors", "Reception"];
 
 export default function LandingPage() {
+  const { hash, key } = useLocation();
+
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+  }, [hash, key]);
+
   return (
     <>
       <section className="bg-slate-100">
@@ -97,10 +97,10 @@ export default function LandingPage() {
           <div className="container mx-auto grid w-full gap-12 lg:grid-cols-2">
             <div className="my-auto">
               <Badge
-                className=" bg-[#1a6cfe]/10 text-[#1a6cfe] px-3 py-1 font-semibold text-sm"
+                className="bg-[#1a6cfe]/10 text-[#1a6cfe] px-3 py-1.5"
                 variant="secondary"
               >
-                + MODERN CLINIC MANAGEMENT
+                <span className="font-extrabold">+</span> MODERN CLINIC MANAGEMENT
               </Badge>
               <h1 className="mt-6 font-medium text-4xl md:text-5xl">
                 Simplify Healthcare <br />
@@ -109,12 +109,14 @@ export default function LandingPage() {
               <p className="mt-4 text-slate-500 text-lg sm:mt-6 sm:text-xl/normal">
                 ClinicFlow helps clinics manage patients, appointments and staff
                 in one easy platform. Patients book online, doctors go{" "}
-                paperless, and everyone knows who is next.
+                paperless, and reception keeps every appointment organized.
               </p>
               <div className="mt-8 flex items-center gap-4 sm:mt-12">
                 <Button
                   className="cursor-pointer rounded-lg bg-[#1a6cfe] text-white hover:bg-[#1a6cfe]/90"
                   size="lg"
+                  nativeButton={false}
+                  render={<Link to="/register" />}
                 >
                   Get Started <LuArrowUpRight />
                 </Button>
@@ -122,6 +124,8 @@ export default function LandingPage() {
                   className="cursor-pointer rounded-lg bg-white text-blue-500 hover:bg-blue-100"
                   size="lg"
                   variant="outline"
+                  nativeButton={false}
+                  render={<Link to="#how-it-works" />}
                 >
                   <LuCirclePlay /> See how it works
                 </Button>
@@ -150,7 +154,7 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-12 grid gap-5 md:grid-cols-3 lg:mt-16">
-                {ABOUT_POINTS.map((item, idx) => (
+                {ABOUT_POINTS.map((item) => (
                 <div
                     key={item.title}
                     className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 "
@@ -235,8 +239,7 @@ export default function LandingPage() {
                   place={"start"}
                 />
                 <p className="max-w-xl text-base text-stone-600 sm:text-lg">
-                  Book an appointment from home in a few steps. You do not need
-                  to go <br />
+                  Book an appointment from home in a few steps. You do not need to go
                   to the clinic first, and there are no phone calls or waiting
                   lines.
                 </p>
@@ -259,11 +262,6 @@ export default function LandingPage() {
                     title: "Confirm your booking",
                     text: "Get an instant confirmation. That is it, you are booked.",
                   },
-                  {
-                    id: 4,
-                    title: "Follow your live queue",
-                    text: "See how many patients are ahead of you and get notified when you are next, so you can wait wherever you like",
-                  },
                 ].map((ele, idx) => {
                   return (
                     <div
@@ -273,12 +271,12 @@ export default function LandingPage() {
                       <div className="relative flex flex-col items-center justify-start">
                         <div
                           className={`z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-bold text-white ${
-                            ele.id === 4 ? "bg-green-600" : "bg-blue-600"
+                            ele.id === 3 ? "bg-green-600" : "bg-blue-600"
                           }`}
                         >
                           {ele.id}
                         </div>
-                        {ele.id !== 4 && (
+                        {ele.id !== 3 && (
                           <div className="absolute -bottom-4 left-1/2 top-12 w-0.5 -translate-x-1/2 bg-blue-200" />
                         )}
                       </div>
@@ -329,12 +327,12 @@ export default function LandingPage() {
                       text: " Age, history, allergies, medication and vitals in one view.",
                     },
                     {
-                      textBold: "One click to the next patient.",
-                      text: "See who is waiting and call them in.",
+                      textBold: "Today's appointments at a glance.",
+                      text: "See your schedule for the day in one place.",
                     },
                     {
-                      textBold: "Breaks and chat built in.",
-                      text: "Pause the queue and message reception in seconds.",
+                      textBold: "Chat built in.",
+                      text: "Message reception in seconds.",
                     },
                     {
                       textBold: "Protected by roles.",
@@ -384,12 +382,14 @@ export default function LandingPage() {
                 READY TO GET STARTED?
               </h2>
               <p className="mt-4 max-w-lg text-lg text-white/85 md:text-xl/normal">
-                Make healthcare simpler with ClinicFlow Join clinics that want
+                Make healthcare simpler with ClinicFlow. Join clinics that want
                 less waiting and less paperwork.
               </p>
               <Button
                 className="mt-10 bg-white text-blue-500 hover:bg-blue-100 cursor-pointer border border-stone-200 font-bold"
                 size="lg"
+                nativeButton={false}
+                render={<Link to="/register" />}
               >
                 Get Started <LuArrowUpRight />
               </Button>
