@@ -1,7 +1,8 @@
-import { Column, CreateDateColumn, Entity, JoinColumn,ManyToMany,ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn,Index } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn, Index, type Relation } from "typeorm";
 import { BookingStatus } from "../enums/booking-status.enum.js";
 import { Slot } from "../../slots/entities/slot.entity.js";
 import { PatientEntity } from "@/patient/entities/patient.entity.js";
+import { Result } from "@/results/entities/result.entity.js";
 
 
 @Entity('bookings')
@@ -46,6 +47,9 @@ export class Booking {
 
     @Column({type:'text',nullable:true})
     cancellation_reason:string;
+
+    @OneToOne(() => Result, (result) => result.booking)
+    result: Relation<Result> | null;
 
     @CreateDateColumn({name:'created_at',type:'timestamp'})
     created_at:Date;
