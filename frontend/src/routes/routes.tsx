@@ -27,8 +27,7 @@ import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
-import PrivacyPolicy from "@/pages/PrivacyPolicy.tsx";
-import TermsOfService from "@/pages/TermsOfService.tsx";
+import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
@@ -121,7 +120,7 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "profile",
-                    element: <h1>hello from reception profile</h1>,
+                    element: <ReceptionProfile />,
                   },
                 ],
               },
