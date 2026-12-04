@@ -39,7 +39,7 @@ export class DoctorController {
   async create(@Req() req: any, @Body() dto: CreateDoctorDto, @UploadedFile() picture?: Express.Multer.File) {
     await this.access.assertClinic(req.user, dto.clinic_id);
 
-    if (picture) dto.photo_url = `/public/assets/doctors/${picture.filename}`;
+    if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
     return this.doctorService.create(dto);
   }
 
@@ -110,7 +110,7 @@ export class DoctorController {
       throw new ForbiddenException("You can only manage your own profile");
     await this.access.assertClinic(req.user, doctor.clinic_id);
 
-    if (picture) dto.photo_url = `/public/assets/doctors/${picture.filename}`;
+    if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
     return this.doctorService.update(id, dto);
   }
 
