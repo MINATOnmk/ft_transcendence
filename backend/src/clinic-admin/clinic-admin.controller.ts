@@ -63,6 +63,12 @@ export class ClinicAdminController {
     return this.clinicAdminService.findWhitPagination(dto);
   }
 
+  @Get("me")
+  @Roles(UserRole.CLINIC_ADMIN)
+  getMe(@Req() req: any) {
+    return this.clinicAdminService.findOneByUserId(req.user.userId);
+  }
+
   @Get(":id")
   @Roles(
     UserRole.CLINIC_ADMIN,

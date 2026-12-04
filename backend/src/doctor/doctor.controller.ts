@@ -78,6 +78,12 @@ export class DoctorController {
     return this.doctorService.getOnDutyDoctors(id);
   }
 
+  @Get("me")
+  @Roles(UserRole.DOCTOR)
+  getMe(@Req() req: any) {
+    return this.doctorService.findOneByUSerId(req.user.userId);
+  }
+
   @Get(":id")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.PATIENT, UserRole.RECEPTION_EMPLOYEE)
   findOne(@Param("id", ParseUUIDPipe) id: string) {
