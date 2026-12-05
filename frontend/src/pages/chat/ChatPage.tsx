@@ -4,14 +4,11 @@ import { chatService } from "@/services/chatService";
 import { getOtherUser, type ChatItem, type ChatMessage } from "@/types/chat";
 import ChatSidebar from "@/components/custom-ui/ChatSidebar";
 import ChatWindow from "@/components/custom-ui/ChatWindow";
-import { useChatNotification } from "@/context/ChatNotificationContext";
 import { useChatSocket } from "@/hooks/useChatSocket";
 
 export default function ChatPage() {
   // get current user ID from auth context
   const { user } = useAuth();
-  // get refreshUnread function from chat notification context to get the latest unread counts after marking messages as read
-  const { refreshUnread } = useChatNotification(); // throw error  
   // get current user ID from auth context or fallback to userId if id is not available
   const currentUserId = user?.id ?? user?.userId ?? "";
 
@@ -57,14 +54,7 @@ export default function ChatPage() {
       .finally(() => setIsLoadingChats(false));
   }, [currentUserId]);
 
-  // 2. Subscribe to socket events for real-time updates
-  useEffect(() => {
-    if (!currentUserId) return;
-
-    return () => {};
-  }, [currentUserId, selectedChat]);
-
-  // 3. Fetch message history when selected chat changes
+  // 2. Fetch message history when selected chat changes
   useEffect(() => {
     if (!selectedChat || !currentUserId) return;
 
@@ -78,15 +68,12 @@ export default function ChatPage() {
           ...prev,
           [selectedChat.id]: 0,
         }));
-        // Mark messages as read on the server and update notification context
+        // Mark messages as read on the server
         markAsRead(selectedChat.id);
-        chatService.markChatAsRead(selectedChat.id)
-          .then(() => void refreshUnread())
-          .catch(() => {});
       })
       .catch((err) => console.error("Error fetching messages:", err))
       .finally(() => setIsLoadingMessages(false));
-  }, [selectedChat, currentUserId, refreshUnread]); // later 
+  }, [selectedChat, currentUserId]);
 
   // Socket event callbacks keep state updates and the UI components isolated.
   const handleSocketMessage = useCallback((newMessage: ChatMessage) => {
@@ -151,9 +138,7 @@ export default function ChatPage() {
         }));
       }
     }
-
-    void chatService.getLatestChats().then(setChats).catch(() => {});
-  }, [currentUserId, refreshUnread, selectedChat?.id]);
+  }, [currentUserId, selectedChat?.id]);
 
   const handleSocketNotification = useCallback((payload: { chatId: string }) => {
     if (selectedChat?.id !== payload.chatId) {
@@ -163,17 +148,16 @@ export default function ChatPage() {
       }));
     }
 
-    void refreshUnread();
+    // we are not in the room of this chat, so refresh the sidebar (last message + order)
     void chatService.getLatestChats().then(setChats).catch(() => {});
-  }, [currentUserId, refreshUnread, selectedChat?.id]);
+  }, [selectedChat?.id]);
 
   const handleChatMarkedAsRead = useCallback((payload: { chatId: string }) => {
     setUnreadCounts((previous) => ({
       ...previous,
       [payload.chatId]: 0,
     }));
-    void refreshUnread();
-  }, [refreshUnread]);
+  }, []);
 
   const {
     sendMessage: sendChatMessage,
@@ -228,13 +212,7 @@ export default function ChatPage() {
       });
     });
 
-    try {
-      sendChatMessage(targetChat.id, text);
-    } catch (err) {
-      console.error("Failed to send message:", err);
-      // Rollback: remove the optimistic message
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticMessage.id));
-    }
+    sendChatMessage(targetChat.id, text);
   };
 
   // 5. Toggle Pin / Favorite contact
