@@ -1,15 +1,30 @@
 import { useForm } from "react-hook-form";
 import api from "@/APIs/api";
-import { UserRole, type DoctorType, type ReceptionType } from "@/types/UsersTypes";
+import {
+  UserRole,
+  type DoctorType,
+  type ReceptionType,
+} from "@/types/UsersTypes";
 import axios from "axios";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../ui/dialog";
 import { Button } from "../ui/button";
 import { LuInfo, LuSquarePen, LuTrash, LuTriangleAlert } from "react-icons/lu";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
-import { staffUpdtaeFormSchema, type staffUpdtaeFormSchemaType } from "@/types/zodSchemas";
+import {
+  staffUpdtaeFormSchema,
+  type staffUpdtaeFormSchemaType,
+} from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
@@ -17,9 +32,11 @@ import { Spinner } from "../ui/spinner";
 
 type Employee = DoctorType | ReceptionType;
 
-const getPath = (role: UserRole) => (role === UserRole.DOCTOR ? "doctor" : "reception");
+const getPath = (role: UserRole) =>
+  role === UserRole.DOCTOR ? "doctor" : "reception";
 
-const getName = (role: UserRole) => (role === UserRole.DOCTOR ? "doctor" : "reception staff");
+const getName = (role: UserRole) =>
+  role === UserRole.DOCTOR ? "doctor" : "reception staff";
 
 const getErrorMessage = (error: unknown) => {
   if (axios.isAxiosError(error)) {
@@ -75,7 +92,15 @@ function EmployeeHeader({ employee }: { employee: Employee | null }) {
   );
 }
 
-function InfoItem({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+function InfoItem({
+  label,
+  children,
+  wide,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   return (
     <div className={`flex flex-col ${wide ? "col-span-2" : ""}`}>
       <span className="text-xs text-slate-500">{label}</span>
@@ -84,7 +109,7 @@ function InfoItem({ label, children, wide }: { label: string; children: ReactNod
   );
 }
 
-// * ---------- Delete ---------- 
+// * ---------- Delete ----------
 export const ModalDelete = ({ id, role }: { id: string; role: UserRole }) => {
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -121,14 +146,19 @@ export const ModalDelete = ({ id, role }: { id: string; role: UserRole }) => {
             Delete <span className="text-[#2563eb]">Employee</span>
           </DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this employee? They will lose access to the
-            clinic's system and all associated data. This action cannot be undone.
+            Are you sure you want to delete this employee? They will lose access
+            to the clinic's system and all associated data. This action cannot
+            be undone.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center justify-end gap-2">
           <DialogClose render={<Button className="btnGhost">Cancel</Button>} />
-          <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={deleting}
+          >
             {deleting ? "Deleting..." : "Delete"}
           </Button>
         </div>
@@ -161,7 +191,9 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
           <DialogTitle>
             Profile <span className="text-[#2563eb]">info</span>
           </DialogTitle>
-          <DialogDescription>View employee profile information here.</DialogDescription>
+          <DialogDescription>
+            View employee profile information here.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
@@ -175,21 +207,40 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
             <InfoItem label="Status">
               <Badge
                 variant="secondary"
-                className={employee?.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}
+                className={
+                  employee?.is_active
+                    ? "bg-green-100 text-green-700"
+                    : "bg-red-100 text-red-700"
+                }
               >
                 {employee?.is_active ? "Active" : "Inactive"}
               </Badge>
             </InfoItem>
             <InfoItem label="Joined">
-              {employee?.created_at ? new Date(employee.created_at).toLocaleDateString() : "-"}
+              {employee?.created_at
+                ? new Date(employee.created_at).toLocaleDateString()
+                : "-"}
             </InfoItem>
 
             {doctor && (
               <>
-                <InfoItem label="Specialty">{doctor.specialty?.name || "N/A"}</InfoItem>
-                <InfoItem label="Language">{doctor.language || "N/A"}</InfoItem>
-                <InfoItem label="Education" wide>{doctor.education || "N/A"}</InfoItem>
-                <InfoItem label="About" wide>{doctor.about || "N/A"}</InfoItem>
+                <InfoItem label="Specialty">
+                  {doctor.specialty?.name || "N/A"}
+                </InfoItem>
+                {doctor.language ? (
+                  <InfoItem label="Language">
+                    {doctor.language.split("|").join(", ")}
+                  </InfoItem>
+                ) : (
+                  <InfoItem label="Language">N/A</InfoItem>
+                )}
+                {/* <InfoItem label="Language">{doctor.language || "N/A"}</InfoItem> */}
+                <InfoItem label="Education" wide>
+                  {doctor.education || "N/A"}
+                </InfoItem>
+                <InfoItem label="About" wide>
+                  {doctor.about || "N/A"}
+                </InfoItem>
                 {/* <InfoItem label="Bio" wide>{doctor.bio || "N/A"}</InfoItem> */}
               </>
             )}
@@ -251,7 +302,9 @@ export const ModalUpdate = ({ id, role }: { id: string; role: UserRole }) => {
           <DialogTitle>
             Update profile <span className="text-[#2563eb]">info</span>
           </DialogTitle>
-          <DialogDescription>Update employee profile information here.</DialogDescription>
+          <DialogDescription>
+            Update employee profile information here.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
@@ -263,13 +316,17 @@ export const ModalUpdate = ({ id, role }: { id: string; role: UserRole }) => {
                 <Field>
                   <FieldLabel htmlFor="first-name">First Name</FieldLabel>
                   <Input id="first-name" {...register("first_name")} />
-                  {errors.first_name && <FieldError errors={[errors.first_name]} />}
+                  {errors.first_name && (
+                    <FieldError errors={[errors.first_name]} />
+                  )}
                 </Field>
 
                 <Field>
                   <FieldLabel htmlFor="last-name">Last Name</FieldLabel>
                   <Input id="last-name" {...register("last_name")} />
-                  {errors.last_name && <FieldError errors={[errors.last_name]} />}
+                  {errors.last_name && (
+                    <FieldError errors={[errors.last_name]} />
+                  )}
                 </Field>
               </div>
 
@@ -280,8 +337,18 @@ export const ModalUpdate = ({ id, role }: { id: string; role: UserRole }) => {
               </Field>
 
               <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-5">
-                <DialogClose render={<Button type="button" className="btnGhost">Cancel</Button>} />
-                <Button type="submit" className="btnPrimary" disabled={isSubmitting}>
+                <DialogClose
+                  render={
+                    <Button type="button" className="btnGhost">
+                      Cancel
+                    </Button>
+                  }
+                />
+                <Button
+                  type="submit"
+                  className="btnPrimary"
+                  disabled={isSubmitting}
+                >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
                       <Spinner />
