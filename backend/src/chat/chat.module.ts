@@ -12,7 +12,7 @@ import { ClinicAdmin } from '@/clinic-admin/entities/clinic-admin.entity.js';
 import { Clinic } from '@/clinic/entities/clinic.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Chat, Message, User, Doctor, Reception, ClinicAdmin, Clinic])], // later add new tables
+  imports: [TypeOrmModule.forFeature([Chat, Message, User, Doctor, Reception, ClinicAdmin, Clinic])],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway],
 })

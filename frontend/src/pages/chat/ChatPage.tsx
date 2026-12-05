@@ -5,6 +5,7 @@ import { getOtherUser, type ChatItem, type ChatMessage } from "@/types/chat";
 import ChatSidebar from "@/components/custom-ui/ChatSidebar";
 import ChatWindow from "@/components/custom-ui/ChatWindow";
 import { useChatSocket } from "@/hooks/useChatSocket";
+import { toast } from "react-toastify";
 
 export default function ChatPage() {
   // get current user ID from auth context
@@ -50,7 +51,7 @@ export default function ChatPage() {
           setPinnedContactIds(pinnedData.map((c) => c.id));
         }
       })
-      .catch((err) => console.error("Error fetching chats:", err)) // setError("Failed to load chats. Please try again later.")
+      .catch(() => toast.error("Could not load your conversations, please try again"))
       .finally(() => setIsLoadingChats(false));
   }, [currentUserId]);
 
@@ -71,7 +72,7 @@ export default function ChatPage() {
         // Mark messages as read on the server
         markAsRead(selectedChat.id);
       })
-      .catch((err) => console.error("Error fetching messages:", err))
+      .catch(() => toast.error("Could not load the messages, please try again"))
       .finally(() => setIsLoadingMessages(false));
   }, [selectedChat, currentUserId]);
 
@@ -232,8 +233,8 @@ export default function ChatPage() {
       } else {
         await chatService.pinContact(targetUserId);
       }
-    } catch (err) {
-      console.error("Failed to update pin state:", err);
+    } catch {
+      toast.error(isCurrentlyPinned ? "Could not remove from favorites" : "Could not add to favorites");
       // Rollback on failure
       setPinnedContactIds((prev) =>
         isCurrentlyPinned

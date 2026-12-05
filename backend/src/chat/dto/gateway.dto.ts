@@ -1,4 +1,4 @@
-import { IsString, IsUUID, IsBoolean, IsNotEmpty, MaxLength } from 'class-validator';
+import { IsString, IsUUID, IsNotEmpty, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 
@@ -20,13 +20,4 @@ export class SendMessageDto {
   @MaxLength(2000)
   text: string;
 
-}
-
-export class TypingDto 
-{
-  @IsUUID()
-  chatID: string;
-
-  @IsBoolean()
-  isTyping: boolean;
 }

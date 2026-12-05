@@ -36,7 +36,7 @@ export class ChatService {
     private clinicRepository: Repository<Clinic>,
   ){}
 
-  // --- helper formatting --- later
+  // --- helper formatting ---
 
   private formatUser(user: User): any {
     if (!user) return user;
@@ -141,49 +141,6 @@ export class ChatService {
   }
 
   // --- core messaging  ---
-
-  async creatChat(userID1 : string, userID2 : string) // this function for creat a new chat
-  {
-    const canChat = await this.validateCanChat(userID1, userID2);
-    if (!canChat) {
-      throw new UnauthorizedException(
-        'Users can only communicate with staff (admin, doctor, reception) in their own clinic.'
-      );
-    }
-
-    // check if the chat already exist
-    const existingChat = await this.chatRepository.findOne({
-      where : [
-        { user_1 : {id : userID1}, user_2 : {id : userID2} }, 
-        { user_1 : {id : userID2}, user_2 : {id : userID1} }, 
-      ],
-      relations: {
-        user_1: { doctor: true, reception: true, clinicAdmin: true },
-        user_2: { doctor: true, reception: true, clinicAdmin: true },
-      },
-    });
-    if (existingChat)
-      return this.formatChat(existingChat);
-
-    // creat new chat
-    const newChat = this.chatRepository.create({
-       user_1 : {id : userID1}, 
-       user_2 : {id : userID2} , 
-    });
-
-    // creat the chat in the database
-    const saved = await this.chatRepository.save(newChat);
-
-    const reloaded = await this.chatRepository.findOne({
-      where: { id: saved.id },
-      relations: {
-        user_1: { doctor: true, reception: true, clinicAdmin: true },
-        user_2: { doctor: true, reception: true, clinicAdmin: true },
-      },
-    });
-
-    return this.formatChat(reloaded!);
-  }
 
   async saveMessage(chatID: string, senderId: string, message: string) 
   {

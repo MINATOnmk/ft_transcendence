@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, MessageSquare, Loader2, Pin, ChevronDown, ChevronLeft } from "lucide-react";
+import { Send, MessageSquare, Loader2, Star, ChevronDown, ChevronLeft } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -168,7 +168,7 @@ export default function ChatWindow({
             </Avatar>
             {isPinned && (
               <span className="absolute -top-1 -right-1 bg-amber-500 text-white rounded-full p-0.5 shadow-xs">
-                <Pin className="h-2.5 w-2.5 fill-white" />
+                <Star className="h-2.5 w-2.5 fill-white" />
               </span>
             )}
             {isPartnerOnline && (
@@ -204,10 +204,10 @@ export default function ChatWindow({
                   ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-400"
                   : "text-muted-foreground hover:text-amber-600 hover:border-amber-300"
               )}
-              title={isPinned ? "Unpin conversation" : "Pin conversation to top"}
+              title={isPinned ? "Remove from favorites" : "Add to favorites"}
             >
-              <Pin className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500 text-amber-500")} />
-              <span>{isPinned ? "Pinned" : "Pin"}</span>
+              <Star className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500 text-amber-500")} />
+              <span>{isPinned ? "Favorite" : "Add to favorites"}</span>
             </Button>
           )}
         </div>
