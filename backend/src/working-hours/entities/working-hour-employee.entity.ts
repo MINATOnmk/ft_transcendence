@@ -41,16 +41,16 @@ export class WorkingHourEmployee {
   @JoinColumn({ name: "user_id" })
   employee: Relation<User>;
 
-  @Column({ type: "enum", enum: weekDays, default: weekDays.MONDAY })
+  @Column({ type: "enum", enum: weekDays, default: weekDays.MONDAY, nullable: true })
   day_of_week: string;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   start_time: hourString;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "varchar", nullable: true })
   end_time: hourString;
 
-  @Column({ type: "boolean" })
+  @Column({ type: "boolean", nullable: true })
   is_working: boolean;
 
   @CreateDateColumn()
