@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Chat } from './entities/chat.entity.js';
 import { Message } from './entities/message.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -36,7 +36,7 @@ export class ChatService {
     private clinicRepository: Repository<Clinic>,
   ){}
 
-  // --- helper formatting --- later
+  // --- helper formatting ---
 
   private formatUser(user: User): any {
     if (!user) return user;
@@ -142,49 +142,6 @@ export class ChatService {
 
   // --- core messaging  ---
 
-  async creatChat(userID1 : string, userID2 : string) // this function for creat a new chat
-  {
-    const canChat = await this.validateCanChat(userID1, userID2);
-    if (!canChat) {
-      throw new UnauthorizedException(
-        'Users can only communicate with staff (admin, doctor, reception) in their own clinic.'
-      );
-    }
-
-    // check if the chat already exist
-    const existingChat = await this.chatRepository.findOne({
-      where : [
-        { user_1 : {id : userID1}, user_2 : {id : userID2} }, 
-        { user_1 : {id : userID2}, user_2 : {id : userID1} }, 
-      ],
-      relations: {
-        user_1: { doctor: true, reception: true, clinicAdmin: true },
-        user_2: { doctor: true, reception: true, clinicAdmin: true },
-      },
-    });
-    if (existingChat)
-      return this.formatChat(existingChat);
-
-    // creat new chat
-    const newChat = this.chatRepository.create({
-       user_1 : {id : userID1}, 
-       user_2 : {id : userID2} , 
-    });
-
-    // creat the chat in the database
-    const saved = await this.chatRepository.save(newChat);
-
-    const reloaded = await this.chatRepository.findOne({
-      where: { id: saved.id },
-      relations: {
-        user_1: { doctor: true, reception: true, clinicAdmin: true },
-        user_2: { doctor: true, reception: true, clinicAdmin: true },
-      },
-    });
-
-    return this.formatChat(reloaded!);
-  }
-
   async saveMessage(chatID: string, senderId: string, message: string) 
   {
     const newMessage = this.messageRepository.create({
@@ -216,46 +173,6 @@ export class ChatService {
         created_at: 'ASC'
       }
     });
-  }
-
-  async deleteMessage(chatId: string, messageId: string, userId: string) {
-    const hasAccess = await this.verifyChatAccess(chatId, userId);
-    if (!hasAccess) {
-      throw new UnauthorizedException('You do not have access to this chat');
-    }
-
-    const message = await this.messageRepository.findOne({
-      where: { id: messageId, chat: { id: chatId } },
-      relations: { sender: true },
-    });
-
-    if (!message) {
-      throw new NotFoundException('Message not found');
-    }
-
-    const userClinic = await this.getUserClinicAndRole(userId);
-    const isSender = message.sender?.id === userId;
-    const isClinicAdmin = userClinic.role === UserRole.CLINIC_ADMIN;
-
-    if (!isSender && !isClinicAdmin) {
-      throw new UnauthorizedException('You can only delete your own messages');
-    }
-
-    await this.messageRepository.delete({ id: messageId });
-    return { success: true, message: 'Message deleted successfully' };
-  }
-
-  async deleteChatHistory(chatId: string, userId: string) {
-    const hasAccess = await this.verifyChatAccess(chatId, userId);
-    if (!hasAccess) {
-      throw new UnauthorizedException('You do not have access to this chat');
-    }
-
-    // Delete all messages in the chat (clears history, keeps the conversation)
-    await this.messageRepository.delete({ chat: { id: chatId } });
-    await this.chatRepository.update({ id: chatId }, { updated_at: new Date() } as any);
-
-    return { success: true, message: 'Chat history deleted successfully' };
   }
 
   // --- friend / pinned list ---  

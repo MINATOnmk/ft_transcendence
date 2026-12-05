@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, MessageSquare, Loader2, Pin, ChevronDown, Trash2, ChevronLeft } from "lucide-react";
+import { Send, MessageSquare, Loader2, Star, ChevronDown, ChevronLeft } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ interface ChatWindowProps {
   isLoadingMessages: boolean;
   isPinned?: boolean;
   onTogglePin?: (targetUserId: string) => void;
-  onDeleteMessage?: (messageId: string) => void;
   onBack?: () => void;
   isPartnerOnline?: boolean;
 }
@@ -28,7 +27,6 @@ export default function ChatWindow({
   isLoadingMessages,
   isPinned = false,
   onTogglePin,
-  onDeleteMessage,
   onBack,
   isPartnerOnline = false,
 }: ChatWindowProps) {
@@ -170,7 +168,7 @@ export default function ChatWindow({
             </Avatar>
             {isPinned && (
               <span className="absolute -top-1 -right-1 bg-amber-500 text-white rounded-full p-0.5 shadow-xs">
-                <Pin className="h-2.5 w-2.5 fill-white" />
+                <Star className="h-2.5 w-2.5 fill-white" />
               </span>
             )}
             {isPartnerOnline && (
@@ -206,10 +204,10 @@ export default function ChatWindow({
                   ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-400"
                   : "text-muted-foreground hover:text-amber-600 hover:border-amber-300"
               )}
-              title={isPinned ? "Unpin conversation" : "Pin conversation to top"}
+              title={isPinned ? "Remove from favorites" : "Add to favorites"}
             >
-              <Pin className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500 text-amber-500")} />
-              <span>{isPinned ? "Pinned" : "Pin"}</span>
+              <Star className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500 text-amber-500")} />
+              <span>{isPinned ? "Favorite" : "Add to favorites"}</span>
             </Button>
           )}
         </div>
@@ -257,16 +255,6 @@ export default function ChatWindow({
                   </div>
                   <div className="flex items-center gap-1.5 mt-1 px-1">
                     <span className="text-[10px] text-muted-foreground">{timeString}</span>
-                    {onDeleteMessage && isMe && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteMessage(msg.id)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded text-muted-foreground/60 hover:text-destructive cursor-pointer"
-                        title="Delete message"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    )}
                   </div>
                 </div>
               );
@@ -296,6 +284,7 @@ export default function ChatWindow({
         <Input
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
+          maxLength={2000} // same max as the backend
           placeholder="Type your message..."
           className="flex-1 h-10 bg-background"
         />
