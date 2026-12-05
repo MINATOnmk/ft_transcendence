@@ -30,6 +30,7 @@ import { SlotsModule } from './slots/slots.module.js';
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { TasksService } from './tasks/tasks.service.js';
 import { AccessModule } from "./common/access/access.module.js";
+import { ResultsModule } from './results/results.module.js';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { AccessModule } from "./common/access/access.module.js";
     BookingModule,
     SlotsModule,
     DashboardModule,
+    ResultsModule,
   ],
   providers: [TasksService],
 })

@@ -1,9 +1,8 @@
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { CreateChatDto } from './dto/create-chat.dto.js';
 import { Chat } from './entities/chat.entity.js';
 import { Message } from './entities/message.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In, Not } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { User } from '@/users/entities/user.entity.js';
 import { Doctor } from '@/doctor/entities/doctor.entity.js';
 import { Reception } from '@/reception/entities/reception.entity.js';
@@ -257,10 +256,6 @@ export class ChatService {
     await this.chatRepository.update({ id: chatId }, { updated_at: new Date() } as any);
 
     return { success: true, message: 'Chat history deleted successfully' };
-  }
-
-  async deleteChat(chatId: string, userId: string) {
-    return await this.deleteChatHistory(chatId, userId);
   }
 
   // --- friend / pinned list ---  

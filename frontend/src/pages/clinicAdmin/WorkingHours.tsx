@@ -793,7 +793,7 @@ export default function WorkingHours() {
         </div>
       ) : (
         <div className="w-full flex flex-col items-center justify-center gap-5">
-          <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
+          <h2 className="mt-12 text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
             You don't have a clinic yet.
           </h2>
           <p className="text-sm text-gray-500">

@@ -25,12 +25,6 @@ export const chatService = {
     return map;
   },
 
-  // POST /chat { targetUserId }
-  createChat: async (targetUserId: string): Promise<ChatItem> => {
-    const response = await api.post<ChatItem>(`/chat`, { targetUserId });
-    return response.data;
-  },
-
   // GET /chat/friends
   getPinnedContacts: async (): Promise<ChatParticipant[]> => {
     const response = await api.get<ChatParticipant[]>(`/chat/friends`);
@@ -45,34 +39,6 @@ export const chatService = {
   // DELETE /chat/friends/:targetId
   unpinContact: async (targetUserId: string): Promise<void> => {
     await api.delete(`/chat/friends/${targetUserId}`);
-  },
-
-  // GET /chat/clinic-contacts
-  // Returns clinic colleagues the current user hasn't chatted with yet
-  getClinicContacts: async (): Promise<ChatParticipant[]> => {
-    const response = await api.get<ChatParticipant[]>(`/chat/clinic-contacts`);
-    return response.data;
-  },
-
-  // POST /chat/:id/messages { message }
-  sendMessage: async (chatId: string, message: string): Promise<ChatMessage> => {
-    const response = await api.post<ChatMessage>(`/chat/${chatId}/messages`, { message });
-    return response.data;
-  },
-
-  // PATCH /chat/:id/read
-  markChatAsRead: async (chatId: string): Promise<void> => {
-    await api.patch(`/chat/${chatId}/read`, {});
-  },
-
-  // DELETE /chat/:id/history
-  deleteChatHistory: async (chatId: string): Promise<void> => {
-    await api.delete(`/chat/${chatId}/history`);
-  },
-
-  // DELETE /chat/:id
-  deleteChat: async (chatId: string): Promise<void> => {
-    await api.delete(`/chat/${chatId}`);
   },
 
   // DELETE /chat/:chatId/messages/:messageId
