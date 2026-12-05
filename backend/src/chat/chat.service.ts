@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Chat } from './entities/chat.entity.js';
 import { Message } from './entities/message.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -216,46 +216,6 @@ export class ChatService {
         created_at: 'ASC'
       }
     });
-  }
-
-  async deleteMessage(chatId: string, messageId: string, userId: string) {
-    const hasAccess = await this.verifyChatAccess(chatId, userId);
-    if (!hasAccess) {
-      throw new UnauthorizedException('You do not have access to this chat');
-    }
-
-    const message = await this.messageRepository.findOne({
-      where: { id: messageId, chat: { id: chatId } },
-      relations: { sender: true },
-    });
-
-    if (!message) {
-      throw new NotFoundException('Message not found');
-    }
-
-    const userClinic = await this.getUserClinicAndRole(userId);
-    const isSender = message.sender?.id === userId;
-    const isClinicAdmin = userClinic.role === UserRole.CLINIC_ADMIN;
-
-    if (!isSender && !isClinicAdmin) {
-      throw new UnauthorizedException('You can only delete your own messages');
-    }
-
-    await this.messageRepository.delete({ id: messageId });
-    return { success: true, message: 'Message deleted successfully' };
-  }
-
-  async deleteChatHistory(chatId: string, userId: string) {
-    const hasAccess = await this.verifyChatAccess(chatId, userId);
-    if (!hasAccess) {
-      throw new UnauthorizedException('You do not have access to this chat');
-    }
-
-    // Delete all messages in the chat (clears history, keeps the conversation)
-    await this.messageRepository.delete({ chat: { id: chatId } });
-    await this.chatRepository.update({ id: chatId }, { updated_at: new Date() } as any);
-
-    return { success: true, message: 'Chat history deleted successfully' };
   }
 
   // --- friend / pinned list ---  

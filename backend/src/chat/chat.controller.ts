@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Delete, Param, Req, UseGuards, ParseUUIDPipe, UnauthorizedException, NotFoundException, Patch } from '@nestjs/common';
 import { ChatService } from './chat.service.js';
 import { CreateChatDto } from './dto/create-chat.dto.js';
+import { SendRestMessageDto } from './dto/send-message.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @Controller('chat')
@@ -40,7 +41,7 @@ export class ChatController {
   async sendMessage(
     @Param('id', ParseUUIDPipe) chatId: string,
     @Req() req: any,
-    @Body('message') message: string,
+    @Body() { message }: SendRestMessageDto,
   ) {
     const userId: string = req.user.userId;
     const hasAccess = await this.chatService.verifyChatAccess(chatId, userId);
@@ -49,26 +50,6 @@ export class ChatController {
     return await this.chatService.saveMessage(chatId, userId, message);
   }
 
-  @Delete(':chatId/messages/:messageId')
-  async deleteMessage(
-    @Param('chatId', ParseUUIDPipe) chatId: string,
-    @Param('messageId', ParseUUIDPipe) messageId: string,
-    @Req() req: any,
-  ) {
-    const userId: string = req.user.userId;
-    return await this.chatService.deleteMessage(chatId, messageId, userId);
-  }
-
-  // later 
-  @Delete(':id/history')
-  async deleteChatHistory(
-    @Param('id', ParseUUIDPipe) chatId: string,
-    @Req() req: any,
-  ) {
-    const userId: string = req.user.userId;
-    return await this.chatService.deleteChatHistory(chatId, userId);
-  }
-  // later 
 // =========================================================
 // ====================== friends =========================
 // =========================================================

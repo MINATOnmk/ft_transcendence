@@ -148,7 +148,7 @@ export default function ChatPage() {
       }));
     }
 
-    // we are not in the room of this chat, so refresh the sidebar (last message + order)
+    // the message is from a chat that is not open, so we get the list again to update the sidebar
     void chatService.getLatestChats().then(setChats).catch(() => {});
   }, [selectedChat?.id]);
 
@@ -243,22 +243,6 @@ export default function ChatPage() {
     }
   };
 
-  // 6. Delete a message
-  const handleDeleteMessage = async (messageId: string) => {
-    if (!selectedChat || !currentUserId) return;
-
-    // Optimistically remove from state
-    setMessages((prev) => prev.filter((m) => m.id !== messageId));
-
-    try {
-      await chatService.deleteMessage(selectedChat.id, messageId);
-    } catch (err) {
-      console.error("Failed to delete message:", err);
-      // Re-fetch to restore state if deletion failed
-      chatService.getMessages(selectedChat.id).then(setMessages).catch(() => {});
-    }
-  };
-
   if (!currentUserId) {
     return (
       <div className="h-dvh flex items-center justify-center">
@@ -297,7 +281,6 @@ export default function ChatPage() {
           isLoadingMessages={isLoadingMessages}
           isPinned={isSelectedChatPinned}
           onTogglePin={handleTogglePin}
-          onDeleteMessage={handleDeleteMessage}
           onBack={() => setSelectedChat(null)}
           isPartnerOnline={
             selectedChat ? onlineUserIds.has(getOtherUser(selectedChat, currentUserId).id) : false

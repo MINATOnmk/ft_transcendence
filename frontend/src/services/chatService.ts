@@ -40,9 +40,4 @@ export const chatService = {
   unpinContact: async (targetUserId: string): Promise<void> => {
     await api.delete(`/chat/friends/${targetUserId}`);
   },
-
-  // DELETE /chat/:chatId/messages/:messageId
-  deleteMessage: async (chatId: string, messageId: string): Promise<void> => {
-    await api.delete(`/chat/${chatId}/messages/${messageId}`);
-  },
 };
