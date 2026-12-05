@@ -28,8 +28,8 @@ export class WorkingHoursService {
     private usersService: UsersService,
   ) {}
 
-  async createWorkingHourEmployee(createWHDto: CreateWHEmployeeDto) {
-    const { clinic_id, user_id } = createWHDto;
+  async createWorkingHourEmployee(dto: CreateWHEmployeeDto) {
+    const { clinic_id, user_id } = dto;
 
     await this.clinicService.findOne(clinic_id);
     const user: User | null = await this.usersService.findById(user_id);
@@ -41,7 +41,38 @@ export class WorkingHoursService {
       );
     }
 
-    const whEmplyee = this.repositoryWHEmployee.create(createWHDto);
+    if (dto.is_working) {
+      if (dto.start_time >= dto.end_time) {
+        throw new BadRequestException("start_time must be before end_time");
+      }
+
+      const clinicWH = await this.repositoryWHClinic.findOne({
+        where: { clinic_id, day_of_week: dto.day_of_week },
+      });
+
+      if (!clinicWH) {
+        throw new BadRequestException(
+          `Working hours for clinic on ${dto.day_of_week} are not set. Please set the clinic's working hours first.`,
+        );
+      }
+
+      if (!clinicWH.is_working) {
+        throw new BadRequestException(
+          `The clinic is closed on ${dto.day_of_week}.`,
+        );
+      }
+
+      if (
+        dto.start_time < clinicWH.start_time ||
+        dto.end_time > clinicWH.end_time
+      ) {
+        throw new BadRequestException(
+          `Employee working hours must be within the clinic's working hours on ${dto.day_of_week}. Clinic hours: ${clinicWH.start_time} - ${clinicWH.end_time}`,
+        );
+      }
+    }
+
+    const whEmplyee = this.repositoryWHEmployee.create(dto);
     await this.repositoryWHEmployee.save(whEmplyee);
 
     return {
@@ -108,31 +139,29 @@ export class WorkingHoursService {
 
   async updateWorkingHourEmployee(
     id: string,
-    updateWHDto: UpdateWHEmployeeDto,
+    dto: UpdateWHEmployeeDto,
   ) {
     const whEmplyee: WorkingHourEmployee = (
       await this.findOneWorkingHourEmployee(id)
     ).data;
 
     if (
-      updateWHDto?.clinic_id !== undefined &&
-      updateWHDto?.clinic_id &&
-      updateWHDto?.clinic_id !== whEmplyee.clinic_id
+      dto?.clinic_id &&
+      dto?.clinic_id !== whEmplyee.clinic_id
     ) {
-      await this.clinicService.findOne(updateWHDto.clinic_id);
+      await this.clinicService.findOne(dto.clinic_id);
     }
 
     if (
-      updateWHDto?.user_id !== undefined &&
-      updateWHDto?.user_id &&
-      updateWHDto?.user_id !== whEmplyee.user_id
+      dto?.user_id &&
+      dto?.user_id !== whEmplyee.user_id
     ) {
       const user: User | null = await this.usersService.findById(
-        updateWHDto.user_id,
+        dto.user_id,
       );
       if (!user)
         throw new NotFoundException(
-          `a user with id ${updateWHDto.user_id} not found!`,
+          `a user with id ${dto.user_id} not found!`,
         );
       if (![UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE].includes(user.role)) {
         throw new BadRequestException(
@@ -141,7 +170,39 @@ export class WorkingHoursService {
       }
     }
 
-    Object.assign(whEmplyee, updateWHDto);
+    const merged = { ...whEmplyee, ...dto };
+    if (merged.is_working) {
+      if (merged.start_time >= merged.end_time) {
+        throw new BadRequestException("start_time must be before end_time");
+      }
+
+      const clinicWH = await this.repositoryWHClinic.findOne({
+        where: { clinic_id: merged.clinic_id, day_of_week: merged.day_of_week },
+      });
+
+      if (!clinicWH) {
+        throw new BadRequestException(
+          `Working hours for clinic on ${merged.day_of_week} are not set. Please set the clinic's working hours first.`,
+        );
+      }
+
+      if (!clinicWH.is_working) {
+        throw new BadRequestException(
+          `The clinic is closed on ${merged.day_of_week}.`,
+        );
+      }
+
+      if (
+        merged.start_time < clinicWH.start_time ||
+        merged.end_time > clinicWH.end_time
+      ) {
+        throw new BadRequestException(
+          `Employee working hours must be within the clinic's working hours on ${merged.day_of_week}. Clinic hours: ${clinicWH.start_time} - ${clinicWH.end_time}`,
+        );
+      }
+    }
+
+    Object.assign(whEmplyee, dto);
     await this.repositoryWHEmployee.save(whEmplyee);
 
     return {
@@ -161,12 +222,12 @@ export class WorkingHoursService {
     };
   }
 
-  async createWorkingHourClinic(createWHDto: CreateWHClinicDto) {
-    const { clinic_id } = createWHDto;
+  async createWorkingHourClinic(dto: CreateWHClinicDto) {
+    const { clinic_id } = dto;
 
     await this.clinicService.findOne(clinic_id);
 
-    const whClinic = this.repositoryWHClinic.create(createWHDto);
+    const whClinic = this.repositoryWHClinic.create(dto);
     await this.repositoryWHClinic.save(whClinic);
 
     return {
@@ -221,18 +282,17 @@ export class WorkingHoursService {
     };
   }
 
-  async updateWorkingHourClinic(id: string, updateWHDto: UpdateWHClinicDto) {
+  async updateWorkingHourClinic(id: string, dto: UpdateWHClinicDto) {
     const whClinic = (await this.findOneWorkingHourClinic(id)).data;
 
     if (
-      updateWHDto?.clinic_id !== undefined &&
-      updateWHDto?.clinic_id !== null &&
-      updateWHDto?.clinic_id !== whClinic.clinic_id
+      dto?.clinic_id &&
+      dto?.clinic_id !== whClinic.clinic_id
     ) {
-      await this.clinicService.findOne(updateWHDto.clinic_id);
+      await this.clinicService.findOne(dto.clinic_id);
     }
 
-    Object.assign(whClinic, updateWHDto);
+    Object.assign(whClinic, dto);
     await this.repositoryWHClinic.save(whClinic);
 
     return {

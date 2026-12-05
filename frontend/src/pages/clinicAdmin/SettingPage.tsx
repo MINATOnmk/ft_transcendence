@@ -293,7 +293,7 @@ export default function Settings() {
                   ))}
                 </dl>
 
-                <div className={STYLE_BOX}>
+                {/* <div className={STYLE_BOX}>
                   <p className={STYLE_LABEL}>
                     <LuUserRoundPen /> Bio
                   </p>
@@ -302,7 +302,7 @@ export default function Settings() {
                   >
                     {bio || "Not provided"}
                   </p>
-                </div>
+                </div> */}
               </div>
             )}
           </CardContent>

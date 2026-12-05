@@ -204,7 +204,7 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
             <InfoItem label="CIN">
               <span className="uppercase">{employee?.cin || "N/A"}</span>
             </InfoItem>
-            <InfoItem label="Status">
+            {/* <InfoItem label="Status">
               <Badge
                 variant="secondary"
                 className={
@@ -215,7 +215,7 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
               >
                 {employee?.is_active ? "Active" : "Inactive"}
               </Badge>
-            </InfoItem>
+            </InfoItem> */}
             <InfoItem label="Joined">
               {employee?.created_at
                 ? new Date(employee.created_at).toLocaleDateString()

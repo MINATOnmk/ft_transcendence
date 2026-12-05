@@ -1,3 +1,4 @@
+import moment from "moment-timezone";
 import {
   BadRequestException,
   ConflictException,
@@ -279,19 +280,10 @@ export class DoctorService {
 
   // * ############################################################
   async getOnDutyDoctors(id: string) {
-    const currentDate = new Date();
-    const daysOfWeek = [
-      "Sunday",
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-    ];
-    const currentDay = daysOfWeek[currentDate.getDay()];
-    //     console.log(`Current Day: ${currentDate.getDay()}`);
-    //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+    const currentDay = moment
+      .tz("Africa/Casablanca")
+      .locale("en")
+      .format("dddd");
 
     await this.clinicService.findOne(id);
 
@@ -325,9 +317,15 @@ export class DoctorService {
 
   // this function is used to search for doctors based on the provided search criteria (name, speciality, city) and returns a paginated list of matching doctors.
 
-
   async searchDoctors(dto: SearchPagination) {
-    const { page = 1, limit = 10, name, speciality, city, sort = "name_asc" } = dto;
+    const {
+      page = 1,
+      limit = 10,
+      name,
+      speciality,
+      city,
+      sort = "name_asc",
+    } = dto;
 
     const query = this.DoctorRepository.createQueryBuilder("doctor")
       .innerJoinAndSelect("doctor.clinic", "clinic")
@@ -371,7 +369,6 @@ export class DoctorService {
       timestamp: new Date().toISOString(),
     };
   }
-
 
   async findDocProfile(id: string) {
     const doctors: Doctor | null = await this.DoctorRepository.findOne({
