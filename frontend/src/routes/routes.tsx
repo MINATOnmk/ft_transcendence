@@ -26,6 +26,7 @@ import Admins from "@/pages/super-user/Admins.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
+import Unauthorized from "@/pages/UnauthorizedPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
 import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
@@ -91,6 +92,10 @@ const routes = createBrowserRouter([
   {
     element: <TwoFactorPage />,
     path: "/verify-2fa",
+  },
+  {
+    element: <Unauthorized />,
+    path: "/unauthorized",
   },
   // --- Protected Routes ---
   {
