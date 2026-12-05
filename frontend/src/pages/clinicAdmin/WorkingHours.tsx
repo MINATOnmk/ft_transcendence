@@ -634,29 +634,29 @@ export default function WorkingHours() {
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex w-full items-center justify-between gap-4">
-                            <div className="flex flex-col">
+                            <div className="flex flex-col gap-1.5">
                               <span className="font-medium text-slate-900">
-                                {employee.first_name} {employee.last_name}
+                                {employee.first_name} {employee.last_name}{" "}
+                                <span>
+                                  {employee.user?.role && (
+                                    <Badge
+                                      variant="secondary"
+                                      className={`capitalize text-xs ${
+                                        employee.user?.role === UserRole.DOCTOR
+                                          ? "bg-blue-200 text-blue-700"
+                                          : "bg-green-200 text-green-700"
+                                      }`}
+                                    >
+                                      {employee.user?.role === UserRole.DOCTOR
+                                        ? "Doctor"
+                                        : "Reception"}
+                                    </Badge>
+                                  )}
+                                </span>
                               </span>
                               <span className="text-sm text-slate-500">
                                 {employee.user?.email}
                               </span>
-                            </div>
-                            <div>
-                              {employee.user?.role && (
-                                <Badge
-                                  variant="secondary"
-                                  className={`capitalize ${
-                                    employee.user?.role === UserRole.DOCTOR
-                                      ? "bg-blue-200 text-blue-700"
-                                      : "bg-green-200 text-green-700"
-                                  }`}
-                                >
-                                  {employee.user?.role === UserRole.DOCTOR
-                                    ? "Doctor"
-                                    : "Reception"}
-                                </Badge>
-                              )}
                             </div>
                           </div>
                         </CardContent>

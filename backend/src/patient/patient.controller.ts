@@ -101,7 +101,7 @@ export class PatientController {
   @Roles(UserRole.SUPER_ADMIN)
   @Delete(":id")
   async deletePatientById(@Param("id", ParseUUIDPipe) id: string) {
-    await this.patientService.deletePatientById(id);
+    await this.patientService.deletePatientById(id); 
     return { message: "deleted successfully" };
   }
 }
