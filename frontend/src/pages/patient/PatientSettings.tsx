@@ -5,6 +5,13 @@ import { medicalSettingsSchema, patientSettingsSchema } from "@/types/zodSchemas
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera } from "lucide-react";
 import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
+import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import {
+  ModalDeleteAccount,
+  SettingCard,
+  type SettingType,
+} from "@/components/custom-ui/SettingCard";
+import { LuKeyRound, LuTrash } from "react-icons/lu";
 
 interface PatientForm {
   firstName: string;
@@ -287,6 +294,25 @@ export default function PatientSettings() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const accountSettings: SettingType[] = [
+    {
+      title: "Change password",
+      description: "Update your password to keep your account secure",
+      Icon: LuKeyRound,
+      color: "border-yellow-200 bg-yellow-50 text-yellow-600",
+      action: () => setResetPasswordOpen(true),
+    },
+    {
+      title: "Delete account",
+      description: "Permanently remove all data and access",
+      Icon: LuTrash,
+      color: "border-red-200 bg-red-50 text-red-600",
+      action: () => setDeleteOpen(true),
+    },
+  ];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -502,6 +528,28 @@ export default function PatientSettings() {
                 <TwoFactorSettings
                   is2FAEnabled={is2FAEnabled}
                   setIs2FAEnabled={setIs2FAEnabled}
+                />
+              </section>
+
+              <section className={`${card} mt-6 border border-[#eef2fa]`}>
+                <h2 className="text-lg font-bold tracking-tight text-ink">
+                  Account
+                </h2>
+                <p className="mb-4 text-sm text-ink-soft">
+                  Password and account management
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {accountSettings.map((setting) => (
+                    <SettingCard key={setting.title} {...setting} />
+                  ))}
+                </div>
+                <ModalResetPassword
+                  open={resetPasswordOpen}
+                  onOpenChange={setResetPasswordOpen}
+                />
+                <ModalDeleteAccount
+                  open={deleteOpen}
+                  onOpenChange={setDeleteOpen}
                 />
               </section>
             </>
