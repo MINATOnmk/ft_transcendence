@@ -32,7 +32,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
   const fetchUnread = useCallback(async () => {
     if (!currentUserId) return;
     try {
-      const countsMap = await chatService.getUnreadCounts(currentUserId);
+      const countsMap = await chatService.getUnreadCounts();
       const total = Object.values(countsMap).reduce((sum, count) => sum + count, 0);
       setUnreadCount(total);
 
