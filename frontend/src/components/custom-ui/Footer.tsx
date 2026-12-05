@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo.js";
-import { LuFacebook, LuGithub, LuInstagram, LuLinkedin } from "react-icons/lu";
 import { Separator } from "../ui/separator.js";
 
 export const Footer = () => {
@@ -12,7 +11,7 @@ export const Footer = () => {
     },
     {
         title: "Contact",
-        href: "#contact",
+        href: "/#contact",
     },
     {
         title: "Privacy Policy",
@@ -44,26 +43,10 @@ export const Footer = () => {
           </ul>
         </div>
         <Separator />
-        <div className="flex flex-col-reverse items-center justify-between gap-x-2 gap-y-5 px-6 py-8 sm:flex-row xl:px-0">
+        <div className="flex items-center justify-center px-6 py-6 sm:flex-row xl:px-0">
           <span className="text-muted-foreground">
             &copy; {new Date().getFullYear()}{" "}ClinicFlow
-            . All rights reserved.
           </span>
-
-          <div className="flex items-center gap-5 text-muted-foreground">
-            <Link to="#" target="_blank">
-              <LuFacebook className="h-5 w-5" />
-            </Link>
-            <Link to="#" target="_blank">
-              <LuLinkedin className="h-5 w-5" />
-            </Link>
-            <Link to="#" target="_blank">
-              <LuInstagram className="h-5 w-5" />
-            </Link>
-            <Link to="#" target="_blank">
-              <LuGithub className="h-5 w-5" />
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

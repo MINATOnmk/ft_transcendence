@@ -12,10 +12,12 @@ import {
 } from "../ui/breadcrumb";
 import { ChatNotificationProvider } from "@/context/ChatNotificationContext";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default function DashboardLayout() {
   const { pathname } = useLocation();
 
-  const pathList = pathname.split("/");
+  const pathList = pathname.split("/").filter((ele) => ele && !UUID_RE.test(ele));
   return (
     <ChatNotificationProvider>
       <SidebarProvider>
@@ -27,19 +29,18 @@ export default function DashboardLayout() {
               <Breadcrumb>
                 <BreadcrumbList>
                   {pathList.map((ele: string, idx: number, arr: string[]) => {
-                    if (ele.length === 0) return;
-                    const isLast: boolean = arr.at(-1) === ele;
+                    const isLast: boolean = idx === arr.length - 1;
                     if (isLast) {
                       return (
                         <BreadcrumbItem key={idx} className="hidden md:block">
-                          <BreadcrumbPage>{ele}</BreadcrumbPage>
+                          <BreadcrumbPage className="cursor-default">{ele}</BreadcrumbPage>
                         </BreadcrumbItem>
                       );
                     }
                     return (
                       <div key={idx} className="hidden md:flex items-center gap-2">
                         <BreadcrumbItem className="hidden md:block">
-                          <BreadcrumbLink href="#">{ele}</BreadcrumbLink>
+                          <BreadcrumbLink className="cursor-default hover:text-muted-foreground" href="#">{ele}</BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator className="hidden md:block" />
                       </div>

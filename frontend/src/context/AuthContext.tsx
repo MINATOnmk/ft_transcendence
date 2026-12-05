@@ -28,9 +28,9 @@ interface AuthProviderProps {
 }
 
 const PROFILE_ENDPOINTS: Partial<Record<UserRole, (id: string) => string>> = {
-  [UserRole.DOCTOR]: (id) => `/doctor/user/${id}`,
-  [UserRole.CLINIC_ADMIN]: (id) => `/clinic-admin/user/${id}`,
-  [UserRole.RECEPTION_EMPLOYEE]: (id) => `/reception/user/${id}`,
+  [UserRole.DOCTOR]: () => `/doctor/me`,
+  [UserRole.CLINIC_ADMIN]: () => `/clinic-admin/me`,
+  [UserRole.RECEPTION_EMPLOYEE]: () => `/reception/me`,
   [UserRole.PATIENT]: () => `/patient/me`,
 };
 

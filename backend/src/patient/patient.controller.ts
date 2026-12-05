@@ -19,6 +19,7 @@ import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../common/decorators/roles.decorator.js";
 import { UserRole } from "../common/enums/role.enum.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
+import { ClinicAccessService, type AuthUser } from "../common/access/clinic-access.service.js";
 
 type AuthRequest = { user: AuthUser };
 
@@ -100,7 +101,7 @@ export class PatientController {
   @Roles(UserRole.SUPER_ADMIN)
   @Delete(":id")
   async deletePatientById(@Param("id", ParseUUIDPipe) id: string) {
-    await this.patientService.deletePatientById(id);
+    await this.patientService.deletePatientById(id); 
     return { message: "deleted successfully" };
   }
 }
