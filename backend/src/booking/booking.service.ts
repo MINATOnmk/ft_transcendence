@@ -16,6 +16,7 @@ import { BookingStatus } from "./enums/booking-status.enum.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Slot } from "@/slots/entities/slot.entity.js";
 import { PatientService } from "@/patient/patient.service.js";
+import { ClinicService } from "@/clinic/clinic.service.js";
 import moment from "moment-timezone";
 import { isUniqueViolation } from "@/common/db-errors.js";
 
@@ -26,6 +27,7 @@ export class BookingService {
     private readonly bookingRepository: Repository<Booking>,
     private readonly slotService: SlotsService,
     private readonly patientService: PatientService,
+    private readonly clinicService: ClinicService,
   ) {}
   applyBookingReadAccess(
     where: FindOptionsWhere<Booking>,
@@ -69,6 +71,12 @@ export class BookingService {
     if (patient.id !== dto.patient_id) {
       throw new ForbiddenException("You can only create bookings for yourself");
     }
+
+    const clinic = (await this.clinicService.findOne(dto.clinic_id)).data;
+    if (clinic.status !== "active") {
+      throw new BadRequestException("This clinic is not accepting bookings");
+    }
+
     const bookingStart = moment.tz(
       `${dto.date} ${dto.start_time}`,
       "YYYY-MM-DD HH:mm",
@@ -83,50 +91,56 @@ export class BookingService {
         "Bookings must be made at least 5 minutes before the start time",
       );
     }
-    const hasBookingForDay = await this.bookingRepository.exists({
-      where: {
-        patient_id: dto.patient_id,
-        status: Not(BookingStatus.CANCELLED),
-        slot: {
-          doctor_id: dto.doctor_id,
-          date: dto.date,
+    return this.bookingRepository.manager.transaction(async (manager) => {
+      await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+        `${dto.patient_id}:${dto.doctor_id}:${dto.date}`,
+      ]);
+      const bookingRepository = manager.getRepository(Booking);
+      const hasBookingForDay = await bookingRepository.exists({
+        where: {
+          patient_id: dto.patient_id,
+          status: Not(BookingStatus.CANCELLED),
+          slot: {
+            doctor_id: dto.doctor_id,
+            date: dto.date,
+          },
         },
-      },
-    });
-    if (hasBookingForDay) {
-      throw new BadRequestException(
-        "you are allowed to book only one slot a day for the same doctor",
-      );
-    }
-    const slot = await this.slotService.getOrCreateSlot(dto);
-    if (!slot) {
-      throw new NotFoundException("slot not found");
-    }
-    const alreadyBooked = await this.bookingRepository.exists({
-      where: {
-        status: Not(BookingStatus.CANCELLED),
-        slot_id: slot.id,
-      },
-    });
-    if (alreadyBooked) {
-      throw new ConflictException("slot alredy booked");
-    }
-    const booking = this.bookingRepository.create({
-      patient_id: dto.patient_id,
-      reason: dto.reason,
-      notes: dto.notes,
-      created_by: userId,
-      slot,
-      slot_id: slot.id,
-    });
-    try {
-      return await this.bookingRepository.save(booking);
-    } catch (error) {
-      if (isUniqueViolation(error)) {
+      });
+      if (hasBookingForDay) {
+        throw new BadRequestException(
+          "you are allowed to book only one slot a day for the same doctor",
+        );
+      }
+      const slot = await this.slotService.getOrCreateSlot(dto);
+      if (!slot) {
+        throw new NotFoundException("slot not found");
+      }
+      const alreadyBooked = await bookingRepository.exists({
+        where: {
+          status: Not(BookingStatus.CANCELLED),
+          slot_id: slot.id,
+        },
+      });
+      if (alreadyBooked) {
         throw new ConflictException("slot alredy booked");
       }
-      throw error;
-    }
+      const booking = bookingRepository.create({
+        patient_id: dto.patient_id,
+        reason: dto.reason,
+        notes: dto.notes,
+        created_by: userId,
+        slot,
+        slot_id: slot.id,
+      });
+      try {
+        return await bookingRepository.save(booking);
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          throw new ConflictException("slot alredy booked");
+        }
+        throw error;
+      }
+    });
   }
 
   async findAll(
