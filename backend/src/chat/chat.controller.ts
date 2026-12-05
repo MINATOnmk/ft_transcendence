@@ -69,14 +69,6 @@ export class ChatController {
     return await this.chatService.deleteChatHistory(chatId, userId);
   }
   // later 
-  @Delete(':id')
-  async deleteChat(
-    @Param('id', ParseUUIDPipe) chatId: string,
-    @Req() req: any,
-  ) {
-    const userId: string = req.user.userId;
-    return await this.chatService.deleteChatHistory(chatId, userId);
-  }
 // =========================================================
 // ====================== friends =========================
 // =========================================================
