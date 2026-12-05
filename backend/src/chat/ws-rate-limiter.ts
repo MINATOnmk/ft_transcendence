@@ -4,7 +4,6 @@ type Limit = { limit: number; windowMs: number };
 
 export const CHAT_WS_LIMITS: Record<string, Limit> = {
   sendMessage: { limit: 20, windowMs: 10000 },
-  isTyping: { limit: 40, windowMs: 10000 },
   joinRoom: { limit: 60, windowMs: 10000 },
   markAsRead: { limit: 60, windowMs: 10000 },
 };

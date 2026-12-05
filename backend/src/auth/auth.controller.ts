@@ -220,7 +220,7 @@ export class AuthController {
             secure: true,
             sameSite: 'lax',
             path: '/', // send the cookie to all the endpoint
-            maxAge: 20 * 60 * 1000,
+            maxAge: 15 * 60 * 1000,
         });
     }
 

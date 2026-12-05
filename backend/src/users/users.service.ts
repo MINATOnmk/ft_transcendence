@@ -6,6 +6,10 @@ import { PatientService } from "../patient/patient.service.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 // import { UserRole } from '../auth/enums/role.enum.js';
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -15,7 +19,7 @@ export class UsersService {
 
   async createUser(email: string, hashedPAssword: string | null) {
     const user = this.usersRepository.create({
-      email,
+      email: normalizeEmail(email),
       password: hashedPAssword,
     });
     return this.usersRepository.save(user);
@@ -26,21 +30,24 @@ export class UsersService {
     password: string | null;
     role?: UserRole;
   }) {
-    const user = this.usersRepository.create(data);
+    const user = this.usersRepository.create({
+      ...data,
+      email: normalizeEmail(data.email),
+    });
     return this.usersRepository.save(user);
   }
 
   // normal use: no password
   async findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
-      where: { email },
+      where: { email: normalizeEmail(email) },
     });
   }
 
   // login only: includes the password hash
   async findByEmailWithPassword(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
-      where: { email },
+      where: { email: normalizeEmail(email) },
       select: {
         id: true,
         email: true,
@@ -108,6 +115,6 @@ export class UsersService {
 
   // * update user email
   async updateEmail(id: string, email: string) {
-    await this.usersRepository.update({ id }, { email });
+    await this.usersRepository.update({ id }, { email: normalizeEmail(email) });
   }
 }

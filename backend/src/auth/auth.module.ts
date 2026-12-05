@@ -29,7 +29,7 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
           secret: config.getOrThrow<string>('JWT_SECRET'),
-          signOptions: { expiresIn: '8m' },
+          signOptions: { expiresIn: '15m' },
         }),
       }),
       TypeOrmModule.forFeature([PasswordResetToken]),

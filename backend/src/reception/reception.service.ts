@@ -1,3 +1,4 @@
+import moment from "moment-timezone";
 import {
   BadRequestException,
   ConflictException,
@@ -261,19 +262,10 @@ export class ReceptionService {
 
   // * ############################################################
   async getOnDutyReception(id: string) {
-    const currentDate = new Date();
-    const daysOfWeek = [
-      "Sunday",
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-    ];
-    const currentDay = daysOfWeek[currentDate.getDay()];
-    //     console.log(`Current Day: ${currentDate.getDay()}`);
-    //   console.log(`Current Day: ${daysOfWeek[currentDate.getDay()]}`);
+    const currentDay = moment
+      .tz("Africa/Casablanca")
+      .locale("en")
+      .format("dddd");
 
     await this.clinicService.findOne(id);
 

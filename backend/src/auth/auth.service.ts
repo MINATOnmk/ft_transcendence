@@ -10,8 +10,6 @@ import { ref } from 'process';
 import { PatientService } from '../patient/patient.service.js';
 import { randomBytes, createHash } from 'node:crypto';
 import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.js';
-import { console } from 'node:inspector';
-
 @Injectable()
 export class AuthService {
     constructor (
@@ -203,7 +201,6 @@ export class AuthService {
       try {
         payload = this.jwtService.verify(tempToken);
       } catch (e : any) {
-          console.error('TEMP TOKEN ERROR:', e.name, e.message);
         throw new UnauthorizedException('Session expired, please log in again');
       }
       if (payload.purpose !== '2fa') throw new UnauthorizedException();
