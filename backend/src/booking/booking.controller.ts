@@ -19,11 +19,14 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { FilterBookingDto } from "./dto/filter-booking.dto.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { Roles } from "@/common/decorators/roles.decorator.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("booking")
 export class BookingController {
-  constructor(private readonly bookingService: BookingService) {}
+  constructor(private readonly bookingService: BookingService,
+    private readonly access: ClinicAccessService
+  ) {}
 
   @Post()
   create(@Body() createBookingDto: CreateBookingDto, @Req() req: any) {
@@ -40,7 +43,9 @@ export class BookingController {
 
   // * ##########################################################
   @Get("history/:clinic")
-  findHistory(@Param("clinic", ParseUUIDPipe) id: string) {
+  @Roles(UserRole.CLINIC_ADMIN)
+  async findHistory(@Param("clinic", ParseUUIDPipe) id: string, @Req() req: any) {
+    await this.access.assertClinic(req.user, id);
     return this.bookingService.findHistory(id);
   }
 

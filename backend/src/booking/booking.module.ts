@@ -5,8 +5,14 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { Booking } from "./entities/booking.entity.js";
 import { SlotsModule } from "@/slots/slots.module.js";
 import { PatientModule } from "@/patient/patient.module.js";
+import { ClinicModule } from "@/clinic/clinic.module.js";
 @Module({
-  imports: [TypeOrmModule.forFeature([Booking]), SlotsModule, PatientModule],
+  imports: [
+    TypeOrmModule.forFeature([Booking]),
+    SlotsModule,
+    PatientModule,
+    ClinicModule,
+  ],
   controllers: [BookingController],
   providers: [BookingService],
   exports: [BookingService],

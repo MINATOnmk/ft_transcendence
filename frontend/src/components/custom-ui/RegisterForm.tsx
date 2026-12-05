@@ -211,13 +211,13 @@ export default function RegisterForm() {
             />
             <span>
               I agree to the{" "}
-              <a href="#" className="font-medium text-blue-600 hover:underline">
+              <Link to="/terms-of-service" className="font-medium text-blue-600 hover:underline">
                 Terms of Service
-              </a>{" "}
+              </Link>{" "}
               and{" "}
-              <a href="#" className="font-medium text-blue-600 hover:underline">
+              <Link to="/privacy-policy" className="font-medium text-blue-600 hover:underline">
                 Privacy Policy
-              </a>
+              </Link>
               .
             </span>
           </label>

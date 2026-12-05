@@ -12,6 +12,7 @@ import { SlotRequestDto } from "./dto/slot-request.dto.js";
 import { BookingStatus } from "@/booking/enums/booking-status.enum.js";
 import moment from "moment-timezone";
 import { isUniqueViolation } from "@/common/db-errors.js";
+import { ClinicService } from "@/clinic/clinic.service.js";
 
 type hourString = `${string}:${string}`;
 interface SlotRequest {
@@ -42,6 +43,7 @@ export class SlotsService {
     @InjectRepository(Slot)
     private readonly slotRepository: Repository<Slot>,
     private doctorService: DoctorService,
+    private clinicService: ClinicService,
     private workingHoursEmployeeService: WorkingHoursService,
   ) {}
 
@@ -64,13 +66,19 @@ export class SlotsService {
     if (!this.checkInterval(dto.start_time, dto.end_time))
       throw new BadRequestException("invalid time interval");
     const doctor = (await this.doctorService.findOne(dto.doctor_id)).data;
+    const clinic = (await this.clinicService.findOne(dto.clinic_id)).data;
 
+
+    if(doctor.clinic_id != dto.clinic_id)
+    {
+        throw new BadRequestException('doctor does not belong to the choosen clinic');
+    }
     if (!doctor || !doctor.is_active) {
       throw new NotFoundException(
         "doctor not found or inactive in the selected clinic",
       );
     }
-
+    
     const numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
     const day = Object.values(weekDays)[(numDay + 6) % 7];
 
@@ -80,7 +88,9 @@ export class SlotsService {
       )
     ).data;
 
-    const slotsOfDay = doctorSlots.filter((ele) => ele.day_of_week === day);
+    const slotsOfDay = doctorSlots.filter(
+      (ele) => ele.day_of_week === day && ele.is_working,
+    );
     if (slotsOfDay.length === 0)
       throw new BadRequestException(
         "doctor is not working in the selected date",
@@ -176,6 +186,8 @@ export class SlotsService {
 
     const doctor = (await this.doctorService.findOne(dto.doctor_id)).data;
     if (!doctor) throw new BadRequestException("doctor do not exist");
+    if (doctor.clinic_id != dto.clinic_id)
+      throw new BadRequestException("doctor does not belong to the choosen clinic");
     const allSlots = (
       await this.workingHoursEmployeeService.findAllWorkingHourByEmployee(
         doctor.user_id,
@@ -184,7 +196,9 @@ export class SlotsService {
 
     const numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
     const day = Object.values(weekDays)[(numDay + 6) % 7];
-    const daySlots = allSlots.filter((ele) => ele.day_of_week === day);
+    const daySlots = allSlots.filter(
+      (ele) => ele.day_of_week === day && ele.is_working,
+    );
 
 
     if (daySlots.length <= 0)

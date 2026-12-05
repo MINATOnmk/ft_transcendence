@@ -11,6 +11,8 @@ import {
   UseGuards,
   Req,
   ForbiddenException,
+  UseInterceptors,
+  UploadedFile,
 } from "@nestjs/common";
 import { ReceptionService } from "./reception.service.js";
 import { CreateReceptionDto } from "./dto/create-reception.dto.js";
@@ -21,6 +23,7 @@ import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
+import { imageUpload } from "@/common/upload/image-upload.js";
 
 @Controller("reception")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -32,12 +35,15 @@ export class ReceptionController {
 
   @Post()
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @UseInterceptors(imageUpload("picture", "profiles/receptions"))
   async create(
     @Req() req: any,
-    @Body() createReceptionDto: CreateReceptionDto,
+    @Body() dto: CreateReceptionDto,
+    @UploadedFile() picture?: Express.Multer.File
   ) {
-    await this.access.assertClinic(req.user, createReceptionDto.clinic_id);
-    return this.receptionService.create(createReceptionDto);
+    await this.access.assertClinic(req.user, dto.clinic_id);
+    if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
+    return this.receptionService.create(dto);
   }
 
   @Post("register")
@@ -80,6 +86,12 @@ export class ReceptionController {
     return this.receptionService.getOnDutyReception(id);
   }
 
+  @Get("me")
+  @Roles(UserRole.RECEPTION_EMPLOYEE)
+  getMe(@Req() req: any) {
+    return this.receptionService.findOneByUSerId(req.user.userId);
+  }
+
   @Get(":id")
   @Roles(
     UserRole.CLINIC_ADMIN,
@@ -115,10 +127,12 @@ export class ReceptionController {
     UserRole.SUPER_ADMIN,
     UserRole.RECEPTION_EMPLOYEE,
   )
+  @UseInterceptors(imageUpload("picture", "profiles/receptions"))
   async update(
     @Req() req: any,
     @Param("id", ParseUUIDPipe) id: string,
-    @Body() updateReceptionDto: UpdateReceptionDto,
+    @Body() dto: UpdateReceptionDto,
+    @UploadedFile() picture?: Express.Multer.File
   ) {
     const reception = (await this.receptionService.findOne(id)).data;
     if (
@@ -127,7 +141,9 @@ export class ReceptionController {
     )
       throw new ForbiddenException("You can only manage your own profile");
     await this.access.assertClinic(req.user, reception.clinic_id);
-    return this.receptionService.update(id, updateReceptionDto);
+
+    if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
+    return this.receptionService.update(id, dto);
   }
 
   @Delete(":id")

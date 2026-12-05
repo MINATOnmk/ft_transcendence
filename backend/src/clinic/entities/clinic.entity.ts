@@ -32,7 +32,7 @@ export class Clinic {
 
   @Column({ type: "uuid", nullable: false })
   clinic_Admin_id: string;
-  @OneToOne(() => ClinicAdmin, (admin) => admin.clinic)
+  @OneToOne(() => ClinicAdmin, (admin) => admin.clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "clinic_Admin_id" })
   created_by: Relation<ClinicAdmin>;
 

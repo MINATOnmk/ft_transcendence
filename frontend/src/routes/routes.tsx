@@ -26,10 +26,16 @@ import Admins from "@/pages/super-user/Admins.tsx";
 import Profile from "@/pages/super-user/Profile.tsx";
 import { GuestRoute } from "./GuestRoute.tsx";
 import NotFound from "@/pages/NotFoundPage.tsx";
+import Unauthorized from "@/pages/UnauthorizedPage.tsx";
 import ReceptionOverview from "@/pages/reception/Overview";
+import ReceptionProfile from "@/pages/reception/ProfilePage";
 import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
+import DoctorProfile from "@/pages/doctor/ProfilePage.tsx";
+
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
 
 const routes = createBrowserRouter([
   {
@@ -45,13 +51,21 @@ const routes = createBrowserRouter([
         element: <LandingPage />,
       },
       {
-        path: "/contact",
+        path: "contact",
         element: (
           <h1 className="container m-auto py-10 h-[70vh]">
             HELLO FROM Contact Us
           </h1>
         ),
       },
+      {
+        path: "/privacy-policy",
+        element: (<PrivacyPolicy />),
+      },
+            {
+        path: "terms-of-service",
+        element: (<TermsOfService />),
+      }
     ],
   },
   {
@@ -78,6 +92,10 @@ const routes = createBrowserRouter([
   {
     element: <TwoFactorPage />,
     path: "/verify-2fa",
+  },
+  {
+    element: <Unauthorized />,
+    path: "/unauthorized",
   },
   // --- Protected Routes ---
   {
@@ -111,7 +129,7 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "profile",
-                    element: <h1>hello from reception profile</h1>,
+                    element: <ReceptionProfile />,
                   },
                 ],
               },
@@ -205,8 +223,9 @@ const routes = createBrowserRouter([
                   },
                   {
                     path: "profile",
-                    element: <h1>hello from doctor profile</h1>,
+                    element: <DoctorProfile />,
                   },
+
                 ],
               },
             ],

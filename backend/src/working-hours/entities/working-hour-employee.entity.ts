@@ -31,13 +31,13 @@ export class WorkingHourEmployee {
 
   @Column({ type: 'uuid' })
   clinic_id: string;
-  @ManyToOne(() => Clinic, clinic => clinic.working_hours_employee)
+  @ManyToOne(() => Clinic, clinic => clinic.working_hours_employee, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
   @Column({ type: 'uuid' })
   user_id: string;
-  @ManyToOne(() => User, user => user.working_hours_employee)
+  @ManyToOne(() => User, user => user.working_hours_employee, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "user_id" })
   employee: Relation<User>;
 

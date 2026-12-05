@@ -1,5 +1,6 @@
 import {
   LuBuilding,
+  LuCircleAlert,
   LuFileText,
   LuGlobe,
   LuHospital,
@@ -8,6 +9,7 @@ import {
   LuMapPin,
   LuPhone,
   LuSquarePen,
+  LuSquarePlus,
   LuStethoscope,
   LuX,
 } from "react-icons/lu";
@@ -327,7 +329,15 @@ export default function ClinicPage() {
                   onClick={handleStartEdit}
                   className="btnPrimary"
                 >
-                  <LuSquarePen /> Edit
+                  {clinicData ? (
+                    <span className="flex items-center gap-2">
+                      <LuSquarePen /> Edit
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <LuSquarePlus /> add
+                    </span>
+                  )}
                 </Button>
               </CardAction>
             ) : (
@@ -552,152 +562,175 @@ export default function ClinicPage() {
                 </FieldGroup>
               </form>
             ) : (
-              <div className="flex w-full flex-col gap-6">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  {clinicData?.logo_url ? (
-                    <img
-                      className="size-24 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:size-28"
-                      src={clinicData.logo_url}
-                      alt="clinic logo"
-                    />
-                  ) : (
-                    <div className="flex size-24 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#1a6cfe] sm:size-28">
-                      <LuHospital size={36} />
-                    </div>
-                  )}
-
-                  <div className="flex min-w-0 flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-2xl font-bold capitalize text-slate-900">
-                        {clinicData?.name || "Unnamed clinic"}
-                      </h2>
-                      {clinicData?.status && (
-                        <Badge
-                          variant="outline"
-                          className={
-                            clinicData.status === "active"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : "border-amber-200 bg-amber-50 text-amber-700"
-                          }
-                        >
-                          <span
-                            className={`size-1.5 rounded-full ${
-                              clinicData.status === "active"
-                                ? "bg-emerald-500"
-                                : "bg-amber-500"
-                            }`}
+            <>
+                {clinicData ? (
+                    <div className="flex w-full flex-col gap-6">
+                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                        {clinicData?.logo_url ? (
+                          <img
+                            className="size-24 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:size-28"
+                            src={clinicData.logo_url}
+                            alt="clinic logo"
                           />
-                          <span className="capitalize">
-                            {clinicData.status}
-                          </span>
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-                      <span className="flex items-center gap-1.5">
-                        <LuLocateFixed className="size-4 text-slate-400" />
-                        {clinicData?.city?.name || "N/A"}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <LuBuilding className="size-4 text-slate-400" />
-                        {clinicData?.address || "N/A"}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <LuPhone className="size-4 text-slate-400" />
-                        {clinicData?.phone || "N/A"}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <LuGlobe className="size-4 text-slate-400" />
-                        {clinicData?.website ? (
-                          <a
-                            href={clinicData.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-[#1a6cfe]"
-                          >
-                            {clinicData.website}
-                          </a>
                         ) : (
-                          "N/A"
+                          <div className="flex size-24 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#1a6cfe] sm:size-28">
+                            <LuHospital size={36} />
+                          </div>
                         )}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <section className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <LuInfo className="size-4" />
-                    <h3 className="text-base font-bold text-slate-900">
-                      About the clinic
-                    </h3>
-                  </div>
-
-                  <div className="sm:pl-10.5">
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                      {clinicData?.description || "N/A"}
-                    </p>
-                  </div>
-                </section>
-
-                <Separator />
-
-                <section className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <LuStethoscope className="size-4" />
-                    <h3 className="text-base font-bold text-slate-900">
-                      Specialties
-                    </h3>
-                  </div>
-
-                  <div className="sm:pl-10.5">
-                    {clinicData?.specialties &&
-                      clinicData.specialties.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {clinicData.specialties.map((s) => (
-                            <Badge
-                              key={s.id}
-                              variant="outline"
-                              className="border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700"
-                            >
-                              {s.name}
-                            </Badge>
-                          ))}
+      
+                        <div className="flex min-w-0 flex-col gap-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="truncate text-2xl font-bold capitalize text-slate-900">
+                              {clinicData?.name || "Unnamed clinic"}
+                            </h2>
+                            {clinicData?.status && (
+                              <Badge
+                                variant="outline"
+                                className={
+                                  clinicData.status === "active"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                    : "border-amber-200 bg-amber-50 text-amber-700"
+                                }
+                              >
+                                <span
+                                  className={`size-1.5 rounded-full ${
+                                    clinicData.status === "active"
+                                      ? "bg-emerald-500"
+                                      : "bg-amber-500"
+                                  }`}
+                                />
+                                <span className="capitalize">
+                                  {clinicData.status}
+                                </span>
+                              </Badge>
+                            )}
+                          </div>
+      
+                          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                            <span className="flex items-center gap-1.5">
+                              <LuLocateFixed className="size-4 text-slate-400" />
+                              {clinicData?.city?.name || "N/A"}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <LuBuilding className="size-4 text-slate-400" />
+                              {clinicData?.address || "N/A"}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <LuPhone className="size-4 text-slate-400" />
+                              {clinicData?.phone || "N/A"}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <LuGlobe className="size-4 text-slate-400" />
+                              {clinicData?.website ? (
+                                <a
+                                  href={clinicData.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="hover:text-[#1a6cfe]"
+                                >
+                                  {clinicData.website}
+                                </a>
+                              ) : (
+                                "N/A"
+                              )}
+                            </span>
+                          </div>
                         </div>
+                      </div>
+      
+                      <Separator />
+      
+                      <section className="flex flex-col gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <LuInfo className="size-4" />
+                          <h3 className="text-base font-bold text-slate-900">
+                            About the clinic
+                          </h3>
+                        </div>
+      
+                        <div className="sm:pl-10.5">
+                          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                            {clinicData?.description || "N/A"}
+                          </p>
+                        </div>
+                      </section>
+      
+                      <Separator />
+      
+                      <section className="flex flex-col gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <LuStethoscope className="size-4" />
+                          <h3 className="text-base font-bold text-slate-900">
+                            Specialties
+                          </h3>
+                        </div>
+      
+                        <div className="sm:pl-10.5">
+                          {clinicData?.specialties &&
+                            clinicData.specialties.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {clinicData.specialties.map((s) => (
+                                  <Badge
+                                    key={s.id}
+                                    variant="outline"
+                                    className="border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700"
+                                  >
+                                    {s.name}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                        </div>
+                      </section>
+      
+                      {(clinicData?.address || clinicData?.city?.name) && (
+                        <>
+                          <Separator />
+                          <section className="flex flex-col gap-3">
+                            <div className="flex items-center gap-2.5">
+                              <LuMapPin className="size-4" />
+                              <h3 className="text-base font-bold text-slate-900">
+                                Location
+                              </h3>
+                            </div>
+      
+                            <div className="sm:pl-10.5">
+                              <iframe
+                                title="Clinic location"
+                                loading="lazy"
+                                className="h-64 w-full rounded-xl border border-slate-200 sm:h-80"
+                                src={`https://www.google.com/maps?q=${encodeURIComponent(
+                                  [clinicData?.address, clinicData?.city?.name]
+                                    .filter(Boolean)
+                                    .join(", "),
+                                )}&z=15&output=embed`}
+                              />
+                            </div>
+                          </section>
+                        </>
                       )}
-                  </div>
-                </section>
-
-                {(clinicData?.address || clinicData?.city?.name) && (
-                  <>
-                    <Separator />
-                    <section className="flex flex-col gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <LuMapPin className="size-4" />
-                        <h3 className="text-base font-bold text-slate-900">
-                          Location
+                </div>
+                ) : (
+                    <div className="flex flex-col items-center gap-4 rounded-2xl px-6 py-12 text-center">
+                      <div className="flex flex-col gap-1">
+                        <h3 className="text-lg font-bold text-slate-900">
+                          No clinic yet
                         </h3>
+                        <p className="max-w-md text-sm text-slate-500">
+                          Create your clinic profile so patients can find you
+                          and book appointments online.
+                        </p>
                       </div>
-
-                      <div className="sm:pl-10.5">
-                        <iframe
-                          title="Clinic location"
-                          loading="lazy"
-                          className="h-64 w-full rounded-xl border border-slate-200 sm:h-80"
-                          src={`https://www.google.com/maps?q=${encodeURIComponent(
-                            [clinicData?.address, clinicData?.city?.name]
-                              .filter(Boolean)
-                              .join(", "),
-                          )}&z=15&output=embed`}
-                        />
-                      </div>
-                    </section>
-                  </>
+                      <Button type="button" onClick={handleStartEdit} className="btnPrimary">
+                        <LuSquarePlus /> Create clinic
+                      </Button>
+                      <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <LuCircleAlert className="size-3.5" />
+                        You can only create one clinic per account.
+                      </p>
+                    </div>
                 )}
-              </div>
+            </>
             )}
           </CardContent>
         </Card>
