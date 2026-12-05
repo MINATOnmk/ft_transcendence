@@ -19,7 +19,7 @@ export class CreatePatientDto {
 
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z0-9]{6,8}$/)
+  @Matches(/^[A-Za-z0-9]+$/)
   cin?: string;
 
   @IsOptional() @IsBirthDate()

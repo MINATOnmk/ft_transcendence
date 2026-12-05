@@ -44,7 +44,7 @@ export class Reception {
   @Column({ type: "varchar", nullable: true })
   photo_url: string;
 
-  @Column({ type: "boolean", nullable: true, default: true })
+  @Column({ type: "boolean", nullable: true, default: true }) 
   is_active: boolean;
 
   @CreateDateColumn()

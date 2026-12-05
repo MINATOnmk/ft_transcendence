@@ -50,7 +50,7 @@ export class ClinicAdmin {
   @Column({
     type: "enum",
     enum: register_status,
-    default: register_status.PENDING,
+    default: register_status.FINISH,
   })
   status: register_status;
 
