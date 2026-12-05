@@ -130,6 +130,13 @@ export class PatientService {
         await this.usersRepository.delete({ id: patient.user.id });  // remove the user in user table
     }
 
+    // patient deleting their own account
+    async deleteByUserId(userId: string) {
+        const patient = await this.patientRepository.findOneBy({ user_id: userId });
+        if (!patient) throw new NotFoundException("Patient profile not found");
+        await this.usersRepository.delete({ id: userId });
+    }
+
     async countPatients(): Promise<number> {
         return this.patientRepository.count();
     }

@@ -10,7 +10,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
-import { ChatNotificationProvider } from "@/context/ChatNotificationContext";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,7 +18,6 @@ export default function DashboardLayout() {
 
   const pathList = pathname.split("/").filter((ele) => ele && !UUID_RE.test(ele));
   return (
-    <ChatNotificationProvider>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
@@ -54,6 +52,5 @@ export default function DashboardLayout() {
           </main>
         </SidebarInset>
       </SidebarProvider>
-    </ChatNotificationProvider>
   );
 }

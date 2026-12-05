@@ -77,7 +77,7 @@ export interface DoctorType extends BaseProfile {
   specialty_id: string;
   specialty: SpecialtiesType;
   clinic_id: string;
-  clinic?: ClinicType;
+  clinic?: ClinicType | null;
   phone: string;
   cin: string;
   bio: string;
@@ -89,7 +89,7 @@ export interface DoctorType extends BaseProfile {
 
 export interface ReceptionType extends BaseProfile {
   clinic_id: string;
-  clinic: ClinicType;
+  clinic?: ClinicType | null;
   phone: string;
   cin: string;
   is_active: boolean;

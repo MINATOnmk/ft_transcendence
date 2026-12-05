@@ -61,6 +61,14 @@ export class PatientController {
     );
   }
 
+  // patient deletes their own account (declared before ":id" so "me" isn't parsed as a UUID)
+  @Roles(UserRole.PATIENT)
+  @Delete("me")
+  async deleteMe(@Req() req: AuthRequest) {
+    await this.patientService.deleteByUserId(req.user.userId);
+    return { message: "deleted successfully" };
+  }
+
   // lists every patient of the platform, so it can't be scoped to one clinic: super admin only
   @Roles(UserRole.SUPER_ADMIN)
   @Get()
