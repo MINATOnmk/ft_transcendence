@@ -90,8 +90,8 @@ function AppointmentRow({
   }
 
   return (
-    <article className="flex w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)]">
-      <div className="flex min-w-0 flex-[1.3_1_260px] items-center gap-3.5">
+    <article className="grid w-full grid-cols-1 items-center gap-x-7 gap-y-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_16rem] rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)]">
+      <div className="flex min-w-0 items-center gap-3.5">
         <DoctorAvatar
           id={doctor?.id ?? booking.id}
           name={doctorName}
@@ -102,17 +102,17 @@ function AppointmentRow({
           {doctor ? (
             <Link
               to={`${DOCTOR_PATH}/${doctor.id}`}
-              className="text-lg font-bold tracking-tight hover:text-brand"
+              className="block break-words text-lg font-bold tracking-tight hover:text-brand"
             >
               Dr. {doctorName}
             </Link>
           ) : (
-            <span className="text-lg font-bold tracking-tight">{doctorName}</span>
+            <span className="block break-words text-lg font-bold tracking-tight">{doctorName}</span>
           )}
           {slot.clinic && (
             <p className="mt-1 truncate text-sm text-ink-soft">
               {slot.clinic.name}
-              {slot.clinic.address ? ` · ${slot.clinic.address}` : ""}
+              {/* {slot.clinic.address ? ` · ${slot.clinic.address}` : ""} */}
             </p>
           )}
           <span
@@ -123,7 +123,7 @@ function AppointmentRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1 text-sm">
+      <div className="flex min-w-0 flex-col gap-1 text-sm">
         <span className="font-semibold text-ink">
           {dateFmt.format(startOf(booking))}
         </span>
@@ -142,7 +142,7 @@ function AppointmentRow({
           )}
       </div>
 
-      <div className="flex flex-none flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2.5 md:justify-end">
         {confirming ? (
           <>
             <button
