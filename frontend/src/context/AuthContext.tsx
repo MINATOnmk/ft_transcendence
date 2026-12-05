@@ -32,6 +32,7 @@ const PROFILE_ENDPOINTS: Partial<Record<UserRole, (id: string) => string>> = {
   [UserRole.CLINIC_ADMIN]: () => `/clinic-admin/me`,
   [UserRole.RECEPTION_EMPLOYEE]: () => `/reception/me`,
   [UserRole.PATIENT]: () => `/patient/me`,
+  [UserRole.SUPER_ADMIN]: () => `/super-users/me`,
 };
 
 export function AuthProvider({ children }: AuthProviderProps) {
