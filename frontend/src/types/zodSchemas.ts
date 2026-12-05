@@ -82,7 +82,9 @@ export const clinicFormSchema = z.object({
     .trim()
     .min(1, "Clinic description is required")
     .max(1000),
-  phone: z.e164("Enter a valid phone number, e.g. +212XXXXXXXXX"),
+  phone: z
+    .string()
+    .regex(/^0\d{9}$/, "Enter a valid phone number, e.g. 0612345678"),
   city_id: z.uuid("Select a valid city"),
   address: z.string().trim().min(1, "Clinic address is required"),
   specialtyIds: z.array(z.string()).min(1, "Select at least one specialty"),
@@ -128,8 +130,10 @@ export type staffUpdtaeFormSchemaType = z.infer<typeof staffUpdtaeFormSchema>;
 export const settingsFormSchema = z.object({
   first_name: z.string().trim().min(1, "First name is required").max(50),
   last_name: z.string().trim().min(1, "Last name is required").max(50),
-  phone: z.e164("Enter a valid phone number, e.g. +212XXXXXXXXX"),
-  cin: z.string().regex(/^[A-Z0-9]{7}$/, "Enter a valid CIN"),
+  phone: z
+    .string()
+    .regex(/^0\d{9}$/, "Enter a valid phone number, e.g. 0612345678"),
+  cin: z.string().regex(/^[A-Za-z0-9]+$/, "CIN must contain only letters and digits"),
   picture: z.instanceof(File).optional(),
   email: z.string().email("Please enter a valid email address"),
   photo: z
@@ -159,7 +163,7 @@ export const patientSettingsSchema = z.object({
   lastName: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
   phone: optionalPhone,
   emergencyContactPhone: optionalPhone,
-  cin: z.string().regex(/^([A-Z0-9]{6,8})?$/, "CIN must be 6 to 8 capital letters or digits"),
+  cin: z.string().regex(/^[A-Za-z0-9]*$/, "CIN must contain only letters and digits"),
   address: z.string().max(200, "Address is too long (max 200 characters)"),
 });
 
