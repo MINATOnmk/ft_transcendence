@@ -45,7 +45,7 @@ export class WorkingHourClinic {
   @Column({ type: "varchar" })
   end_time: hourString;
 
-  @Column({ type: "varchar" })
+  @Column({ type: "boolean" })
   is_working: boolean;
 
   @CreateDateColumn()
