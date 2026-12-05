@@ -8,7 +8,7 @@ import type {
   AuthContextType,
   ResetPasswordCredentials,
 } from "../types/auth";
-import api from "@/APIs/api";
+import api, { refreshSession, SESSION_EXPIRED_EVENT } from "@/APIs/api";
 import {
   UserRole,
   type ClinicAdminType,
@@ -127,11 +127,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     checkLogin();
   }, []);
 
+	// listen for session expiration events (from the refreshSession function)
+  useEffect(() => {
+    const onSessionExpired = () => {
+      setUser(null);
+      setProfile(null);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+  }, []);
+
 	// refresh the session every 10 minutes
   useEffect(() => {
     if (!user) return;
     const timer = setInterval(() => {
-      api.post("/auth/refresh").catch(() => setUser(null));
+      refreshSession().catch(() => {
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      });
     }, 10 * 60 * 1000);
     return () => clearInterval(timer);
   }, [user]);

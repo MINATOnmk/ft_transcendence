@@ -21,7 +21,7 @@ export const clinicFactory = setSeederFactory(Clinic, () => {
   clinic.latitude = faker.location.latitude();
   clinic.longitude = faker.location.longitude();
   clinic.website = faker.internet.url();
-  clinic.status = faker.helpers.arrayElement(Object.values(clinicStatus));
+  clinic.status = clinicStatus.ACTIVE;
 
   return clinic;
 });

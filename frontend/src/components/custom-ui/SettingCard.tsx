@@ -21,6 +21,7 @@ import { Spinner } from "../ui/spinner";
 import api from "@/APIs/api";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/useAuth";
+import { UserRole } from "@/types/UsersTypes";
 import { useState } from "react";
 import axios from "axios";
 
@@ -36,6 +37,14 @@ interface ModalDeleteAccountProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+// Endpoint each role uses to delete its own account (profileId = role-specific profile id)
+const DELETE_ENDPOINTS: Partial<Record<UserRole, (profileId: string) => string>> = {
+  [UserRole.PATIENT]: () => "/patient/me",
+  [UserRole.DOCTOR]: (id) => `/doctor/${id}`,
+  [UserRole.RECEPTION_EMPLOYEE]: (id) => `/reception/${id}`,
+  [UserRole.CLINIC_ADMIN]: (id) => `/clinic-admin/${id}`,
+};
 
 export const SettingCard = ({
   title,
@@ -72,7 +81,7 @@ export const ModalDeleteAccount = ({
   open,
   onOpenChange,
 }: ModalDeleteAccountProps) => {
-  const { profile, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
   const [deleting, setDeleting] = useState(false);
 
   const handleOpenChange = (value: boolean) => {
@@ -81,14 +90,15 @@ export const ModalDeleteAccount = ({
   };
 
   const handleDelete = async () => {
-    if (!profile?.id) {
-      toast.error("User profile not found. Please log in again.");
+    const getEndpoint = user ? DELETE_ENDPOINTS[user.role] : undefined;
+    if (!getEndpoint || !profile?.id) {
+      toast.error("Account deletion isn't available for this account.");
       return;
     }
 
     setDeleting(true);
     try {
-      await api.delete(`/clinic-admin/${profile.id}`);
+      await api.delete(getEndpoint(profile.id));
       toast.success("Your account has been deleted.");
       await logout();
     } catch (error) {
