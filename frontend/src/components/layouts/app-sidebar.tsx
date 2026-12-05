@@ -111,11 +111,6 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       icon: <LuHospital />,
     },
     {
-      name: "Chat",
-      href: "/dashboard/super-user/chat",
-      icon: <LuMessageCircle />,
-    },
-    {
       name: "Profile",
       href: "/dashboard/super-user/profile",
       icon: <LuUser />,
