@@ -22,7 +22,7 @@ export class Message {
   @JoinColumn({ name: 'chat_id' })
   chat: Relation<Chat>;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   sender: User;
 

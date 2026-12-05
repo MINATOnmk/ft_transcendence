@@ -12,7 +12,7 @@ export class Booking {
     @PrimaryGeneratedColumn('uuid')
     id:string;
     
-    @ManyToOne(() => PatientEntity) 
+    @ManyToOne(() => PatientEntity, { onDelete: 'CASCADE' }) 
     @JoinColumn({ name: 'patient_id' }) 
     patient: PatientEntity;
 
@@ -20,7 +20,7 @@ export class Booking {
     patient_id:string;
     
     
-    @ManyToOne(() => Slot, (slot) => slot.booking)
+    @ManyToOne(() => Slot, (slot) => slot.booking, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'slot_id' })
     slot: Slot;
 

@@ -14,14 +14,14 @@ export class Slot {
     @PrimaryGeneratedColumn('uuid')
     id:string;
     
-    @ManyToOne(() => Clinic) 
+    @ManyToOne(() => Clinic, { onDelete: 'CASCADE' }) 
     @JoinColumn({ name: 'clinic_id' }) 
     clinic: Clinic;
 
     @Column({type:'uuid'})
     clinic_id:string;
 
-    @ManyToOne(() => Doctor)
+    @ManyToOne(() => Doctor, { onDelete: 'CASCADE' })
     @JoinColumn({name:'doctor_id'})
     doctor:Doctor;
 

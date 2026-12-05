@@ -20,19 +20,19 @@ export class Doctor {
 
   @Column({ type: "uuid" })
   user_id: string;
-  @OneToOne(() => User, user => user.doctor)
+  @OneToOne(() => User, user => user.doctor, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
   @Column({ type: "uuid", nullable: true })
   specialty_id: string;
-  @ManyToOne(() => Specialties, (specialty) => specialty.doctors)
+  @ManyToOne(() => Specialties, (specialty) => specialty.doctors, { onDelete: 'SET NULL' })
   @JoinColumn({ name: "specialty_id" })
   specialty: Relation<Specialties>;
 
   @Column({ type: "uuid", nullable: false })
   clinic_id: string;
-  @ManyToOne(() => Clinic, (clinic) => clinic.doctors)
+  @ManyToOne(() => Clinic, (clinic) => clinic.doctors, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
