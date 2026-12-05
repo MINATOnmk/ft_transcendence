@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, MessageSquare, Loader2, Pin } from "lucide-react";
+import { Search, MessageSquare, Loader2, Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -176,7 +176,7 @@ export default function ChatSidebar({
           </Avatar>
           {isPinned && (
             <span className="absolute -top-1 -right-1 bg-amber-500 text-white rounded-full p-0.5 shadow-xs">
-              <Pin className="h-2.5 w-2.5 fill-white" />
+              <Star className="h-2.5 w-2.5 fill-white" />
             </span>
           )}
           {isOnline && (
@@ -190,7 +190,7 @@ export default function ChatSidebar({
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          {/* Top row: Name, Role Badge, Pin & Time */}
+          {/* Top row: Name, Role Badge, Favorite button & Time */}
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 min-w-0 truncate">
               <span className="text-sm font-semibold truncate text-foreground">
@@ -212,9 +212,9 @@ export default function ChatSidebar({
                       ? "text-amber-500 hover:text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-950/40"
                       : "text-muted-foreground/40 hover:text-amber-500 hover:bg-muted opacity-0 group-hover:opacity-100"
                   )}
-                  title={isPinned ? "Unpin conversation" : "Pin conversation"}
+                  title={isPinned ? "Remove from favorites" : "Add to favorites"}
                 >
-                  <Pin className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500")} />
+                  <Star className={cn("h-3.5 w-3.5", isPinned && "fill-amber-500")} />
                 </button>
               )}
               {timestamp && (
@@ -297,7 +297,7 @@ export default function ChatSidebar({
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Pinned ({pinnedChats.length})
+            Favorites ({pinnedChats.length})
           </button>
           <button
             onClick={() => setActiveTab("unpinned")}
@@ -308,7 +308,7 @@ export default function ChatSidebar({
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Unpinned ({unpinnedChats.length})
+            Others ({unpinnedChats.length})
           </button>
         </div>
 
@@ -356,7 +356,7 @@ export default function ChatSidebar({
               )
             )}
 
-            {/* 2. Pinned Chats Section */}
+            {/* 2. Favorites Section */}
             {activeTab === "pinned" && (
               pinnedChats.length > 0 ? (
                 <div className="space-y-1">
@@ -364,18 +364,18 @@ export default function ChatSidebar({
                 </div>
               ) : (
                 <div className="p-8 text-center text-muted-foreground space-y-2">
-                  <Pin className="h-8 w-8 mx-auto opacity-40 text-amber-500" />
-                  <p className="text-sm font-medium">No pinned conversations</p>
+                  <Star className="h-8 w-8 mx-auto opacity-40 text-amber-500" />
+                  <p className="text-sm font-medium">No favorites yet</p>
                   <p className="text-xs">
                     {searchQuery
-                      ? `No pinned conversations matching "${searchQuery}"`
-                      : "Click the pin icon on any conversation to pin it here."}
+                      ? `No favorites matching "${searchQuery}"`
+                      : "Click the star on a conversation to add it to your favorites."}
                   </p>
                 </div>
               )
             )}
 
-            {/* 3. Unpinned Conversations Section */}
+            {/* 3. Other Conversations Section */}
             {activeTab === "unpinned" && (
               unpinnedChats.length > 0 ? (
                 <div className="space-y-1">
@@ -384,11 +384,11 @@ export default function ChatSidebar({
               ) : (
                 <div className="p-8 text-center text-muted-foreground space-y-2">
                   <MessageSquare className="h-8 w-8 mx-auto opacity-40" />
-                  <p className="text-sm font-medium">No unpinned conversations</p>
+                  <p className="text-sm font-medium">No other conversations</p>
                   <p className="text-xs">
                     {searchQuery
-                      ? `No unpinned conversations matching "${searchQuery}"`
-                      : "All your active conversations are currently pinned."}
+                      ? `No other conversations matching "${searchQuery}"`
+                      : "All your colleagues are already in your favorites."}
                   </p>
                 </div>
               )
