@@ -32,7 +32,7 @@ export class WorkingHourClinic {
 
   @Column({ type: 'uuid' })
   clinic_id: string;
-  @ManyToOne(() => Clinic, (clinic) => clinic.working_hours )
+  @ManyToOne(() => Clinic, (clinic) => clinic.working_hours, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinic_id' })
   clinic: Relation<Clinic>
 

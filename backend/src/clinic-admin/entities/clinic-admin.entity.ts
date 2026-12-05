@@ -25,7 +25,7 @@ export class ClinicAdmin {
 
   @Column({ type: "uuid", unique: true })
   user_id: string;
-  @OneToOne(() => User, user => user.clinicAdmin)
+  @OneToOne(() => User, user => user.clinicAdmin, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 

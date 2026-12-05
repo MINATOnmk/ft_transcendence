@@ -19,13 +19,13 @@ export class Reception {
 
   @Column({ type: "uuid", unique: true, nullable: false })
   user_id: string;
-  @OneToOne(() => User, user => user.reception)
+  @OneToOne(() => User, user => user.reception, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
   @Column({ type: "uuid", nullable: false })
   clinic_id: string;
-  @ManyToOne(() => Clinic, (clinic) => clinic.receptions)
+  @ManyToOne(() => Clinic, (clinic) => clinic.receptions, { onDelete: 'CASCADE' })
   @JoinColumn({ name: "clinic_id" })
   clinic: Relation<Clinic>;
 
