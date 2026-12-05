@@ -10,7 +10,7 @@ import { ResultsService } from "./results.service.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 
 
-export const RESULT_UPLOAD_DIR = "./uploads/results";
+export const RESULT_UPLOAD_DIR = "./public/results";
 
 @Injectable()
 export class ResultAttachmentsService {
