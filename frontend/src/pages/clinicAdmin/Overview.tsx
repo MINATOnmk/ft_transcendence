@@ -572,7 +572,7 @@ export default function OverviewClinicAdmin() {
           </div>
         </div>
       ) : (
-        <div className="w-full flex flex-col items-center justify-center gap-5">
+        <div className="mt-12 w-full flex flex-col items-center justify-center gap-5">
           <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
             You don't have a clinic yet.
           </h2>
