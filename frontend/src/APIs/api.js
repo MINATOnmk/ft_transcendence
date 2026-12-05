@@ -1,18 +1,29 @@
 import axios from "axios";
 
-
-// const BASE_URL="http://localhost:3000/api"
-
 const api = axios.create({
-  baseURL: "/api", 
-  withCredentials: true,            // send and receive cookies
+  baseURL: "/api",
+  withCredentials: true,   // send and receive cookies
 });
+
+export const SESSION_EXPIRED_EVENT = "auth:session-expired";
+
+let refreshPromise = null;
+
+export function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`/api/auth/refresh`, {}, { withCredentials: true })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 // Watch API responses
 api.interceptors.response.use(
   (response) => {
     // If the request succeeds, return the response
-    // console.log("Request succeeded:", response.config.url);
     return response;
   },
 
@@ -41,19 +52,15 @@ api.interceptors.response.use(
 
     try {
       // Ask the backend for a new access token
-      console.log("refresh token");
-      await axios.post(
-        `/api/auth/refresh`,
-        {},
-        { withCredentials: true }
-      );
+      // (shared with any other request that failed at the same time)
+      await refreshSession();
 
       // Repeat the original request
       return api(originalRequest);
 
     } catch (refreshError) {
       // Refresh failed: the session is no longer valid
-      window.dispatchEvent(new Event("auth:session-expired"));
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
 
       return Promise.reject(refreshError);
     }
