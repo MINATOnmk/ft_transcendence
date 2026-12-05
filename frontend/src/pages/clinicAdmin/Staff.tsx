@@ -277,7 +277,7 @@ export default function StaffPage() {
                         ROLE
                       </th>
                       <th className="px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-slate-500">
-                        STATUS
+                        NUMBER
                       </th>
                       <th className="px-4 py-3 text-end text-xs font-bold uppercase tracking-wider text-slate-500">
                         ACTIONS
@@ -300,7 +300,6 @@ export default function StaffPage() {
                               className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50"
                             >
                               <td className="px-4 py-3">
-                                {/* flex moved to an inner div: display:flex on a <td> breaks table layout */}
                                 <div className="flex items-start gap-2 text-sm font-medium text-slate-900">
                                   <Avatar>
                                     <AvatarImage
@@ -342,7 +341,7 @@ export default function StaffPage() {
                                 )}
                               </td>
                               <td className="px-4 py-3 text-sm capitalize text-slate-600">
-                                {ele.is_active ? "Active" : "On leave"}
+                                {ele.phone ? ele.phone : "Not Provided"}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-end">
                                 <ModalInfo id={ele.id} role={ele.user?.role} />

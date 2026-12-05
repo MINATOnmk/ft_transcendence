@@ -84,7 +84,7 @@ export const clinicFormSchema = z.object({
     .max(1000),
   phone: z
     .string()
-    .regex(/^0\d{9}$/, "Enter a valid phone number, e.g. 0612345678"),
+    .regex(/^\d{10,}$/, "Enter a valid phone number, e.g. 0612345678"),
   city_id: z.uuid("Select a valid city"),
   address: z.string().trim().min(1, "Clinic address is required"),
   specialtyIds: z.array(z.string()).min(1, "Select at least one specialty"),
@@ -132,7 +132,7 @@ export const settingsFormSchema = z.object({
   last_name: z.string().trim().min(1, "Last name is required").max(50),
   phone: z
     .string()
-    .regex(/^0\d{9}$/, "Enter a valid phone number, e.g. 0612345678"),
+    .regex(/^\d{10,}$/, "Enter a valid phone number, e.g. 0612345678"),
   cin: z.string().regex(/^[A-Za-z0-9]+$/, "CIN must contain only letters and digits"),
   picture: z.instanceof(File).optional(),
   email: z.string().email("Please enter a valid email address"),
