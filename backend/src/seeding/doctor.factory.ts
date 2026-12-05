@@ -14,7 +14,6 @@ export const DoctorFactory = setSeederFactory(Doctor, () => {
   doctor.cin =
     faker.string.alpha({ length: 2, casing: "upper" }) +
     faker.number.int({ min: 1000, max: 10000 });
-  doctor.bio = faker.person.bio();
   doctor.language = faker.helpers
     .arrayElements(["English", "Arabic", "French"], { min: 1, max: 3 })
     .join("|");

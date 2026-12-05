@@ -60,13 +60,10 @@ export class Doctor {
   about: string;
   //------------------------------------------------------------------------------
 
-  @Column({ type: "text", nullable: true  })
-  bio: string;
-
   @Column({ type: "varchar", nullable: true  })
   photo_url: string;
 
-  @Column({ type: "boolean", default: true })
+  @Column({ type: "boolean", default: true }) 
   is_active: boolean;
 
   @CreateDateColumn()
