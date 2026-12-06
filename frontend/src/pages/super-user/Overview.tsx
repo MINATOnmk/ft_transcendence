@@ -6,7 +6,6 @@ import {
   Bell,
   Search,
 } from "lucide-react";
-StateCard;
 import api from "@/APIs/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getInitials } from "@/utils/helperFunctions";
@@ -236,6 +235,7 @@ function StatsSection({ stats, isLoading }: statsSectionProps) {
           //   iconBg={stat.iconBg}
           // />
           <StateCard
+            key={stat.key}
             title={stat.title}
             subtitle={stat.subtitle}
             number={stats[stat.key]}
@@ -304,7 +304,6 @@ export function AdminStatus({ status }: { status: string }) {
 }
 
 export default function Overview() {
-  const [search, setSearch] = useState("");
   const [clinicAdmins, setClinicAdmins] = useState<ClinicAdmin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats | null>(null);

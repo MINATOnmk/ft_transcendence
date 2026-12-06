@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import PublicLayout from "../components/layouts/PublicLayout.js";
 import DashboardLayout from "../components/layouts/DashboardLayout.js";
 import LandingPage from "../pages/LandingPage.js";
@@ -238,6 +238,9 @@ const routes = createBrowserRouter([
                 children: [
                   {
                     index: true,
+                    element: <Navigate to="search" replace />,
+                  },
+                  {
                     path: "search",
                     element: <SearchPage />,
                   },

@@ -29,14 +29,13 @@ export default function Profile() {
     const getSuperUserProfile = async () => {
       try {
         const res = await api.get("super-users/me").then((r) => r.data);
-        console.log(res);
-        setFirstName(res.firstName);
-        setLastName(res.lastName);
-        setOriginalFirstName(res.firstName);
-        setOriginalLastName(res.lastName);
-        setCreatedAt(res.createdAt);
-        setUpdateAt(res.updatedAt);
-        setIs2FAEnabled(Boolean(res.user?.twoFactorEnabled));
+        setFirstName(res?.firstName ?? "");
+        setLastName(res?.lastName ?? "");
+        setOriginalFirstName(res?.firstName ?? "");
+        setOriginalLastName(res?.lastName ?? "");
+        setCreatedAt(res?.createdAt ?? "");
+        setUpdateAt(res?.updatedAt ?? "");
+        setIs2FAEnabled(Boolean(res?.user?.twoFactorEnabled));
       } catch (error) {
         toast.error(getErrorMessage(error));
       } finally {

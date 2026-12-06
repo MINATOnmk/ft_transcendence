@@ -140,10 +140,6 @@ export default function WorkingHours() {
         toast.error(
           `Error fetching working hours for ${employee.first_name} ${employee.last_name}`,
         );
-        console.error(
-          `Error fetching working hours for ${employee.first_name} ${employee.last_name}:`,
-          error,
-        );
       }
     }
   };
@@ -197,6 +193,8 @@ export default function WorkingHours() {
     }
 
     const { id, created_at, updated_at, ...payload } = dayData;
+    void created_at;
+    void updated_at;
 
     try {
       setSaving(true);
@@ -216,7 +214,6 @@ export default function WorkingHours() {
         );
       } else {
         toast.error(`Error saving working hours for ${day}`);
-        console.error(`Error saving working hours for ${day}:`, error);
       }
     } finally {
       setSaving(false);
@@ -248,6 +245,8 @@ export default function WorkingHours() {
     }
 
     const { id, created_at, updated_at, ...payload } = dayData;
+    void created_at;
+    void updated_at;
 
     try {
       setSaving(true);
@@ -269,7 +268,6 @@ export default function WorkingHours() {
         );
       } else {
         toast.error(`Error saving working hours for ${day}`);
-        console.error(`Error saving working hours for ${day}:`, error);
       }
     } finally {
       setSaving(false);
@@ -308,7 +306,6 @@ export default function WorkingHours() {
           );
         } else {
           toast.error("Error fetching schedules");
-          console.error("Error fetching schedules:", error);
         }
       }
     };
@@ -326,6 +323,9 @@ export default function WorkingHours() {
 
         const { doctors, receptions, created_by, ...restClinicData } =
           res?.data || {};
+        void doctors;
+        void receptions;
+        void created_by;
 
         setProfile((prevProfile) => {
           if (!prevProfile) return prevProfile;
@@ -352,7 +352,6 @@ export default function WorkingHours() {
           );
         } else {
           toast.error("Error fetching clinic data");
-          console.error("Error fetching clinic data:", error);
         }
       }
     };
@@ -447,7 +446,7 @@ export default function WorkingHours() {
                       const workingHours =
                         currentEmployeeSchedule?.workingHours ?? [];
 
-                      const isDoctor = employee.user.role === UserRole.DOCTOR;
+                      const isDoctor = employee.user?.role === UserRole.DOCTOR;
                       const fullName = `${isDoctor ? "Dr. " : ""}${employee.first_name} ${employee.last_name}`;
 
                       return (

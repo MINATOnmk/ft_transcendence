@@ -128,8 +128,6 @@ export default function StaffPage() {
           `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${message}`,
         );
       } else {
-        console.log(`Error registering:`);
-        console.error(error);
         toast.error(
           `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
         );
@@ -155,7 +153,6 @@ export default function StaffPage() {
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching doctors");
-            console.error("Error fetching doctors:", err);
             throw err;
           });
 
@@ -165,13 +162,12 @@ export default function StaffPage() {
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching reception staff");
-            console.error("Error fetching reception staff:", err);
             throw err;
           });
 
         setReceptions(resReception.data);
-      } catch (error) {
-        console.error("Error fetching staff:", error);
+      } catch {
+        // already reported via toast above
       }
     };
 

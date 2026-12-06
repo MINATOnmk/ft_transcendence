@@ -127,8 +127,8 @@ export default function Admins() {
 
     try {
       const { confirmPassword, phone, ...clinicAdminData } = values;
-      console.log(confirmPassword);
-      console.log(phone);
+      void confirmPassword;
+      void phone;
       await api.post("/clinic-admin/register", clinicAdminData);
       toast.success("Clinic admin created successfully.");
       reset();

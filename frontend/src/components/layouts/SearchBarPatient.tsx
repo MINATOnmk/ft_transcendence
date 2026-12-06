@@ -33,7 +33,7 @@ function SearchBarPatient({ filters, onSearch }: Props) {
   useEffect(() => {
     getDoctorSearchOptions()
       .then(setOptions)
-      .catch(console.error);
+      .catch(() => {});
   }, []);
 
   return (

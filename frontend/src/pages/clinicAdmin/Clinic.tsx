@@ -130,7 +130,6 @@ export default function ClinicPage() {
   );
 
   const onSubmit = async (data: clinicFormSchemaType) => {
-    console.log(data);
 
     if (!profile || !profile.id) {
       toast.error("User profile not found. Please log in again.");
@@ -173,11 +172,9 @@ export default function ClinicPage() {
       if (axios.isAxiosError(err)) {
         const message =
           err.response?.data?.message || "Error saving clinic data.";
-        console.error("Axios error:", message, err.response?.data);
         toast.error(message);
       } else {
         toast.error("Error saving clinic data. Please try again later.");
-        console.error(err);
       }
     }
   };
@@ -207,7 +204,6 @@ export default function ClinicPage() {
         toast.error(err.response?.data?.message || "Error deleting clinic.");
       } else {
         toast.error("Error deleting clinic. Please try again later.");
-        console.error(err);
       }
     } finally {
       setDeleting(false);
@@ -238,7 +234,6 @@ export default function ClinicPage() {
             toast.error(
               "Error fetching specialties or cities data. Please try again later.",
             );
-            console.error(err);
           }
         }
 
@@ -285,7 +280,6 @@ export default function ClinicPage() {
           toast.error(
             "Error fetching specialties or cities data. Please try again later.",
           );
-          console.error(err);
         }
       }
     };

@@ -74,7 +74,6 @@ export default function ResetPasswordForm() {
   }
 
   const onSubmit = async (data : ResetPasswordSchema) => {
-    console.log(data);
     await new Promise((resolve) => setTimeout(resolve, 2000));
     try {
       const resetPasswordData : ResetPasswordCredentials = {
