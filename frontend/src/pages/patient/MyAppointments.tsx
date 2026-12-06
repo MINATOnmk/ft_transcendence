@@ -8,6 +8,7 @@ import {
   type Booking,
 } from "@/APIs/bookingApi";
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
+import { ResultDialog } from "@/components/custom-ui/ResultDialog";
 import { useAuth } from "@/context/useAuth";
 
 const DOCTOR_PATH = "/dashboard/patient/doctors";
@@ -65,6 +66,7 @@ function AppointmentRow({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showResult, setShowResult] = useState(false);
   const { slot } = booking;
   const doctor = slot.doctor;
   const doctorName = doctor
@@ -173,6 +175,15 @@ function AppointmentRow({
                 Cancel
               </button>
             )}
+            {booking.status === BookingStatus.COMPLETED && (
+              <button
+                type="button"
+                onClick={() => setShowResult(true)}
+                className={`${btn} bg-brand text-white hover:opacity-90`}
+              >
+                View result
+              </button>
+            )}
             {doctor && (
               <Link
                 to={`${DOCTOR_PATH}/${doctor.id}`}
@@ -184,6 +195,10 @@ function AppointmentRow({
           </>
         )}
       </div>
+      <ResultDialog
+        bookingId={showResult ? booking.id : null}
+        onClose={() => setShowResult(false)}
+      />
     </article>
   );
 }

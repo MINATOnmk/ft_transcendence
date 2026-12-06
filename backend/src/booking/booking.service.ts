@@ -318,12 +318,9 @@ export class BookingService {
     }[];
     timestamp: string;
   }> {
-    const endDate = new Date();
-    endDate.setUTCHours(23, 59, 59, 999);
-
-    const startDate = new Date();
-    startDate.setUTCDate(startDate.getUTCDate() - 6);
-    startDate.setUTCHours(0, 0, 0, 0);
+    const today = moment.tz("Africa/Casablanca").startOf("day");
+    const endDate = today.format("YYYY-MM-DD");
+    const startDate = today.clone().subtract(6, "days").format("YYYY-MM-DD");
 
     const query: {
       status: string;
@@ -353,10 +350,7 @@ export class BookingService {
     }[] = [];
 
     for (let i = 0; i < 7; i++) {
-      const startDateFilter = new Date();
-      startDateFilter.setUTCDate(startDateFilter.getUTCDate() - i);
-      startDateFilter.setUTCHours(0, 0, 0, 0);
-      const key = startDateFilter.toISOString().slice(0, 10);
+      const key = today.clone().subtract(i, "days").format("YYYY-MM-DD");
 
       const pendingCount = Number(
         query.find(

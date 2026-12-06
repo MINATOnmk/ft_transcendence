@@ -1,9 +1,11 @@
 import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { UseFilters } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { ChatService } from './chat.service.js';
-import { JoinRoomDto, SendMessageDto, TypingDto } from './dto/gateway.dto.js';
+import { JoinRoomDto, SendMessageDto } from './dto/gateway.dto.js';
 import { WsRateLimiter } from './ws-rate-limiter.js';
+import { WsValidationFilter } from './ws-validation.filter.js';
 
 // get a cookie value from the cookie header
 export function readCookie(header: string | undefined, name: string): string | null {
@@ -22,6 +24,7 @@ export function readCookie(header: string | undefined, name: string): string | n
 }
 
 @WebSocketGateway({ namespace: 'chat' })
+@UseFilters(new WsValidationFilter())
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
@@ -176,16 +179,5 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     await this.chatService.markChatAsRead(chatID, userId);
     this.server.to(`user:${userId}`).emit('chatMarkedAsRead', { chatId: chatID });
-  }
-
-  @SubscribeMessage('isTyping')
-  async handletyping(@ConnectedSocket() client: Socket, @MessageBody() { chatID, isTyping }: TypingDto) {
-    const senderId = this.checkUser(client, 'isTyping');
-    if (!senderId) return;
-
-    const hasAccess = await this.chatService.verifyChatAccess(chatID, senderId);
-    if (!hasAccess) return;
-
-    client.to(chatID).emit('userTyping', { userId: senderId, isTyping });
   }
 }
