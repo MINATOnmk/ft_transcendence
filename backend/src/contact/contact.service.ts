@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { ILike, Repository } from "typeorm";
+import { Repository } from "typeorm";
 import {
   ContactMessage,
   ContactStatus,
@@ -47,7 +47,6 @@ export class ContactService {
     const page = dto.page;
     const limit = dto.limit;
 
-    // filters that are always applied
     const filters: any = {};
     if (dto.type) {
       filters.type = dto.type;
@@ -56,24 +55,13 @@ export class ContactService {
       filters.status = dto.status;
     }
 
-    // if there is a search, look in first name OR last name OR email
-    let where: any = filters;
-    if (dto.search && dto.search.trim() !== "") {
-      const search = "%" + dto.search.trim() + "%";
-      where = [
-        { ...filters, first_name: ILike(search) },
-        { ...filters, last_name: ILike(search) },
-        { ...filters, email: ILike(search) },
-      ];
-    }
-
     let sortOrder: "ASC" | "DESC" = "DESC";
     if (dto.sortOrder) {
       sortOrder = dto.sortOrder;
     }
 
     const [messages, total] = await this.contactRepository.findAndCount({
-      where: where,
+      where: filters,
       skip: (page - 1) * limit,
       take: limit,
       order: { created_at: sortOrder },
