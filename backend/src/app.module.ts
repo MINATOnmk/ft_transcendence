@@ -31,6 +31,7 @@ import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { TasksService } from './tasks/tasks.service.js';
 import { AccessModule } from "./common/access/access.module.js";
 import { ResultsModule } from './results/results.module.js';
+import { ContactModule } from "./contact/contact.module.js";
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ResultsModule } from './results/results.module.js';
     SlotsModule,
     DashboardModule,
     ResultsModule,
+    ContactModule,
   ],
   providers: [TasksService],
 })

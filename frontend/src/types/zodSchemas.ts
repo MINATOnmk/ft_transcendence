@@ -193,3 +193,21 @@ export const ProfileSuperUserSchema = z.object({
 });
 
 export type ProfileSuperUserSchemaType = z.infer<typeof ProfileSuperUserSchema>;
+
+export const clinicRequestSchema = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(50, "First name is too long"),
+  last_name: z.string().trim().min(1, "Last name is required").max(50, "Last name is too long"),
+  email: z.email("Enter a valid email address").max(254),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\+?\d{10,15}$/.test(v), "Enter 10 to 15 digits (optional +)"),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Please write at least 10 characters")
+    .max(2000, "Message is too long (max 2000 characters)"),
+});
+
+
+export type ClinicRequestSchema = z.infer<typeof clinicRequestSchema>;
