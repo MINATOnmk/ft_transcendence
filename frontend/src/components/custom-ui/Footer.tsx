@@ -7,11 +7,11 @@ export const Footer = () => {
   const links = [
     {
       title: "Home",
-      href: "#",
+      href: "/",
     },
     {
         title: "Contact",
-        href: "/#contact",
+        href: "/contact",
     },
     {
         title: "Privacy Policy",

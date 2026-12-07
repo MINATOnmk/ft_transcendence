@@ -32,6 +32,7 @@ const PROFILE_ENDPOINTS: Partial<Record<UserRole, (id: string) => string>> = {
   [UserRole.CLINIC_ADMIN]: () => `/clinic-admin/me`,
   [UserRole.RECEPTION_EMPLOYEE]: () => `/reception/me`,
   [UserRole.PATIENT]: () => `/patient/me`,
+  [UserRole.SUPER_ADMIN]: () => `/super-users/me`,
 };
 
 export function AuthProvider({ children }: AuthProviderProps) {
@@ -53,66 +54,68 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!id) return null;
 
     try {
-        const getEndpoint = PROFILE_ENDPOINTS[user.role];
-    
-        if (getEndpoint) {
-          const res = await api.get(getEndpoint(id)).then((response) => {
-            if (
-              user.role === UserRole.PATIENT ||
-              user.role === UserRole.SUPER_ADMIN
-            ) {
-              return response.data;
-            }
-            return response.data.data;
-          });
-          if (user.role === UserRole.PATIENT) {
-            setProfile((prev) => ({
-              ...prev,
-              id: res.id,
-              user_id: id,
-              user: user,
-              first_name: res.firstName,
-              last_name: res.lastName,
-              photo_url: res.photo_url,
-              phone: res.phone,
-              cin: res.cin,
-              dateOfBirth: res.dateOfBirth,
-              gender: res.gender,
-              address: res.address,
-              emergencyContactPhone: res.emergencyContactPhone,
-              isProfileComplete: res.isProfileComplete,
-              created_at: res.created_at,
-              updated_at: res.updated_at,
-            }));
-          } else if (user.role === UserRole.SUPER_ADMIN) {
-            setProfile((prev) => ({
-              ...prev,
-              idd: "",
-              id: res.id,
-              user_id: id,
-              user: user,
-              first_name: res.firstName,
-              last_name: res.lastName,
-              photo_url: res.photo_url,
-              created_at: res.created_at,
-              updated_at: res.updated_at,
-            }));
-          } else {
-            setProfile(res);
+      const getEndpoint = PROFILE_ENDPOINTS[user.role];
+
+      if (getEndpoint) {
+        const res = await api.get(getEndpoint(id)).then((response) => {
+          if (
+            user.role === UserRole.PATIENT ||
+            user.role === UserRole.SUPER_ADMIN
+          ) {
+            return response.data;
           }
+          return response.data.data;
+        });
+        if (user.role === UserRole.PATIENT) {
+          setProfile((prev) => ({
+            ...prev,
+            id: res.id,
+            user_id: id,
+            user: user,
+            first_name: res.firstName,
+            last_name: res.lastName,
+            photo_url: res.photo_url,
+            phone: res.phone,
+            cin: res.cin,
+            dateOfBirth: res.dateOfBirth,
+            gender: res.gender,
+            address: res.address,
+            emergencyContactPhone: res.emergencyContactPhone,
+            isProfileComplete: res.isProfileComplete,
+            created_at: res.created_at,
+            updated_at: res.updated_at,
+          }));
+        } else if (user.role === UserRole.SUPER_ADMIN) {
+          setProfile((prev) => ({
+            ...prev,
+            idd: "",
+            id: res.id,
+            user_id: id,
+            user: user,
+            first_name: res.firstName,
+            last_name: res.lastName,
+            photo_url: res.photo_url,
+            created_at: res.created_at,
+            updated_at: res.updated_at,
+          }));
+        } else {
+          setProfile(res);
         }
+      }
     } catch (err) {
-        if (axios.isAxiosError(err)) {
-            const message = err.response?.data?.message || "can't fetch profile data, please try again later.";
-            toast.error(message);
-        }
+      if (axios.isAxiosError(err)) {
+        const message =
+          err.response?.data?.message ||
+          "can't fetch profile data, please try again later.";
+        toast.error(message);
+      }
       console.error("Failed to load user info:", err);
       setProfile(null);
     }
   };
 
-		// check if the user is logged in
-	  useEffect(() => {
+  // check if the user is logged in
+  useEffect(() => {
     async function checkLogin() {
       try {
         const user = await authService.session();
@@ -127,24 +130,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
     checkLogin();
   }, []);
 
-	// listen for session expiration events (from the refreshSession function)
+  // listen for session expiration events (from the refreshSession function)
   useEffect(() => {
     const onSessionExpired = () => {
       setUser(null);
       setProfile(null);
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+    return () =>
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
   }, []);
 
-	// refresh the session every 10 minutes
+  // refresh the session every 10 minutes
   useEffect(() => {
     if (!user) return;
-    const timer = setInterval(() => {
-      refreshSession().catch(() => {
-        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-      });
-    }, 10 * 60 * 1000);
+    const timer = setInterval(
+      () => {
+        refreshSession().catch(() => {
+          window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        });
+      },
+      10 * 60 * 1000,
+    );
     return () => clearInterval(timer);
   }, [user]);
 
