@@ -21,6 +21,7 @@ import { Booking } from "./booking/entities/booking.entity.js";
 import { Slot } from "./slots/entities/slot.entity.js";
 import { Result } from "./results/entities/result.entity.js";
 import { ResultAttachment } from "./results/entities/result-attachment.entity.js";
+import { ContactMessage } from "./contact/entities/contact-message.entity.js";
 
 // export const DbConfig: DataSourceOptions = {
 //     type: "postgres",
@@ -70,6 +71,7 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
       Booking,
       Result,
       ResultAttachment,
+      ContactMessage,
     ],
     // entities: [entitiesFilesPath], 
     synchronize: true,

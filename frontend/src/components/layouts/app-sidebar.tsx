@@ -8,6 +8,7 @@ import {
   LuSearch,
   LuUser,
   LuUsers,
+  LuInbox,
 } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
 import { LogoDashboard } from "../custom-ui/Logo";
@@ -109,6 +110,11 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       name: "Clinics",
       href: "/dashboard/super-user/clinics",
       icon: <LuHospital />,
+    },
+    {
+      name: "Inbox",
+      href: "/dashboard/super-user/inbox",
+      icon: <LuInbox />,
     },
     {
       name: "Profile",

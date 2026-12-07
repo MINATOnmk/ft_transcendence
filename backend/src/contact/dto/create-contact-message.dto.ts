@@ -6,12 +6,10 @@ import {
   IsString,
   MaxLength,
   MinLength,
-  ValidateIf,
 } from "class-validator";
 import { IsPersonName, IsPhone } from "@/common/validation-rules.js";
-import { ContactType, ReportCategory } from "../entities/contact-message.entity.js";
+import { ContactType } from "../entities/contact-message.entity.js";
 
-// remove spaces at the start and end of a string
 function trimValue({ value }: { value: any }) {
   if (typeof value === "string") {
     return value.trim();
@@ -19,7 +17,6 @@ function trimValue({ value }: { value: any }) {
   return value;
 }
 
-// trim the email and make it lowercase
 function cleanEmail({ value }: { value: any }) {
   if (typeof value === "string") {
     return value.trim().toLowerCase();
@@ -27,7 +24,6 @@ function cleanEmail({ value }: { value: any }) {
   return value;
 }
 
-// an empty phone field means "no phone"
 function cleanPhone({ value }: { value: any }) {
   if (typeof value === "string" && value.trim() !== "") {
     return value.trim();
@@ -41,12 +37,10 @@ export class CreateContactMessageDto {
 
   @Transform(trimValue)
   @IsString()
-  @IsPersonName()
   first_name: string;
 
   @Transform(trimValue)
   @IsString()
-  @IsPersonName()
   last_name: string;
 
   @Transform(cleanEmail)
@@ -59,11 +53,6 @@ export class CreateContactMessageDto {
   @IsString()
   @IsPhone()
   phone?: string;
-
-  // category is required only when the type is "report"
-  @ValidateIf((dto) => dto.type === ContactType.REPORT)
-  @IsEnum(ReportCategory)
-  category?: ReportCategory;
 
   @Transform(trimValue)
   @IsString()

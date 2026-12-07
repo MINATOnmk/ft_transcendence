@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import {
   ContactMessage,
   ContactStatus,
@@ -29,13 +29,6 @@ export class ContactService {
       contactMessage.phone = dto.phone;
     } else {
       contactMessage.phone = null;
-    }
-
-    // only reports have a category
-    if (dto.type === ContactType.REPORT && dto.category) {
-      contactMessage.category = dto.category;
-    } else {
-      contactMessage.category = null;
     }
 
     const savedMessage = await this.contactRepository.save(contactMessage);

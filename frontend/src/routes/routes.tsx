@@ -36,6 +36,8 @@ import DoctorProfile from "@/pages/doctor/ProfilePage.tsx";
 
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
+import ContactPage from "@/pages/ContactPage";
+import Inbox from "@/pages/super-user/Inbox.tsx";
 
 const routes = createBrowserRouter([
   {
@@ -52,11 +54,7 @@ const routes = createBrowserRouter([
       },
       {
         path: "contact",
-        element: (
-          <h1 className="container m-auto py-10 h-[70vh]">
-            HELLO FROM Contact Us
-          </h1>
-        ),
+        element: <ContactPage />,
       },
       {
         path: "/privacy-policy",
@@ -190,6 +188,10 @@ const routes = createBrowserRouter([
                   {
                     path: "clinics",
                     element: <Clinics />,
+                  },
+                  {
+                    path: "inbox",
+                    element: <Inbox />,
                   },
                   {
                     path: "profile",

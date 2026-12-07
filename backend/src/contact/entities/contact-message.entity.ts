@@ -16,13 +16,6 @@ export enum ContactStatus {
   RESOLVED = "resolved",
 }
 
-export enum ReportCategory {
-  BUG = "bug",
-  ACCOUNT = "account",
-  CONTENT = "content",
-  OTHER = "other",
-}
-
 @Entity("contact_messages")
 export class ContactMessage {
   @PrimaryGeneratedColumn("uuid")
@@ -42,10 +35,6 @@ export class ContactMessage {
 
   @Column({ type: "varchar", length: 20, nullable: true })
   phone: string | null;
-
-  // report only
-  @Column({ type: "enum", enum: ReportCategory, nullable: true })
-  category: ReportCategory | null;
 
   @Column({ type: "text" })
   message: string;
