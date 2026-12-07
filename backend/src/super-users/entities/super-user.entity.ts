@@ -31,6 +31,9 @@ export class SuperUser {
   @Column({ name: 'last_name', type: 'varchar' })
   lastName: string;
 
+  @Column({ name: 'photo_url', type: 'varchar', nullable: true })
+  photo_url: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

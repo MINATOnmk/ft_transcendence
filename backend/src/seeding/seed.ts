@@ -13,6 +13,7 @@ import { WHClinicFactory, WHEmplyeeFactory } from './woringHours.factory.js';
 import { medicalFactory } from './patientMedical.factory.js';
 import { slotFactory } from "./slot.factory.js";
 import { bookingFactory } from "./booking.factory.js";
+import { SuperUserFactory } from "./super-user.factory.js";
 
 const config = new ConfigService();
 
@@ -20,7 +21,7 @@ const dbConfigg = getDbConfig(config);
 
 const seedOption: DataSourceOptions & SeederOptions = {
     ...dbConfigg,
-    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory, WHClinicFactory, WHEmplyeeFactory, medicalFactory, slotFactory, bookingFactory],
+    factories: [UserFactory, ClinicAdminFactory, DoctorFactory, receptionFactory, patientFactory, clinicFactory, WHClinicFactory, WHEmplyeeFactory, medicalFactory, slotFactory, bookingFactory, SuperUserFactory],
     seeds: [MainSeeder],
 };
 
