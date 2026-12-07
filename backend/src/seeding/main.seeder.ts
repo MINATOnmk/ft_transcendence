@@ -17,6 +17,7 @@ import { MedicalEntity } from "../patient-medical/entities/medical.entity.js";
 import { faker } from "@faker-js/faker";
 import { Slot } from "@/slots/entities/slot.entity.js";
 import { Booking } from "@/booking/entities/booking.entity.js";
+import { SuperUser } from "@/super-users/entities/super-user.entity.js";
 
 export class MainSeeder implements Seeder {
   public async run(
@@ -36,6 +37,7 @@ export class MainSeeder implements Seeder {
     const medicalFactory = factoryManager.get(MedicalEntity);
     const slotFactory = factoryManager.get(Slot);
     const bookingFactory = factoryManager.get(Booking);
+    const superUserFactory = factoryManager.get(SuperUser);
 
     const doctors: Doctor[] = [];
     const patients: PatientEntity[] = [];
@@ -184,7 +186,6 @@ export class MainSeeder implements Seeder {
       email: "superuser@gmail.com",
       role: UserRole.SUPER_ADMIN,
     });
-    console.log(`SuperUserUsers: ${SuperUserUsers.email} created successfully`);
 
     // * ---- custom user for testing
     // * Casablanca clinic

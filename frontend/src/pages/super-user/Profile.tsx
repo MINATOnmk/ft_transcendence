@@ -1,235 +1,309 @@
 import api from "@/APIs/api";
+import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import {
+  SettingCard,
+  type SettingType,
+} from "@/components/custom-ui/SettingCard";
 import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { getErrorMessage } from "@/services/authService";
-import { formatDate, getInitials, hasChanges } from "@/utils/helperFunctions";
-import { useEffect, useState } from "react";
+import { useAuth } from "@/context/useAuth";
+import {
+    ProfileSuperUserSchema,
+  type ProfileSuperUserSchemaType,
+} from "@/types/zodSchemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  LuKeyRound,
+  LuMail,
+  LuSave,
+  LuSquarePen,
+} from "react-icons/lu";
 import { toast } from "react-toastify";
 
+const STYLE_BOX = "rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3";
+const STYLE_LABEL =
+  "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500";
+
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message || error.message;
+  }
+  return "Something went wrong";
+};
+
 export default function Profile() {
-  const [error, setError] = useState(false);
-  const [createdAt, setCreatedAt] = useState("");
-  const [updateAt, setUpdateAt] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [isFetching, setIsFetching] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [originalFirstName, setOriginalFirstName] = useState("");
-  const [originalLastName, setOriginalLastName] = useState("");
+  const { setUser, setProfile, profile } = useAuth();
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(
+    profile?.user?.twoFactorEnabled ?? false,
+  );
 
-  // FOR 2FA
-  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const SETTINGLIST: SettingType[] = [
+    {
+      title: "Change password",
+      description: "Update your password to keep your account secure",
+      Icon: LuKeyRound,
+      color: "border-yellow-200 bg-yellow-50 text-yellow-600",
+      action: () => setResetPasswordOpen(true),
+    },
+  ];
 
-  useEffect(() => {
-    const getSuperUserProfile = async () => {
-      try {
-        const res = await api.get("super-users/me").then((r) => r.data);
-        console.log(res);
-        setFirstName(res.firstName);
-        setLastName(res.lastName);
-        setOriginalFirstName(res.firstName);
-        setOriginalLastName(res.lastName);
-        setCreatedAt(res.createdAt);
-        setUpdateAt(res.updatedAt);
-        setIs2FAEnabled(Boolean(res.user?.twoFactorEnabled));
-      } catch (error) {
-        toast.error(getErrorMessage(error));
-      } finally {
-        setIsFetching(false);
-      }
-    };
-    getSuperUserProfile();
-  }, []);
+  const phone = profile && "phone" in profile ? profile.phone : null;
 
-  const onSaveChanges = async () => {
-    const cleanFirstName = firstName.trim();
-    const cleanLastName = lastName.trim();
+  const getFormValues = () => ({
+    first_name: profile?.first_name ?? "",
+    last_name: profile?.last_name ?? "",
+    email: profile?.user?.email ?? "",
+    phone: phone ?? "",
+  });
 
-    if (cleanFirstName.length < 2 || cleanLastName.length < 2) {
-      setError(true);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileSuperUserSchemaType>({
+    resolver: zodResolver(ProfileSuperUserSchema),
+    defaultValues: getFormValues(),
+  });
+
+  const onSubmit = async (data: ProfileSuperUserSchemaType) => {
+    console.log(profile);
+    if (!profile) {
+      toast.error("User profile not found. Please log in again.");
       return;
     }
 
-    setError(false);
-    setIsLoading(true);
-    try {
-      const res = await api.patch("super-users/me", {
-        firstName: cleanFirstName,
-        lastName: cleanLastName,
-      });
+    const formData = new FormData();
+    formData.append("firstName", data.first_name);
+    formData.append("lastName", data.last_name);
+    formData.append("email", data.email);
+    if (data.photo) formData.append("picture", data.photo);
 
-      setOriginalFirstName(res.data.firstName);
-      setOriginalLastName(res.data.lastName);
-      setFirstName(res.data.firstName);
-      setLastName(res.data.lastName);
-      setUpdateAt(res.data.updatedAt);
-      toast.success("Profile updated successfully.");
+    try {
+      const res = await api
+        .patch(`/super-users/me`, formData)
+        .then((response) => response.data);
+
+      setProfile((prev) => (prev ? { ...prev, ...res } : prev));
+      setUser((prev) => (prev ? { ...prev, email: res.user.email } : prev));
+
+      toast.success("Profile updated successfully!");
+      setEditingProfile(false);
     } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
+      toast.error(`Error updating profile: ${getErrorMessage(error)}`);
     }
   };
 
-  const onCancel = () => {
-    setFirstName(originalFirstName);
-    setLastName(originalLastName);
-    setError(false);
-  };
+  const infoItems = [
+    { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
+  ];
 
-  const isProfileChange = hasChanges(
-    firstName,
-    lastName,
-    originalFirstName,
-    originalLastName,
-  );
-
-  const initials = getInitials(firstName, lastName);
+  const formFields = [
+    {
+      name: "first_name",
+      label: "First Name",
+      placeholder: "Enter your first name",
+    },
+    {
+      name: "last_name",
+      label: "Last Name",
+      placeholder: "Enter your last name",
+    },
+    { name: "email", label: "Email", placeholder: "Enter your email" },
+  ] as const;
 
   return (
     <>
       <DashTitle
-        subtitle="profile"
-        title="personal Settings"
-        Description={`${firstName && lastName ? `${firstName} ${lastName} — ` : ""}
-          keep your personal information up to date.`}
+        subtitle="personal"
+        title="Personal Settings"
+        Description={`${profile?.first_name ? `${profile.first_name} ${profile.last_name} — ` : ""}keep your personal information up to date.`}
       />
 
-      {/* <div>
-        <h2 className="text-3xl font-extrabold tracking-tight text-[#0B1B3F]">
-          Profile
-        </h2>
-        <p className="mt-1 text-sm text-[#5B6B80]">Your super admin account.</p>
-      </div> */}
-      <section className="-mt-12 px-6 pb-18 md:px-12 flex flex-col justify-between items-center gap-10">
-        <div className="w-full">
-          <div className=" bg-white border border-[#EEF2F8] p-5 md:p-6  rounded-[24px] flex flex-col md:flex-row items-center gap-2  md:gap-4 shadow-sm ">
-            <div className="h-20 w-20 bg-[#DBE8FD] rounded-full flex text-[#1D4ED8] text-[26px] font-extrabold   justify-center items-center">
-              {initials || "SU"}
-            </div>
-            <div>
-              {isFetching ? (
-                <div className="flex gap-3 mb-2.5">
-                  <Skeleton className="w-24 h-4 rounded-[12px]" />
-                  <Skeleton className="w-24 h-4 rounded-[12px]" />
-                </div>
-              ) : (
-                <div className="text-[26px] md:text-left text-center font-extrabold">
-                  {" "}
-                  {firstName} {lastName}
-                </div>
-              )}
-              <div className="flex flex-col mt-2 md:m-0 md:flex-row items-center gap-2">
-                <div className="text-[12px] bg-[#E8F0FD] w-fit text-[#1D4ED8] py-1 px-3 rounded-full">
-                  super admin
-                </div>
-                <div className="text-[13px] text-[#5B6B80] flex gap-1 items-center">
-                  Member since
-                  {isFetching ? (
-                    <Skeleton className="w-28 h-3 rounded-[12px]" />
-                  ) : (
-                    <span className="font-semibold text-[12px]">
-                      {formatDate(createdAt)}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5 flex flex-col md:flex-row gap-5">
-            <div className="p-6  md:flex-2/3 bg-white shadow-sm rounded-[24px]">
-              <div className="text-[18px] font-bold">Personal information</div>
-              <p className="text-[13px] text-[#5B6B80]">
-                This is how your name appears across the dashboard.
-              </p>
-              <div className="flex flex-col md:flex-row gap-4 mt-5.5">
-                <div className="flex-1">
-                  <label className="text-[12px] text-[#0B1B3F]">
-                    First name
-                  </label>
-                  <Input
-                    disabled={isFetching || isLoading}
-                    value={firstName}
-                    onChange={(e) => {
-                      setFirstName(e.target.value);
-                      // setError(false);
-                    }}
-                    className={`h-11 bg-[#F5F8FF] border transition-colors focus:bg-white focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100 ${error && firstName.trim().length < 2 ? "border-red-500 focus-visible:ring-red-200 focus-visible:border-red-500" : "border-[#E2E8F0]"} `}
-                  />
-                  {error && firstName.trim().length < 2 && (
-                    <p className="text-xs text-red-500 mt-1">
-                      First name must contain at least 2 characters.
-                    </p>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <label className="text-[12px] text-[#0B1B3F]">
-                    Last name
-                  </label>
-                  <Input
-                    disabled={isFetching || isLoading}
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className={`h-11 bg-[#F5F8FF] border transition-colors focus:bg-white focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100 ${error && lastName.trim().length < 2 ? "border-red-500 focus-visible:ring-red-200 focus-visible:border-red-500" : "border-[#E2E8F0]"} `}
-                  />
-                  {error && lastName.trim().length < 2 && (
-                    <p className="text-xs text-red-500 mt-1">
-                      Last name must contain at least 2 characters.
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="flex justify-end mt-10 gap-3">
-                <Button
-                  disabled={!isProfileChange || isLoading}
-                  onClick={onCancel}
-                  variant="outline"
-                  className="text-sm h-11 font-semibold rounded-[14px] px-4"
-                >
-                  cancel
-                </Button>
-                <Button
-                  disabled={!isProfileChange || isFetching || isLoading}
-                  onClick={onSaveChanges}
-                  className="min-w-32 text-sm h-11 font-semibold rounded-[14px] bg-[#1D6BF3] hover:bg-blue-700 px-4.5"
-                >
-                  {isLoading ? <Spinner fontSize={15} /> : "Save changes "}
-                </Button>
-              </div>
-            </div>
-            <div className="md:flex-1/3 rounded-[24px] bg-white shadow:md p-6">
-              <div className="text-[18px] font-bold">Account</div>
-              <div className="mt-5.5">
-                <p className="text-[12px] text-[#5B6B80]">Member since</p>
-                {isFetching ? (
-                  <Skeleton className="w-28 h-4 mt-1 rounded-[12px]" />
-                ) : (
-                  <p className="font-semibold">{formatDate(createdAt)}</p>
-                )}
-              </div>
-              <div className="mt-5.5">
-                <p className="text-[12px] text-[#5B6B80]">Last update</p>
-                {isFetching ? (
-                  <Skeleton className="w-28 h-4 mt-1 rounded-[12px]" />
-                ) : (
-                  <p className="font-semibold">{formatDate(updateAt)}</p>
-                )}
-              </div>
-            </div>
-          </div>
+      <section className="-mt-12 flex flex-col items-center justify-between gap-10 px-6 pb-18 md:px-12">
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              My profile Information
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Your personal account details and information
+            </CardDescription>
 
-          <Card className="w-full globale-card-style mt-5">
-            <TwoFactorSettings
-              is2FAEnabled={is2FAEnabled}
-              setIs2FAEnabled={setIs2FAEnabled}
+            <CardAction className="flex gap-3">
+              {editingProfile ? (
+                <>
+                  {!isSubmitting && (
+                    <Button
+                      type="button"
+                      className="btnGhost"
+                      onClick={() => setEditingProfile(false)}
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    className="btnPrimary"
+                    disabled={isSubmitting}
+                    onClick={handleSubmit(onSubmit)}
+                  >
+                    {isSubmitting ? <Spinner /> : <LuSave />} Save
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  className="btnPrimary"
+                  onClick={() => {
+                    reset(getFormValues());
+                    setEditingProfile(true);
+                  }}
+                >
+                  <LuSquarePen /> Edit
+                </Button>
+              )}
+            </CardAction>
+          </CardHeader>
+
+          <CardContent>
+            {editingProfile ? (
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="w-full space-y-5"
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {formFields.map((field) => (
+                    <Field key={field.name}>
+                      <FieldLabel htmlFor={field.name}>
+                        {field.label}
+                      </FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="text"
+                        placeholder={field.placeholder}
+                        {...register(field.name)}
+                      />
+                      {errors[field.name] && (
+                        <FieldError errors={[errors[field.name]]} />
+                      )}
+                    </Field>
+                  ))}
+
+                  <Field>
+                    <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
+                    <Input
+                      id="photo"
+                      type="file"
+                      accept="image/png,image/jpeg,image/jpg,image/webp"
+                      onChange={(e) => setValue("photo", e.target.files?.[0])}
+                    />
+                    {errors.photo && <FieldError errors={[errors.photo]} />}
+                  </Field>
+                </div>
+              </form>
+            ) : (
+              <div className="flex w-full flex-col gap-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                  <Avatar className="size-24 shrink-0 ring-4 ring-blue-100 md:size-28">
+                    <AvatarImage
+                      src={profile?.photo_url}
+                      alt="Profile picture"
+                      className="object-cover"
+                    />
+                    <AvatarFallback className="bg-blue-100 text-2xl font-extrabold text-blue-700">
+                      {profile?.first_name?.[0]?.toUpperCase()}
+                      {profile?.last_name?.[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <p className="max-w-full truncate text-2xl font-extrabold tracking-tight text-(--text-primary-color) lg:text-3xl">
+                      {profile?.first_name} {profile?.last_name}
+                    </p>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
+                    >
+                      {profile?.user?.role.split("_").join(" ")}
+                    </Badge>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {infoItems.map((item) => (
+                    <div key={item.label} className={`min-w-0 ${STYLE_BOX}`}>
+                      <dt className={STYLE_LABEL}>
+                        {item.icon} {item.label}
+                      </dt>
+                      <dd
+                        className={`mt-1 break-all text-sm font-semibold ${item.value ? "text-slate-900" : "text-slate-400"}`}
+                      >
+                        {item.value || "Not provided"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="w-full globale-card-style">
+          <TwoFactorSettings
+            is2FAEnabled={is2FAEnabled}
+            setIs2FAEnabled={setIs2FAEnabled}
+          />
+        </Card>
+
+        <Card className="w-full globale-card-style">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold tracking-tight text-ink">
+              Preferences & tools
+            </CardTitle>
+            <CardDescription className="text-sm text-ink-soft">
+              Security, billing and team options
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SETTINGLIST.map((setting) => (
+              <SettingCard
+                key={setting.title}
+                title={setting.title}
+                description={setting.description}
+                action={setting.action}
+                color={setting.color}
+                Icon={setting.Icon}
+              />
+            ))}
+            <ModalResetPassword
+              open={resetPasswordOpen}
+              onOpenChange={setResetPasswordOpen}
             />
-          </Card>
-        </div>
+          </CardContent>
+        </Card>
       </section>
     </>
   );

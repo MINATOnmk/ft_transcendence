@@ -31,11 +31,11 @@ export class SuperUsersService {
   }
   // get current user
   async getCurrentUserByUserID(userID: string) {
-    const res =  await this.superUserRepo.findOne({
+    const res = await this.superUserRepo.findOne({
       where: { user: { id: userID } },
-      relations : {
-        user : true,
-      }
+      relations: {
+        user: true,
+      },
     });
     console.log(res);
     return res;
@@ -72,19 +72,23 @@ export class SuperUsersService {
 
   // update super user
   async updateSuperUser(dto: UpdateSuperUserDto, userId: string) {
+    const { email, ...rest } = dto;
     const superUser = await this.superUserRepo.findOne({
       where: { user: { id: userId } },
+      relations: { user: true },
     });
     if (!superUser) throw new NotFoundException("Super user profile not found");
 
-    Object.assign(superUser, dto);
+    Object.assign(superUser, rest);
     const savedSuperUser = await this.superUserRepo.save(superUser);
-    
+
     return {
       id: savedSuperUser.id,
       firstName: savedSuperUser.firstName,
       lastName: savedSuperUser.lastName,
-      updatedAt : savedSuperUser.updatedAt
+      email: savedSuperUser.user.email,
+      photo_url: savedSuperUser.photo_url,
+      updatedAt: savedSuperUser.updatedAt,
     };
   }
 
@@ -116,5 +120,4 @@ export class SuperUsersService {
 
     await this.usersService.deleteUserById(superUser.user.id); // remove the user in user table
   }
-
 }

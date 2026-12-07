@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { SuperUsersService } from './super-users.service.js';
 import { CreateSuperUserDto } from './dto/create-super-user.dto.js';
 import { User } from '../users/entities/user.entity.js';
@@ -9,6 +9,7 @@ import { Roles } from '../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { UserRole } from '@/common/enums/role.enum.js';
+import { imageUpload } from '@/common/upload/image-upload.js';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN)
@@ -45,8 +46,14 @@ export class SuperUsersController {
     }
  
     // a super user update it's own profile
-    @Patch('me')
-    updateSuperUser(@Req() req : any, @Body() updateSuperUserDto : UpdateSuperUserDto) {
+    @Patch('me')  
+    @UseInterceptors(imageUpload("picture", "profiles/super-users"))
+    updateSuperUser(
+        @Req() req : any, 
+        @Body() updateSuperUserDto : UpdateSuperUserDto,
+        @UploadedFile() picture?: Express.Multer.File
+    ) {
+        if (picture) updateSuperUserDto.photo_url = `/public/assets/profiles/super-users/${picture.filename}`;
         return this.superUsersService.updateSuperUser(updateSuperUserDto, req.user.userId);
     }
 
