@@ -35,7 +35,7 @@ export interface Result {
   attachments?: ResultAttachment[];
 }
 
-const USE_FAKE_DATA = true;
+const USE_FAKE_DATA = false;
 
 const fakeResult: Result = {
   id: "fake-result",
