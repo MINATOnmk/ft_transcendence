@@ -166,7 +166,6 @@ export default function ChatSidebar({
             : "hover:bg-muted/60 text-foreground"
         )}
       >
-        {/* Avatar */}
         <div className="relative shrink-0">
           <Avatar className="h-10 w-10">
             <AvatarImage src={partner.avatar} />
@@ -188,9 +187,7 @@ export default function ChatSidebar({
           )}
         </div>
 
-        {/* Info */}
         <div className="flex-1 min-w-0">
-          {/* Top row: Name, Role Badge, Favorite button & Time */}
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 min-w-0 truncate">
               <span className="text-sm font-semibold truncate text-foreground">
@@ -225,7 +222,6 @@ export default function ChatSidebar({
             </div>
           </div>
 
-          {/* Bottom row: Last Message Preview & Unread badge */}
           <div className="flex items-center justify-between gap-2 mt-1">
             <p
               className={cn(
@@ -264,7 +260,6 @@ export default function ChatSidebar({
 
   return (
     <aside className="w-full md:w-80 lg:w-96 border-r border-border bg-card flex flex-col h-full">
-      {/* Header */}
       <div className="p-4 border-b border-border space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -275,7 +270,6 @@ export default function ChatSidebar({
           </div>
         </div>
 
-        {/* Filter Pills */}
         <div className="flex gap-1.5 p-1 bg-muted/60 rounded-lg text-xs font-medium">
           <button
             onClick={() => setActiveTab("all")}
@@ -312,7 +306,6 @@ export default function ChatSidebar({
           </button>
         </div>
 
-        {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -324,7 +317,6 @@ export default function ChatSidebar({
         </div>
       </div>
 
-      {/* Main List */}
       <ScrollArea className="flex-1">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center p-8 text-muted-foreground gap-2">
@@ -333,7 +325,6 @@ export default function ChatSidebar({
           </div>
         ) : (
           <div className="p-2 space-y-3">
-            {/* 1. All Conversations (mixed between pinned and unpinned) */}
             {activeTab === "all" && (
               filteredChats.length > 0 ? (
                 <div className="space-y-1">
@@ -356,7 +347,6 @@ export default function ChatSidebar({
               )
             )}
 
-            {/* 2. Favorites Section */}
             {activeTab === "pinned" && (
               pinnedChats.length > 0 ? (
                 <div className="space-y-1">
@@ -375,7 +365,6 @@ export default function ChatSidebar({
               )
             )}
 
-            {/* 3. Other Conversations Section */}
             {activeTab === "unpinned" && (
               unpinnedChats.length > 0 ? (
                 <div className="space-y-1">

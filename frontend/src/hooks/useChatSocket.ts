@@ -13,7 +13,6 @@ export function useChatSocket(
   selectedChatId: string | null,
   callbacks: ChatSocketCallbacks,
 ) {
-  // connect only one time per user (not every time we change the chat)
   useEffect(() => {
     if (!userId) return;
     chatSocketService.connect();
@@ -50,7 +49,6 @@ export function useChatSocket(
     callbacks.onChatMarkedAsRead,
   ]);
 
-  // join the room of the selected chat (and join again after a reconnect)
   useEffect(() => {
     if (!userId || !selectedChatId) return;
     const socket = chatSocketService.getSocket();

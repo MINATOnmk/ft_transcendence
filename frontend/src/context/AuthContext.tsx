@@ -19,9 +19,11 @@ import {
 } from "@/types/UsersTypes";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { chatSocketService } from "@/services/chatSocketService";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | null>(null);
+
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -140,6 +142,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () =>
       window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
   }, []);
+
+  const socketUserId = user?.id ?? user?.userId ?? null;
+
+  useEffect(() => {
+    if (!socketUserId) return;
+
+    chatSocketService.connect();
+    return () => {
+      chatSocketService.disconnect();
+    };
+  }, [socketUserId]);
 
   // refresh the session every 10 minutes
   useEffect(() => {
