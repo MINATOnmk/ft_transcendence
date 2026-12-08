@@ -27,7 +27,8 @@ export default function ReceptionOverview() {
   );
   const [bookings, setBookings] = useState<ReceptionBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [loadedDate, setLoadedDate] = useState<string | null>(null);
 
   const now = new Date();
   const today = getLocalDate(now);
@@ -38,16 +39,17 @@ export default function ReceptionOverview() {
 
     async function loadBookings() {
       setIsLoading(true);
-      setHasError(false);
       try {
         const data = await getReceptionBookings(
           selectedDate,
           controller.signal,
         );
-        if (!controller.signal.aborted) setBookings(data);
+        if (!controller.signal.aborted) {
+          setBookings(data);
+          setLoadedDate(selectedDate);
+        }
       } catch (err) {
         if (!controller.signal.aborted) {
-          setHasError(true);
           toast.error(
             getErrorMessage(err, "Could not load appointments for this date."),
           );
@@ -59,13 +61,12 @@ export default function ReceptionOverview() {
 
     loadBookings();
     return () => controller.abort();
-  }, [selectedDate]);
+  }, [selectedDate, refreshCount]);
 
   function handleDateChange(date: string) {
     if (!date || date === selectedDate) return;
 
     setIsLoading(true);
-    setHasError(false);
     setBookings([]);
     setSelectedDate(date);
   }
@@ -129,11 +130,10 @@ export default function ReceptionOverview() {
 
       <section
         aria-label={`Appointments for ${dateLabel}`}
-        aria-busy={isLoading}
         className="relative -mt-12 w-full px-6 pb-18 md:px-12"
       >
-        {!isLoading && !hasError && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {loadedDate !== null && (
+          <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4`}>
             {stats.map((stat) => (
               <StateCard
                 key={stat.title}
@@ -151,7 +151,8 @@ export default function ReceptionOverview() {
           bookings={bookings}
           selectedDate={selectedDate}
           isLoading={isLoading}
-          hasError={hasError}
+          hasLoaded={loadedDate === selectedDate}
+          onRefresh={() => setRefreshCount(count => count + 1)}
           onDateChange={handleDateChange}
           onBookingUpdated={handleBookingUpdated}
         />
