@@ -203,6 +203,8 @@ export class DoctorService {
 
     if (dto.specialty_id && dto.specialty_id !== doctor.specialty_id) {
         await this.specialtiesService.findOne(dto.specialty_id);
+        // remove the old loaded relation, otherwise TypeORM saves the old specialty_id back
+        delete (doctor as Partial<Doctor>).specialty;
     }
 
     if (
@@ -229,11 +231,10 @@ export class DoctorService {
     Object.assign(doctor, dto);
     await this.DoctorRepository.save(doctor);
     await this.usersService.updateEmail(doctor.user_id, email);
-    doctor.user.email = email;
 
     return {
       success: true,
-      data: doctor,
+      data: (await this.findOne(id)).data,
       timestamp: new Date().toISOString(),
     };
   }

@@ -116,6 +116,7 @@ export default function Profile() {
     education: education ?? "",
     about: bio ?? "",
     specialtyId: specialty?.id ?? "",
+    languages: language,
     photo: null,
   });
 
@@ -355,17 +356,14 @@ export default function Profile() {
 
                             <div className="flex flex-wrap gap-2">
                                 {LANGUAGES.map((ele) => {
-                                    let current = language || [];
-
+                                    const current = field.value || [];
                                     const selected = current.includes(ele);
 
                                     const toggle = () => {
                                         if (selected) {
-                                            current = current.filter((l) => l !== ele)
-                                            field.onChange(current);
+                                            field.onChange(current.filter((l) => l !== ele));
                                         } else {
-                                            current.push(ele);
-                                            field.onChange(current);
+                                            field.onChange([...current, ele]);
                                         }
                                     };
 
