@@ -26,7 +26,6 @@ import { useAuth } from "@/context/useAuth";
 import {
   ProfileDoctorUserSchema,
   type ProfileDoctorUserSchemaType,
-  type settingsFormSchemaType,
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
@@ -102,8 +101,11 @@ export default function Profile() {
   const cin = profile && "cin" in profile ? profile.cin : null;
   const bio = profile && "about" in profile ? profile.about : null;
   const education = profile && "education" in profile ? profile.education : null;
-  const language = profile && "language" in profile ? profile.language.split("|").join(", ") : null;
-  const specialty = profile && "specialty" in profile ? profile.specialty : null;
+    const language: string[] =
+    profile && "language" in profile && profile.language
+    ? profile.language.split("|")
+    : [];  
+    const specialty = profile && "specialty" in profile ? profile.specialty : null;
 
   const getFormValues = () => ({
     first_name: profile?.first_name ?? "",
@@ -145,6 +147,10 @@ export default function Profile() {
     formData.append("about", data.about);
     formData.append("education", data.education);
     formData.append("specialty_id", data.specialtyId);
+
+    if (data.languages && data.languages.length > 0) {
+      formData.append("language", data.languages.join("|"));
+    }
     if (data.photo) formData.append("picture", data.photo);
 
     try {
@@ -166,9 +172,9 @@ export default function Profile() {
     { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
     { label: "Phone", value: phone, icon: <LuPhone /> },
     { label: "CIN", value: cin, icon: <LuIdCard /> },
-    { label: "Language", value: language, icon: <LuGlobe /> },
+    { label: "Language", value: language.join(", "), icon: <LuGlobe /> },
     { label: "Education", value: education, icon: <LuBookOpen /> },
-    { label: "Specialty", value: specialty.name, icon: <LuStar /> },
+    { label: "Specialty", value: specialty?.name ?? "", icon: <LuStar /> },
   ];
 
   const formFields = [
@@ -287,6 +293,7 @@ export default function Profile() {
                             id="about"
                             rows={4}
                             placeholder="Tell us a little about yourself..."
+                            className="field-sizing-fixed resize-none"
                             {...register("about")}
                         />
                         {errors.about && <FieldError errors={[errors.about]} />}
@@ -340,38 +347,49 @@ export default function Profile() {
                     />
 
                     <Controller
-                        name="languages"
-                        control={control}
-                        render={({ field, fieldState }) => (
+                    name="languages"
+                    control={control}
+                    render={({ field, fieldState }) => (
                         <Field>
-                            <FieldLabel>Specialities offered</FieldLabel>
+                            <FieldLabel>Languages spoken</FieldLabel>
 
                             <div className="flex flex-wrap gap-2">
-                            {LANGUAGES && LANGUAGES.map((ele) => {
-                                const selected = field.value === ele.id;
-                                return (
-                                <Badge
-                                    key={ele.id}
-                                    variant="outline"
-                                    onClick={() =>
-                                    field.onChange(selected ? "" : ele.id)
-                                    }
-                                    className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
-                                >
-                                    {ele.name}
-                                    {selected && <LuX />}
-                                </Badge>
-                                );
-                            })}
+                                {LANGUAGES.map((ele) => {
+                                    let current = language || [];
+
+                                    const selected = current.includes(ele);
+
+                                    const toggle = () => {
+                                        if (selected) {
+                                            current = current.filter((l) => l !== ele)
+                                            field.onChange(current);
+                                        } else {
+                                            current.push(ele);
+                                            field.onChange(current);
+                                        }
+                                    };
+
+                                    return (
+                                        <Badge
+                                            key={ele}
+                                            variant="outline"
+                                            onClick={toggle}
+                                            className={`cursor-pointer ${
+                                                selected ? "bg-blue-100 text-blue-700" : ""
+                                            }`}
+                                        >
+                                            {ele}
+                                            {selected && <LuX />}
+                                        </Badge>
+                                    );
+                                })}
                             </div>
 
                             {fieldState.error && (
-                            <p className="text-sm text-red-500">
-                                {fieldState.error.message}
-                            </p>
+                                <p className="text-sm text-red-500">{fieldState.error.message}</p>
                             )}
                         </Field>
-                        )}
+                    )}
                     />
                 </div>
               </form>
