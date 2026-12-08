@@ -1,3 +1,4 @@
+import { ClinicFlowMark } from "@/components/custom-ui/Logo";
 import { Bell, Hospital, LayoutGridCircles, Users } from "lucide-react";
 import { Home, Search, Heart, User } from "lucide-react"; // Example using Lucide icons
 import { useState } from "react";
@@ -47,8 +48,9 @@ export default function SuperUserPage() {
     <>
       <aside className="hidden lg:block w-64 h-screen bg-teal-300"></aside>
       <header className="w-full px-4 py-3  flex justify-between items-center lg:hidden">
-        <div className="text-[18px] font-extrabold">
-          Clinic<span className="text-[#1D6BF3] ">Flow</span>
+        <div className="flex items-center gap-2 text-[18px] font-extrabold">
+          <ClinicFlowMark />
+            <span>Clinic<span className="text-[#1D6BF3] ">Flow</span></span>
         </div>
         <div className="flex gap-2.5">
           <div className="h-11 w-11 rounded-[14px] bg-white border border-[#E2E8F0] flex justify-center items-center">

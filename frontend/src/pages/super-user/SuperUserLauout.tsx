@@ -1,3 +1,4 @@
+import { ClinicFlowMark } from "@/components/custom-ui/Logo";
 import { Bell, Hospital, LayoutGridCircles, Plus, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { User } from "lucide-react";
@@ -71,9 +72,7 @@ export default function SuperUserLayout() {
 
   {/* Logo */}
   <div className="flex gap-3 items-center px-2">
-    <div className="h-9 w-9 rounded-xl bg-[#1D6BF3] flex justify-center items-center shadow-sm shadow-blue-200">
-      <Plus size={19} color="white" strokeWidth={2.5} />
-    </div>
+    <ClinicFlowMark />
 
     <h3 className="text-[20px] font-extrabold tracking-tight text-[#0B1B3F]">
       Clinic <span className="text-[#1D6BF3]">Flow</span>
@@ -114,8 +113,9 @@ export default function SuperUserLayout() {
 
 </aside>
         <header className="w-full h-16 px-4 py-3  flex justify-between items-center md:hidden">
-          <div className="text-[18px] font-extrabold">
-            Clinic<span className="text-[#1D6BF3] ">Flow</span>
+          <div className="flex items-center gap-2 text-[18px] font-extrabold">
+            <ClinicFlowMark />
+            <span>Clinic<span className="text-[#1D6BF3] ">Flow</span></span>
           </div>
           <div className="flex gap-2.5">
             <div className="h-11 w-11 rounded-[14px] bg-white border border-[#E2E8F0] flex justify-center items-center">
