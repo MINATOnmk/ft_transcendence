@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { LuSearch } from "react-icons/lu";
+import { useEffect, useRef, useState } from "react";
+import { LuRefreshCw, LuSearch } from "react-icons/lu";
 import { toast } from "react-toastify";
 import {
   cancelBooking,
@@ -67,7 +67,8 @@ interface AppointmentsTableProps {
   bookings: ReceptionBooking[];
   selectedDate: string;
   isLoading: boolean;
-  hasError: boolean;
+  hasLoaded: boolean;
+  onRefresh: () => void;
   onDateChange: (date: string) => void;
   onBookingUpdated: (booking: BookingUpdate) => void;
 }
@@ -76,10 +77,13 @@ export function AppointmentsTable({
   bookings,
   selectedDate,
   isLoading,
-  hasError,
+  hasLoaded,
+  onRefresh,
   onDateChange,
   onBookingUpdated,
 }: AppointmentsTableProps) {
+  const tableBodyRef = useRef<HTMLDivElement>(null);
+  const [reservedHeight, setReservedHeight] = useState(0);
   const [filter, setFilter] = useState("ALL");
   const [query, setQuery] = useState("");
   const [doctorId, setDoctorId] = useState("ALL");
@@ -122,6 +126,7 @@ export function AppointmentsTable({
   function handleDateChange(date: string) {
     if (!date || date === selectedDate) return;
 
+    setReservedHeight(tableBodyRef.current?.getBoundingClientRect().height ?? 0);
     setFilter("ALL");
     setQuery("");
     setDoctorId("ALL");
@@ -219,6 +224,18 @@ export function AppointmentsTable({
               >
                 Today
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="btnGhost size-11 rounded-xl"
+                aria-label="Refresh appointments"
+                title="Refresh appointments"
+                onClick={onRefresh}
+                disabled={isLoading}
+              >
+                <LuRefreshCw aria-hidden="true" className={isLoading ? "motion-safe:animate-spin" : undefined} />
+              </Button>
             </div>
           </div>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -277,13 +294,23 @@ export function AppointmentsTable({
           </div>
         </CardHeader>
 
-        <CardContent className="px-0 pb-0">
-          {isLoading && (
+        <CardContent
+          ref={tableBodyRef}
+          aria-busy={isLoading}
+          style={!hasLoaded ? { minHeight: reservedHeight } : undefined}
+          className="px-0 pb-0"
+        >
+          {isLoading && !hasLoaded && (
             <p role="status" className="py-6 text-sm text-slate-500">
               Loading appointments…
             </p>
           )}
-          {!isLoading && !hasError && (
+          {!isLoading && !hasLoaded && (
+            <p role="status" className="py-6 text-sm text-slate-500">
+              Could not load appointments. Use Refresh to retry.
+            </p>
+          )}
+          {hasLoaded && (
             <>
               <TabsContent value={filter}>
                 <div className="overflow-hidden rounded-xl">

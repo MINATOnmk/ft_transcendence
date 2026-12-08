@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuCalendarDays, LuDownload, LuFileText, LuX } from "react-icons/lu";
+import { LuCalendarDays, LuDownload, LuX } from "react-icons/lu";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,6 @@ import {
   getAttachmentUrl,
   getBookingResult,
   type Result,
-  type ResultAttachment,
 } from "@/APIs/resultApi";
 
 interface ResultDialogProps {
@@ -145,18 +144,6 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
     visitInfo = `${formatDay(slot.date)}, ${slot.start_time.slice(0, 5)}`;
     if (slot.clinic) {
       visitInfo = `${visitInfo} at ${slot.clinic.name}`;
-    }
-  }
-
-  let pdfFile: ResultAttachment | null = null;
-  const otherFiles: ResultAttachment[] = [];
-  if (result && result.attachments) {
-    for (const file of result.attachments) {
-      if (!pdfFile && file.file_type === "application/pdf") {
-        pdfFile = file;
-      } else {
-        otherFiles.push(file);
-      }
     }
   }
 
@@ -295,25 +282,17 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                   )}
                 </Row>
 
-                {otherFiles.length > 0 && (
-                  <Row label="Attachements">
-                    <div className="flex flex-col gap-2">
-                      {otherFiles.map((file) => (
-                        <a
-                          key={file.id}
-                          href={getAttachmentUrl(file)}
-                          target="_blank"
-                          rel="noreferrer"
-                          title={file.title ? file.title : "Attachment"}
-                          className="flex min-w-0 items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-(--primary-color) transition hover:bg-blue-50"
-                        >
-                          <LuFileText className="size-5 shrink-0" />
-                          <span className="truncate">
-                            {file.title ? file.title : "Attachment"}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
+                {result.attachment && (
+                  <Row label="Attachment">
+                    <a
+                      href={getAttachmentUrl(result.attachment)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Preview attachment in a new tab"
+                      className="block break-all rounded-md border border-slate-200 px-4 py-3 font-medium text-(--primary-color) hover:bg-blue-50"
+                    >
+                      {result.attachment.title || "Preview attachment"}
+                    </a>
                   </Row>
                 )}
               </div>
@@ -331,16 +310,17 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                 year: "numeric",
               })}
             </p>
-            {pdfFile && (
+            {result.attachment && (
               <a
-                href={getAttachmentUrl(pdfFile)}
-                download
+                href={getAttachmentUrl(result.attachment)}
+                download={result.attachment.title || true}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-(--primary-color) transition hover:bg-blue-50"
               >
-                <LuDownload className="size-4" />
-                Download
+                <LuDownload aria-hidden="true" className="size-4" />
+                Download attachment
               </a>
             )}
+
           </div>
         )}
       </DialogContent>

@@ -1,105 +1,122 @@
 # Contributing to ft_transcendence
 
-Welcome to the `ft_transcendence` project! As a 5-person engineering team building a multi-container architecture, a strict DevOps pipeline is essential to prevent merge conflicts, broken builds, and messy repository history. 
+This file explains how to run the project and how we work together on it.
+Read it once before your first pull request.
 
-This repository is protected by automated Continuous Integration (CI) and Git hooks. Please read these guidelines carefully, as the server will automatically block any code that does not follow these rules.
+## Running the project
 
-## 🚀 Initial Setup (Required)
+You need Docker with Docker Compose, and `make`.
 
-To keep our repository history clean and prevent blocked Pull Requests, we use local Git hooks to validate branch names before you push. 
+1. Create your `.env` file from the example and fill in the values:
 
-**Before pushing any code to GitHub, you must activate these hooks on your local machine.** You only need to do this **once** after cloning the repository. 
+       cp .env.example .env
 
-Choose one of the following methods:
+2. Start everything:
 
-### Option A: Using Make (Recommended)
-If you build the project using the Makefile, the hooks will be configured automatically. Simply run:
+       make
 
-    make setup
+3. Open https://localhost:5666 in your browser. The certificate is
+   self-signed, so the browser will show a warning the first time. Accept it.
 
-*(Note: adjust `make setup` to just `make` if you tied it to your default `all` rule).*
+To fill the database with test data:
 
-### Option B: Manual Configuration
-If you want to start branching and coding before building the project, run this command in the root of the repository:
+    docker compose exec backend npm run seed
 
-    git config core.hooksPath .githooks
-    chmod +x .githooks/*
+### Make commands
 
-⚠️ **Important:** If you skip this step and push an incorrectly named branch, our GitHub Actions server-side bouncer (`lint-branch.yml`) will permanently block your Pull Request from merging into `main`.
+| Command      | What it does                                                    |
+| :----------- | :-------------------------------------------------------------- |
+| `make`       | Builds and starts all containers                                |
+| `make down`  | Stops the containers. Your data is kept                         |
+| `make logs`  | Shows the logs of all containers                                |
+| `make clean` | Removes the containers, volumes and images of this project. The database files are kept |
+| `make fclean`| Same as `clean`, and also deletes the database files            |
+| `make re`    | `fclean` then `make`: a full restart with an empty database     |
 
----
+`make fclean` and `make re` delete your local database. Only use them when you
+want to start from zero.
 
-## 1. Branch Naming Conventions
+### Where the database is stored
 
-All feature branches must follow a strict naming format. Our local Git hooks and server-side CI will reject pushes from incorrectly named branches.
+Postgres saves its files in a folder on your machine, so the data is kept when
+the containers stop. The folder is set by `DATA_PATH` in `.env`:
 
-**Format:** `<type>/<short-description>`
+    DATA_PATH=${HOME}/data/postgres
 
-**Allowed Types:**
-* `feat/` - Developing a new feature
-* `fix/` - Patching a bug
-* `test/` - Adding or updating tests
-* `chore/` - Maintenance tasks, dependency updates
-* `refactor/` - Code changes that neither fix a bug nor add a feature
-* `docs/` - Updating documentation
+You can change it to any folder you want. At 42, the home folder is small, so
+you may want to use goinfre:
 
-**Examples:**
-* ✅ `feat/user-login-api`
-* ✅ `fix/nginx-routing-error`
-* ❌ `my-new-feature` (Will be rejected locally)
-* ❌ `feat_login` (Must use a forward slash)
+    DATA_PATH=${HOME}/goinfre/data/postgres
 
-## 2. Commit & Pull Request Titles
+You can also set it for one command only:
 
-We use **Squash and Merge** for all Pull Requests. This means your Pull Request Title will become the final, permanent commit on the `main` branch. 
+    make DATA_PATH=/some/other/folder
 
-Pull Request titles must strictly adhere to the Conventional Commits format and **must include a valid scope in parentheses**. Our GitHub Actions (`lint-pr.yml`) will fail and block the merge if the title is formatted incorrectly.
+If `DATA_PATH` is missing, `~/data/postgres` is used.
 
-**Format:** `<type>(<scope>): <description in lowercase>`
+## Branch names
 
-### Allowed Types & Scopes
+Name your branch like this: `<type>/<short-description>`
 
-| Type | Description |
-| :--- | :--- |
-| **feat** | A new feature for the user |
-| **fix** | A bug fix for the user |
-| **test** | Adding missing tests or correcting existing tests |
-| **chore** | Updating build tasks, package manager configs, etc. |
-| **refactor** | A code change that neither fixes a bug nor adds a feature |
-| **docs** | Documentation only changes |
+The type is one of:
 
-| Mandatory Scope | Usage Area |
-| :--- | :--- |
-| **(frontend)** | Changes inside the frontend container (UI, components) |
-| **(backend)** | Changes inside the backend container (API, auth, logic) |
-| **(database)** | Schema updates, Postgres configurations, seeds |
-| **(nginx)** | Reverse proxy rules, SSL certificates, routing |
-| **(infra)** | Dockerfiles, `docker-compose.yml`, CI/CD workflows |
-| **(root)** | Top-level repository files (e.g., `README.md`, `Makefile`) |
+- `feat` for a new feature
+- `fix` for a bug fix
+- `test` for adding or updating tests
+- `chore` for maintenance: dependencies, Docker, config
+- `refactor` for code changes that do not add a feature or fix a bug
+- `docs` for documentation
 
-**Examples:**
-* ✅ `feat(frontend): add two factor authentication modal`
-* ✅ `fix(database): resolve timeout on user query`
-* ✅ `chore(infra): update node version in github actions`
-* ❌ `feat: add login` (Missing scope)
-* ❌ `Update nginx config` (Missing type and scope)
-* ❌ `fix(API): Fix Route` (Scope must be from the allowed list, description should be lowercase)
+Good: `feat/user-login-api`, `fix/nginx-routing-error`
 
-## 3. The Development Workflow
+Bad: `my-new-feature` (no type), `feat_login` (use `/`, not `_`)
 
-To ensure `main` remains stable, all code must pass through the following pipeline:
+## Pull request titles
 
-1. **Verify Setup:** Ensure you have run `make setup` so your local hooks are active.
-2. **Branch Off:** Always create a new branch from the latest `main`.
+We merge pull requests with "Squash and merge", so the PR title becomes the
+commit message on `main`. The `lint-pr.yml` check blocks the merge if the title
+has the wrong format.
+
+Format: `<type>(<scope>): <description in lowercase>`
+
+The type is the same list as for branch names. The scope is required and must
+be one of these:
+
+| Scope      | Use it for                                           |
+| :--------- | :--------------------------------------------------- |
+| `frontend` | UI, pages, components                                |
+| `backend`  | API, auth, server logic                              |
+| `database` | Schema, Postgres config, seeds                       |
+| `nginx`    | Proxy rules, SSL, routing                            |
+| `infra`    | Dockerfiles, `docker-compose.yml`, GitHub workflows  |
+| `root`     | Files at the top of the repo, like `README.md` or `Makefile` |
+
+Good:
+
+- `feat(frontend): add two factor authentication modal`
+- `fix(database): resolve timeout on user query`
+- `chore(infra): update node version in github actions`
+
+Bad:
+
+- `feat: add login` (no scope)
+- `Update nginx config` (no type and no scope)
+- `fix(API): Fix Route` (scope not in the list, description not lowercase)
+
+## Workflow
+
+1. Start from the latest `main`:
 
        git checkout main
        git pull origin main
        git checkout -b feat/your-feature-name
 
-3. **Develop & Commit:** Write your code and make your commits locally.
-4. **Open a Pull Request:** Push your branch to GitHub and open a PR against `main`. Ensure the PR title perfectly matches the formatting rules.
-5. **Pass CI/CD Checks:** GitHub Actions will automatically run:
-   * **Lint PR Title:** Verifies your PR title matches the required type and scope.
-   * **Branch Validation:** Acts as a server-side backup to ensure the branch name is correct.
-6. **Code Review:** At least one teammate should review the PR.
-7. **Squash and Merge:** Once all checks are green, squash and merge the PR. Delete your feature branch afterward to keep the repository clean.
+2. Write your code and commit.
+3. Push your branch and open a pull request to `main`.
+4. Wait for the checks to pass:
+   - `lint-pr.yml` checks the PR title.
+   - `docker-build.yml` builds the containers and checks that they start
+     without crashing.
+5. Ask at least one teammate to review it.
+6. When the checks are green and the review is done, use "Squash and merge",
+   then delete your branch.

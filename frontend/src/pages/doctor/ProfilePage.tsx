@@ -2,7 +2,7 @@ import api from "@/APIs/api";
 import { ModalResetPassword } from "@/components/custom-ui/dialogs/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
-    ModalDeleteAccount,
+  ModalDeleteAccount,
   SettingCard,
   type SettingType,
 } from "@/components/custom-ui/SettingCard";
@@ -21,24 +21,29 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/useAuth";
 import {
-  settingsFormSchema,
-  type settingsFormSchemaType,
+  ProfileDoctorUserSchema,
+  type ProfileDoctorUserSchemaType,
 } from "@/types/zodSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
+  LuBookOpen,
+  LuGlobe,
   LuIdCard,
   LuKeyRound,
   LuMail,
   LuPhone,
   LuSave,
   LuSquarePen,
+  LuStar,
   LuTrash,
   LuUserRoundPen,
+  LuX,
 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
@@ -53,21 +58,32 @@ const getErrorMessage = (error: unknown) => {
   return "Something went wrong";
 };
 
+const LANGUAGES = [
+  "Arabic",
+  "French",
+  "English",
+  "Amazigh",
+  "Spanish",
+  "German",
+  "Italian",
+  "Portuguese",
+  "Turkish",
+  "Russian",
+  "Chinese",
+];
+
+type Specialty = { id: string; name: string };
+
 export default function Profile() {
   const { setUser, setProfile, profile } = useAuth();
+  const [clinicSpecialties, setClinicSpecialties] = useState<Specialty[]>([]);
+
   const [editingProfile, setEditingProfile] = useState(false);
   const [is2FAEnabled, setIs2FAEnabled] = useState(profile?.user?.twoFactorEnabled ?? false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const SETTINGLIST: SettingType[] = [
-    // {
-    //   title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
-    //   description: "Add an extra layer of security to your account",
-    //   Icon: LuShieldCheck,
-    //   color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
-    //   action: () => console.log("2FA"),
-    // },
     {
       title: "Change password",
       description: "Update your password to keep your account secure",
@@ -86,7 +102,14 @@ export default function Profile() {
 
   const phone = profile && "phone" in profile ? profile.phone : null;
   const cin = profile && "cin" in profile ? profile.cin : null;
-  const bio = profile && "bio" in profile ? profile.bio : null;
+  const bio = profile && "about" in profile ? profile.about : null;
+  const education = profile && "education" in profile ? profile.education : null;
+  const specialty = profile && "specialty" in profile ? profile.specialty : null;
+  const clinicId = profile && "clinic_id" in profile ? profile.clinic_id : null;
+  const languages: string[] =
+    profile && "language" in profile && profile.language
+      ? profile.language.split("|")
+      : [];
 
   const getFormValues = () => ({
     first_name: profile?.first_name ?? "",
@@ -94,6 +117,11 @@ export default function Profile() {
     email: profile?.user?.email ?? "",
     phone: phone ?? "",
     cin: cin ?? "",
+    education: education ?? "",
+    about: bio ?? "",
+    specialtyId: specialty?.id ?? "",
+    languages: languages,
+    photo: null,
   });
 
   const {
@@ -101,13 +129,14 @@ export default function Profile() {
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isSubmitting }, 
-  } = useForm<settingsFormSchemaType>({
-    resolver: zodResolver(settingsFormSchema),
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileDoctorUserSchemaType>({
+    resolver: zodResolver(ProfileDoctorUserSchema),
     defaultValues: getFormValues(),
   });
 
-  const onSubmit = async (data: settingsFormSchemaType) => {
+  const onSubmit = async (data: ProfileDoctorUserSchemaType) => {
     if (!profile?.id) {
       toast.error("User profile not found. Please log in again.");
       return;
@@ -119,6 +148,13 @@ export default function Profile() {
     formData.append("phone", data.phone);
     formData.append("cin", data.cin);
     formData.append("email", data.email);
+    formData.append("about", data.about);
+    formData.append("education", data.education);
+    formData.append("specialty_id", data.specialtyId);
+
+    if (data.languages.length > 0) {
+      formData.append("language", data.languages.join("|"));
+    }
     if (data.photo) formData.append("picture", data.photo);
 
     try {
@@ -140,6 +176,9 @@ export default function Profile() {
     { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
     { label: "Phone", value: phone, icon: <LuPhone /> },
     { label: "CIN", value: cin, icon: <LuIdCard /> },
+    { label: "Language", value: languages.join(", "), icon: <LuGlobe /> },
+    { label: "Education", value: education, icon: <LuBookOpen /> },
+    { label: "Specialty", value: specialty?.name ?? "", icon: <LuStar /> },
   ];
 
   const formFields = [
@@ -156,7 +195,17 @@ export default function Profile() {
     { name: "email", label: "Email", placeholder: "Enter your email" },
     { name: "phone", label: "Phone", placeholder: "Enter your phone number" },
     { name: "cin", label: "CIN", placeholder: "Enter your CIN" },
+    { name: "education", label: "Education", placeholder: "Enter your education" },
   ] as const;
+
+  useEffect(() => {
+    if (!clinicId) return;
+
+    api
+      .get(`/clinic/${clinicId}`)
+      .then((res) => setClinicSpecialties(res.data.data?.specialties || []))
+      .catch((error) => toast.error(getErrorMessage(error)));
+  }, [clinicId]);
 
   return (
     <>
@@ -221,9 +270,7 @@ export default function Profile() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {formFields.map((field) => (
                     <Field key={field.name}>
-                      <FieldLabel htmlFor={field.name}>
-                        {field.label}
-                      </FieldLabel>
+                      <FieldLabel htmlFor={field.name}>{field.label}</FieldLabel>
                       <Input
                         id={field.name}
                         type="text"
@@ -237,6 +284,18 @@ export default function Profile() {
                   ))}
 
                   <Field>
+                    <FieldLabel htmlFor="about">About</FieldLabel>
+                    <Textarea
+                      id="about"
+                      rows={4}
+                      placeholder="Tell us a little about yourself..."
+                      className="field-sizing-fixed resize-none"
+                      {...register("about")}
+                    />
+                    {errors.about && <FieldError errors={[errors.about]} />}
+                  </Field>
+
+                  <Field>
                     <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
                     <Input
                       id="photo"
@@ -246,6 +305,66 @@ export default function Profile() {
                     />
                     {errors.photo && <FieldError errors={[errors.photo]} />}
                   </Field>
+
+                  <Controller
+                    name="specialtyId"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field>
+                        <FieldLabel>Specialty</FieldLabel>
+                        <div className="flex flex-wrap gap-2">
+                          {clinicSpecialties.map((item) => {
+                            const selected = field.value === item.id;
+                            return (
+                              <Badge
+                                key={item.id}
+                                variant="outline"
+                                onClick={() => field.onChange(selected ? "" : item.id)}
+                                className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                              >
+                                {item.name}
+                                {selected && <LuX />}
+                              </Badge>
+                            );
+                          })}
+                        </div>
+                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
+
+                  <Controller
+                    name="languages"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field>
+                        <FieldLabel>Languages spoken</FieldLabel>
+                        <div className="flex flex-wrap gap-2">
+                          {LANGUAGES.map((item) => {
+                            const selected = field.value.includes(item);
+                            const toggle = () =>
+                              field.onChange(
+                                selected
+                                  ? field.value.filter((l) => l !== item)
+                                  : [...field.value, item],
+                              );
+                            return (
+                              <Badge
+                                key={item}
+                                variant="outline"
+                                onClick={toggle}
+                                className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                              >
+                                {item}
+                                {selected && <LuX />}
+                              </Badge>
+                            );
+                          })}
+                        </div>
+                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
                 </div>
               </form>
             ) : (
@@ -273,9 +392,20 @@ export default function Profile() {
                     >
                       {profile?.user?.role === "doctor"
                         ? "Doctor"
-                        : "Not Provided"}
+                        : "N/A"}
                     </Badge>
                   </div>
+                </div>
+
+                <div className={STYLE_BOX}>
+                  <p className={STYLE_LABEL}>
+                    <LuUserRoundPen /> Bio
+                  </p>
+                  <p
+                    className={`mt-1 text-sm leading-relaxed ${bio ? "text-slate-900" : "text-slate-400"}`}
+                  >
+                    {bio || "Not provided"}
+                  </p>
                 </div>
 
                 <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -292,25 +422,14 @@ export default function Profile() {
                     </div>
                   ))}
                 </dl>
-
-                <div className={STYLE_BOX}>
-                  <p className={STYLE_LABEL}>
-                    <LuUserRoundPen /> Bio
-                  </p>
-                  <p
-                    className={`mt-1 text-sm leading-relaxed ${bio ? "text-slate-900" : "text-slate-400"}`}
-                  >
-                    {bio || "Not provided"}
-                  </p>
-                </div>
               </div>
             )}
           </CardContent>
         </Card>
 
-          <Card className="w-full globale-card-style">
-             <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
-          </Card>
+        <Card className="w-full globale-card-style">
+          <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled} />
+        </Card>
 
         <Card className="w-full globale-card-style">
           <CardHeader>
@@ -337,7 +456,6 @@ export default function Profile() {
             <ModalResetPassword open={resetPasswordOpen} onOpenChange={setResetPasswordOpen} />
           </CardContent>
         </Card>
-
       </section>
     </>
   );
