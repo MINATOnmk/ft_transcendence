@@ -4,10 +4,9 @@ import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { ChatService } from './chat.service.js';
 import { JoinRoomDto, SendMessageDto } from './dto/gateway.dto.js';
-import { WsRateLimiter } from './ws-rate-limiter.js';
+import { SkipThrottle } from '@nestjs/throttler';
 import { WsValidationFilter } from './ws-validation.filter.js';
 
-// get a cookie value from the cookie header
 export function readCookie(header: string | undefined, name: string): string | null {
   if (!header) return null;
   for (const part of header.split(';')) {
@@ -23,6 +22,7 @@ export function readCookie(header: string | undefined, name: string): string | n
   return null;
 }
 
+@SkipThrottle()
 @WebSocketGateway({ namespace: 'chat' })
 @UseFilters(new WsValidationFilter())
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -34,11 +34,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly jwtService: JwtService,
   ) {}
 
-  // userId -> all the sockets of this user (one per tab)
   private onlineUsers = new Map<string, Set<string>>();
-  // userId -> clinicId
   private usersClinic = new Map<string, string | null>();
-  private rateLimiter = new WsRateLimiter();
 
   async handleConnection(client: Socket) {
     const userId = this.getUserFromToken(client);
@@ -57,7 +54,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       clinicId = null;
     }
 
-    // the client can leave before we get the clinic
     if (!client.connected) return;
 
     this.usersClinic.set(userId, clinicId);
@@ -75,7 +71,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
     }
 
-    // send the list of users already online
     client.emit('onlineUsers', { userIds: this.getOnlineUsers(clinicId) });
   }
 
@@ -87,20 +82,17 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (!sockets) return;
     sockets.delete(client.id);
 
-    // user still have another tab open
     if (sockets.size > 0) return;
 
     this.onlineUsers.delete(userId);
     const clinicId = this.usersClinic.get(userId);
     this.usersClinic.delete(userId);
-    this.rateLimiter.forget(userId);
 
     if (clinicId) {
       this.server.to(`clinic:${clinicId}`).emit('greenDotUpdate', { userId, status: 'offline' });
     }
   }
 
-  // same check as jwt.strategy.ts
   private getUserFromToken(client: Socket): string | null {
     const token = readCookie(client.handshake.headers.cookie, 'accessToken');
     if (!token) return null;
@@ -124,20 +116,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return users;
   }
 
-  // return the userId if the user is logged and not spamming
-  private checkUser(client: Socket, event: string): string | null {
-    const userId = client.data.userId;
-    if (!userId) return null;
-    if (!this.rateLimiter.consume(userId, event)) {
-      client.emit('rateLimited', { event });
-      return null;
-    }
-    return userId;
+  private checkUser(client: Socket): string | null {
+    return client.data.userId ?? null;
   }
 
   @SubscribeMessage('joinRoom')
   async handleJoin(@ConnectedSocket() client: Socket, @MessageBody() { chatID }: JoinRoomDto) {
-    const userId = this.checkUser(client, 'joinRoom');
+    const userId = this.checkUser(client);
     if (!userId) return;
 
     const hasAccess = await this.chatService.verifyChatAccess(chatID, userId);
@@ -153,7 +138,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @SubscribeMessage('sendMessage')
   async handleSend(@ConnectedSocket() client: Socket, @MessageBody() { chatID, text }: SendMessageDto) {
-    const senderId = this.checkUser(client, 'sendMessage');
+    const senderId = this.checkUser(client);
     if (!senderId) return;
 
     const hasAccess = await this.chatService.verifyChatAccess(chatID, senderId);
@@ -162,7 +147,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const savedMsg = await this.chatService.saveMessage(chatID, senderId, text);
     this.server.to(chatID).emit('receiveNewMessage', savedMsg);
 
-    // notify the receiver in all his tabs
     const receiverId = await this.chatService.getChatReceiverId(chatID, senderId);
     if (receiverId) {
       this.server.to(`user:${receiverId}`).emit('newNotification', { chatId: chatID });
@@ -171,7 +155,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @SubscribeMessage('markAsRead')
   async handleMarkAsread(@ConnectedSocket() client: Socket, @MessageBody() { chatID }: JoinRoomDto) {
-    const userId = this.checkUser(client, 'markAsRead');
+    const userId = this.checkUser(client);
     if (!userId) return;
 
     const hasAccess = await this.chatService.verifyChatAccess(chatID, userId);
