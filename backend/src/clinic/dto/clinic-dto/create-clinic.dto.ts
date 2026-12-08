@@ -2,7 +2,7 @@ import { Transform, Type } from "class-transformer";
 import {
   ArrayNotEmpty,
   IsArray,
-  IsDecimal,
+	IsDecimal,
   IsEnum,
   IsLatitude,
   IsLongitude,
