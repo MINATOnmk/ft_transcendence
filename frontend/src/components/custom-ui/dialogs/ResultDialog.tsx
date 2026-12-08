@@ -12,6 +12,8 @@ import {
   getBookingResult,
   type Result,
 } from "@/APIs/resultApi";
+import { useAuth } from "@/context/useAuth";
+import { UserRole } from "@/types/UsersTypes";
 
 interface ResultDialogProps {
   bookingId: string | null;
@@ -89,6 +91,7 @@ function TextValue({ text }: { text: string | null }) {
 }
 
 export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
+  const { user } = useAuth();
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -206,7 +209,7 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
 
           {!loading && !error && !result && (
             <p className="py-10 text-center text-sm text-slate-500">
-              The doctor has not added a result for this appointment yet.
+              The doctor has not adffded a result for this appointment yet.
             </p>
           )}
 
@@ -217,7 +220,7 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                 {result.diagnosis ? result.diagnosis : "Not provided"}
               </h2>
 
-              {result.follow_up_required && (
+              {user?.role === UserRole.PATIENT && result.follow_up_required && (
                 <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <LuCalendarDays className="size-6 shrink-0 text-(--primary-color)" />
@@ -320,7 +323,6 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                 Download attachment
               </a>
             )}
-
           </div>
         )}
       </DialogContent>
