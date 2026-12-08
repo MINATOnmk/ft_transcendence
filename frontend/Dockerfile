@@ -18,6 +18,3 @@ COPY . .
 EXPOSE 5173
 
 CMD ["npm", "run", "dev", "--", "--host"]
-
-
-# 3 and 4 stage later 
