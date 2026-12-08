@@ -260,6 +260,7 @@ export const ProfileDoctorUserSchema = z.object({
     cin: z.string().regex(/^[A-Za-z0-9]*$/, "CIN must contain only letters and digits"),
     education: z.string().max(200, "Education is too long (max 200 characters)"),
     specialtyId: z.string().uuid("Specialty ID must be a valid UUID"),
+    languages: z.string().max(200, "Languages is too long (max 200 characters)"),
 
 });
 

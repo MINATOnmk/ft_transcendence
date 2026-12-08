@@ -198,21 +198,15 @@ export class DoctorService {
 
   // * ############################################################
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
-    let { email, user_id, clinic_id, language, ...dto } = updateDoctorDto;
+    let { email, user_id, clinic_id, ...dto } = updateDoctorDto;
     const doctor: Doctor = (await this.findOne(id)).data;
 
-    if (
-      dto?.specialty_id !== undefined &&
-      dto?.specialty_id !== null &&
-      dto?.specialty_id !== doctor.specialty_id
-    ) {
-      await this.specialtiesService.findOne(dto.specialty_id);
-      doctor.specialty_id = dto.specialty_id;
+    if (dto.specialty_id && dto.specialty_id !== doctor.specialty_id) {
+        await this.specialtiesService.findOne(dto.specialty_id);
     }
 
     if (
-      dto?.cin !== undefined &&
-      dto?.cin !== null &&
+      dto?.cin &&
       dto?.cin !== doctor.cin
     ) {
       const sameCIN: Doctor | null = await this.DoctorRepository.findOne({
@@ -222,14 +216,6 @@ export class DoctorService {
       if (sameCIN) {
         throw new ConflictException(`a Docotr with this cin already exist!`);
       }
-    }
-
-    if (
-      language !== undefined &&
-      language !== null &&
-      language !== doctor.language
-    ) {
-      doctor.language = language;
     }
 
     if (email && email !== doctor.user.email) {

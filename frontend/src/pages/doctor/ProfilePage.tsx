@@ -59,6 +59,19 @@ const getErrorMessage = (error: unknown) => {
   return "Something went wrong";
 };
 
+const LANGUAGES = [
+  "Arabic",
+  "French",
+  "English",
+  "Amazigh",
+  "Spanish",
+  "German",
+  "Italian",
+  "Portuguese",
+  "Turkish",
+  "Russian",
+  "Chinese",
+];
 export default function Profile() {
   const { setUser, setProfile, profile } = useAuth();
   const [ ClinicSpecialities, setClinicSpecialities ] = useState([]);
@@ -69,13 +82,6 @@ export default function Profile() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const SETTINGLIST: SettingType[] = [
-    // {
-    //   title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
-    //   description: "Add an extra layer of security to your account",
-    //   Icon: LuShieldCheck,
-    //   color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
-    //   action: () => console.log("2FA"),
-    // },
     {
       title: "Change password",
       description: "Update your password to keep your account secure",
@@ -307,6 +313,41 @@ export default function Profile() {
 
                             <div className="flex flex-wrap gap-2">
                             {ClinicSpecialities && ClinicSpecialities.map((ele: { id: string; name: string }) => {
+                                const selected = field.value === ele.id;
+                                return (
+                                <Badge
+                                    key={ele.id}
+                                    variant="outline"
+                                    onClick={() =>
+                                    field.onChange(selected ? "" : ele.id)
+                                    }
+                                    className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                                >
+                                    {ele.name}
+                                    {selected && <LuX />}
+                                </Badge>
+                                );
+                            })}
+                            </div>
+
+                            {fieldState.error && (
+                            <p className="text-sm text-red-500">
+                                {fieldState.error.message}
+                            </p>
+                            )}
+                        </Field>
+                        )}
+                    />
+
+                    <Controller
+                        name="languages"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                        <Field>
+                            <FieldLabel>Specialities offered</FieldLabel>
+
+                            <div className="flex flex-wrap gap-2">
+                            {LANGUAGES && LANGUAGES.map((ele) => {
                                 const selected = field.value === ele.id;
                                 return (
                                 <Badge
