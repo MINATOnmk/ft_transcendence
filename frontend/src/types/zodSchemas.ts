@@ -209,5 +209,33 @@ export const clinicRequestSchema = z.object({
     .max(2000, "Message is too long (max 2000 characters)"),
 });
 
+const resultText = z.string().trim().max(2000, "Max 2000 characters");
+
+export const resultSchema = z
+  .object({
+    symptoms: resultText,
+    diagnosis: resultText,
+    treatment: resultText,
+    prescription: resultText,
+    recommendations: resultText,
+    lab_tests_requested: resultText,
+    follow_up_required: z.boolean(),
+    follow_up_date: z.string(),
+    file: z
+      .instanceof(File)
+      .refine((file) => file.size <= 10 * 1024 * 1024, "Max file size is 10MB")
+      .refine(
+        (file) => ["application/pdf", "image/jpeg", "image/png"].includes(file.type),
+        "Only PDF, JPG and PNG files are allowed",
+      )
+      .optional(),
+  })
+  .refine((data) => !data.follow_up_required || data.follow_up_date !== "", {
+    message: "Please choose a follow-up date",
+    path: ["follow_up_date"],
+  });
+
+export type ResultSchema = z.infer<typeof resultSchema>;
+
 
 export type ClinicRequestSchema = z.infer<typeof clinicRequestSchema>;

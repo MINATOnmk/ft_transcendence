@@ -33,11 +33,14 @@ import WeeklySchedulePage from "@/pages/WeeklySchedulePage";
 import ChatPage from "@/pages/chat/ChatPage.tsx";
 import DoctorOverview from "@/pages/doctor/Overview";
 import DoctorProfile from "@/pages/doctor/ProfilePage.tsx";
+import PatientInfoPage from "@/pages/doctor/PatientInfoPage.tsx";
+
 
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
 import ContactPage from "@/pages/ContactPage";
 import Inbox from "@/pages/super-user/Inbox.tsx";
+
 
 const routes = createBrowserRouter([
   {
@@ -216,8 +219,8 @@ const routes = createBrowserRouter([
                     element: <WeeklySchedulePage />,
                   },
                   {
-                    path: "patients",
-                    element: <h1>hello from doctor patients</h1>,
+                    path: "bookings/:bookingId",
+                    element: <PatientInfoPage />,
                   },
                   {
                     path: "chat",
