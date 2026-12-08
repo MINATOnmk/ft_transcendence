@@ -665,15 +665,15 @@ export default function ClinicPage() {
                         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                           <span className="flex items-center gap-1.5">
                             <LuLocateFixed className="size-4 text-slate-400" />
-                            {clinicData?.city?.name || "N/A"}
+                            {clinicData?.city?.name || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuBuilding className="size-4 text-slate-400" />
-                            {clinicData?.address || "N/A"}
+                            {clinicData?.address || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuPhone className="size-4 text-slate-400" />
-                            {clinicData?.phone || "N/A"}
+                            {clinicData?.phone || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuGlobe className="size-4 text-slate-400" />
@@ -687,7 +687,7 @@ export default function ClinicPage() {
                                 {clinicData.website}
                               </a>
                             ) : (
-                              "N/A"
+                              "Not Provided"
                             )}
                           </span>
                         </div>
@@ -706,7 +706,7 @@ export default function ClinicPage() {
 
                       <div className="sm:pl-10.5">
                         <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                          {clinicData?.description || "N/A"}
+                          {clinicData?.description || "Not Provided"}
                         </p>
                       </div>
                     </section>

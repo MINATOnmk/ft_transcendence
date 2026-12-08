@@ -273,7 +273,7 @@ export default function Profile() {
                     >
                       {profile?.user?.role === "doctor"
                         ? "Doctor"
-                        : "N/A"}
+                        : "Not Provided"}
                     </Badge>
                   </div>
                 </div>

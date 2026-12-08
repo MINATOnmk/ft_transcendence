@@ -54,13 +54,13 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
             <div className={dialogStyle.row}>
               <span className={dialogStyle.rowLabel}>Phone</span>
               <span className={dialogStyle.rowValue}>
-                {employee?.phone || "N/A"}
+                {employee?.phone || "Not Provided"}
               </span>
             </div>
             <div className={dialogStyle.row}>
               <span className={dialogStyle.rowLabel}>CIN</span>
               <span className={dialogStyle.rowValue}>
-                <span className="uppercase">{employee?.cin || "N/A"}</span>
+                <span className="uppercase">{employee?.cin || "Not Provided"}</span>
               </span>
             </div>
             <div className={dialogStyle.row}>
@@ -77,7 +77,7 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
                 <div className={dialogStyle.row}>
                   <span className={dialogStyle.rowLabel}>Specialty</span>
                   <span className={dialogStyle.rowValue}>
-                    {doctor.specialty?.name || "N/A"}
+                    {doctor.specialty?.name || "Not Provided"}
                   </span>
                 </div>
                 <div className={dialogStyle.row}>
@@ -85,19 +85,19 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
                   <span className={dialogStyle.rowValue}>
                     {doctor.language
                       ? doctor.language.split("|").join(", ")
-                      : "N/A"}
+                      : "Not Provided"}
                   </span>
                 </div>
                 <div className={dialogStyle.row}>
                   <span className={dialogStyle.rowLabel}>Education</span>
                   <span className={dialogStyle.rowValue}>
-                    {doctor.education || "N/A"}
+                    {doctor.education || "Not Provided"}
                   </span>
                 </div>
                 <div className={dialogStyle.row}>
                   <span className={dialogStyle.rowLabel}>About</span>
                   <span className={dialogStyle.rowValue}>
-                    {doctor.about || "N/A"}
+                    {doctor.about || "Not Provided"}
                   </span>
                 </div>
               </>

@@ -274,7 +274,7 @@ export default function Profile() {
                     >
                       {profile?.user?.role === UserRole.RECEPTION_EMPLOYEE
                         ? "reception employee"
-                        : "N/A"}
+                        : "Not Provided"}
                     </Badge>
                   </div>
                 </div>
