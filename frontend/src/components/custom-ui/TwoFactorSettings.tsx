@@ -17,6 +17,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { LockKeyhole } from "lucide-react";
+import { dialogStyle } from "./dialogs/dialogStyles";
 
 type TwoFactorSettingsProps = {
   is2FAEnabled: boolean;
@@ -162,14 +163,19 @@ export default function TwoFactorSettings({
         />
 
         {is2FAEnabled ? (
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Change 2FA state</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to disable 2FA
-              </DialogDescription>
+          <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+            <DialogHeader className={dialogStyle.header}>
+              <div className={dialogStyle.dangerIcon}>
+                <LockKeyhole className="size-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <DialogTitle className={dialogStyle.title}>Change 2FA state</DialogTitle>
+                <DialogDescription className={dialogStyle.description}>
+                  Are you sure you want to disable 2FA
+                </DialogDescription>
+              </div>
             </DialogHeader>
-            <DialogFooter>
+            <DialogFooter className={dialogStyle.footer}>
               <DialogClose render={<Button variant="outline">Cancel</Button>} />
               <Button
                 onClick={onDisable2FA}
@@ -181,17 +187,23 @@ export default function TwoFactorSettings({
             </DialogFooter>
           </DialogContent>
         ) : (
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Set up Two-Factor Authentication</DialogTitle>
-
-              <DialogDescription>
-                Scan the QR code with your authenticator app, then enter the
-                6-digit code below.
-              </DialogDescription>
+          <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+            <DialogHeader className={dialogStyle.header}>
+              <div className={dialogStyle.icon}>
+                <LockKeyhole className="size-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <DialogTitle className={dialogStyle.title}>
+                  Set up Two-Factor Authentication
+                </DialogTitle>
+                <DialogDescription className={dialogStyle.description}>
+                  Scan the QR code with your authenticator app, then enter the
+                  6-digit code below.
+                </DialogDescription>
+              </div>
             </DialogHeader>
 
-            <div className="w-full">
+            <div className={dialogStyle.body}>
               <div className="flex flex-col items-center justify-center p-4">
                 {is2FASetupLoading ? (
                   <Skeleton className="w-48 h-48 rounded-[14px]" />
@@ -230,7 +242,7 @@ export default function TwoFactorSettings({
               />
             </div>
 
-            <DialogFooter>
+            <DialogFooter className={dialogStyle.footer}>
               <DialogClose
                 render={
                   <Button variant="outline" disabled={is2FAVerifying}>

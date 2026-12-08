@@ -1,5 +1,5 @@
 import api from "@/APIs/api";
-import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import { ModalResetPassword } from "@/components/custom-ui/dialogs/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
     ModalDeleteAccount,
@@ -22,6 +22,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/context/useAuth";
+import { UserRole } from "@/types/UsersTypes";
 import {
   settingsFormSchema,
   type settingsFormSchemaType,
@@ -271,9 +272,9 @@ export default function Profile() {
                       variant="secondary"
                       className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
                     >
-                      {profile?.user?.role === "clinic_admin"
-                        ? "Clinic Admin"
-                        : "N/A"}
+                      {profile?.user?.role === UserRole.RECEPTION_EMPLOYEE
+                        ? "reception employee"
+                        : "Not Provided"}
                     </Badge>
                   </div>
                 </div>

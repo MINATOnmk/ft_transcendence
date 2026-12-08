@@ -66,7 +66,13 @@ function getLabTests(text: string | null) {
   return tests;
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="grid gap-2 border-t border-slate-200 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
       <p className="text-sm font-medium text-slate-500">{label}</p>
@@ -181,13 +187,19 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {loading && (
-            <p role="status" className="py-10 text-center text-sm text-slate-500">
+            <p
+              role="status"
+              className="py-10 text-center text-sm text-slate-500"
+            >
               Loading result…
             </p>
           )}
 
           {!loading && error && (
-            <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-xl bg-red-50 p-4 text-sm text-red-700"
+            >
               {error}
             </p>
           )}
@@ -213,7 +225,8 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                       Your doctor wants to see you again
                       {result.follow_up_date && (
                         <>
-                          {" "}on{" "}
+                          {" "}
+                          on{" "}
                           <span className="font-bold text-slate-900">
                             {formatDay(result.follow_up_date)}
                           </span>
@@ -259,7 +272,9 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                         >
                           {test.name}
                           {test.code && (
-                            <span className="ml-1 font-semibold text-slate-500">{test.code}</span>
+                            <span className="ml-1 font-semibold text-slate-500">
+                              {test.code}
+                            </span>
                           )}
                         </span>
                       ))}
@@ -288,7 +303,8 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
         {!loading && !error && result && (
           <div className="flex items-center justify-between gap-4 border-t border-slate-200 px-6 py-4">
             <p className="text-sm text-slate-500">
-              Written on {new Date(result.created_at).toLocaleDateString("en-GB", {
+              Written on{" "}
+              {new Date(result.created_at).toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",

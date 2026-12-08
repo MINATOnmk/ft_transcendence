@@ -17,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import type { DoctorProfileData } from "@/pages/DoctorProfile/DoctorProfile";
-import { DateSelection } from "./Dateselection";
-import { DailySlots, type TimeSlot } from "./DailySlots";
+import { DateSelection } from "@/components/custom-ui/Dateselection";
+import { DailySlots, type TimeSlot } from "@/components/custom-ui/DailySlots";
 import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 

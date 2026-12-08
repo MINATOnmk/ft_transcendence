@@ -1,5 +1,5 @@
 import { LuLogOut, LuTriangleAlert } from "react-icons/lu";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -9,8 +9,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
+} from "@/components/ui/dialog";
+import { dialogStyle } from "./dialogStyles";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 
 interface ModalLogOutProps {
   logout: () => void;
@@ -34,18 +39,23 @@ export const ModalLogOut = ({ logout }: ModalLogOutProps) => {
           </DialogTrigger>
         </SidebarMenuItem>
       </SidebarMenu>
-      <DialogContent className="globale-card-style p-4! sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <LuTriangleAlert className="text-red-500" aria-hidden="true" />
-            Log out
-          </DialogTitle>
-          <DialogDescription>
-            Are you sure you want to log out? You will need to log in again to
-            access your account.
-          </DialogDescription>
+      <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+        <DialogHeader className={dialogStyle.header}>
+          <div className={dialogStyle.dangerIcon}>
+            <LuTriangleAlert className="size-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <DialogTitle className={dialogStyle.title}>Log out</DialogTitle>
+            <DialogDescription className={dialogStyle.description}>
+              You will need to log in again.
+            </DialogDescription>
+          </div>
         </DialogHeader>
-        <DialogFooter className="gap-2">
+        <div className={dialogStyle.body}>
+          Are you sure you want to log out? You will need to log in again to
+          access your account.
+        </div>
+        <DialogFooter className={dialogStyle.footer}>
           <DialogClose
             render={
               <Button variant="ghost" className="btnGhost">

@@ -34,7 +34,7 @@ import {
   getLocalDate,
   patientName,
 } from "../../reception/appointmentHelpers";
-import { AppointmentDetails } from "../../reception/components/AppointmentDetails";
+import { AppointmentDetails } from "@/components/custom-ui/dialogs/AppointmentDetails";
 import { AppointmentStatus } from "../../reception/components/AppointmentStatus";
 import { useNavigate } from "react-router-dom";
 

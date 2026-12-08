@@ -27,7 +27,7 @@ import {
   SidebarMenuItem,
 } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { ModalLogOut } from "../custom-ui/LogOut";
+import { ModalLogOut } from "@/components/custom-ui/dialogs/LogOut";
 
 interface NavLink {
   name: string;
