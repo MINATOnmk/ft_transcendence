@@ -7,8 +7,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatDate } from "@/utils/helperFunctions";
-import { doctorName, patientName } from "../appointmentHelpers";
-import { AppointmentStatus } from "./AppointmentStatus";
+import { doctorName, patientName } from "@/pages/reception/appointmentHelpers";
+import { AppointmentStatus } from "@/pages/reception/components/AppointmentStatus";
 
 interface AppointmentDetailsProps {
   booking: ReceptionBooking | undefined;

@@ -8,7 +8,7 @@ import {
   type Booking,
 } from "@/APIs/bookingApi";
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
-import { ResultDialog } from "@/components/custom-ui/ResultDialog";
+import { ResultDialog } from "@/components/custom-ui/dialogs/ResultDialog";
 import { useAuth } from "@/context/useAuth";
 
 const DOCTOR_PATH = "/dashboard/patient/doctors";

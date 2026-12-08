@@ -59,7 +59,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
-import { DeleteClinicDialog } from "./DeleteClinicDialog";
+import { DeleteClinicDialog } from "@/components/custom-ui/dialogs/DeleteClinicDialog";
 
 const PROFILE_FIELDS: {
   label: string;
@@ -375,7 +375,7 @@ export default function ClinicPage() {
                     type="button"
                     variant="destructive"
                     onClick={() => setDeleteOpen(true)}
-                    className="btnDestructive"
+                    // className="btnDestructive"
                   >
                     <LuTrash2 /> Delete
                   </Button>
