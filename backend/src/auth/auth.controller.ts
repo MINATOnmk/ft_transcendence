@@ -13,7 +13,6 @@ import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.
 import { VerifyTwoFactorDto } from './two-factor-auth/dto/verify-two-factor.dto.js';
 import { Verify2FADto } from './dto/verify-2fa.dto.js';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_THROTTLE } from '../common/rate-limit/rate-limit.constants.js';
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +23,6 @@ export class AuthController {
         private readonly twoFactorAuthService: TwoFactorAuthService,
     ) {}
       
-    @Throttle(AUTH_THROTTLE.login)
     @UseGuards(LocalAuthGuard) 
     @Post("login")
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
@@ -54,7 +52,6 @@ export class AuthController {
         return response;
     }
 
-    @Throttle(AUTH_THROTTLE.register)
     @Post("register")
     async register(@Body() registerData : RegisterDto, @Res({ passthrough: true }) res : Response) {
 
@@ -77,7 +74,6 @@ export class AuthController {
         return response;
     }
 
-    @Throttle(AUTH_THROTTLE.refresh)
     @Post("refresh")
     async refresh(@Req() req : Request, @Res({ passthrough: true }) res : Response) {
         const refreshTokenFromCookies = req.cookies?.refreshToken;
@@ -99,7 +95,6 @@ export class AuthController {
         return response;
     }
 
-    @Throttle(AUTH_THROTTLE.logout)
     @Post("logout")
     @HttpCode(200)
     async logout(@Req() req : Request, @Res({passthrough : true}) res : Response) {
@@ -112,13 +107,11 @@ export class AuthController {
         return { message: 'Logged out' };
     }
 
-    @Throttle(AUTH_THROTTLE.google)
     @UseGuards(GoogleAuthGuard)
     @Get("google")
     googleLogin() {
     }
 
-    @Throttle(AUTH_THROTTLE.google)
     @UseGuards(GoogleAuthGuard) 
     @Get("google/callback")
     async googleCallback(@Req() req : any, @Res() res : Response) {
@@ -147,7 +140,6 @@ export class AuthController {
         // return response;
     }
 
-    @Throttle(AUTH_THROTTLE.session)
     @Get("session")
     async session(@Req() req : Request, @Res({ passthrough: true }) res : Response) {
         const user = this.authService.getUserInfoFromAccessToken(req.cookies?.accessToken);
@@ -178,7 +170,6 @@ export class AuthController {
 
 
     // change password
-    @Throttle(AUTH_THROTTLE.changePassword)
     @UseGuards(JwtAuthGuard)
     @Post('change-password')
     @HttpCode(200)                    
@@ -187,7 +178,6 @@ export class AuthController {
     }
 
     // forgot password
-    @Throttle(AUTH_THROTTLE.forgotPassword)
     @Post("forgot-password")
     @HttpCode(200)
     forgotPassword(@Body() dto : ForgotPasswordDto) {
@@ -195,7 +185,6 @@ export class AuthController {
     }
 
     // reset password
-    @Throttle(AUTH_THROTTLE.resetPassword)
     @Post('reset-password')
     @HttpCode(200)
     resetPassword(@Body() dto : ResetPasswordDto) {
@@ -235,7 +224,6 @@ export class AuthController {
 
     //=======2fa==========
 
-    @Throttle(AUTH_THROTTLE.twoFaSetup)
 @UseGuards(JwtAuthGuard) 
 @Post('2fa/setup')
 async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
@@ -249,7 +237,6 @@ async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
     return { qrCode };
 }
 
-    @Throttle(AUTH_THROTTLE.twoFaEnable)
 @UseGuards(JwtAuthGuard) 
 @Post('2fa/enable')
 async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
@@ -259,7 +246,6 @@ async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
   );
 }
 
-@Throttle(AUTH_THROTTLE.twoFaVerify)
 @Post('2fa/verify')
 async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
 
