@@ -36,6 +36,7 @@ import {
 } from "../../reception/appointmentHelpers";
 import { AppointmentDetails } from "../../reception/components/AppointmentDetails";
 import { AppointmentStatus } from "../../reception/components/AppointmentStatus";
+import { useNavigate } from "react-router-dom";
 
 const filters = [
   { value: "CHECKED_IN", label: "Checked in" },
@@ -67,6 +68,7 @@ export function DoctorAppointmentsTable({
   onDateChange,
   onBookingUpdated,
 }: DoctorAppointmentsTableProps) {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState("CHECKED_IN");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -257,10 +259,11 @@ export function DoctorAppointmentsTable({
                               <Button
                                 variant="outline"
                                 className="h-9 rounded-lg border-[#e3eaf6] text-slate-600"
-                                onClick={() => setSelectedId(booking.id)}
+                                // onClick={() => setSelectedId(booking.id)}
+                                onClick={() => navigate(`bookings/${booking.id}`)}
                                 aria-label={`View appointment for ${patientName(booking)}`}
                               >
-                                View
+                                Viewwww
                               </Button>
                               {canComplete(booking) && (
                                 <Button

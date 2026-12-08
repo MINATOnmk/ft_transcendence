@@ -209,5 +209,58 @@ export const clinicRequestSchema = z.object({
     .max(2000, "Message is too long (max 2000 characters)"),
 });
 
+const resultText = z.string().trim().max(2000, "Max 2000 characters");
+
+export const resultSchema = z
+  .object({
+    symptoms: resultText,
+    diagnosis: resultText,
+    treatment: resultText,
+    prescription: resultText,
+    recommendations: resultText,
+    lab_tests_requested: resultText,
+    follow_up_required: z.boolean(),
+    follow_up_date: z.string(),
+    file: z
+      .instanceof(File)
+      .refine((file) => file.size <= 10 * 1024 * 1024, "Max file size is 10MB")
+      .refine(
+        (file) => ["application/pdf", "image/jpeg", "image/png"].includes(file.type),
+        "Only PDF, JPG and PNG files are allowed",
+      )
+      .optional(),
+  })
+  .refine((data) => !data.follow_up_required || data.follow_up_date !== "", {
+    message: "Please choose a follow-up date",
+    path: ["follow_up_date"],
+  });
+
+export type ResultSchema = z.infer<typeof resultSchema>;
+
 
 export type ClinicRequestSchema = z.infer<typeof clinicRequestSchema>;
+
+export const ProfileDoctorUserSchema = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(50),
+  last_name: z.string().trim().min(1, "Last name is required").max(50),
+  email: z.string().email("Please enter a valid email address"),
+  about: z.string().max(200, "About is too long (max 200 characters)"),
+    phone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\+?\d{10,15}$/.test(v), "Enter 10 to 15 digits (optional +)"),
+  photo: z
+    .instanceof(File, { message: "Please upload a file." })
+    .refine((file) => file.size <= 2 * 1024 * 1024, `Max file size is 2MB.`)
+    .refine(
+      (file) => ["image/jpeg", "image/png", "image/jpg", "image/webp"].includes(file.type),
+      "Only .png, .jpg, .jpeg and .webp formats are supported.",
+    )
+    .nullish(),
+    cin: z.string().regex(/^[A-Za-z0-9]*$/, "CIN must contain only letters and digits"),
+    education: z.string().max(200, "Education is too long (max 200 characters)"),
+    specialtyId: z.string().uuid("Specialty ID must be a valid UUID"),
+    languages: z.array(z.string()),
+});
+
+export type ProfileDoctorUserSchemaType = z.infer<typeof ProfileDoctorUserSchema>;

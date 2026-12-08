@@ -24,7 +24,7 @@ export class ContactMessage {
   @Column({ type: "enum", enum: ContactType })
   type: ContactType;
 
- @Column({ type: "varchar", length: 50 })
+  @Column({ type: "varchar", length: 50 })
   first_name: string;
 
   @Column({ type: "varchar", length: 50 })
