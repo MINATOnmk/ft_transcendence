@@ -8,6 +8,7 @@ import {
   type ReceptionBooking,
 } from "@/APIs/bookingApi";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -126,7 +127,9 @@ export function AppointmentsTable({
   function handleDateChange(date: string) {
     if (!date || date === selectedDate) return;
 
-    setReservedHeight(tableBodyRef.current?.getBoundingClientRect().height ?? 0);
+    setReservedHeight(
+      tableBodyRef.current?.getBoundingClientRect().height ?? 0,
+    );
     setFilter("ALL");
     setQuery("");
     setDoctorId("ALL");
@@ -234,7 +237,10 @@ export function AppointmentsTable({
                 onClick={onRefresh}
                 disabled={isLoading}
               >
-                <LuRefreshCw aria-hidden="true" className={isLoading ? "motion-safe:animate-spin" : undefined} />
+                <LuRefreshCw
+                  aria-hidden="true"
+                  className={isLoading ? "motion-safe:animate-spin" : undefined}
+                />
               </Button>
             </div>
           </div>
@@ -353,6 +359,12 @@ export function AppointmentsTable({
                           <TableCell className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               <Avatar size="lg">
+                                {booking.patient?.photo_url && (
+                                  <AvatarImage
+                                    src={booking.patient.photo_url}
+                                    alt=""
+                                  />
+                                )}
                                 <AvatarFallback
                                   className={`font-semibold ${avatarTint(booking.patient_id)}`}
                                 >
