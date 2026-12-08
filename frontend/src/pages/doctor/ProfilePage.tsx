@@ -2,7 +2,7 @@ import api from "@/APIs/api";
 import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
-    ModalDeleteAccount,
+  ModalDeleteAccount,
   SettingCard,
   type SettingType,
 } from "@/components/custom-ui/SettingCard";
@@ -32,7 +32,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-    LuBookOpen,
+  LuBookOpen,
   LuGlobe,
   LuIdCard,
   LuKeyRound,
@@ -71,9 +71,12 @@ const LANGUAGES = [
   "Russian",
   "Chinese",
 ];
+
+type Specialty = { id: string; name: string };
+
 export default function Profile() {
   const { setUser, setProfile, profile } = useAuth();
-  const [ ClinicSpecialities, setClinicSpecialities ] = useState([]);
+  const [clinicSpecialties, setClinicSpecialties] = useState<Specialty[]>([]);
 
   const [editingProfile, setEditingProfile] = useState(false);
   const [is2FAEnabled, setIs2FAEnabled] = useState(profile?.user?.twoFactorEnabled ?? false);
@@ -101,11 +104,12 @@ export default function Profile() {
   const cin = profile && "cin" in profile ? profile.cin : null;
   const bio = profile && "about" in profile ? profile.about : null;
   const education = profile && "education" in profile ? profile.education : null;
-    const language: string[] =
+  const specialty = profile && "specialty" in profile ? profile.specialty : null;
+  const clinicId = profile && "clinic_id" in profile ? profile.clinic_id : null;
+  const languages: string[] =
     profile && "language" in profile && profile.language
-    ? profile.language.split("|")
-    : [];  
-    const specialty = profile && "specialty" in profile ? profile.specialty : null;
+      ? profile.language.split("|")
+      : [];
 
   const getFormValues = () => ({
     first_name: profile?.first_name ?? "",
@@ -116,7 +120,7 @@ export default function Profile() {
     education: education ?? "",
     about: bio ?? "",
     specialtyId: specialty?.id ?? "",
-    languages: language,
+    languages: languages,
     photo: null,
   });
 
@@ -126,14 +130,13 @@ export default function Profile() {
     reset,
     setValue,
     control,
-    formState: { errors, isSubmitting }, 
+    formState: { errors, isSubmitting },
   } = useForm<ProfileDoctorUserSchemaType>({
     resolver: zodResolver(ProfileDoctorUserSchema),
     defaultValues: getFormValues(),
   });
 
   const onSubmit = async (data: ProfileDoctorUserSchemaType) => {
-    console.log("Submitting form data:", data);
     if (!profile?.id) {
       toast.error("User profile not found. Please log in again.");
       return;
@@ -149,7 +152,7 @@ export default function Profile() {
     formData.append("education", data.education);
     formData.append("specialty_id", data.specialtyId);
 
-    if (data.languages && data.languages.length > 0) {
+    if (data.languages.length > 0) {
       formData.append("language", data.languages.join("|"));
     }
     if (data.photo) formData.append("picture", data.photo);
@@ -173,7 +176,7 @@ export default function Profile() {
     { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
     { label: "Phone", value: phone, icon: <LuPhone /> },
     { label: "CIN", value: cin, icon: <LuIdCard /> },
-    { label: "Language", value: language.join(", "), icon: <LuGlobe /> },
+    { label: "Language", value: languages.join(", "), icon: <LuGlobe /> },
     { label: "Education", value: education, icon: <LuBookOpen /> },
     { label: "Specialty", value: specialty?.name ?? "", icon: <LuStar /> },
   ];
@@ -196,19 +199,13 @@ export default function Profile() {
   ] as const;
 
   useEffect(() => {
-      const getClinic = async () => {
-          if (!profile) return;
-      
-          const clinicId = ("clinic_id" in profile) ? profile?.clinic_id : null;
-          if (clinicId) {
-            const res = await api.get(`/clinic/${clinicId}`).then((response) => response.data.data);
-            setClinicSpecialities(res?.specialties || []);
-          }
-    }
+    if (!clinicId) return;
 
-    getClinic();
-    
-  }, [profile]);
+    api
+      .get(`/clinic/${clinicId}`)
+      .then((res) => setClinicSpecialties(res.data.data?.specialties || []))
+      .catch((error) => toast.error(getErrorMessage(error)));
+  }, [clinicId]);
 
   return (
     <>
@@ -271,35 +268,32 @@ export default function Profile() {
                 className="w-full space-y-5"
               >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {formFields.map((field) => (
-                        <Field key={field.name}>
-                        <FieldLabel htmlFor={field.name}>
-                            {field.label}
-                        </FieldLabel>
-                        <Input
-                            id={field.name}
-                            type="text"
-                            placeholder={field.placeholder}
-                            {...register(field.name)}
-                        />
-                        {errors[field.name] && (
-                            <FieldError errors={[errors[field.name]]} />
-                        )}
-                        </Field>
-                    ))}
-
-                    <Field>
-                        <FieldLabel htmlFor="about">About</FieldLabel>
-                        <Textarea
-                            id="about"
-                            rows={4}
-                            placeholder="Tell us a little about yourself..."
-                            className="field-sizing-fixed resize-none"
-                            {...register("about")}
-                        />
-                        {errors.about && <FieldError errors={[errors.about]} />}
+                  {formFields.map((field) => (
+                    <Field key={field.name}>
+                      <FieldLabel htmlFor={field.name}>{field.label}</FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="text"
+                        placeholder={field.placeholder}
+                        {...register(field.name)}
+                      />
+                      {errors[field.name] && (
+                        <FieldError errors={[errors[field.name]]} />
+                      )}
                     </Field>
+                  ))}
 
+                  <Field>
+                    <FieldLabel htmlFor="about">About</FieldLabel>
+                    <Textarea
+                      id="about"
+                      rows={4}
+                      placeholder="Tell us a little about yourself..."
+                      className="field-sizing-fixed resize-none"
+                      {...register("about")}
+                    />
+                    {errors.about && <FieldError errors={[errors.about]} />}
+                  </Field>
 
                   <Field>
                     <FieldLabel htmlFor="photo">Profile picture</FieldLabel>
@@ -312,83 +306,65 @@ export default function Profile() {
                     {errors.photo && <FieldError errors={[errors.photo]} />}
                   </Field>
 
-                    <Controller
-                        name="specialtyId"
-                        control={control}
-                        render={({ field, fieldState }) => (
-                        <Field>
-                            <FieldLabel>Specialities offered</FieldLabel>
+                  <Controller
+                    name="specialtyId"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Field>
+                        <FieldLabel>Specialty</FieldLabel>
+                        <div className="flex flex-wrap gap-2">
+                          {clinicSpecialties.map((item) => {
+                            const selected = field.value === item.id;
+                            return (
+                              <Badge
+                                key={item.id}
+                                variant="outline"
+                                onClick={() => field.onChange(selected ? "" : item.id)}
+                                className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                              >
+                                {item.name}
+                                {selected && <LuX />}
+                              </Badge>
+                            );
+                          })}
+                        </div>
+                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      </Field>
+                    )}
+                  />
 
-                            <div className="flex flex-wrap gap-2">
-                            {ClinicSpecialities && ClinicSpecialities.map((ele: { id: string; name: string }) => {
-                                const selected = field.value === ele.id;
-                                return (
-                                <Badge
-                                    key={ele.id}
-                                    variant="outline"
-                                    onClick={() =>
-                                    field.onChange(selected ? "" : ele.id)
-                                    }
-                                    className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
-                                >
-                                    {ele.name}
-                                    {selected && <LuX />}
-                                </Badge>
-                                );
-                            })}
-                            </div>
-
-                            {fieldState.error && (
-                            <p className="text-sm text-red-500">
-                                {fieldState.error.message}
-                            </p>
-                            )}
-                        </Field>
-                        )}
-                    />
-
-                    <Controller
+                  <Controller
                     name="languages"
                     control={control}
                     render={({ field, fieldState }) => (
-                        <Field>
-                            <FieldLabel>Languages spoken</FieldLabel>
-
-                            <div className="flex flex-wrap gap-2">
-                                {LANGUAGES.map((ele) => {
-                                    const current = field.value || [];
-                                    const selected = current.includes(ele);
-
-                                    const toggle = () => {
-                                        if (selected) {
-                                            field.onChange(current.filter((l) => l !== ele));
-                                        } else {
-                                            field.onChange([...current, ele]);
-                                        }
-                                    };
-
-                                    return (
-                                        <Badge
-                                            key={ele}
-                                            variant="outline"
-                                            onClick={toggle}
-                                            className={`cursor-pointer ${
-                                                selected ? "bg-blue-100 text-blue-700" : ""
-                                            }`}
-                                        >
-                                            {ele}
-                                            {selected && <LuX />}
-                                        </Badge>
-                                    );
-                                })}
-                            </div>
-
-                            {fieldState.error && (
-                                <p className="text-sm text-red-500">{fieldState.error.message}</p>
-                            )}
-                        </Field>
+                      <Field>
+                        <FieldLabel>Languages spoken</FieldLabel>
+                        <div className="flex flex-wrap gap-2">
+                          {LANGUAGES.map((item) => {
+                            const selected = field.value.includes(item);
+                            const toggle = () =>
+                              field.onChange(
+                                selected
+                                  ? field.value.filter((l) => l !== item)
+                                  : [...field.value, item],
+                              );
+                            return (
+                              <Badge
+                                key={item}
+                                variant="outline"
+                                onClick={toggle}
+                                className={`cursor-pointer ${selected ? "bg-blue-100 text-blue-700" : ""}`}
+                              >
+                                {item}
+                                {selected && <LuX />}
+                              </Badge>
+                            );
+                          })}
+                        </div>
+                        {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      </Field>
                     )}
-                    />
+                  />
                 </div>
               </form>
             ) : (
@@ -424,10 +400,10 @@ export default function Profile() {
                 <div className={STYLE_BOX}>
                   <p className={STYLE_LABEL}>
                     <LuUserRoundPen /> Bio
-                    </p>
+                  </p>
                   <p
                     className={`mt-1 text-sm leading-relaxed ${bio ? "text-slate-900" : "text-slate-400"}`}
-                    >
+                  >
                     {bio || "Not provided"}
                   </p>
                 </div>
@@ -446,15 +422,14 @@ export default function Profile() {
                     </div>
                   ))}
                 </dl>
-
               </div>
             )}
           </CardContent>
         </Card>
 
-          <Card className="w-full globale-card-style">
-             <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled}/>
-          </Card>
+        <Card className="w-full globale-card-style">
+          <TwoFactorSettings is2FAEnabled={is2FAEnabled} setIs2FAEnabled={setIs2FAEnabled} />
+        </Card>
 
         <Card className="w-full globale-card-style">
           <CardHeader>
@@ -481,7 +456,6 @@ export default function Profile() {
             <ModalResetPassword open={resetPasswordOpen} onOpenChange={setResetPasswordOpen} />
           </CardContent>
         </Card>
-
       </section>
     </>
   );
