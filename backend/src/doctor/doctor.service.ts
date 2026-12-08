@@ -207,6 +207,7 @@ export class DoctorService {
       dto?.specialty_id !== doctor.specialty_id
     ) {
       await this.specialtiesService.findOne(dto.specialty_id);
+      doctor.specialty_id = dto.specialty_id;
     }
 
     if (
