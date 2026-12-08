@@ -9,7 +9,6 @@ import {
 import {
   BookingStatus,
   getReceptionBookings,
-  type BookingUpdate,
   type ReceptionBooking,
 } from "@/APIs/bookingApi";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
@@ -73,21 +72,6 @@ export default function DoctorOverview() {
     setSelectedDate(date);
   }
 
-  function handleBookingUpdated(updated: BookingUpdate) {
-    setBookings((current) =>
-      current.map((booking) =>
-        booking.id === updated.id
-          ? {
-              ...booking,
-              status: updated.status,
-              updated_at: updated.updated_at,
-              cancellation_reason:
-                updated.cancellation_reason ?? booking.cancellation_reason,
-            }
-          : booking,
-      ),
-    );
-  }
 
   function countByStatus(status: BookingStatus) {
     return bookings.filter((booking) => booking.status === status).length;
@@ -156,7 +140,6 @@ export default function DoctorOverview() {
           isLoading={isLoading}
           hasError={hasError}
           onDateChange={handleDateChange}
-          onBookingUpdated={handleBookingUpdated}
         />
       </section>
     </>

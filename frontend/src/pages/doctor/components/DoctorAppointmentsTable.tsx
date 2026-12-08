@@ -1,11 +1,6 @@
 import { useState } from "react";
-import { LuSearch } from "react-icons/lu";
-import { toast } from "react-toastify";
-import {
-  completeBooking,
-  type BookingUpdate,
-  type ReceptionBooking,
-} from "@/APIs/bookingApi";
+import { LuEye, LuSearch } from "react-icons/lu";
+import { type ReceptionBooking } from "@/APIs/bookingApi";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +22,6 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { avatarTint } from "@/components/layouts/DoctorRow.utils";
-import { getErrorMessage } from "@/services/authService";
 import { formatDate, getInitials } from "@/utils/helperFunctions";
 import {
   filterAppointments,
@@ -47,17 +41,12 @@ const filters = [
 
 const headings = ["Time", "Patient", "Status", "Action"];
 
-function canComplete(booking: ReceptionBooking) {
-  return booking.status === "CHECKED_IN";
-}
-
 interface DoctorAppointmentsTableProps {
   bookings: ReceptionBooking[];
   selectedDate: string;
   isLoading: boolean;
   hasError: boolean;
   onDateChange: (date: string) => void;
-  onBookingUpdated: (booking: BookingUpdate) => void;
 }
 
 export function DoctorAppointmentsTable({
@@ -66,13 +55,11 @@ export function DoctorAppointmentsTable({
   isLoading,
   hasError,
   onDateChange,
-  onBookingUpdated,
 }: DoctorAppointmentsTableProps) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState("CHECKED_IN");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [completingId, setCompletingId] = useState<string | null>(null);
 
   const today = getLocalDate(new Date());
   const isToday = selectedDate === today;
@@ -86,21 +73,6 @@ export function DoctorAppointmentsTable({
     setQuery("");
     setSelectedId(null);
     onDateChange(date);
-  }
-
-  async function handleComplete(booking: ReceptionBooking) {
-    if (completingId !== null || !canComplete(booking)) return;
-
-    setCompletingId(booking.id);
-    try {
-      const updated = await completeBooking(booking.id);
-      onBookingUpdated(updated);
-      toast.success(`Visit with ${patientName(booking)} completed.`);
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not complete this visit."));
-    } finally {
-      setCompletingId(null);
-    }
   }
 
   function emptyMessage() {
@@ -128,8 +100,8 @@ export function DoctorAppointmentsTable({
                 <span className="text-(--primary-color)">appointments</span>
               </CardTitle>
               <CardDescription className="mt-2 text-sm text-slate-500">
-                Your bookings for {dateLabel}. Complete a visit once the patient
-                is checked in.
+                Your bookings for {dateLabel}. View a checked-in patient to save
+                the result and complete the visit.
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -258,26 +230,13 @@ export function DoctorAppointmentsTable({
                             <div className="flex items-center justify-end gap-2">
                               <Button
                                 variant="outline"
-                                className="h-9 rounded-lg border-[#e3eaf6] text-slate-600"
-                                // onClick={() => setSelectedId(booking.id)}
+                                className="btnGhost h-9 gap-1.5 rounded-lg px-3 font-semibold"
                                 onClick={() => navigate(`bookings/${booking.id}`)}
                                 aria-label={`View appointment for ${patientName(booking)}`}
                               >
-                                Viewwww
+                                <LuEye aria-hidden="true" className="size-4" />
+                                View
                               </Button>
-                              {canComplete(booking) && (
-                                <Button
-                                  variant="outline"
-                                  className="h-9 rounded-lg border-emerald-100 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                  disabled={completingId !== null}
-                                  onClick={() => handleComplete(booking)}
-                                  aria-label={`Complete visit with ${patientName(booking)}`}
-                                >
-                                  {completingId === booking.id
-                                    ? "Completing…"
-                                    : "Complete"}
-                                </Button>
-                              )}
                             </div>
                           </TableCell>
                         </TableRow>
