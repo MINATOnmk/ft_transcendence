@@ -204,7 +204,6 @@ export default function StaffPage() {
 
   return (
     <>
-      {/* <div className="flex flex-col justify-between items-center gap-10"> */}
 
       <DashTitle
         subtitle="staff"

@@ -271,8 +271,8 @@ export default function Profile() {
                       variant="secondary"
                       className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 hover:bg-blue-100"
                     >
-                      {profile?.user?.role === "clinic_admin"
-                        ? "Clinic Admin"
+                      {profile?.user?.role === "doctor"
+                        ? "Doctor"
                         : "N/A"}
                     </Badge>
                   </div>
