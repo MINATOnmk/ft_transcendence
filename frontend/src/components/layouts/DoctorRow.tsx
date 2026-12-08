@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { Doctor } from "@/types/doctor";
 import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
 import { useDoctorPaths } from "@/hooks/useDoctorPaths";
-import { BookingDialog } from "@/components/custom-ui/BookingDialog";
+import { BookingDialog } from "@/components/custom-ui/dialogs/BookingDialog";
 import { useAuth } from "@/context/useAuth";
 import { UserRole } from "@/types/UsersTypes";
 

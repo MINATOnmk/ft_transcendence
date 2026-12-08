@@ -5,7 +5,7 @@ import { medicalSettingsSchema, patientSettingsSchema } from "@/types/zodSchemas
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera } from "lucide-react";
 import TwoFactorSettings from "@/components/custom-ui/TwoFactorSettings";
-import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import { ModalResetPassword } from "@/components/custom-ui/dialogs/ChangePassModal";
 import {
   ModalDeleteAccount,
   SettingCard,

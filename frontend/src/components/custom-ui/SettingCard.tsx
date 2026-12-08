@@ -24,6 +24,7 @@ import { useAuth } from "@/context/useAuth";
 import { UserRole } from "@/types/UsersTypes";
 import { useState } from "react";
 import axios from "axios";
+import { dialogStyle } from "./dialogs/dialogStyles";
 
 export interface SettingType {
   title: string;
@@ -113,17 +114,25 @@ export const ModalDeleteAccount = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="globale-card-style p-4! sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <LuTriangleAlert className="text-red-500" aria-hidden="true" />
-            Delete <span className="text-[#2563eb]">Account</span>
-          </DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete your account? This action is permanent and cannot be undone. All your data will be lost.
-          </DialogDescription>
+      <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+        <DialogHeader className={dialogStyle.header}>
+          <div className={dialogStyle.dangerIcon}>
+            <LuTriangleAlert className="size-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <DialogTitle className={dialogStyle.title}>
+              Delete <span className="text-(--primary-color)">Account</span>
+            </DialogTitle>
+            <DialogDescription className={dialogStyle.description}>
+              This action is permanent and cannot be undone.
+            </DialogDescription>
+          </div>
         </DialogHeader>
-        <DialogFooter className="gap-2">
+        <div className={dialogStyle.body}>
+          Are you sure you want to delete your account? All your data will be
+          lost.
+        </div>
+        <DialogFooter className={dialogStyle.footer}>
           <DialogClose
             render={
               <Button variant="ghost" className="btnGhost">

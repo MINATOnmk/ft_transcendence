@@ -54,7 +54,7 @@ import {
   getLocalDate,
   patientName,
 } from "../appointmentHelpers";
-import { AppointmentDetails } from "./AppointmentDetails";
+import { AppointmentDetails } from "@/components/custom-ui/dialogs/AppointmentDetails";
 import { AppointmentStatus } from "./AppointmentStatus";
 
 const filters = [

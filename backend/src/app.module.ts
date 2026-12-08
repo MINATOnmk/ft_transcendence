@@ -23,7 +23,6 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { SpecialtiesModule } from "./specialties/specialties.module.js";
 import { PatientMedicalModule } from './patient-medical/patient-medical.module.js';
 import { APP_GUARD } from "@nestjs/core";
-import { RateLimitModule } from "./common/rate-limit/rate-limit.module.js";
 import { BookingModule } from './booking/booking.module.js';
 import { SlotsModule } from './slots/slots.module.js';
 
@@ -32,6 +31,7 @@ import { TasksService } from './tasks/tasks.service.js';
 import { AccessModule } from "./common/access/access.module.js";
 import { ResultsModule } from './results/results.module.js';
 import { ContactModule } from "./contact/contact.module.js";
+import { PublicApiModule } from "./public-api/public-api.module.js";
 
 @Module({
   imports: [
@@ -65,12 +65,12 @@ import { ContactModule } from "./contact/contact.module.js";
     ChatModule,
     SpecialtiesModule,
     PatientMedicalModule,
-    RateLimitModule,
     BookingModule,
     SlotsModule,
     DashboardModule,
     ResultsModule,
     ContactModule,
+    PublicApiModule,
   ],
   providers: [TasksService],
 })

@@ -1,4 +1,4 @@
-import { LuTrash2 } from "react-icons/lu";
+import { LuTrash2, LuTriangleAlert } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { dialogStyle } from "./dialogStyles";
 
 type DeleteClinicDialogProps = {
   open: boolean;
@@ -32,17 +33,30 @@ export function DeleteClinicDialog({
         if (!deleting) onOpenChange(next);
       }}
     >
-      <DialogContent className="globale-card-style  p-4! sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-slate-900">
-            Delete <span className="text-(--primary-color)"> {clinicName || "clinic"}</span>?
-          </DialogTitle>
-          <DialogDescription>
-            This will permanently delete your clinic, its employees, schedules and
-            bookings. This action cannot be undone.
-          </DialogDescription>
+      <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+        <DialogHeader className={dialogStyle.header}>
+          <div className={dialogStyle.dangerIcon}>
+            <LuTriangleAlert className="size-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <DialogTitle className={dialogStyle.title}>
+              Delete{" "}
+              <span className="text-(--primary-color)">
+                {" "}
+                {clinicName || "clinic"}
+              </span>
+              ?
+            </DialogTitle>
+            <DialogDescription className={dialogStyle.description}>
+              This action cannot be undone.
+            </DialogDescription>
+          </div>
         </DialogHeader>
-        <DialogFooter>
+        <div className={dialogStyle.body}>
+          This will permanently delete your clinic, its employees, schedules and
+          bookings.
+        </div>
+        <DialogFooter className={dialogStyle.footer}>
           <Button
             type="button"
             className="btnGhost"

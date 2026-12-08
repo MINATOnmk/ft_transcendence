@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -9,14 +9,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   changePasswordFormSchema,
   type changePasswordFormSchemaType,
 } from "@/types/zodSchemas";
-import { Spinner } from "../ui/spinner";
-import { LuSave } from "react-icons/lu";
+import { Spinner } from "@/components/ui/spinner";
+import { LuKeyRound, LuSave } from "react-icons/lu";
+import { dialogStyle } from "./dialogStyles";
 import axios from "axios";
 import { toast } from "react-toastify";
 import api from "@/APIs/api";
@@ -33,7 +34,10 @@ const getErrorMessage = (error: unknown) => {
   return "Something went wrong";
 };
 
-const onSubmit = async (data: changePasswordFormSchemaType, handleOpenChange: (open: boolean) => void) => {
+const onSubmit = async (
+  data: changePasswordFormSchemaType,
+  handleOpenChange: (open: boolean) => void,
+) => {
   try {
     await api.post("auth/change-password", {
       currentPassword: data.currentPassword,
@@ -67,45 +71,52 @@ export const ModalResetPassword = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="globale-card-style p-4! sm:max-w-md">
+      <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
         <form
           onSubmit={handleSubmit(async (values) => {
             await onSubmit(values, handleOpenChange);
           })}
-          className="flex flex-col gap-4"
+          className="flex min-h-0 flex-1 flex-col"
         >
-          <DialogHeader>
-            <DialogTitle>
-              change <span className="text-[#2563eb]">Password</span>
-            </DialogTitle>
-            <DialogDescription>
-              Enter your current password and choose a new one.
-            </DialogDescription>
+          <DialogHeader className={dialogStyle.header}>
+            <div className={dialogStyle.icon}>
+              <LuKeyRound className="size-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <DialogTitle className={dialogStyle.title}>
+                Change <span className="text-(--primary-color)">Password</span>
+              </DialogTitle>
+              <DialogDescription className={dialogStyle.description}>
+                Enter your current password and choose a new one.
+              </DialogDescription>
+            </div>
           </DialogHeader>
 
-          <Input
-            type="password"
-            placeholder="Current password"
-            // autoComplete="current-password"
-            {...register("currentPassword")}
-          />
-          {errors.currentPassword && (
-            <p className="text-sm text-red-500">
-              {errors.currentPassword.message}
-            </p>
-          )}
+          <div className={`${dialogStyle.body} flex flex-col gap-3`}>
+            <Input
+              type="password"
+              placeholder="Current password"
+              {...register("currentPassword")}
+            />
+            {errors.currentPassword && (
+              <p className="text-sm text-red-500">
+                {errors.currentPassword.message}
+              </p>
+            )}
 
-          <Input
-            type="password"
-            placeholder="New password"
-            // autoComplete="new-password"
-            {...register("newPassword")}
-          />
-          {errors.newPassword && (
-            <p className="text-sm text-red-500">{errors.newPassword.message}</p>
-          )}
+            <Input
+              type="password"
+              placeholder="New password"
+              {...register("newPassword")}
+            />
+            {errors.newPassword && (
+              <p className="text-sm text-red-500">
+                {errors.newPassword.message}
+              </p>
+            )}
+          </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className={dialogStyle.footer}>
             <DialogClose
               render={
                 <Button type="button" variant="ghost" className="btnGhost">

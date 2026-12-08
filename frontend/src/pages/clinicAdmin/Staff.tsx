@@ -46,7 +46,9 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StateCard } from "@/components/custom-ui/StateCard";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
-import { ModalDelete, ModalInfo, ModalUpdate } from "@/components/custom-ui/StaffModals";
+import { ModalDelete } from "@/components/custom-ui/dialogs/staff/ModalDelete";
+import { ModalInfo } from "@/components/custom-ui/dialogs/staff/ModalInfo";
+import { ModalUpdate } from "@/components/custom-ui/dialogs/staff/ModalUpdate";
 
 type CardList = {
   title: string;
@@ -204,7 +206,6 @@ export default function StaffPage() {
 
   return (
     <>
-      {/* <div className="flex flex-col justify-between items-center gap-10"> */}
 
       <DashTitle
         subtitle="staff"
