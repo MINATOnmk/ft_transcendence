@@ -15,10 +15,11 @@ import { Link, useLocation } from "react-router-dom";
 import { Title } from "../components/custom-ui/Title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import heroPic from "@/assets/images/hero_section.jpeg";
-import CTAPic from "@/assets/images/cta-section.jpeg";
-import onlineBookingPic from "@/assets/images/onlin-booking-section.jpeg";
-import doctorWorkspacePic from "@/assets/images/doctor-section.jpeg";
+import heroBackground from "@/assets/images/hero-background.png";
+import heroPic from "@/assets/images/clinic-hero.webp";
+import CTAPic from "@/assets/images/clinic-reception.webp";
+import onlineBookingPic from "@/assets/images/clinic-booking.webp";
+import doctorWorkspacePic from "@/assets/images/clinic-workspace.webp";
 
 const ABOUT_POINTS = [
   {
@@ -92,7 +93,10 @@ export default function LandingPage() {
 
   return (
     <>
-      <section className="bg-slate-100">
+      <section
+        className="bg-slate-100 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${heroBackground})` }}
+      >
         <div className="flex py-16 sm:py-20 lg:py-24 items-center justify-center overflow-hidden">
           <div className="container mx-auto grid w-full gap-12 lg:grid-cols-2">
             <div className="my-auto">
@@ -133,7 +137,7 @@ export default function LandingPage() {
             </div>
             <img
               src={heroPic}
-              alt="Landing page"
+              alt="Two women talking across a table in a sunlit office"
               className="w-full rounded-xl bg-blue-500"
             />
           </div>
@@ -295,7 +299,7 @@ export default function LandingPage() {
             <div className="w-full max-w-sm shrink-0 rounded-2xl lg:max-w-md">
               <img
                 src={onlineBookingPic}
-                alt="Online booking"
+                alt="Two people reviewing a laptop screen"
                 className="aspect-square w-full rounded-2xl bg-blue-900 shadow-xl"
               />
             </div>
@@ -360,7 +364,7 @@ export default function LandingPage() {
             <div className="w-full max-w-sm shrink-0 rounded-2xl lg:max-w-md">
               <img
                 src={doctorWorkspacePic}
-                alt="Doctor workspace"
+                alt="Physician in a white coat outside the clinic"
                 className="aspect-square w-full rounded-2xl bg-green-900 shadow-xl"
               />
             </div>
@@ -377,7 +381,7 @@ export default function LandingPage() {
               src={CTAPic}
             />
 
-            <div className="relative isolate bg-linear-to-r from-[#1a6cfe]/40 to-[#1a6cfe]/10 px-10 py-14">
+            <div className="relative isolate bg-linear-to-r from-blue-950/90 via-blue-950/75 to-blue-950/25 px-10 py-14">
               <h2 className="font-medium text-4xl text-white tracking-tight sm:text-[2.6rem]">
                 READY TO GET STARTED?
               </h2>

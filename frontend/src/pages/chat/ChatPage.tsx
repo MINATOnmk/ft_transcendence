@@ -8,38 +8,22 @@ import { useChatSocket } from "@/hooks/useChatSocket";
 import { toast } from "react-toastify";
 
 export default function ChatPage() {
-  // get current user ID from auth context
   const { user } = useAuth();
-  // get current user ID from auth context or fallback to userId if id is not available
   const currentUserId = user?.id ?? user?.userId ?? "";
 
-  // State for chats,
-  //  selected chat, 
-  //  messages,
-  //  unread counts,
-  //  pinned contacts,
-  //  loading states (chats and messages)
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [selectedChat, setSelectedChat] = useState<ChatItem | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  // stores how many unread messages each conversation has, for the sidebar badges
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
   const [pinnedContactIds, setPinnedContactIds] = useState<string[]>([]);
   const [isLoadingChats, setIsLoadingChats] = useState(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  // need to track the error instead of just logging it to console, so i can show a user-friendly message in the UI
-  // const [error, setError] = useState<string | null>(null);
 
-  // 1. Fetch conversations, unread badges & pinned contacts on mount
   useEffect(() => {
     if (!currentUserId) return;
 
     setIsLoadingChats(true);
-    //request at same time to get the latest chats, unread counts and pinned contacts for the current user
     Promise.all([
-      /// those service requested from the backend to get the latest chats,
-      //  unread counts 
-      //  and pinned contacts for the current user //  from the backend
       chatService.getLatestChats(),
       chatService.getUnreadCounts(),
       chatService.getPinnedContacts(),
@@ -55,7 +39,6 @@ export default function ChatPage() {
       .finally(() => setIsLoadingChats(false));
   }, [currentUserId]);
 
-  // 2. Fetch message history when selected chat changes
   useEffect(() => {
     if (!selectedChat || !currentUserId) return;
 
@@ -64,19 +47,16 @@ export default function ChatPage() {
       .getMessages(selectedChat.id)
       .then((data) => {
         setMessages(data);
-        // Clear unread badge locally for this chat
         setUnreadCounts((prev) => ({
           ...prev,
           [selectedChat.id]: 0,
         }));
-        // Mark messages as read on the server
         markAsRead(selectedChat.id);
       })
       .catch(() => toast.error("Could not load the messages, please try again"))
       .finally(() => setIsLoadingMessages(false));
   }, [selectedChat, currentUserId]);
 
-  // Socket event callbacks keep state updates and the UI components isolated.
   const handleSocketMessage = useCallback((newMessage: ChatMessage) => {
     setMessages((previous) => {
       if (previous.some((message) => message.id === newMessage.id)) {
@@ -149,7 +129,6 @@ export default function ChatPage() {
       }));
     }
 
-    // the message is from a chat that is not open, so we get the list again to update the sidebar
     void chatService.getLatestChats().then(setChats).catch(() => {});
   }, [selectedChat?.id]);
 
@@ -174,7 +153,6 @@ export default function ChatPage() {
     }
   );
 
-  // 4. Send message optimistically
   const handleSendMessage = async (text: string) => {
     if (!selectedChat || !currentUserId) return;
 
@@ -216,11 +194,9 @@ export default function ChatPage() {
     sendChatMessage(targetChat.id, text);
   };
 
-  // 5. Toggle Pin / Favorite contact
   const handleTogglePin = async (targetUserId: string) => {
     const isCurrentlyPinned = pinnedContactIds.includes(targetUserId);
 
-    // Optimistically update pinned IDs
     setPinnedContactIds((prev) =>
       isCurrentlyPinned
         ? prev.filter((id) => id !== targetUserId)
@@ -235,7 +211,6 @@ export default function ChatPage() {
       }
     } catch {
       toast.error(isCurrentlyPinned ? "Could not remove from favorites" : "Could not add to favorites");
-      // Rollback on failure
       setPinnedContactIds((prev) =>
         isCurrentlyPinned
           ? [...prev, targetUserId]

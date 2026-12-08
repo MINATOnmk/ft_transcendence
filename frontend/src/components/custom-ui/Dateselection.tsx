@@ -15,6 +15,13 @@ type ScheduleItem = {
   end_time: string;
   is_working: boolean;
 };
+const weekFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function getWeekDates(weekOffset: number): string[] {
   const dates: string[] = [];
   const today = new Date();
@@ -37,6 +44,10 @@ export function DateSelection({
   const [loading, setLoading] = useState(false);
     console.log('doctor id : ',doctorId);
   const weekDates = getWeekDates(weekOffset);
+  const weekLabel = weekFormatter.formatRange(
+    new Date(weekDates[0]),
+    new Date(weekDates[weekDates.length - 1]),
+  );
   useEffect(() => {
     setLoading(true);
     api
@@ -81,6 +92,9 @@ export function DateSelection({
         </div>
       </div>
 
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {weekLabel}
+      </p>
       <div className="grid grid-cols-7 gap-1">
         {weekDates.map((dateStr) => {
           const dateObj = new Date(`${dateStr}T00:00:00`);
