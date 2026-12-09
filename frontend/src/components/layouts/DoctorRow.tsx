@@ -61,33 +61,6 @@ export function DoctorRow({
         <span>{doctor.city || "City unavailable"}</span>
       </div>
 
-      {/* Next available appointment */}
-      {/* {doctor.nextAvailable && (
-        <div className="flex min-w-0 flex-[1.2_1_200px] items-center gap-2.5 text-sm text-ink-soft">
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#6b7794"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M8 3v4M16 3v4M3 10h18" />
-          </svg>
-
-          <span>
-            Next available:{" "}
-            <strong className="text-[#1b7a43]">
-              {formatNextSlot(doctor.nextAvailable)}
-            </strong>
-          </span>
-        </div>
-      )} */}
-
       {/* Actions */}
       <div className="flex flex-none gap-2.5">
         {user?.role === UserRole.PATIENT ? (
