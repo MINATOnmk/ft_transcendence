@@ -329,11 +329,10 @@ export class BookingService {
     }[] = await this.bookingRepository
       .createQueryBuilder("booking")
       .innerJoin("booking.slot", "slot")
-      .innerJoin("slot.doctor", "doctor")
       .select("booking.status", "status")
       .addSelect("DATE(slot.date)::text", "day")
       .addSelect("COUNT(booking.id)", "count")
-      .where("doctor.clinic_id = :clinicId", { clinicId })
+      .where("slot.clinic_id = :clinicId", { clinicId })
       .andWhere("slot.date >= :startDate", { startDate })
       .andWhere("slot.date <= :endDate", { endDate })
       .groupBy("booking.status")
