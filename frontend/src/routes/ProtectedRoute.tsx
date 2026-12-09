@@ -14,8 +14,6 @@ const ProtectedRoute = () => {
   }
 
   // 2. Check if user exists / is authenticated
-//   console.log("Protected Route --> ")
-//   console.log(user);
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }

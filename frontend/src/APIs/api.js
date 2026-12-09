@@ -28,7 +28,6 @@ api.interceptors.response.use(
   },
 
   async (error) => {
-    // console.log("Request failed:", error.response?.status);
     // Get the request that failed
     const originalRequest = error.config;
 
@@ -42,7 +41,8 @@ api.interceptors.response.use(
       !originalRequest ||
       originalRequest._retry ||
       originalRequest.url?.includes("/auth/login") ||
-      originalRequest.url?.includes("/auth/refresh")
+      originalRequest.url?.includes("/auth/refresh") ||
+      originalRequest.url?.includes("/auth/2fa/verify") 
     ) {
       return Promise.reject(error);
     }

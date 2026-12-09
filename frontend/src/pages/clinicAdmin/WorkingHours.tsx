@@ -273,7 +273,7 @@ export default function WorkingHours() {
   }
 
   async function saveClinicDay(day: WorkingHourClinic) {
-    if (day.end_time <= day.start_time) {
+    if (day.is_working && day.end_time <= day.start_time) {
       toast.error("End time must be after start time.");
       return;
     }
@@ -303,21 +303,23 @@ export default function WorkingHours() {
   }
 
   async function saveEmployeeDay(day: WorkingHourEmployee) {
-    const clinicDay = clinicWeek.find((d) => d.day_of_week === day.day_of_week);
+    if (day.is_working) {
+      const clinicDay = clinicWeek.find((d) => d.day_of_week === day.day_of_week);
 
-    if (!clinicDay || !clinicDay.is_working) {
-      toast.error(`Clinic not working for ${day.day_of_week}.`);
-      return;
-    }
-    if (day.end_time <= day.start_time) {
-      toast.error("End time must be after start time.");
-      return;
-    }
-    if (day.start_time < clinicDay.start_time || day.end_time > clinicDay.end_time) {
-      toast.error(
-        `Employee hours must be within clinic hours: ${clinicDay.start_time} - ${clinicDay.end_time}.`,
-      );
-      return;
+      if (!clinicDay || !clinicDay.is_working) {
+        toast.error(`Clinic not working for ${day.day_of_week}.`);
+        return;
+      }
+      if (day.end_time <= day.start_time) {
+        toast.error("End time must be after start time.");
+        return;
+      }
+      if (day.start_time < clinicDay.start_time || day.end_time > clinicDay.end_time) {
+        toast.error(
+          `Employee hours must be within clinic hours: ${clinicDay.start_time} - ${clinicDay.end_time}.`,
+        );
+        return;
+      }
     }
 
     const body = {

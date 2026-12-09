@@ -111,7 +111,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           "can't fetch profile data, please try again later.";
         toast.error(message);
       }
-      console.error("Failed to load user info:", err);
       setProfile(null);
     }
   };

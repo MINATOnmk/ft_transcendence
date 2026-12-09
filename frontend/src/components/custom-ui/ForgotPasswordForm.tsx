@@ -27,7 +27,6 @@ export default function ForgotPasswordForm() {
   const {forgotPassword} = useAuth();
   
   const onSubmit = async (data : ForgotPasswordSchema) => {
-    console.log(data);
     await new Promise((resolve) => setTimeout(resolve, 2000));
     try {
       await forgotPassword(data.email.trim());

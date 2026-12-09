@@ -126,9 +126,8 @@ export default function Admins() {
     setIsCreating(true);
 
     try {
-      const { confirmPassword, phone, ...clinicAdminData } = values;
-      console.log(confirmPassword);
-      console.log(phone);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirmPassword: _confirmPassword, phone: _phone, ...clinicAdminData } = values;
       await api.post("/clinic-admin/register", clinicAdminData);
       toast.success("Clinic admin created successfully.");
       reset();
