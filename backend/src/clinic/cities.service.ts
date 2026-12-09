@@ -1,16 +1,106 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  OnApplicationBootstrap,
+  Logger,
+} from "@nestjs/common";
 import { CreateCitiesDto } from "./dto/cities-dto/create-cities.dto.js";
 import { UpdateCitiesDto } from "./dto/cities-dto/update-cities.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Cities } from "./entities/cities.entity.js";
-
 @Injectable()
-export class CitiesService {
+export class CitiesService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(Cities)
     private citiesRepository: Repository<Cities>,
   ) {}
+
+  private readonly logger = new Logger(CitiesService.name);
+
+  // * ############################################################ on boatstrap
+  async onApplicationBootstrap() {
+    const MOROCCAN_CITIES = [
+      "Agadir",
+      "Al Hoceima",
+      "Azilal",
+      "Beni Mellal",
+      "Berkane",
+      "Berrechid",
+      "Boujdour",
+      "Boulemane",
+      "Casablanca",
+      "Chefchaouen",
+      "Chichaoua",
+      "Dakhla",
+      "El Hajeb",
+      "El Jadida",
+      "Errachidia",
+      "Essaouira",
+      "Fes",
+      "Figuig",
+      "Fnideq",
+      "Fquih Ben Salah",
+      "Guelmim",
+      "Guercif",
+      "Ifrane",
+      "Inezgane",
+      "Jerada",
+      "Kelaat Sraghna",
+      "Kenitra",
+      "Khemisset",
+      "Khenifra",
+      "Khouribga",
+      "Ksar El Kebir",
+      "Laayoune",
+      "Larache",
+      "Marrakech",
+      "Martil",
+      "Mdiq",
+      "Meknes",
+      "Midelt",
+      "Mohammedia",
+      "Nador",
+      "Ouarzazate",
+      "Oued Zem",
+      "Ouezzane",
+      "Oujda",
+      "Rabat",
+      "Safi",
+      "Sale",
+      "Sefrou",
+      "Settat",
+      "Sidi Bennour",
+      "Sidi Ifni",
+      "Sidi Kacem",
+      "Sidi Slimane",
+      "Skhirat",
+      "Smara",
+      "Tan-Tan",
+      "Tangier",
+      "Taounate",
+      "Taourirt",
+      "Taroudant",
+      "Tarfaya",
+      "Taza",
+      "Temara",
+      "Tetouan",
+      "Tinghir",
+      "Tiznit",
+      "Youssoufia",
+      "Zagora",
+    ] as const;
+
+    await this.citiesRepository
+      .createQueryBuilder()
+      .insert()
+      .values(MOROCCAN_CITIES.map((ele) => ({ name: ele, region: "" })))
+      .orIgnore()
+      .execute();
+    
+      this.logger.log(`onApplicationBootstrap: ${MOROCCAN_CITIES.length} cities inserted or already exist in the database.`);
+  }
 
   // * ############################################################
   async create(createCitiesDto: CreateCitiesDto) {
