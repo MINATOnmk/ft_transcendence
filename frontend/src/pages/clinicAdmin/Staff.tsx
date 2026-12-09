@@ -341,15 +341,19 @@ export default function StaffPage() {
                                 {ele.phone ? ele.phone : "Not Provided"}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-end">
-                                <ModalInfo id={ele.id} role={ele.user?.role} />
-                                <ModalUpdate
-                                  id={ele.id}
-                                  role={ele.user?.role}
-                                />
-                                <ModalDelete
-                                  id={ele.id}
-                                  role={ele.user?.role}
-                                />
+                              {ele.user && ele.user.role && (
+                                <>
+                                    <ModalInfo id={ele.id} role={ele.user?.role} />
+                                    <ModalUpdate
+                                        id={ele.id}
+                                        role={ele.user?.role}
+                                    />
+                                    <ModalDelete
+                                        id={ele.id}
+                                        role={ele.user?.role}
+                                    />
+                                </>
+                              )}
                               </td>
                             </tr>
                           );

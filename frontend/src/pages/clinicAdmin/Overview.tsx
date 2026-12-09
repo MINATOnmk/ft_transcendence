@@ -139,7 +139,7 @@ export default function OverviewClinicAdmin() {
   const Staffoverview: CardList[] = [
     {
       title: "Appointments today",
-      subtitle: `${todayBookings?.pendingCount} pending, ${todayBookings?.completedCount} stell to come.`,
+      subtitle: `${todayBookings?.pendingCount} pending, ${todayBookings?.completedCount} completed.`,
       number: todayBookings
         ? todayBookings.pendingCount +
           todayBookings.completedCount +

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 	OnApplicationBootstrap,
@@ -9,8 +10,7 @@ import { SuperUser } from "./entities/super-user.entity.js";
 import { Repository } from "typeorm";
 import { CreateSuperUserDto } from "./dto/create-super-user.dto.js";
 import { UpdateSuperUserDto } from "./dto/update-super-user.dto.js";
-import { UsersService } from "../users/users.service.js";
-// import { UserRole } from '../auth/enums/role.enum.js';
+import { normalizeEmail, UsersService } from "../users/users.service.js";
 import * as argon2 from "argon2";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ConfigService } from "@nestjs/config";
@@ -81,12 +81,7 @@ export class SuperUsersService implements OnApplicationBootstrap{
         user: true,
       },
     });
-    console.log(res);
     return res;
-    // return await this.superUserRepo.findOne({
-    //   where: { user: { id: userID } },
-    //   relations: ['user'],
-    // });
   }
 
   // create a super user
@@ -122,6 +117,15 @@ export class SuperUsersService implements OnApplicationBootstrap{
       relations: { user: true },
     });
     if (!superUser) throw new NotFoundException("Super user profile not found");
+
+    if (email && normalizeEmail(email) !== superUser.user.email) {
+      const existingUser = await this.usersService.findByEmail(email);
+      if (existingUser && existingUser.id !== superUser.user.id) {
+        throw new ConflictException("A user with this email already exists");
+      }
+      await this.usersService.updateEmail(superUser.user.id, email);
+      superUser.user.email = normalizeEmail(email);
+    }
 
     Object.assign(superUser, rest);
     const savedSuperUser = await this.superUserRepo.save(superUser);

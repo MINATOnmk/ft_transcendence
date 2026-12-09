@@ -97,7 +97,7 @@ export default function LandingPage() {
         className="bg-slate-100 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${heroBackground})` }}
       >
-        <div className="flex py-16 sm:py-20 lg:py-24 items-center justify-center overflow-hidden">
+        <div className="flex px-3 py-16 sm:py-20 lg:py-24 items-center justify-center overflow-hidden">
           <div className="container mx-auto grid w-full gap-12 lg:grid-cols-2">
             <div className="my-auto">
               <Badge

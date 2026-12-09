@@ -35,11 +35,6 @@ export class UpdatePublicDoctorDto {
   @IsString()
   cin?: string;
 
-  // @ApiPropertyOptional({ description: "Doctor's biography" })
-  // @IsOptional()
-  // @IsString()
-  // bio?: string;
-
   @ApiPropertyOptional({ description: 'Languages spoken by the doctor' })
   @IsOptional()
   @IsString()

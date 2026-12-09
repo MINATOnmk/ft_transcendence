@@ -4,7 +4,6 @@ import { User } from "./entities/user.entity.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PatientService } from "../patient/patient.service.js";
 import { UserRole } from "@/common/enums/role.enum.js";
-// import { UserRole } from '../auth/enums/role.enum.js';
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -52,7 +51,7 @@ export class UsersService {
         id: true,
         email: true,
         role: true,
-        password: true, // explicitly asked
+        password: true,
         twoFactorEnabled: true,
       },
     });
@@ -98,7 +97,6 @@ export class UsersService {
     await this.usersRepository.delete({ id });
   }
 
-  // ================
   async disbale2FA(userId: string) {
     await this.usersRepository.update(
       { id: userId },
@@ -113,7 +111,7 @@ export class UsersService {
     };
   }
 
-  // * update user email
+  // update user email
   async updateEmail(id: string, email: string) {
     await this.usersRepository.update({ id }, { email: normalizeEmail(email) });
   }

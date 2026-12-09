@@ -1,11 +1,6 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { IconType } from "react-icons";
-import {
-  Bell,
-  Search,
-} from "lucide-react";
 import api from "@/APIs/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getInitials } from "@/utils/helperFunctions";
@@ -66,7 +61,6 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-// Temporary statistics
 
 export type ClinicAdmin = {
   user_id: string;
@@ -87,85 +81,6 @@ type DashboardStats = {
   receptionists: number;
   patients: number;
 };
-
-type OverviewPagedHeaderProps = {
-  search: string;
-  setSearch: Dispatch<SetStateAction<string>>;
-};
-
-function OverviewPagedHeader({ setSearch, search }: OverviewPagedHeaderProps) {
-  return (
-    <>
-      <div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-[#0B1B3F]">
-          Overview
-        </h2>
-        <p className="mt-1 text-sm text-[#5B6B80]">
-          Manage every clinic on the platform in one place.
-        </p>
-      </div>
-
-      <div className="hidden md:flex  items-center gap-3 ">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search admins..."
-            className="h-11 rounded-[13px] border-[#E2E8F0] bg-white pl-9 text-[13px]"
-          />
-        </div>
-
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Notifications"
-          className="h-11 w-11 rounded-[13px] border-[#E2E8F0] bg-white"
-        >
-          <Bell size={18} className="text-[#475569]" />
-        </Button>
-      </div>
-    </>
-  );
-}
-
-type CardValues = {
-  icon: IconType;
-  iconColor: string;
-  iconBg: string;
-  title: string;
-  value: number;
-  subtitle: string;
-};
-
-function OverviewCard({
-  icon,
-  title,
-  value,
-  subtitle,
-  iconColor,
-  iconBg,
-}: CardValues) {
-  const Icon = icon;
-  return (
-    <div className="rounded-[20px] border border-[#EEF2F8] bg-white p-4 shadow-[0_4px_24px_rgba(15,23,42,0.04)] sm:p-5">
-      <div
-        className={`flex h-10 w-10 items-center justify-center rounded-[12px] ${iconBg}`}
-      >
-        <Icon className={`h-4.5 w-4.5 ${iconColor}`} />
-      </div>
-
-      <p className="mt-4 text-[13px] font-medium text-[#64748B]">{title}</p>
-
-      <p className="mt-1 text-[27px] font-extrabold leading-tight tracking-tight text-[#0B1B3F]">
-        {value}
-      </p>
-
-      <p className="mt-1 text-[11px] text-[#64748B]">{subtitle}</p>
-    </div>
-  );
-}
 
 type statsSectionProps = {
   stats: DashboardStats | null;
@@ -225,15 +140,6 @@ function StatsSection({ stats, isLoading }: statsSectionProps) {
         </div>
       ) : (
         statistics.map((stat, index) => (
-          // <OverviewCard
-          //   key={stat.key}
-          //   icon={stat.icon}
-          //   title={stat.title}
-          //   value={stats[stat.key]}
-          //   subtitle={stat.subtitle}
-          //   iconColor={stat.iconColor}
-          //   iconBg={stat.iconBg}
-          // />
           <StateCard
             key={stat.key}
             title={stat.title}
@@ -254,7 +160,6 @@ type AdminNameAndAvatarProps = {
 };
 
 export function Avatar({
-  photoUrl,
   firstName,
   lastName,
 }: AdminNameAndAvatarProps) {
@@ -262,17 +167,15 @@ export function Avatar({
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9  items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
         {
-          // i will use this code just when we have real photo url
-          // photoUrl ? (
-          //   <img
-          //     src={photoUrl}
-          //     alt={`${firstName} ${lastName}`}
-          //     className="h-full w-full object-cover"
-          //   />
-          // ) : (
-          //   getInitials(firstName, lastName)
-          // )
-          getInitials(firstName, lastName)
+          photoUrl ? (
+            <img
+              src={photoUrl}
+              alt={`${firstName} ${lastName}`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            getInitials(firstName, lastName)
+          )
         }
       </div>
 
@@ -304,7 +207,6 @@ export function AdminStatus({ status }: { status: string }) {
 }
 
 export default function Overview() {
-  const [search, setSearch] = useState("");
   const [clinicAdmins, setClinicAdmins] = useState<ClinicAdmin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -348,7 +250,6 @@ export default function Overview() {
 
   return (
     <>
-      {/* <OverviewPagedHeader setSearch={setSearch} search={search} /> */}
       <DashTitle
         subtitle="Overview"
         title="Clinic Overview"
@@ -392,9 +293,9 @@ export default function Overview() {
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     CIN
                   </th>
-                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  {/* <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Status
-                  </th>
+                  </th> */}
                   <th className="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Created
                   </th>
@@ -425,9 +326,9 @@ export default function Overview() {
                         {admin.cin || "—"}
                       </td>
                       {/* Status */}
-                      <td className="px-4 py-4">
+                      {/* <td className="px-4 py-4">
                         <AdminStatus status={admin.status} />
-                      </td>
+                      </td> */}
 
                       <td className="px-6 py-4 text-[12px] text-[#64748B]">
                         {formatDate(admin.created_at)}

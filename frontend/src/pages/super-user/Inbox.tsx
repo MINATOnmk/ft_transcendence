@@ -56,6 +56,7 @@ export default function Inbox() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const load = async () => {
@@ -75,7 +76,7 @@ export default function Inbox() {
       }
     };
     load();
-  }, [type, status, page]);
+  }, [type, status, page, refreshKey]);
 
   const changeTab = (value: string) => {
     setType(value);
@@ -91,6 +92,22 @@ export default function Inbox() {
     const newStatus = message.status === "new" ? "resolved" : "new";
     try {
       await api.patch(`/contact/${message.id}/status`, { status: newStatus });
+      setMessages((currentMessages) =>
+        status === "all"
+          ? currentMessages.map((currentMessage) =>
+              currentMessage.id === message.id
+                ? { ...currentMessage, status: newStatus }
+                : currentMessage,
+            )
+          : currentMessages.filter(
+              (currentMessage) => currentMessage.id !== message.id,
+            ),
+      );
+      if (status !== "all" && messages.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        setRefreshKey((currentKey) => currentKey + 1);
+      }
       toast.success(
         newStatus === "resolved" ? "Marked as resolved." : "Moved back to new.",
       );
@@ -99,7 +116,7 @@ export default function Inbox() {
     }
   };
 
-  const deleteMessage = async (message: ContactMessage) => {
+  const deleteMessage = async (message: ContactMessage) => { 
     if (
       !window.confirm(
         `Delete the message from ${message.first_name} ${message.last_name}?`,

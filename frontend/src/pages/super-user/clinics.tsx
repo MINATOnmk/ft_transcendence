@@ -276,9 +276,9 @@ export default function Clinics() {
                   <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Docrors
                   </th>
-                  <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  {/* <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Status
-                  </th>
+                  </th> */}
                   <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Created
                   </th>
@@ -328,7 +328,7 @@ export default function Clinics() {
                         {clinic.doctorsCount || "—"}
                       </td>
 
-                      <td className=" py-4">
+                      {/* <td className=" py-4">
                         <span
                           className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                             clinic.status === "active"
@@ -340,7 +340,7 @@ export default function Clinics() {
                         >
                           {clinic.status === "active" ? "Active" : "Closed"}
                         </span>
-                      </td>
+                      </td> */}
 
                       <td className="whitespace-nowrap py-4 text-[12px] text-[#64748B]">
                         {formatDate(clinic.created_at)}
@@ -349,13 +349,13 @@ export default function Clinics() {
                   ))
                 )}
 
-                {clinicAdmins.length === 0 && (
+                {clinics.length === 0 && (
                   <tr>
                     <td
                       colSpan={5}
                       className="py-12 text-center text-sm text-[#64748B]"
                     >
-                      No clinic admins found.
+                      No clinic  found.
                     </td>
                   </tr>
                 )}

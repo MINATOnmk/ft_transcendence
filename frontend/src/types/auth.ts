@@ -13,7 +13,6 @@ export interface User {
   userId?: string;
   email: string;
   role: UserRole;
-  // Add other fields your backend returns.
   twoFactorEnabled: boolean;
   pinnedContacts: string[];
 }
@@ -23,7 +22,6 @@ export interface LoginCredentials {
   password: string;
 }
 
-// must edit this
 export interface RegisterCredentials {
   firstName: string;
   lastName: string;
@@ -72,7 +70,6 @@ export interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<void | TwoFactorResponse>;
 
   register: (credentials: RegisterCredentials) => Promise<void>;
-  // register : (credentials : any) => Promise<void>;
 
   logout: () => Promise<void>;
 
