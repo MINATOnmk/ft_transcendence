@@ -13,7 +13,6 @@ export class SendMessageDto {
   @IsUUID()
   chatID: string;
 
-  // trim so a message with only spaces is refused
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()

@@ -14,14 +14,11 @@ export interface LastMessagePreview {
   created_at: string;
 }
 
-// this is a backend representation of a chat
-//  which includes the two participants (ids ) and the last message preview
-
 export interface ChatItem {
   id: string;
   user_1: ChatParticipant;
   user_2: ChatParticipant;
-  lastMessage?: LastMessagePreview | null; // this for the frontent to show the last message preview in the chat list
+  lastMessage?: LastMessagePreview | null;
   created_at: string;
   updated_at: string;
 }

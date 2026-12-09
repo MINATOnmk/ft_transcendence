@@ -9,6 +9,7 @@ RUN npm install -g npm@12
 
 COPY package.json ./
 RUN npm install 
+
 # stage 2 development
 
 FROM base AS development
