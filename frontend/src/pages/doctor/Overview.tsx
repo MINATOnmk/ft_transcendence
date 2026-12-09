@@ -27,6 +27,7 @@ export default function DoctorOverview() {
   const [bookings, setBookings] = useState<ReceptionBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [refreshCount, setRefreshCount] = useState(0);
 
   const today = getLocalDate(new Date());
   const isToday = selectedDate === today;
@@ -61,7 +62,7 @@ export default function DoctorOverview() {
 
     loadBookings();
     return () => controller.abort();
-  }, [selectedDate]);
+  }, [selectedDate, refreshCount]);
 
   function handleDateChange(date: string) {
     if (!date || date === selectedDate) return;
@@ -139,6 +140,7 @@ export default function DoctorOverview() {
           selectedDate={selectedDate}
           isLoading={isLoading}
           hasError={hasError}
+          onRefresh={() => setRefreshCount((count) => count + 1)}
           onDateChange={handleDateChange}
         />
       </section>
