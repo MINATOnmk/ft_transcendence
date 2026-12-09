@@ -1,5 +1,3 @@
-// const dayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
-// const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
 
 export function initialsOf(fullName: string): string {
   const parts = fullName.replace(/^Dr\.?\s+/i, '').split(/\s+/).filter(Boolean);
@@ -8,15 +6,6 @@ export function initialsOf(fullName: string): string {
   const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
   return (first + last).toUpperCase();
 }
-
-// export function formatNextSlot(iso: string | null, now: Date = new Date()): string {
-//   if (!iso) return 'No slot available';
-//   const d = new Date(iso);
-//   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-//   const diffDays = Math.round((startOf(d) - startOf(now)) / 86_400_000);
-//   const day = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : dayFmt.format(d);
-//   return `${day}, ${timeFmt.format(d)}`;
-// }
 
 const TINTS = [
   'bg-[#dbe8ff] text-[#1a56c4]',
