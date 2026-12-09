@@ -53,15 +53,6 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         />
 
         <div className="min-w-0 flex-1">
-          <span
-            title={doctor.isActive ? "Active" : "Inactive"}
-            aria-label={doctor.isActive ? "Active" : "Inactive"}
-            className={`absolute left-6 top-6 h-3 w-3 animate-pulse rounded-full md:left-8 md:top-8 ${
-              doctor.isActive
-                ? "bg-emerald-500 shadow-[0_0_10px_3px_rgba(16,185,129,0.55)]"
-                : "bg-red-500 shadow-[0_0_10px_3px_rgba(239,68,68,0.55)]"
-            }`}
-          />
           <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
             Dr. {doctor.name}
           </h1>
