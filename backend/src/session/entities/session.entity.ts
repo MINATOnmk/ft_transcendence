@@ -29,7 +29,7 @@ export class Session {
   })
 
   @JoinColumn({ name: 'userId' })
-  user: User; // 👈 Prevents runtime emission of 'User'
+  user: User; 
 
   @Column({ type: 'uuid' })
   userId: string;

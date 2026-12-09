@@ -14,19 +14,19 @@ export class Slot {
     @PrimaryGeneratedColumn('uuid')
     id:string;
     
-    @ManyToOne(() => Clinic, { onDelete: 'CASCADE' }) 
-    @JoinColumn({ name: 'clinic_id' }) 
-    clinic: Clinic;
+    @ManyToOne(() => Clinic, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'clinic_id' })
+    clinic: Clinic | null;
 
-    @Column({type:'uuid'})
-    clinic_id:string;
+    @Column({ type: 'uuid', nullable: true })
+    clinic_id: string | null;
 
-    @ManyToOne(() => Doctor, { onDelete: 'CASCADE' })
+    @ManyToOne(() => Doctor, { nullable: true, onDelete: 'SET NULL' })
     @JoinColumn({name:'doctor_id'})
-    doctor:Doctor;
+    doctor: Doctor | null;
 
-    @Column({type:'uuid'})
-    doctor_id:string;
+    @Column({ type: 'uuid', nullable: true })
+    doctor_id: string | null;
 
     @Column({type:'date'})
     date:string;

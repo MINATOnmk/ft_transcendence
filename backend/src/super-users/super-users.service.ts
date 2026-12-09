@@ -11,7 +11,6 @@ import { Repository } from "typeorm";
 import { CreateSuperUserDto } from "./dto/create-super-user.dto.js";
 import { UpdateSuperUserDto } from "./dto/update-super-user.dto.js";
 import { normalizeEmail, UsersService } from "../users/users.service.js";
-// import { UserRole } from '../auth/enums/role.enum.js';
 import * as argon2 from "argon2";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ConfigService } from "@nestjs/config";
@@ -83,10 +82,6 @@ export class SuperUsersService implements OnApplicationBootstrap{
       },
     });
     return res;
-    // return await this.superUserRepo.findOne({
-    //   where: { user: { id: userID } },
-    //   relations: ['user'],
-    // });
   }
 
   // create a super user
