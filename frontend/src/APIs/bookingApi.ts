@@ -27,13 +27,13 @@ export interface BookingClinic {
 
 export interface BookingSlot {
   id: string;
-  doctor_id: string;
-  clinic_id: string;
+  doctor_id: string | null;
+  clinic_id: string | null;
   date: string; // "YYYY-MM-DD"
   start_time: string; // "HH:mm"
   end_time: string; // "HH:mm"
-  doctor?: BookingDoctor;
-  clinic?: BookingClinic;
+  doctor?: BookingDoctor | null;
+  clinic?: BookingClinic | null;
 }
 
 export interface Booking {

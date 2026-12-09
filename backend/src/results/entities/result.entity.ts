@@ -25,11 +25,11 @@ export class Result {
   @JoinColumn({ name: "booking_id" })
   booking: Relation<Booking>;
 
-  @Column({ type: "uuid" })
-  doctor_id: string;
-  @ManyToOne(() => Doctor)
+  @Column({ type: "uuid", nullable: true })
+  doctor_id: string | null;
+  @ManyToOne(() => Doctor, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "doctor_id" })
-  doctor: Relation<Doctor>;
+  doctor: Relation<Doctor> | null;
 
   @Column({ type: "text", nullable: true })
   symptoms: string | null;

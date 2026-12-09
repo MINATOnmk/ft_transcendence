@@ -19,7 +19,7 @@ export function patientName(booking: ReceptionBooking): string {
 
 export function doctorName(booking: ReceptionBooking): string {
   const doctor = booking.slot.doctor;
-  if (!doctor) return "Unknown doctor";
+  if (!doctor) return "Deleted doctor";
 
   const firstName = doctor.first_name || "";
   const lastName = doctor.last_name || "";
