@@ -1,4 +1,4 @@
-import { Injectable, OnApplicationBootstrap } from "@nestjs/common";
+import { Injectable, OnApplicationBootstrap, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateSpecialtyDto } from "./dto/create-specialty.dto.js";
 import { UpdateSpecialtyDto } from "./dto/update-specialty.dto.js";
@@ -13,6 +13,7 @@ export class SpecialtiesService implements OnApplicationBootstrap {
     @InjectRepository(Specialties)
     private specialtiesRepository: Repository<Specialties>,
   ) {}
+  private readonly logger = new Logger(SpecialtiesService.name);
 
   async onApplicationBootstrap() {
     const SPECIALITIES = [
@@ -69,6 +70,8 @@ export class SpecialtiesService implements OnApplicationBootstrap {
       .values(SPECIALITIES.map((name) => ({ name })))
       .orIgnore()
       .execute();
+
+    this.logger.log(`onApplicationBootstrap: ${SPECIALITIES.length} specialties inserted or already exist in the database.`);
   }
 
   async create(createSpecialtyDto: CreateSpecialtyDto) {

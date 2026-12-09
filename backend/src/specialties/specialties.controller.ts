@@ -11,6 +11,7 @@ import { RolesGuard } from '@/auth/guards/roles.guard.js';
 export class SpecialtiesController {
   constructor(private readonly specialtiesService: SpecialtiesService) {}
 
+
   @Get()
   findAll() {
     return this.specialtiesService.findAll();

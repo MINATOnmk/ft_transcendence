@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   OnApplicationBootstrap,
+  Logger,
 } from "@nestjs/common";
 import { CreateCitiesDto } from "./dto/cities-dto/create-cities.dto.js";
 import { UpdateCitiesDto } from "./dto/cities-dto/update-cities.dto.js";
@@ -15,6 +16,8 @@ export class CitiesService implements OnApplicationBootstrap {
     @InjectRepository(Cities)
     private citiesRepository: Repository<Cities>,
   ) {}
+
+  private readonly logger = new Logger(CitiesService.name);
 
   // * ############################################################ on boatstrap
   async onApplicationBootstrap() {
@@ -95,6 +98,8 @@ export class CitiesService implements OnApplicationBootstrap {
       .values(MOROCCAN_CITIES.map((ele) => ({ name: ele, region: "" })))
       .orIgnore()
       .execute();
+    
+      this.logger.log(`onApplicationBootstrap: ${MOROCCAN_CITIES.length} cities inserted or already exist in the database.`);
   }
 
   // * ############################################################
