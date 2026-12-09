@@ -102,12 +102,6 @@ export class ChatService {
     return { clinicId: null, role: user.role };
   }
 
-  /**
-   * Validates if two users can communicate:
-   * 1. Both must belong to the exact same clinic.
-   * 2. Both must have one of the 3 allowed roles: clinic_admin, doctor, reception_employe.
-   * 3. Admin can talk with doctor and reception (only those 3, cannot talk with another admin).
-   */
   async validateCanChat(user1Id: string, user2Id: string): Promise<boolean> {
     if (user1Id === user2Id) return false;
 
@@ -150,11 +144,9 @@ export class ChatService {
       chat: { id: chatID } 
     });
 
-    // 2. Database Commit: Write it straight to PostgreSQL
     const saved = await this.messageRepository.save(newMessage);
     // Bump the chat's updated_at so sidebar sorts correctly
     await this.chatRepository.update({ id: chatID }, { updated_at: new Date() } as any);
-    // Re-fetch with relations so the frontend gets sender info
     return await this.messageRepository.findOne({
       where: { id: saved.id },
       relations: { sender: true, chat: true },
@@ -272,7 +264,6 @@ export class ChatService {
     const userClinic = await this.getUserClinicAndRole(userId);
     if (!userClinic.clinicId) return [];
 
-    // Ensure every eligible colleague in the clinic has an initialized chat (even if empty)
     const clinicColleagues = await this.getClinicContacts(userId);
     for (const colleague of clinicColleagues) {
       const existing = await this.chatRepository.findOne({
@@ -347,7 +338,6 @@ export class ChatService {
       });
   }
 
-  // 1. Group unread messages by chat (For the specific numbers in the sidebar)
   async getUnreadMessagesCount(userId: string) {
     const unread = await this.messageRepository
       .createQueryBuilder('message')
@@ -363,7 +353,6 @@ export class ChatService {
     return unread;
   }
   
-  // 2. clear the red badges when the chat is opened
   async markChatAsRead(chatID: string, userId: string) {
     await this.messageRepository
       .createQueryBuilder()
@@ -375,7 +364,6 @@ export class ChatService {
       .execute();
   }
 
-  // 3. Helper to find who receives the notification
   async getChatReceiverId(chatID: string, senderId: string): Promise<string | null> {
     const chat = await this.chatRepository.findOne({
       where : {id : chatID } , 
@@ -390,7 +378,6 @@ export class ChatService {
     return null;
   }
 
-  // 4. Get all clinic colleagues the current user can chat with
   async getClinicContacts(userId: string): Promise<any[]> {
     const userClinic = await this.getUserClinicAndRole(userId);
     if (!userClinic.clinicId) return [];
@@ -415,7 +402,6 @@ export class ChatService {
 
     const colleagues: any[] = [];
 
-    // Doctors in same clinic
     for (const d of doctors) {
       if (d.user && d.user_id !== userId) {
         colleagues.push({
@@ -429,7 +415,6 @@ export class ChatService {
       }
     }
 
-    // Reception in same clinic
     for (const r of receptions) {
       if (r.user && r.user_id !== userId) {
         colleagues.push({
@@ -443,7 +428,6 @@ export class ChatService {
       }
     }
 
-    // Admin in same clinic (available to doctor and reception, but NOT to another admin)
     if (currentUserRole !== UserRole.CLINIC_ADMIN) {
       let admin: ClinicAdmin | null | undefined = clinic?.created_by;
       if (!admin?.user && clinic?.clinic_Admin_id) {
@@ -465,7 +449,6 @@ export class ChatService {
       }
     }
 
-    // Filter to ensure strictly valid clinic & role pairs
     const validColleagues: any[] = [];
     for (const c of colleagues) {
       const canChat = await this.validateCanChat(userId, c.id);

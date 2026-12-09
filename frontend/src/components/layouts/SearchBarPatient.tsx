@@ -34,7 +34,6 @@ function SearchBarPatient({ filters, onSearch }: Props) {
     getDoctorSearchOptions()
       .then(setOptions)
       .catch(() => {
-        // keep the default (empty) options if they cannot be loaded
       });
   }, []);
 
