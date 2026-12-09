@@ -134,7 +134,7 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
     return null;
   }
 
-  let doctorName = "Your doctor";
+  let doctorName = result ? "Deleted doctor" : "Your doctor";
   let initials = "DR";
   if (result && result.doctor) {
     doctorName = `Dr. ${result.doctor.first_name} ${result.doctor.last_name}`;
@@ -144,10 +144,8 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
   let visitInfo = "Medical report of your visit";
   if (result && result.booking && result.booking.slot) {
     const slot = result.booking.slot;
-    visitInfo = `${formatDay(slot.date)}, ${slot.start_time.slice(0, 5)}`;
-    if (slot.clinic) {
-      visitInfo = `${visitInfo} at ${slot.clinic.name}`;
-    }
+    const clinicName = slot.clinic?.name ?? "Deleted clinic";
+    visitInfo = `${formatDay(slot.date)}, ${slot.start_time.slice(0, 5)} at ${clinicName}`;
   }
 
   let labTests: LabTest[] = [];
