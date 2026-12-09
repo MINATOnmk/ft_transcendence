@@ -213,19 +213,19 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Module | Type | Pts | Team member(s) |
 | --- | --- | --- | --- |
 | Framework for frontend and backend | Major | 2 | All members |
-| Real-time features | Major | 2 | mboulagh |
-| Users interact with other users | Major | 2 | mboulagh (chat, friends), ynoujoum and role owners (profiles) |
+| ORM | Minor | 1 | All members |
+| Support for additional browsers | Minor | 1 | All members (testing) |
+| Advanced search | Minor | 1 | mgarouj |
 | Standard user management and authentication | Major | 2 | oaitlhaj (auth), ynoujoum (profile editing, avatars) |
 | Advanced permissions system | Major | 2 | oaitlhaj (Super User CRUD, guards), ynoujoum (role routes and dashboards) |
 | Organization system | Major | 2 | ynoujoum |
-| Public API | Major | 2 | oaitlhaj |
-| ORM | Minor | 1 | All members |
 | Custom-made design system | Minor | 1 | All members |
-| Advanced search | Minor | 1 | mgarouj |
-| Support for additional browsers | Minor | 1 | All members (testing) |
-| OAuth 2.0 | Minor | 1 | oaitlhaj |
 | 2FA | Minor | 1 | oaitlhaj |
+| OAuth 2.0 | Minor | 1 | oaitlhaj |
+| Real-time features | Major | 2 | mboulagh |
+| Users interact with other users | Major | 2 | mboulagh (chat, friends), ynoujoum and role owners (profiles) |
 | File upload and management | Minor | 1 | zbouchra |
+| Public API | Major | 2 | oaitlhaj |
 | **Total** | 7 Major × 2 + 7 Minor × 1 | **21** | |
 
 **Point calculation:** 7 Major modules × 2 = 14 points, plus 7 Minor modules × 1 = 7 points, for **21 points**.
@@ -250,18 +250,6 @@ These modules come directly from the product's needs. Details for each module:
   joins a room for their clinic. Messages and online status are broadcast only to that
   clinic. A user who has several tabs open stays online until the last tab closes, and the client
   reconnects automatically after a lost connection.
-
-### Users interact with other users (Major)
-- **Why:** doctors, receptionists and clinic admins work together every day and need to contact each other.
-- **How:** **Chat:** one-to-one messages between staff of the same clinic, with read state.
-  **Profile:** each user has a profile page with their information. **Friends system:** users pin and
-  unpin other users as favorite contacts, see their pinned list and see who is online.
-
-### Standard user management and authentication (Major)
-- **Why:** every role needs a secure account and a profile that patients and colleagues can trust.
-- **How:** sign-up and login with email and password (argon2, hashed and salted), JWT access and refresh
-  tokens in HTTP-only cookies. Users edit their profile and upload an avatar (a default avatar is shown
-  if none), see other users' profile pages and online status, and pin other users as contacts.
 
 ### Advanced permissions system (Major)
 - **Why:** a patient, a receptionist and a clinic admin must not see or do the same things, especially with
@@ -322,27 +310,39 @@ Responses only expose public doctor fields; emails, passwords and other account 
   Z–A, city, or newest. **Pagination:** results come page by page (page size up to 100), with a stable
   order between pages.
 
-### File upload and management (Minor)
-- **Why:** doctors need to share lab reports, scans and other documents with their patients.
-- **How:** uploads go through Multer in NestJS. Several file types are accepted (images and documents),
-  and type, size and format are checked in the browser and again on the server. Files are stored on the
-  server and only the patient and their clinic staff can open them. Images and PDFs can be previewed,
-  a progress bar shows the upload, and uploaded files can be deleted.
+### 2FA (Minor)
+- **Why:** medical data needs stronger protection than a password alone.
+- **How:** users turn on 2FA by scanning a QR code with an authenticator app (TOTP). After the password
+  step, a 6-digit code is required to log in.
 
-### Support for additional browsers (Minor)
-- **Why:** patients and clinic staff do not all use Chrome.
-- **How:** all features were tested on Firefox and Edge in addition to Chrome, and fixed where needed.
-  The UI and behavior are the same on all three, with no known browser-specific limitations.
+### Users interact with other users (Major)
+- **Why:** doctors, receptionists and clinic admins work together every day and need to contact each other.
+- **How:** **Chat:** one-to-one messages between staff of the same clinic, with read state.
+  **Profile:** each user has a profile page with their information. **Friends system:** users pin and
+  unpin other users as favorite contacts, see their pinned list and see who is online.
+
+### Standard user management and authentication (Major)
+- **Why:** every role needs a secure account and a profile that patients and colleagues can trust.
+- **How:** sign-up and login with email and password (argon2, hashed and salted), JWT access and refresh
+  tokens in HTTP-only cookies. Users edit their profile and upload an avatar (a default avatar is shown
+  if none), see other users' profile pages and online status, and pin other users as contacts.
 
 ### OAuth 2.0 (Minor)
 - **Why:** patients can sign up in one click without creating a new password.
 - **How:** sign-up and login with Google through Passport. The backend handles the OAuth 2.0 callback,
   creates or finds the user, and sets the same session cookies as a normal login.
 
-### 2FA (Minor)
-- **Why:** medical data needs stronger protection than a password alone.
-- **How:** users turn on 2FA by scanning a QR code with an authenticator app (TOTP). After the password
-  step, a 6-digit code is required to log in.
+### Support for additional browsers (Minor)
+- **Why:** patients and clinic staff do not all use Chrome.
+- **How:** all features were tested on Firefox and Edge in addition to Chrome, and fixed where needed.
+  The UI and behavior are the same on all three, with no known browser-specific limitations.
+
+### File upload and management (Minor)
+- **Why:** doctors need to share lab reports, scans and other documents with their patients.
+- **How:** uploads go through Multer in NestJS. Several file types are accepted (images and documents),
+  and type, size and format are checked in the browser and again on the server. Files are stored on the
+  server and only the patient and their clinic staff can open them. Images and PDFs can be previewed,
+  a progress bar shows the upload, and uploaded files can be deleted.
 
 ## Individual Contributions
 
