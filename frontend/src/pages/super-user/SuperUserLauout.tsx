@@ -1,5 +1,5 @@
 import { ClinicFlowMark } from "@/components/custom-ui/Logo";
-import { Bell, Hospital, LayoutGridCircles, Plus, Users } from "lucide-react";
+import { Bell, Hospital, LayoutGridCircles, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { User } from "lucide-react";
 
