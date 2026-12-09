@@ -103,8 +103,18 @@ export default function Profile() {
         .patch(`/super-users/me`, formData)
         .then((response) => response.data);
 
-      setProfile((prev) => (prev ? { ...prev, ...res } : prev));
-      setUser((prev) => (prev ? { ...prev, email: res.user.email } : prev));
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              first_name: res.firstName,
+              last_name: res.lastName,
+              photo_url: res.photo_url ?? prev.photo_url,
+              user: prev.user ? { ...prev.user, email: res.email } : prev.user,
+            }
+          : prev,
+      );
+      setUser((prev) => (prev ? { ...prev, email: res.email } : prev));
 
       toast.success("Profile updated successfully!");
       setEditingProfile(false);
