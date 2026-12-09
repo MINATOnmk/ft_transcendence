@@ -186,7 +186,7 @@ export default function StaffPage() {
     },
     {
       title: "Doctors",
-      subtitle: "Each doctor has a room and a private account",
+      subtitle: "doctors of the clinic",
       number: doctors.length,
       Icon: LuBriefcaseMedical,
       primary: false,

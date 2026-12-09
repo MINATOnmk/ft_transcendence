@@ -359,7 +359,9 @@ export default function ClinicPage() {
             <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">
               My <span className="text-[#1a6cfe]">Clinic</span>
             </CardTitle>
-            <CardDescription>How patients reach and find you.</CardDescription>
+            <CardDescription className="hidden lg:block">
+              How patients reach and find you.
+            </CardDescription>
             {!editingClinic ? (
               <CardAction className="flex gap-2">
                 {clinicData && (
