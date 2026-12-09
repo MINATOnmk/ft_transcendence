@@ -243,7 +243,6 @@ export class DoctorService {
   async remove(id: string) {
     const doctor: Doctor = (await this.findOne(id)).data;
 
-    await this.DoctorRepository.delete(id);
     await this.usersService.deleteUserById(doctor.user_id);
     return { success: true, timestamp: new Date().toISOString() };
   }

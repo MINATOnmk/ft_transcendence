@@ -21,12 +21,12 @@ export class Slot {
     @Column({type:'uuid'})
     clinic_id:string;
 
-    @ManyToOne(() => Doctor, { onDelete: 'CASCADE' })
+    @ManyToOne(() => Doctor, { nullable: true, onDelete: 'SET NULL' })
     @JoinColumn({name:'doctor_id'})
-    doctor:Doctor;
+    doctor: Doctor | null;
 
-    @Column({type:'uuid'})
-    doctor_id:string;
+    @Column({ type: 'uuid', nullable: true })
+    doctor_id: string | null;
 
     @Column({type:'date'})
     date:string;

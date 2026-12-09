@@ -237,12 +237,14 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                       )}
                     </p>
                   </div>
-                  <Link
-                    to={`/dashboard/patient/doctors/${result.doctor_id}`}
-                    className="shrink-0 rounded-xl bg-(--primary-color) px-5 py-2.5 text-center text-sm font-semibold text-white transition hover:opacity-90"
-                  >
-                    Book follow-up
-                  </Link>
+                  {result.doctor_id && (
+                    <Link
+                      to={`/dashboard/patient/doctors/${result.doctor_id}`}
+                      className="shrink-0 rounded-xl bg-(--primary-color) px-5 py-2.5 text-center text-sm font-semibold text-white transition hover:opacity-90"
+                    >
+                      Book follow-up
+                    </Link>
+                  )}
                 </div>
               )}
 

@@ -11,7 +11,7 @@ export interface ResultAttachment {
 export interface Result {
   id: string;
   booking_id: string;
-  doctor_id: string;
+  doctor_id: string | null;
   symptoms: string | null;
   diagnosis: string | null;
   treatment: string | null;

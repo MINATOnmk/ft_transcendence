@@ -106,6 +106,7 @@ export function AppointmentsTable({
   const doctors: { id: string; name: string }[] = [];
   for (const booking of bookings) {
     const id = booking.slot.doctor_id;
+    if (!id) continue;
     const alreadyAdded = doctors.find((doctor) => doctor.id === id);
 
     if (!alreadyAdded) {
