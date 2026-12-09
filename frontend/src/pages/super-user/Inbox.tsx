@@ -116,7 +116,7 @@ export default function Inbox() {
     }
   };
 
-  const deleteMessage = async (message: ContactMessage) => {
+  const deleteMessage = async (message: ContactMessage) => { 
     if (
       !window.confirm(
         `Delete the message from ${message.first_name} ${message.last_name}?`,
