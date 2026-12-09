@@ -21,7 +21,7 @@ export default function DashboardLayout() {
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset className="min-w-0">
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+          <header className="bg-white sticky top-0 z-50 flex h-16 shrink-0 items-center gap-2 border-b px-4">
               <SidebarTrigger className="-ml-1 cursor-pointer" />
               <Separator orientation="vertical" className="mr-2" />
               <Breadcrumb>

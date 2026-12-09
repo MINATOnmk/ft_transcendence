@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuCalendarDays, LuDownload, LuX } from "react-icons/lu";
+import { LuCalendarDays, LuX } from "react-icons/lu";
 import {
   Dialog,
   DialogContent,
@@ -304,7 +304,7 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
         </div>
 
         {!loading && !error && result && (
-          <div className="flex items-center justify-between gap-4 border-t border-slate-200 px-6 py-4">
+          <div className="border-t border-slate-200 px-6 py-4">
             <p className="text-sm text-slate-500">
               Written on{" "}
               {new Date(result.created_at).toLocaleDateString("en-GB", {
@@ -313,16 +313,6 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
                 year: "numeric",
               })}
             </p>
-            {result.attachment && (
-              <a
-                href={getAttachmentUrl(result.attachment)}
-                download={result.attachment.title || true}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-(--primary-color) transition hover:bg-blue-50"
-              >
-                <LuDownload aria-hidden="true" className="size-4" />
-                Download attachment
-              </a>
-            )}
           </div>
         )}
       </DialogContent>
