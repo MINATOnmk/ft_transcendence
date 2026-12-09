@@ -160,6 +160,7 @@ type AdminNameAndAvatarProps = {
 };
 
 export function Avatar({
+  photoUrl,
   firstName,
   lastName,
 }: AdminNameAndAvatarProps) {

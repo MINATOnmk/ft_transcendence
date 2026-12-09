@@ -1,3 +1,4 @@
+import { SuperUserDeleteButton } from "@/components/custom-ui/dialogs/SuperUserDeleteButton";
 import api from "@/APIs/api";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,114 +28,6 @@ import { toast } from "react-toastify";
 import { getErrorMessage } from "@/services/authService";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 
-// Temporary clinic admin data
-const clinicAdmins = [
-  {
-    id: 1,
-    clinic_name: "Atlas Medical Center",
-    first_name: "Amine",
-    doctors: 12,
-    reception: 22,
-    last_name: "Khalid",
-    phone: "+212 612 345 678",
-    cin: "AB123456",
-    photo_url: null,
-    status: "active",
-    created_at: "2026-10-12T10:00:00",
-  },
-  {
-    id: 2,
-    clinic_name: "Atlas Medical Center",
-    doctors: 27,
-    reception: 36,
-    first_name: "Sarah",
-    last_name: "Benali",
-    phone: "+212 622 456 789",
-    cin: "CD234567",
-    photo_url: null,
-    status: "active",
-    created_at: "2026-09-28T10:00:00",
-  },
-  {
-    id: 3,
-    clinic_name: "Atlas Medical Center",
-    doctors: 46,
-    reception: 84,
-    first_name: "Leila",
-    last_name: "Bennani",
-    phone: "+212 633 567 890",
-    cin: "EF345678",
-    photo_url: null,
-    status: "active",
-    created_at: "2026-09-03T10:00:00",
-  },
-  {
-    id: 4,
-    clinic_name: "Atlas Medical Center",
-    doctors: 128,
-    reception: 298,
-    first_name: "Youssef",
-    last_name: "Rami",
-    phone: "+212 644 678 901",
-    cin: "GH456789",
-    photo_url: null,
-    status: "pending_registration",
-    created_at: "2026-10-29T10:00:00",
-  },
-  {
-    id: 5,
-    clinic_name: "Atlas Medical Center",
-    doctors: 201,
-    reception: 321,
-    first_name: "Hanane",
-    last_name: "Nouri",
-    phone: "+212 655 789 012",
-    cin: "IJ567890",
-    photo_url: null,
-    status: "suspended",
-    created_at: "2026-08-15T10:00:00",
-  },
-  {
-    id: 6,
-    clinic_name: "Atlas Medical Center",
-    doctors: 5,
-    reception: 123,
-    first_name: "Kamal",
-    last_name: "Nawili",
-    phone: "+212 655 789 012",
-    cin: "IJ567890",
-    photo_url: null,
-    status: "active",
-    created_at: "2026-08-15T10:00:00",
-  },
-  {
-    id: 7,
-    clinic_name: "Atlas Medical Center",
-    doctors: 55,
-    reception: 103,
-    first_name: "Rayan",
-    last_name: "Lwdriri",
-    phone: "+212 635 739 019",
-    cin: "IJ346532",
-    photo_url: null,
-    status: "pending_registration",
-    created_at: "2026-08-15T10:00:00",
-  },
-  {
-    id: 8,
-    clinic_name: "Atlas Medical Center",
-    doctors: 309,
-    reception: 503,
-    first_name: "Samir",
-    last_name: "Rafii",
-    phone: "+212 439 039 039",
-    cin: "IJ235477",
-    photo_url: null,
-    status: "pending_registration",
-    created_at: "2026-08-15T10:00:00",
-  },
-];
-
 type Clinic = {
   id: string;
   name: string;
@@ -162,6 +55,7 @@ export default function Clinics() {
   const [meta, setMeta] = useState<metaType | null>(null);
   const [sortOrder, setSortOrder] = useState<SortOrder>("DESC");
   const [currentPage, setCurrentPage] = useState(1);
+  const [refreshPage, setRefreshPage] = useState(0);
 
   const itemPerPage = 8;
 
@@ -194,10 +88,16 @@ export default function Clinics() {
     }, 500);
 
     return () => clearTimeout(timeout);
-  }, [currentPage, search, sortOrder]);
+  }, [currentPage, search, sortOrder, refreshPage]);
 
   //pagination
   const pages = getPaginationPages(currentPage, meta?.totalPages ?? 0);
+
+  // after a delete: if it was the last row of the page, go back one page, else reload the list
+  const handleDeleted = () => {
+    if (clinics.length === 1 && currentPage > 1) setCurrentPage(currentPage - 1);
+    else setRefreshPage((n) => n + 1);
+  };
 
   return (
     <>
@@ -282,6 +182,9 @@ export default function Clinics() {
                   <th className=" py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Created
                   </th>
+                  <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    Actions
+                  </th>
                 </tr>
               </thead>
 
@@ -344,6 +247,15 @@ export default function Clinics() {
 
                       <td className="whitespace-nowrap py-4 text-[12px] text-[#64748B]">
                         {formatDate(clinic.created_at)}
+                      </td>
+                      <td className="py-4 text-center">
+                        <SuperUserDeleteButton
+                          endpoint={`/clinic/${clinic.id}`}
+                          label="Clinic"
+                          name={clinic.name}
+                          warning="This permanently deletes the clinic, its doctors' and receptionists' profiles and their schedules. The clinic admin account is kept, and patients can still see their bookings and results."
+                          onDeleted={handleDeleted}
+                        />
                       </td>
                     </tr>
                   ))
@@ -494,6 +406,17 @@ export default function Clinics() {
                       <span className="text-xs font-medium text-[#64748B]">
                         {formatDate(clinic.created_at)}
                       </span>
+                    </div>
+
+                    {/* Delete */}
+                    <div className="mt-3 flex justify-end">
+                      <SuperUserDeleteButton
+                        endpoint={`/clinic/${clinic.id}`}
+                        label="Clinic"
+                        name={clinic.name}
+                        warning="This permanently deletes the clinic, its doctors' and receptionists' profiles and their schedules. The clinic admin account is kept, and patients can still see their bookings and results."
+                        onDeleted={handleDeleted}
+                      />
                     </div>
                   </div>
                 ))
