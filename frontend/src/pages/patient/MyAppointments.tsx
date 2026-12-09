@@ -91,8 +91,8 @@ function AppointmentRow({
   }
 
   return (
-    <article className="grid w-full grid-cols-1 items-center gap-x-7 gap-y-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_16rem] rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)]">
-      <div className="flex min-w-0 items-center gap-3.5">
+    <article className="flex w-full flex-wrap items-center justify-between gap-x-7 gap-y-4 rounded-[18px] border border-[#e3eaf6] bg-white px-5.5 py-7 shadow-[0_6px_22px_rgba(26,108,255,0.06)]">
+      <div className="flex min-w-[16rem] flex-1 items-center gap-3.5">
         <DoctorAvatar
           id={doctor?.id ?? booking.id}
           name={doctorName}
@@ -124,7 +124,7 @@ function AppointmentRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1 text-sm">
+      <div className="flex min-w-[10rem] flex-1 flex-col gap-1 text-sm">
         <span className="font-semibold text-ink">
           {dateFmt.format(startOf(booking))}
         </span>
@@ -143,7 +143,7 @@ function AppointmentRow({
           )}
       </div>
 
-      <div className="flex flex-wrap gap-2.5 md:justify-end">
+      <div className="flex flex-wrap gap-2.5">
         {confirming ? (
           <>
             <button
