@@ -24,28 +24,30 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 - **Medical results:** doctors write the result of a visit and attach files; patients read them.
 - **File uploads:** result attachments and avatars are uploaded with type and size checks, previewed,
   and can be deleted; only allowed users can open them.
-- **Public API:** a documented REST API secured by an API key and rate limited.
 - **Profiles:** every user has a profile page and can edit their information and upload an avatar.
 - **Dashboards** with statistics and charts for admins.
 - **Contact page:** future clinic admins request an account and anyone can report a bug; Super Users
   handle these messages in an Inbox.
+- **Public API:** a documented REST API secured by an API key and rate limited.
 - **Privacy Policy** and **Terms of Service** pages, linked from the footer.
 
 ## Instructions
 
 ### Prerequisites
 
-- Docker Engine and Docker Compose v2
-- GNU Make
+- Docker Engine and Docker Compose v2 or newer (tested with Docker 29.10 and Docker Compose v5.8)
+- GNU Make (tested with 4.4)
 - A recent Google Chrome (the target browser)
 - Google OAuth credentials (only needed for "Sign in with Google")
 - An SMTP account (only needed for password-reset emails)
 
+Node.js and PostgreSQL do not need to be installed on your machine: they run inside the containers
+(Node.js 22 and PostgreSQL 15).
+
 ### Setup and run
 
-1. Clone the repository and enter it:
+1. Enter the repository:
     ```bash
-    git clone <repository-url> ft_transcendence
     cd ft_transcendence
     ```
 2. Create your environment file from the example and fill in the values:
@@ -54,16 +56,16 @@ and a database. It runs with a single command in Docker and is served over HTTPS
     cp .env.example .env
     ```
 
-    | Group            | Variables                                                                                       |
-    | ---------------- | ----------------------------------------------------------------------------------------------- |
-    | Database         | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                                             |
-    | Backend          | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME`, `PORT` |
-    | Auth             | `JWT_SECRET`                                                                                    |
-    | Public API       | `PUBLIC_API_KEY` (the key clients send in the `x-api-key` header)                               |
-    | Google OAuth     | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `FRONTEND_URL`               |
-    | Email            | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`                                 |
-    | Storage          | `DATA_PATH` (host folder for the PostgreSQL data, default `~/data/postgres`)                    |
-    | Tests (optional) | `TEST_*` variables, only used by the test database profile                                      |
+    | Group        | Variables                                                                                                                                                     |
+    | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | Database     | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                                                                                                           |
+    | Backend      | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME`, `PORT`                                                               |
+    | Auth         | `JWT_SECRET`                                                                                                                                                  |
+    | Public API   | `PUBLIC_API_KEY` (the key clients send in the `x-api-key` header)                                                                                             |
+    | Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `FRONTEND_URL`                                                                             |
+    | Email        | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`                                                                                               |
+    | Storage      | `DATA_PATH` (host folder for the PostgreSQL data, default `~/data/postgres`)                                                                                  |
+    | Super User   | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, `SUPER_ADMIN_FIRST_NAME`, `SUPER_ADMIN_LAST_NAME` (required: the first account, created when the backend starts) |
 
     `.env` is ignored by Git. Never commit it.
 
@@ -73,6 +75,12 @@ and a database. It runs with a single command in Docker and is served over HTTPS
     ```
 4. Open **https://localhost:5666** in Chrome. The certificate is self-signed, so accept the browser warning
    the first time.
+5. Log in with `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from your `.env`. On every start, the backend
+   creates this Super User if it does not exist yet, and fills in the list of cities and specialties.
+   From there:
+    - the Super User creates clinic admin accounts (directly, or from a request received in the Inbox);
+    - a clinic admin creates their clinic and adds its doctors and receptionists;
+    - patients create their own account from the sign-up page.
 
 ### Services and URLs
 
@@ -81,7 +89,6 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 | https://localhost:5666          | Web application (Nginx → React frontend) |
 | https://localhost:5666/api      | REST API (Nginx → NestJS backend)        |
 | https://localhost:5666/api/docs | Public API documentation (Swagger UI)    |
-| http://localhost:8080           | Adminer, database admin for development  |
 
 ### Useful commands
 
@@ -124,7 +131,7 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 
 ### How AI was used
 
-We used AI chat assistants as a helper for **debugging and for information only**. The application code was
+We used AI chat assistants as a helper for **debugging, testing and information only**. The application code was
 written by the team; we did not paste AI-generated code into the project.
 
 - **Debugging:** we pasted error messages and stack traces (backend errors, browser console warnings, Docker and
@@ -135,19 +142,23 @@ written by the team; we did not paste AI-generated code into the project.
   cookies work, and how TOTP-based 2FA works.
 - **Comparing options:** we asked about the pros and cons of technical choices (for example PostgreSQL vs.
   other databases, or WebSockets vs. polling) before deciding as a team.
+- **Testing:** we used AI to help us test the project: listing the cases to check for a feature (valid and
+  invalid inputs, what each role may and may not do, edge cases such as two patients booking the same
+  slot), writing `curl` requests to check the API responses and error codes, and checking that the
+  application still starts on an empty database after big changes.
 
 Everything we learned from AI was checked against the official documentation, tested in the project, and
 discussed with the team before we used it.
 
 ## Team Information
 
-| Member   | Role(s)                                     | Responsibilities                                                                                                                                                                                                        |
-| -------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mgarouj  | Product Owner + Project Manager + Developer | Defines the product vision, prioritizes features and validates completed work. Organizes weekly meetings, tracks progress and deadlines, and keeps the team coordinated. Builds the patient side and the doctor search. |
-| ynoujoum | Technical Lead + Developer                  | Makes architecture and tech-stack decisions, reviews pull requests and maintains code quality. Builds clinic and staff management, dashboards and layouts.                                                              |
-| zbouchra | Developer                                   | Builds the booking system, booking results and the reception environment.                                                                                                                                               |
-| oaitlhaj | Developer                                   | Builds authentication (JWT, Google OAuth, 2FA) and the Super User administration.                                                                                                                                       |
-| mboulagh | Developer                                   | Builds the real-time chat and the doctor environment.                                                                                                                                                                   |
+| Member   | Role(s)                     | Responsibilities                                                                                                                                           |
+| -------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| mgarouj  | Product Owner + Developer   | Defines the product vision, prioritizes features and validates completed work. Builds the patient side and the doctor search.                              |
+| mboulagh | Project Manager + Developer | Organizes weekly meetings, tracks progress and deadlines, and keeps the team coordinated. Builds the real-time chat and the doctor environment.            |
+| ynoujoum | Technical Lead + Developer  | Makes architecture and tech-stack decisions, reviews pull requests and maintains code quality. Builds clinic and staff management, dashboards and layouts. |
+| zbouchra | Developer                   | Builds the booking system, booking results and the reception environment.                                                                                  |
+| oaitlhaj | Developer                   | Builds authentication (JWT, Google OAuth, 2FA) and the Super User administration.                                                                          |
 
 ## Project Management
 
@@ -165,7 +176,7 @@ discussed with the team before we used it.
 | Frontend       | React 19, TypeScript, Vite, React Router, Tailwind CSS 4, Base UI, react-hook-form + Zod, Recharts, socket.io-client, Axios                       |
 | Backend        | NestJS, TypeScript, TypeORM, Passport (JWT, Google OAuth 2.0), argon2, otplib (2FA), Socket.IO, Multer (uploads), Nodemailer, `@nestjs/throttler` |
 | Database       | PostgreSQL 15                                                                                                                                     |
-| Infrastructure | Docker Compose, Nginx (HTTPS reverse proxy), Adminer (DB admin in development)                                                                    |
+| Infrastructure | Docker Compose, Nginx (HTTPS reverse proxy)                                                                                                       |
 
 **Why these choices:**
 
@@ -190,10 +201,11 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Google OAuth               | Sign up and log in with a Google account; the backend handles the OAuth 2.0 callback and links it to the user                                                                                                                                                                                                                                                     | oaitlhaj                                                   |
 | Two-factor authentication  | Users turn on 2FA with an authenticator app; after the password, a 6-digit code is required to log in                                                                                                                                                                                                                                                             | oaitlhaj                                                   |
 | Super User admin           | View, create, edit and delete clinic admins and clinics, with platform statistics on the overview page                                                                                                                                                                                                                                                            | oaitlhaj                                                   |
-| Role dashboards            | A separate dashboard for each role (Super User, Clinic Admin, Receptionist, Doctor, Patient), with its own screens, navigation and allowed actions                                                                                                                                                                                                                | ynoujoum                                                   |
+| Role dashboards            | A separate dashboard for each role (Super User, Clinic Admin, Receptionist, Doctor, Patient), with its own screens, navigation and allowed actions                                                                                                                                                                                                                | all members                                                |
 | Clinic management          | The Clinic Admin creates, edits and deletes their clinic: name, description, logo, contact details, city, address, specialties and working hours                                                                                                                                                                                                                  | ynoujoum                                                   |
 | Staff management           | The Clinic Admin adds and removes doctors and receptionists, and sets each staff member's working hours                                                                                                                                                                                                                                                           | ynoujoum                                                   |
-| Schedules                  | Weekly and daily schedule views for doctors and reception, built from the clinic and staff working hours                                                                                                                                                                                                                                                          | ynoujoum                                                   |
+| Clinic activity dashboard  | The Clinic Admin overview shows the clinic's appointments of the last 7 days as a bar chart by status (pending, checked in, completed, no-show, cancelled), with today's appointments and the staff on duty                                                                                                                                                       | ynoujoum                                                   |
+| Schedules                  | Weekly and daily schedule views for doctors and reception, built from the clinic and staff working hours                                                                                                                                                                                                                                                          | zbouchra                                                   |
 | Doctor search              | Patients search doctors by name, specialty and city, sort the results (name A–Z or Z–A, city, newest) and move through pages                                                                                                                                                                                                                                      | mgarouj                                                    |
 | Patient environment        | The patient dashboard: search doctors, view a doctor's profile, see upcoming and past appointments, and manage account settings                                                                                                                                                                                                                                   | mgarouj                                                    |
 | Patient medical profile    | Patients fill in their medical record (blood type, allergies, medical history, chronic conditions, current medications, emergency notes), which their doctors can read                                                                                                                                                                                            | mgarouj                                                    |
@@ -218,13 +230,13 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Advanced search                                | Minor                     | 1      | mgarouj                                                                   |
 | Standard user management and authentication    | Major                     | 2      | oaitlhaj (auth), ynoujoum (profile editing, avatars)                      |
 | Advanced permissions system                    | Major                     | 2      | oaitlhaj (Super User CRUD, guards), ynoujoum (role routes and dashboards) |
-| Organization system                            | Major                     | 2      | ynoujoum                                                                  |
+| Organization system                            | Major                     | 2      | All members                                                               |
 | Custom-made design system                      | Minor                     | 1      | All members                                                               |
 | 2FA                                            | Minor                     | 1      | oaitlhaj                                                                  |
 | OAuth 2.0                                      | Minor                     | 1      | oaitlhaj                                                                  |
-| User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
-| Real-time features                             | Major                     | 2      | mboulagh                                                                  |
 | Users interact with other users                | Major                     | 2      | mboulagh (chat, friends), ynoujoum and role owners (profiles)             |
+| Real-time features                             | Major                     | 2      | mboulagh                                                                  |
+| User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
 | File upload and management                     | Minor                     | 1      | zbouchra                                                                  |
 | Public API                                     | Major                     | 2      | oaitlhaj                                                                  |
 | **Total**                                      | 7 Major × 2 + 8 Minor × 1 | **22** |                                                                           |
@@ -269,6 +281,11 @@ These modules come directly from the product's needs. Details for each module:
 - **How:** the clinic is the organization. A Clinic Admin creates, edits and deletes their clinic, adds and
   removes doctors and receptionists, and sets their working hours. Staff can only read and change data of
   their own clinic.
+- **Team:** every member made their part work inside the clinic. ynoujoum built clinic and staff management
+  and the shared `ClinicAccessService` that checks a user belongs to the clinic; zbouchra limited bookings and
+  the reception desk to the clinic; mboulagh grouped the chat and online status by clinic; mgarouj made patient
+  data visible only to the staff of clinics where the patient has a booking, and built the clinic search; oaitlhaj built the creation
+  of clinic admin accounts by the Super User.
 
 ### Public API (Major)
 
@@ -380,6 +397,14 @@ Responses only expose public doctor fields; emails, passwords and other account 
   OAuth, 2FA, password reset by email, Super User management and clinic admin account creation, and the
   public API (API key, rate limiting, documentation).
   Frontend: login and register pages, Super User dashboard.
+- **Challenges:**
+  - **Google login skipped 2FA:** a user with 2FA turned on could log in with Google without typing the
+    code. The Google callback now runs the same 2FA check as the password login and asks for the code first.
+  - **Users logged out every 15 minutes:** when the short access token expired, users were sent back to the
+    login page. The frontend now catches the `401`, gets a new access token with the refresh token (one
+    refresh shared by all the requests that failed at the same time) and replays the request.
+  - **One person, two accounts:** `Ali@gmail.com` and `ali@gmail.com` were treated as two different users.
+    Emails are now trimmed and lowercased everywhere before they are saved or compared.
 
 ### ynoujoum
 
@@ -387,22 +412,60 @@ Responses only expose public doctor fields; emails, passwords and other account 
   clinic and employee working hours, profile editing and avatar upload, contact page and Super User Inbox.
   Frontend: landing page, legal pages, dashboard layout, clinic admin dashboard, schedule view, protected
   routes with role guards.
+- **Challenges:**
+  - **Reaching another clinic's data:** changing the clinic id in a request was enough to read or change
+    another clinic's staff or working hours. A shared `ClinicAccessService` now checks, in every controller,
+    that the clinic belongs to the logged-in user before doing anything.
+  - **Time zones in working hours:** the server runs in UTC, so "today" and "on duty now" were wrong for a
+    clinic in Morocco around midnight. Dates are now computed in the clinic's time zone
+    (`Africa/Casablanca`) with moment-timezone, and working hours are validated: the start must be before
+    the end, and staff hours must fit inside the clinic's hours.
+  - **Avatar upload for five roles:** each role needed the same upload rules. One `imageUpload(field, folder)`
+    interceptor now handles storage, random file names, allowed types and size limit for every role.
 
 ### zbouchra
 
 - **Contributions:** bookings module (booking logic, statuses, cancellation), appointment results and the
   file upload and management system (validation, secure storage, preview, progress, deletion). Frontend: reception dashboard with schedule days, table of appointments,
   check-in and result view.
+- **Challenges:**
+  - **Two patients booking the same slot:** two requests sent at the same moment could both get the same
+    slot. A unique index now allows only one active booking per slot, and the second request gets a clear
+    `409 Conflict` answer instead of a server error.
+  - **Double click on "Book":** a patient may only book one slot per day with the same doctor, but two
+    requests sent together both passed the check. Booking now runs in a transaction with a PostgreSQL
+    advisory lock on the patient, the doctor and the day, so the second request waits and then sees the
+    first booking.
+  - **Past slots still bookable:** slots of the current day that had already started could still be booked,
+    because times were compared in UTC. Booking times now use the clinic's local time
+    (`Africa/Casablanca`), and an appointment must start at least 5 minutes after the booking.
 
 ### mgarouj
 
 - **Contributions:** patient module (patient management and medical profile), clinic and doctor search,
   patient information form for doctors. Frontend: patient dashboard, search pages, doctor detail pages,
   booking history.
+- **Challenges:**
+  - **Medical data open to any staff member:** some patient routes returned data to any logged-in staff
+    member. Patients now only see their own data, clinic staff only see patients who have a booking in
+    their clinic, and the list of all patients is open to the Super User only.
+  - **Search results jumping between pages:** without a fixed order, the same doctor could appear on two
+    pages or on none. Results are now sorted by last name in a stable order before they are split into pages.
+  - **Medical profile too strict:** patients had to fill in every medical field at once. The fields were made
+    optional, and the forms are validated with Zod in the browser and with class-validator on the server.
 
 ### mboulagh
+
 - **Contributions:** real-time chat with Socket.IO, conversations, online status and favorite contacts.
   Frontend: doctor dashboard (daily list, finish appointment, stats, patient form), chat window.
+- **Challenges:**
+  - **Chat polling every 4 seconds:** the first version of the chat asked the server for new messages every
+    4 seconds, which was slow and loaded the server. It now uses Socket.IO events, and the unread counter
+    was fixed at the same time.
+  - **Wrong online status with several tabs:** closing one tab marked the user offline. The gateway now
+    keeps the list of open sockets for each user, and the user goes offline only when the last one closes.
+  - **Unprotected chat:** the chat REST routes and the socket accepted requests without a login. Both now
+    require a valid JWT, and a socket without a valid token is disconnected.
 
 ## Known Limitations
 
