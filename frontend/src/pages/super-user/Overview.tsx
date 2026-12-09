@@ -293,9 +293,9 @@ export default function Overview() {
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     CIN
                   </th>
-                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  {/* <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Status
-                  </th>
+                  </th> */}
                   <th className="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Created
                   </th>
@@ -326,9 +326,9 @@ export default function Overview() {
                         {admin.cin || "—"}
                       </td>
                       {/* Status */}
-                      <td className="px-4 py-4">
+                      {/* <td className="px-4 py-4">
                         <AdminStatus status={admin.status} />
-                      </td>
+                      </td> */}
 
                       <td className="px-6 py-4 text-[12px] text-[#64748B]">
                         {formatDate(admin.created_at)}

@@ -255,9 +255,9 @@ export default function Admins() {
                     <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       CIN
                     </th>
-                    <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    {/* <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       Status
-                    </th>
+                    </th> */}
                     <th className=" text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       Created
                     </th>
@@ -288,9 +288,9 @@ export default function Admins() {
                           {admin.cin || "—"}
                         </td>
                         {/* Status */}
-                        <td className=" py-4 text-center">
+                        {/* <td className=" py-4 text-center">
                           <AdminStatus status={admin.status} />
-                        </td>
+                        </td> */}
 
                         <td className="py-4 text-[12px] text-center text-[#64748B]">
                           {formatDate(admin.created_at)}

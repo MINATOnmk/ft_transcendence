@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuEye, LuSearch } from "react-icons/lu";
+import { LuEye, LuRefreshCw, LuSearch } from "react-icons/lu";
 import { type ReceptionBooking } from "@/APIs/bookingApi";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,7 @@ interface DoctorAppointmentsTableProps {
   selectedDate: string;
   isLoading: boolean;
   hasError: boolean;
+  onRefresh: () => void;
   onDateChange: (date: string) => void;
 }
 
@@ -54,6 +55,7 @@ export function DoctorAppointmentsTable({
   selectedDate,
   isLoading,
   hasError,
+  onRefresh,
   onDateChange,
 }: DoctorAppointmentsTableProps) {
   const navigate = useNavigate();
@@ -124,6 +126,21 @@ export function DoctorAppointmentsTable({
               >
                 Today
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="btnGhost size-11 rounded-xl"
+                aria-label="Refresh appointments"
+                title="Refresh appointments"
+                onClick={onRefresh}
+                disabled={isLoading}
+              >
+                <LuRefreshCw
+                  aria-hidden="true"
+                  className={isLoading ? "motion-safe:animate-spin" : undefined}
+                />
+              </Button>
             </div>
           </div>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -161,6 +178,11 @@ export function DoctorAppointmentsTable({
           {isLoading && (
             <p role="status" className="py-6 text-sm text-slate-500">
               Loading appointments…
+            </p>
+          )}
+          {!isLoading && hasError && (
+            <p role="status" className="py-6 text-sm text-slate-500">
+              Could not load appointments. Use Refresh to retry.
             </p>
           )}
 
