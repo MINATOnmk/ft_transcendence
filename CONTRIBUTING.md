@@ -18,10 +18,6 @@ You need Docker with Docker Compose, and `make`.
 3. Open https://localhost:5666 in your browser. The certificate is
    self-signed, so the browser will show a warning the first time. Accept it.
 
-To fill the database with test data:
-
-    docker compose exec backend npm run seed
-
 ### Make commands
 
 | Command      | What it does                                                    |
@@ -86,7 +82,7 @@ be one of these:
 | :--------- | :--------------------------------------------------- |
 | `frontend` | UI, pages, components                                |
 | `backend`  | API, auth, server logic                              |
-| `database` | Schema, Postgres config, seeds                       |
+| `database` | Schema, Postgres config                              |
 | `nginx`    | Proxy rules, SSL, routing                            |
 | `infra`    | Dockerfiles, `docker-compose.yml`, GitHub workflows  |
 | `root`     | Files at the top of the repo, like `README.md` or `Makefile` |
