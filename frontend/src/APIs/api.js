@@ -42,7 +42,8 @@ api.interceptors.response.use(
       !originalRequest ||
       originalRequest._retry ||
       originalRequest.url?.includes("/auth/login") ||
-      originalRequest.url?.includes("/auth/refresh")
+      originalRequest.url?.includes("/auth/refresh") ||
+      originalRequest.url?.includes("/auth/2fa/verify") 
     ) {
       return Promise.reject(error);
     }
