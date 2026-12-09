@@ -422,11 +422,7 @@ export default function OverviewClinicAdmin() {
                             >
                               {day}
                             </span>
-                            {isToday && (
-                              <Badge className="bg-blue-600 text-xs text-white">
-                                Today
-                              </Badge>
-                            )}
+                            
                           </div>
 
                           <div className="text-right text-sm text-gray-600">
