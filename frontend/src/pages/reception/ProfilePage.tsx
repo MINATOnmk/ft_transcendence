@@ -62,13 +62,6 @@ export default function Profile() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const SETTINGLIST: SettingType[] = [
-    // {
-    //   title: `2factor authentication (${profile?.user?.twoFactorEnabled ? "enabled" : "disabled"})`,
-    //   description: "Add an extra layer of security to your account",
-    //   Icon: LuShieldCheck,
-    //   color: "border-blue-200 bg-blue-50 text-[#1a6cfe]",
-    //   action: () => console.log("2FA"),
-    // },
     {
       title: "Change password",
       description: "Update your password to keep your account secure",

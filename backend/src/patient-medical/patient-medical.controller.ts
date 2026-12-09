@@ -18,7 +18,6 @@ export class PatientMedicalController {
         private readonly access: ClinicAccessService,
     ){}
 
-    // lists every medical record of the platform, so it can't be scoped to one clinic: super admin only
     @Roles(UserRole.SUPER_ADMIN)
     @Get()
     getAll(){

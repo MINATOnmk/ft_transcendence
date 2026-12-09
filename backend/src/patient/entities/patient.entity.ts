@@ -35,9 +35,7 @@ export class PatientEntity {
   })
   medicalProfile: MedicalEntity;
 
-  //--------------------------------------------------------------------
 
-  // collected at signup
   @Column({ name: "first_name", type: "varchar" })
   firstName: string;
 

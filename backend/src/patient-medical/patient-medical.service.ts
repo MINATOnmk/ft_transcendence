@@ -48,7 +48,6 @@ export class PatientMedicalService {
         try {
             return await this.medicalRepository.save(medical);
         } catch (err) {
-            // two requests raced past the check above: patient_id is unique
             if (err instanceof QueryFailedError && (err as any).driverError?.code === '23505') {
                 throw new ConflictException('This patient already has a medical profile');
             }
