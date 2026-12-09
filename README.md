@@ -24,11 +24,11 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 - **Medical results:** doctors write the result of a visit and attach files; patients read them.
 - **File uploads:** result attachments and avatars are uploaded with type and size checks, previewed,
   and can be deleted; only allowed users can open them.
-- **Public API:** a documented REST API secured by an API key and rate limited.
 - **Profiles:** every user has a profile page and can edit their information and upload an avatar.
 - **Dashboards** with statistics and charts for admins.
 - **Contact page:** future clinic admins request an account and anyone can report a bug; Super Users
   handle these messages in an Inbox.
+- **Public API:** a documented REST API secured by an API key and rate limited.
 - **Privacy Policy** and **Terms of Service** pages, linked from the footer.
 
 ## Instructions
@@ -43,9 +43,8 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 
 ### Setup and run
 
-1. Clone the repository and enter it:
+1. Enter the repository:
     ```bash
-    git clone <repository-url> ft_transcendence
     cd ft_transcendence
     ```
 2. Create your environment file from the example and fill in the values:
@@ -63,7 +62,6 @@ and a database. It runs with a single command in Docker and is served over HTTPS
     | Google OAuth     | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `FRONTEND_URL`               |
     | Email            | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`                                 |
     | Storage          | `DATA_PATH` (host folder for the PostgreSQL data, default `~/data/postgres`)                    |
-    | Tests (optional) | `TEST_*` variables, only used by the test database profile                                      |
 
     `.env` is ignored by Git. Never commit it.
 
@@ -81,7 +79,6 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 | https://localhost:5666          | Web application (Nginx → React frontend) |
 | https://localhost:5666/api      | REST API (Nginx → NestJS backend)        |
 | https://localhost:5666/api/docs | Public API documentation (Swagger UI)    |
-| http://localhost:8080           | Adminer, database admin for development  |
 
 ### Useful commands
 
@@ -143,11 +140,11 @@ discussed with the team before we used it.
 
 | Member   | Role(s)                                     | Responsibilities                                                                                                                                                                                                        |
 | -------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mgarouj  | Product Owner + Project Manager + Developer | Defines the product vision, prioritizes features and validates completed work. Organizes weekly meetings, tracks progress and deadlines, and keeps the team coordinated. Builds the patient side and the doctor search. |
+| mgarouj  | Product Owner + Developer | Defines the product vision, prioritizes features and validates completed work, Builds the patient side and the doctor search. |
+| mboulagh | Project Manager + Developer | Builds the real-time chat and the doctor environment, Organizes weekly meetings, tracks progress and deadlines, and keeps the teamcoordinated                                                                                                                                                             |
 | ynoujoum | Technical Lead + Developer                  | Makes architecture and tech-stack decisions, reviews pull requests and maintains code quality. Builds clinic and staff management, dashboards and layouts.                                                              |
 | zbouchra | Developer                                   | Builds the booking system, booking results and the reception environment.                                                                                                                                               |
 | oaitlhaj | Developer                                   | Builds authentication (JWT, Google OAuth, 2FA) and the Super User administration.                                                                                                                                       |
-| mboulagh | Developer                                   | Builds the real-time chat and the doctor environment.                                                                                                                                                                   |
 
 ## Project Management
 
@@ -190,10 +187,10 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Google OAuth               | Sign up and log in with a Google account; the backend handles the OAuth 2.0 callback and links it to the user                                                                                                                                                                                                                                                     | oaitlhaj                                                   |
 | Two-factor authentication  | Users turn on 2FA with an authenticator app; after the password, a 6-digit code is required to log in                                                                                                                                                                                                                                                             | oaitlhaj                                                   |
 | Super User admin           | View, create, edit and delete clinic admins and clinics, with platform statistics on the overview page                                                                                                                                                                                                                                                            | oaitlhaj                                                   |
-| Role dashboards            | A separate dashboard for each role (Super User, Clinic Admin, Receptionist, Doctor, Patient), with its own screens, navigation and allowed actions                                                                                                                                                                                                                | ynoujoum                                                   |
+| Role dashboards            | A separate dashboard for each role (Super User, Clinic Admin, Receptionist, Doctor, Patient), with its own screens, navigation and allowed actions                                                                                                                                                                                                                | all members                                                   |
 | Clinic management          | The Clinic Admin creates, edits and deletes their clinic: name, description, logo, contact details, city, address, specialties and working hours                                                                                                                                                                                                                  | ynoujoum                                                   |
 | Staff management           | The Clinic Admin adds and removes doctors and receptionists, and sets each staff member's working hours                                                                                                                                                                                                                                                           | ynoujoum                                                   |
-| Schedules                  | Weekly and daily schedule views for doctors and reception, built from the clinic and staff working hours                                                                                                                                                                                                                                                          | ynoujoum                                                   |
+| Schedules                  | Weekly and daily schedule views for doctors and reception, built from the clinic and staff working hours                                                                                                                                                                                                                                                          | zbouchra,                                                    |
 | Doctor search              | Patients search doctors by name, specialty and city, sort the results (name A–Z or Z–A, city, newest) and move through pages                                                                                                                                                                                                                                      | mgarouj                                                    |
 | Patient environment        | The patient dashboard: search doctors, view a doctor's profile, see upcoming and past appointments, and manage account settings                                                                                                                                                                                                                                   | mgarouj                                                    |
 | Patient medical profile    | Patients fill in their medical record (blood type, allergies, medical history, chronic conditions, current medications, emergency notes), which their doctors can read                                                                                                                                                                                            | mgarouj                                                    |
@@ -218,13 +215,13 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Advanced search                                | Minor                     | 1      | mgarouj                                                                   |
 | Standard user management and authentication    | Major                     | 2      | oaitlhaj (auth), ynoujoum (profile editing, avatars)                      |
 | Advanced permissions system                    | Major                     | 2      | oaitlhaj (Super User CRUD, guards), ynoujoum (role routes and dashboards) |
-| Organization system                            | Major                     | 2      | ynoujoum                                                                  |
+| Organization system                            | Major                     | 2      | all members                                                                  |
 | Custom-made design system                      | Minor                     | 1      | All members                                                               |
 | 2FA                                            | Minor                     | 1      | oaitlhaj                                                                  |
 | OAuth 2.0                                      | Minor                     | 1      | oaitlhaj                                                                  |
-| User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
-| Real-time features                             | Major                     | 2      | mboulagh                                                                  |
 | Users interact with other users                | Major                     | 2      | mboulagh (chat, friends), ynoujoum and role owners (profiles)             |
+| Real-time features                             | Major                     | 2      | mboulagh                                                                  |
+| User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
 | File upload and management                     | Minor                     | 1      | zbouchra                                                                  |
 | Public API                                     | Major                     | 2      | oaitlhaj                                                                  |
 | **Total**                                      | 7 Major × 2 + 8 Minor × 1 | **22** |                                                                           |
