@@ -22,14 +22,13 @@ import {
   type WorkingHourEmployee,
 } from "@/types/UsersTypes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import { LuBookUser, LuClock, LuConciergeBell, LuUsers } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import type { User } from "@/types/auth";
-
+ 
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
   ChartContainer,

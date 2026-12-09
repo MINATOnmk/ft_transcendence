@@ -13,7 +13,7 @@ services:
   backend:
     build:
       context: ./backend
-      target: development
+      target: production
     container_name: clinic_backend
     restart: unless-stopped
     env_file:
@@ -21,22 +21,18 @@ services:
     depends_on:
       - database
     volumes:
-      - ./backend:/app
-      - /app/node_modules
+      - ./backend/public:/app/public   # uploaded photos and results stay on your disk
     networks:
       - app_network
 
   frontend:
     build:
       context: ./frontend
-      target: development
+      target: production
     container_name: clinic_frontend
     restart: unless-stopped
     depends_on:
       - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     networks:
       - app_network
 

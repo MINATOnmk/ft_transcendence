@@ -317,7 +317,7 @@ export class DoctorService {
     const query = this.DoctorRepository.createQueryBuilder("doctor")
       .innerJoinAndSelect("doctor.clinic", "clinic")
       .innerJoinAndSelect("clinic.city", "city")
-      .leftJoinAndSelect("doctor.specialty", "specialty");
+      .innerJoinAndSelect("doctor.specialty", "specialty");
 
     if (name)
       query.andWhere(

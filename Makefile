@@ -8,6 +8,10 @@ up: check-env
 	@mkdir -p "$(DATA_PATH)"
 	docker compose up -d --build
 
+dev: check-env
+	@mkdir -p "$(DATA_PATH)"
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+
 check-env:
 	@test -f .env || (echo "Missing .env: copy .env.example to .env and fill it" && exit 1)
 
@@ -30,4 +34,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all up check-env down logs clean fclean re
+.PHONY: all up dev check-env down logs clean fclean re

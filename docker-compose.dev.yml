@@ -1,0 +1,16 @@
+# Development mode: hot reload for backend and frontend.
+# Used by `make dev` on top of docker-compose.yml.
+services:
+  backend:
+    build:
+      target: development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      target: development
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
