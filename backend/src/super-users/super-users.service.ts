@@ -82,7 +82,6 @@ export class SuperUsersService implements OnApplicationBootstrap{
         user: true,
       },
     });
-    console.log(res);
     return res;
     // return await this.superUserRepo.findOne({
     //   where: { user: { id: userID } },
