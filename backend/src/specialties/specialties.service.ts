@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, OnApplicationBootstrap } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateSpecialtyDto } from "./dto/create-specialty.dto.js";
 import { UpdateSpecialtyDto } from "./dto/update-specialty.dto.js";
@@ -8,11 +8,68 @@ import { NotFoundException } from "@nestjs/common";
 import { ConflictException } from "@nestjs/common";
 
 @Injectable()
-export class SpecialtiesService {
+export class SpecialtiesService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(Specialties)
     private specialtiesRepository: Repository<Specialties>,
   ) {}
+
+  async onApplicationBootstrap() {
+    const SPECIALITIES = [
+      "General Practitioner",
+      "Cardiology",
+      "Dermatology",
+      "Pediatrics",
+      "Neurology",
+      "Psychiatry",
+      "Psychology",
+      "Ophthalmology",
+      "Otolaryngology (ENT)",
+      "Orthopedics",
+      "Gynecology",
+      "Obstetrics",
+      "Urology",
+      "Gastroenterology",
+      "Pulmonology",
+      "Endocrinology",
+      "Nephrology",
+      "Oncology",
+      "Radiology",
+      "Anesthesiology",
+      "Rheumatology",
+      "Hematology",
+      "Infectious Disease",
+      "General Surgery",
+      "Plastic Surgery",
+      "Neurosurgery",
+      "Cardiothoracic Surgery",
+      "Vascular Surgery",
+      "Dentistry",
+      "Orthodontics",
+      "Periodontics",
+      "Oral Surgery",
+      "Physical Medicine and Rehabilitation",
+      "Physiotherapy",
+      "Emergency Medicine",
+      "Sports Medicine",
+      "Geriatrics",
+      "Family Medicine",
+      "Occupational Medicine",
+      "Allergy and Immunology",
+      "Nutrition and Dietetics",
+      "Medical Genetics",
+      "Pathology",
+      "Nuclear Medicine",
+      "Palliative Care",
+    ] as const;
+
+    await this.specialtiesRepository
+      .createQueryBuilder()
+      .insert()
+      .values(SPECIALITIES.map((name) => ({ name })))
+      .orIgnore()
+      .execute();
+  }
 
   async create(createSpecialtyDto: CreateSpecialtyDto) {
     const { name } = createSpecialtyDto;
