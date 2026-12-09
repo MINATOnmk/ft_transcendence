@@ -66,7 +66,6 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-// Temporary statistics
 
 export type ClinicAdmin = {
   user_id: string;
@@ -225,15 +224,6 @@ function StatsSection({ stats, isLoading }: statsSectionProps) {
         </div>
       ) : (
         statistics.map((stat, index) => (
-          // <OverviewCard
-          //   key={stat.key}
-          //   icon={stat.icon}
-          //   title={stat.title}
-          //   value={stats[stat.key]}
-          //   subtitle={stat.subtitle}
-          //   iconColor={stat.iconColor}
-          //   iconBg={stat.iconBg}
-          // />
           <StateCard
             key={stat.key}
             title={stat.title}
@@ -262,17 +252,15 @@ export function Avatar({
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9  items-center justify-center overflow-hidden rounded-full bg-[#DBE8FD] text-[11px] font-bold text-[#1D4ED8]">
         {
-          // i will use this code just when we have real photo url
-          // photoUrl ? (
-          //   <img
-          //     src={photoUrl}
-          //     alt={`${firstName} ${lastName}`}
-          //     className="h-full w-full object-cover"
-          //   />
-          // ) : (
-          //   getInitials(firstName, lastName)
-          // )
-          getInitials(firstName, lastName)
+          photoUrl ? (
+            <img
+              src={photoUrl}
+              alt={`${firstName} ${lastName}`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            getInitials(firstName, lastName)
+          )
         }
       </div>
 

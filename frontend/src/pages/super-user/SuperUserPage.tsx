@@ -1,11 +1,11 @@
 import { ClinicFlowMark } from "@/components/custom-ui/Logo";
 import { Bell, Hospital, LayoutGridCircles, Users } from "lucide-react";
-import { Home, Search, Heart, User } from "lucide-react"; // Example using Lucide icons
+import { Home, Search, Heart, User } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 
 function BottomNav() {
-  // Track the ID of the currently selected tab
+
   const [activeTab, setActiveTab] = useState("home");
 
   const tabs = [
@@ -20,7 +20,7 @@ function BottomNav() {
       <div className="flex items-center justify-around h-16">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          // Check if this specific tab is the selected one
+
           const isSelected = activeTab === tab.id;
 
           return (
