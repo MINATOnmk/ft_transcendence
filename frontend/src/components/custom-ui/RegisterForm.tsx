@@ -204,8 +204,7 @@ export default function RegisterForm() {
             <input
               type="checkbox"
               checked={checkboxChecked}
-              onClick={() => setcheckboxChecked(!checkboxChecked)}
-              // onChange={(e) => {}}
+              onChange={(e) => setcheckboxChecked(e.target.checked)}
               className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 accent-blue-600"
             />
             <span>
