@@ -41,10 +41,8 @@ export class TwoFactorAuthService {
       );
     }
 
-    // add this now (if the user already have twoFactorPendingSecret)
     if (user.twoFactorPendingSecret)
       return user.twoFactorPendingSecret;
-    //===================
 
     const secret = generateSecret();
     await this.userRepository.update(
@@ -83,8 +81,6 @@ export class TwoFactorAuthService {
     return QRCode.toDataURL(otpauthUrl);
   }
 
-
-// Add this method inside TwoFactorAuthService.
 
 async verifyAndEnable(
   userId: string,
@@ -144,20 +140,20 @@ async verifyAndEnable(
 }
 
 async verifyLoginCode(userId: string, code: string): Promise<boolean> {
-  // 1. the code must be exactly 6 digits
+  // the code must be exactly 6 digits
   if (!/^\d{6}$/.test(code)) return false;
 
-  // 2. load the user WITH the secret (it is select: false, so we ask for it)
+  // load the user whit the secret (it is select: false, so we ask for it)
   const user = await this.userRepository
     .createQueryBuilder('user')
     .addSelect('user.twoFactorSecret')
     .where('user.id = :userId', { userId })
     .getOne();
 
-  // 3. if the user has no 2FA, the code can't be valid
+  // if the user has no 2FA, the code can't be valid
   if (!user?.twoFactorEnabled || !user.twoFactorSecret) return false;
 
-  // 4. compute the code from the secret and compare with the typed one
+  // compute the code from the secret and compare with the typed one
   const result = await verify({
     secret: user.twoFactorSecret,
     token: code,

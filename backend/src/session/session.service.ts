@@ -33,7 +33,7 @@ export class SessionService {
         if (!session) return null;
         
         if (session.expiresAt < new Date()) {
-            await this.sessionRepository.delete({ id: session.id }); // clean it up
+            await this.sessionRepository.delete({ id: session.id });
             return null;
         }
         return session;

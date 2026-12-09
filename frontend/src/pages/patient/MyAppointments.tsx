@@ -71,7 +71,7 @@ function AppointmentRow({
   const doctor = slot.doctor;
   const doctorName = doctor
     ? `${doctor.first_name} ${doctor.last_name}`.trim()
-    : "Doctor";
+    : "Deleted doctor";
   const status = STATUS_STYLE[booking.status] ?? STATUS_STYLE.PENDING;
   const canCancel =
     booking.status === BookingStatus.PENDING && startOf(booking).getTime() > now;
@@ -110,12 +110,9 @@ function AppointmentRow({
           ) : (
             <span className="block break-words text-lg font-bold tracking-tight">{doctorName}</span>
           )}
-          {slot.clinic && (
-            <p className="mt-1 truncate text-sm text-ink-soft">
-              {slot.clinic.name}
-              {/* {slot.clinic.address ? ` · ${slot.clinic.address}` : ""} */}
-            </p>
-          )}
+          <p className="mt-1 truncate text-sm text-ink-soft">
+            {slot.clinic?.name ?? "Deleted clinic"}
+          </p>
           <span
             className={`mt-2 inline-block rounded-full px-3.5 py-1.5 text-xs font-bold ${status.className}`}
           >

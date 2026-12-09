@@ -20,7 +20,7 @@ export function refreshSession() {
   return refreshPromise;
 }
 
-// Watch API responses
+// watch api responses
 api.interceptors.response.use(
   (response) => {
     // If the request succeeds, return the response
@@ -36,7 +36,7 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Don't retry login or refresh requests
+    // Don't retry login or refresh or 2fa/verify requests
     if (
       !originalRequest ||
       originalRequest._retry ||
@@ -47,19 +47,19 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Remember that we already tried this request
+    // remember that we already tried this request
     originalRequest._retry = true;
 
     try {
-      // Ask the backend for a new access token
+      // ask the backend for a new access token
       // (shared with any other request that failed at the same time)
       await refreshSession();
 
-      // Repeat the original request
+      // repeat the original request
       return api(originalRequest);
 
     } catch (refreshError) {
-      // Refresh failed: the session is no longer valid
+      // refresh failed: the session is no longer valid
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
 
       return Promise.reject(refreshError);

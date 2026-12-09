@@ -2,14 +2,11 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { createHash, randomBytes } from 'node:crypto';
-// import * as bcrypt from 'bcrypt';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
-import { User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import * as argon2  from 'argon2';
 import { MailService } from '../mail/mail.service.js';
 import { SessionService } from '@/session/session.service.js';
-// import { MailService } from '../mail/mail.service.js';
 
 const TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
@@ -29,7 +26,6 @@ export class PasswordResetService {
         return createHash('sha256').update(token).digest('hex');
     }
 
-    // ... forgotPassword and resetPassword below
     async forgotPassword(email: string) {
         // 1. find the user
         const user = await this.usersService.findByEmail(email.trim());
@@ -80,7 +76,7 @@ export class PasswordResetService {
         const hashedPassword = await argon2.hash(newPassword);
         await this.usersService.updatePassword(record.userId, hashedPassword);
 				
-				// Revoke the user's refresh tokens / sessions here
+				// revoke the user's refresh tokens / sessions here
 				await this.sessionService.deleteAllForUser(record.userId);
 
         // 5. delete the token so the link works only once

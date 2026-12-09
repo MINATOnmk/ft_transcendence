@@ -40,7 +40,6 @@ export class AuthController {
         this.setRefreshTokenCookie(res, refreshToken);
         this.setAccessTokenCookie(res, accessToken);
 
-        // send the response
         const response = {
             msg : "success login",
             user : {
@@ -61,8 +60,6 @@ export class AuthController {
         this.setRefreshTokenCookie(res, refreshToken);
         this.setAccessTokenCookie(res, accessToken);
 
- 
-        // return the response
         const response =  {
             msg : "User registered successfully",
             user : {
@@ -127,7 +124,6 @@ export class AuthController {
         this.setRefreshTokenCookie(res, refreshToken);
         this.setAccessTokenCookie(res, accessToken);
 
-        // send the response
         const response = {
             msg : "success login",
             user : {
@@ -135,9 +131,7 @@ export class AuthController {
                 email : req.user.email,
             }
         }
-        // return res.redirect('http://localhost:5173/dashboard');
         return res.redirect('/dashboard');
-        // return response;
     }
 
     @Get("session")
@@ -158,14 +152,6 @@ export class AuthController {
             this.clearCookie("accessToken", "/", res);
             return { user: null };
         }
-    }
-
-
-    // for test guards
-    @UseGuards(JwtAuthGuard)
-    @Get("me")
-    userProfile(@Req() req : any) {
-        return req.user;
     }
 
 
@@ -197,7 +183,7 @@ export class AuthController {
             httpOnly: true,
             secure: true,
             sameSite: 'lax',
-            path: '/api/auth', // Restrict cookie transmission strictly to the refresh endpoint
+            path: '/api/auth',
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
     }
@@ -208,21 +194,20 @@ export class AuthController {
             httpOnly: true,
             secure: true,
             sameSite: 'lax',
-            path: '/', // send the cookie to all the endpoint
+            path: '/', 
             maxAge: 15 * 60 * 1000,
         });
     }
 
     private clearCookie(tokenName : string, tokenPath : string , res : Response) {
         res.clearCookie(tokenName, {
-            path: tokenPath, // must match the path used when the cookie was set
+            path: tokenPath,
             httpOnly: true,
             secure: true,
             sameSite: 'lax',
         });
     }
 
-    //=======2fa==========
 
 @UseGuards(JwtAuthGuard) 
 @Post('2fa/setup')
@@ -258,6 +243,6 @@ async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Resp
 disable2FA(@Req() req: any) {
     return this.authService.Disable2FA(req.user.userId);    
 }
-    //====================
+
 }
   

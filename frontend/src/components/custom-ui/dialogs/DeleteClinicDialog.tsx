@@ -53,8 +53,8 @@ export function DeleteClinicDialog({
           </div>
         </DialogHeader>
         <div className={dialogStyle.body}>
-          This will permanently delete your clinic, its employees, schedules and
-          bookings.
+          This will permanently delete your clinic, its staff profiles and
+          schedules. Patients can still see their bookings and results.
         </div>
         <DialogFooter className={dialogStyle.footer}>
           <Button
