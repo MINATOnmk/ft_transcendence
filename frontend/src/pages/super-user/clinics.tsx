@@ -349,13 +349,13 @@ export default function Clinics() {
                   ))
                 )}
 
-                {clinicAdmins.length === 0 && (
+                {clinics.length === 0 && (
                   <tr>
                     <td
                       colSpan={5}
                       className="py-12 text-center text-sm text-[#64748B]"
                     >
-                      No clinic admins found.
+                      No clinic  found.
                     </td>
                   </tr>
                 )}
