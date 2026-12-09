@@ -87,7 +87,6 @@ export default function Profile() {
   });
 
   const onSubmit = async (data: ProfileSuperUserSchemaType) => {
-    console.log(profile);
     if (!profile) {
       toast.error("User profile not found. Please log in again.");
       return;

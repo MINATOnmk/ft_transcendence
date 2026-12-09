@@ -209,11 +209,7 @@ export function ResultDialog({ bookingId, onClose }: ResultDialogProps) {
 
           {!loading && !error && !result && (
             <p className="py-10 text-center text-sm text-slate-500">
-<<<<<<< ours
-              The doctor has not adffded a result for this appointment yet.
-=======
-              The doctor has not added a result for this appointment .
->>>>>>> theirs
+              The doctor has not added a result for this appointment.
             </p>
           )}
 

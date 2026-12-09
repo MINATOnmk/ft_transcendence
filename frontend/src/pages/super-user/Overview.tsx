@@ -6,7 +6,6 @@ import {
   Bell,
   Search,
 } from "lucide-react";
-StateCard;
 import api from "@/APIs/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getInitials } from "@/utils/helperFunctions";
@@ -236,6 +235,7 @@ function StatsSection({ stats, isLoading }: statsSectionProps) {
           //   iconBg={stat.iconBg}
           // />
           <StateCard
+            key={stat.key}
             title={stat.title}
             subtitle={stat.subtitle}
             number={stats[stat.key]}

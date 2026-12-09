@@ -43,10 +43,8 @@ export function DailySlots({
         const slotList = Array.isArray(res.data) ? res.data : res.data.data;
         setSlots(slotList ?? []);
       })
-      .catch((err) => {
-        if (!controller.signal.aborted) {
-          console.error("Failed to fetch slots:", err);
-        }
+      .catch(() => {
+        if (!controller.signal.aborted) setSlots([]);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

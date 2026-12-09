@@ -19,7 +19,7 @@ async function bootstrap() {
     }),
   );
 
-  app.useStaticAssets("public", { prefix: "/public/" });
+  app.useStaticAssets("public/assets", { prefix: "/public/assets" });
   
   app.useGlobalFilters(new HttpExceptionFilter());
 

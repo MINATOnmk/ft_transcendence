@@ -39,11 +39,10 @@ export default function RegisterForm() {
   };
 
   const onSubmit = async (data: registerSchema) => {
-    console.log(data);
     await new Promise((resolve) => setTimeout(resolve, 2000));
     try {
-      const { confirmPassword, ...registerData } = data;
-      console.log(confirmPassword); // just to delete the error from confirmPassword
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirmPassword: _confirmPassword, ...registerData } = data;
       await registerUser(registerData);
       toast.success("register successfly");
       navigate("/dashboard", { replace: true });
@@ -205,8 +204,7 @@ export default function RegisterForm() {
             <input
               type="checkbox"
               checked={checkboxChecked}
-              onClick={() => setcheckboxChecked(!checkboxChecked)}
-              // onChange={(e) => {}}
+              onChange={(e) => setcheckboxChecked(e.target.checked)}
               className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 accent-blue-600"
             />
             <span>

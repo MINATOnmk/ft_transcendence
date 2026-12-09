@@ -83,8 +83,7 @@ function AppointmentRow({
       toast.success("Appointment cancelled");
       onCancelled(booking.id);
       setConfirming(false);
-    } catch (err) {
-      console.error("Failed to cancel booking:", err);
+    } catch {
       toast.error("Could not cancel the appointment");
     } finally {
       setBusy(false);
@@ -225,9 +224,8 @@ export default function MyAppointments() {
         const data = await getPatientBookings(controller.signal);
         setBookings(data);
         setStatus("success");
-      } catch (err) {
+      } catch {
         if (controller.signal.aborted) return;
-        console.error("Failed to load appointments:", err);
         setStatus("error");
       }
     }
