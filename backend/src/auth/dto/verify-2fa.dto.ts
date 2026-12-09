@@ -7,7 +7,6 @@ export class Verify2FADto {
     @IsNotEmpty()
     tempToken : string;
     
-    // i have to check if 6 digits
     @IsString()
     @Length(6, 6)
     code : string;
