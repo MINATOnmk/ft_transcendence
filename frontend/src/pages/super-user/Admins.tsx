@@ -47,6 +47,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
+import { SuperUserDeleteButton } from "@/components/custom-ui/dialogs/SuperUserDeleteButton";
 
 export type metaType = {
   currentPage: number;
@@ -119,6 +120,12 @@ export default function Admins() {
 
   //pagination
   const pages = getPaginationPages(currentPage, meta?.totalPages ?? 0);
+
+  // after a delete: if it was the last row of the page, go back one page, else reload the list
+  const handleDeleted = () => {
+    if (clinicAdmin.length === 1 && currentPage > 1) setCurrentPage(currentPage - 1);
+    else setRefreshPage((n) => n + 1);
+  };
 
   const onSubmit = async (values: registerSchema) => {
     if (isCreating) return;
@@ -261,6 +268,9 @@ export default function Admins() {
                     <th className=" text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       Created
                     </th>
+                    <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
 
@@ -294,6 +304,15 @@ export default function Admins() {
 
                         <td className="py-4 text-[12px] text-center text-[#64748B]">
                           {formatDate(admin.created_at)}
+                        </td>
+                        <td className="py-4 text-center">
+                          <SuperUserDeleteButton
+                            endpoint={`/clinic-admin/${admin.id}`}
+                            label="Clinic admin"
+                            name={`${admin.first_name} ${admin.last_name}`}
+                            warning="This permanently deletes this clinic admin's account and their clinic, including its doctors' and receptionists' profiles and schedules."
+                            onDeleted={handleDeleted}
+                          />
                         </td>
                       </tr>
                     ))
@@ -402,6 +421,17 @@ export default function Admins() {
                         <span className="text-xs font-medium text-[#64748B]">
                           {formatDate(admin.created_at)}
                         </span>
+                      </div>
+
+                      {/* Delete */}
+                      <div className="mt-3 flex justify-end">
+                        <SuperUserDeleteButton
+                          endpoint={`/clinic-admin/${admin.id}`}
+                          label="Clinic admin"
+                          name={`${admin.first_name} ${admin.last_name}`}
+                          warning="This permanently deletes this clinic admin's account and their clinic, including its doctors' and receptionists' profiles and schedules."
+                          onDeleted={handleDeleted}
+                        />
                       </div>
                     </div>
                   ))

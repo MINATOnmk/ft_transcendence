@@ -377,7 +377,7 @@ export default function OverviewClinicAdmin() {
             </CardContent>
           </Card>
 
-          <div className="w-full flex flex-col items-start justify-between gap-10 md:flex-row">
+          <div className="w-full flex flex-col items-start justify-between gap-10 lg:flex-row">
             <Card className="w-full globale-card-style">
               <CardHeader>
                 <CardTitle className="text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl">
@@ -421,7 +421,6 @@ export default function OverviewClinicAdmin() {
                             >
                               {day}
                             </span>
-                            
                           </div>
 
                           <div className="text-right text-sm text-gray-600">
@@ -502,9 +501,6 @@ export default function OverviewClinicAdmin() {
                               <div className="flex flex-col">
                                 <span className="font-medium text-gray-700">
                                   {ele.first_name} {ele.last_name}
-                                </span>
-                                <span className="font-medium text-gray-700">
-                                  {ele.user.email}
                                 </span>
                               </div>
                             </div>
