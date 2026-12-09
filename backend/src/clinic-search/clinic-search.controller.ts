@@ -14,9 +14,4 @@ export class ClinicSearchController {
     return this.clinicSearchService.searchDoctors(query);
   }
 
-  // @Get('allSpecialitiesCities')
-  // allSpecialitiesCities(){
-  //   this.clinicSearchService.allSpecialitiesCities();
-  // }
-
 }
