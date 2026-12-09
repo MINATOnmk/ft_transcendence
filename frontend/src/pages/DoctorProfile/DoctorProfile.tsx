@@ -2,8 +2,8 @@ import { DoctorAvatar } from "@/components/custom-ui/DoctorAvatar";
 import type { Doctor } from "@/types/doctor";
 import { useAuth } from "@/context/useAuth";
 import { UserRole } from "@/types/UsersTypes";
+import { BookingDialog } from "@/components/custom-ui/dialogs/BookingDialog";
 
-import { BookingDialog } from "@/components/custom-ui/BookingDialog";
 export type DoctorProfileData = Doctor & {
   city?: string;
   photoUrl?: string;

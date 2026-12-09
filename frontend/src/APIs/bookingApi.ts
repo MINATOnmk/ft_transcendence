@@ -55,6 +55,7 @@ export interface ReceptionBooking extends Booking {
     firstName: string;
     lastName: string;
     phone: string | null;
+    photo_url: string | null;
   } | null;
 }
 

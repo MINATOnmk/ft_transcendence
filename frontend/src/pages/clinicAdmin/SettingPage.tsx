@@ -1,5 +1,5 @@
 import api from "@/APIs/api";
-import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import { ModalResetPassword } from "@/components/custom-ui/dialogs/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
     ModalDeleteAccount,
@@ -38,7 +38,6 @@ import {
   LuSave,
   LuSquarePen,
   LuTrash,
-  LuUserRoundPen,
 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
@@ -86,7 +85,6 @@ export default function Settings() {
 
   const phone = profile && "phone" in profile ? profile.phone : null;
   const cin = profile && "cin" in profile ? profile.cin : null;
-  const bio = profile && "bio" in profile ? profile.bio : null;
 
   const getFormValues = () => ({
     first_name: profile?.first_name ?? "",
@@ -273,7 +271,7 @@ export default function Settings() {
                     >
                       {profile?.user?.role === "clinic_admin"
                         ? "Clinic Admin"
-                        : "N/A"}
+                        : "Not Provided"}
                     </Badge>
                   </div>
                 </div>

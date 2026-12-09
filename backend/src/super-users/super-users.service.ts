@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+	OnApplicationBootstrap,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { SuperUser } from "./entities/super-user.entity.js";
@@ -12,15 +13,58 @@ import { UsersService } from "../users/users.service.js";
 // import { UserRole } from '../auth/enums/role.enum.js';
 import * as argon2 from "argon2";
 import { UserRole } from "@/common/enums/role.enum.js";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
-export class SuperUsersService {
+export class SuperUsersService implements OnApplicationBootstrap{
   constructor(
     @InjectRepository(SuperUser)
     private readonly superUserRepo: Repository<SuperUser>,
     private readonly usersService: UsersService,
+		private readonly configService: ConfigService,
   ) {}
 
+  async onApplicationBootstrap() {
+    const email = this.configService
+      .get<string>('SUPER_ADMIN_EMAIL')
+      ?.trim()
+      .toLowerCase();
+
+    const password = this.configService.get<string>('SUPER_ADMIN_PASSWORD');
+    const firstName = this.configService.get<string>('SUPER_ADMIN_FIRST_NAME');
+    const lastName = this.configService.get<string>('SUPER_ADMIN_LAST_NAME');
+
+    if (!email || !password || !firstName || !lastName) {
+      throw new Error('Super admin environment variables are missing');
+    }
+
+    const existingUser = await this.usersService.findByEmail(email);
+
+    if (existingUser) {
+      if (existingUser.role !== UserRole.SUPER_ADMIN) {
+        throw new Error('The configured email belongs to another user role');
+      }
+
+
+      return;
+    }
+
+    const user = await this.usersService.create({
+      email,
+      password: await argon2.hash(password),
+      role: UserRole.SUPER_ADMIN,
+    });
+
+    const superUser = this.superUserRepo.create({
+      user,
+      firstName,
+      lastName,
+    });
+
+    await this.superUserRepo.save(superUser);
+  }
+
+	
   // get all super users
   async getAllSuperUsers() {
     return await this.superUserRepo.find();

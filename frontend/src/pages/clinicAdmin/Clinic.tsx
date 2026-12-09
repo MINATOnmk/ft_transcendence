@@ -59,7 +59,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
-import { DeleteClinicDialog } from "./DeleteClinicDialog";
+import { DeleteClinicDialog } from "@/components/custom-ui/dialogs/DeleteClinicDialog";
 
 const PROFILE_FIELDS: {
   label: string;
@@ -130,8 +130,6 @@ export default function ClinicPage() {
   );
 
   const onSubmit = async (data: clinicFormSchemaType) => {
-    console.log(data);
-
     if (!profile || !profile.id) {
       toast.error("User profile not found. Please log in again.");
       return;
@@ -148,7 +146,6 @@ export default function ClinicPage() {
     if (!clinicData) formData.append("status", "active");
     if (data.logo) formData.append("logo", data.logo);
     formData.append("specialtyIds", JSON.stringify(data.specialtyIds));
-    // console.log(typeof formData.get("specialtyIds"));
 
     try {
       const res = (
@@ -173,11 +170,9 @@ export default function ClinicPage() {
       if (axios.isAxiosError(err)) {
         const message =
           err.response?.data?.message || "Error saving clinic data.";
-        console.error("Axios error:", message, err.response?.data);
         toast.error(message);
       } else {
         toast.error("Error saving clinic data. Please try again later.");
-        console.error(err);
       }
     }
   };
@@ -207,7 +202,6 @@ export default function ClinicPage() {
         toast.error(err.response?.data?.message || "Error deleting clinic.");
       } else {
         toast.error("Error deleting clinic. Please try again later.");
-        console.error(err);
       }
     } finally {
       setDeleting(false);
@@ -238,7 +232,6 @@ export default function ClinicPage() {
             toast.error(
               "Error fetching specialties or cities data. Please try again later.",
             );
-            console.error(err);
           }
         }
 
@@ -285,7 +278,6 @@ export default function ClinicPage() {
           toast.error(
             "Error fetching specialties or cities data. Please try again later.",
           );
-          console.error(err);
         }
       }
     };
@@ -375,7 +367,7 @@ export default function ClinicPage() {
                     type="button"
                     variant="destructive"
                     onClick={() => setDeleteOpen(true)}
-                    className="btnDestructive"
+                    // className="btnDestructive"
                   >
                     <LuTrash2 /> Delete
                   </Button>
@@ -665,15 +657,15 @@ export default function ClinicPage() {
                         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                           <span className="flex items-center gap-1.5">
                             <LuLocateFixed className="size-4 text-slate-400" />
-                            {clinicData?.city?.name || "N/A"}
+                            {clinicData?.city?.name || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuBuilding className="size-4 text-slate-400" />
-                            {clinicData?.address || "N/A"}
+                            {clinicData?.address || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuPhone className="size-4 text-slate-400" />
-                            {clinicData?.phone || "N/A"}
+                            {clinicData?.phone || "Not Provided"}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <LuGlobe className="size-4 text-slate-400" />
@@ -687,7 +679,7 @@ export default function ClinicPage() {
                                 {clinicData.website}
                               </a>
                             ) : (
-                              "N/A"
+                              "Not Provided"
                             )}
                           </span>
                         </div>
@@ -706,7 +698,7 @@ export default function ClinicPage() {
 
                       <div className="sm:pl-10.5">
                         <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                          {clinicData?.description || "N/A"}
+                          {clinicData?.description || "Not Provided"}
                         </p>
                       </div>
                     </section>

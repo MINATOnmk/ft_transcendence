@@ -6,13 +6,28 @@ import api from "@/APIs/api";
 import { getErrorMessage } from "@/services/authService";
 
 import { DashTitle } from "@/components/custom-ui/DashTitle";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 import AddResultCard from "./components/AddResultCard";
+import { Button } from "@/components/ui/button";
+import { ResultDialog } from "@/components/custom-ui/dialogs/ResultDialog";
 
 type Patient = {
   firstName: string;
@@ -50,7 +65,9 @@ type Booking = {
 function InfoItem({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+        {label}
+      </p>
       <p className="mt-1 text-sm font-medium text-ink">{value || "—"}</p>
     </div>
   );
@@ -66,12 +83,18 @@ function PatientInfoCard({ patient }: { patient: Patient }) {
         <CardTitle className="text-lg font-bold tracking-tight text-ink">
           Patient <span className="text-(--primary-color)">information</span>
         </CardTitle>
-        <CardDescription className="text-sm text-ink-soft">Personal details of the patient.</CardDescription>
+        <CardDescription className="text-sm text-ink-soft">
+          Personal details of the patient.
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-start">
         <Avatar className="size-20 shrink-0 ring-4 ring-blue-100">
-          <AvatarImage src={patient.photo_url ?? undefined} alt="Patient photo" className="object-cover" />
+          <AvatarImage
+            src={patient.photo_url ?? undefined}
+            alt="Patient photo"
+            className="object-cover"
+          />
           <AvatarFallback className="bg-blue-100 text-xl font-extrabold text-blue-700">
             {initials}
           </AvatarFallback>
@@ -84,7 +107,10 @@ function PatientInfoCard({ patient }: { patient: Patient }) {
           <InfoItem label="Gender" value={patient.gender} />
           <InfoItem label="Date of birth" value={patient.dateOfBirth} />
           <InfoItem label="Address" value={patient.address} />
-          <InfoItem label="Emergency contact" value={patient.emergencyContactPhone} />
+          <InfoItem
+            label="Emergency contact"
+            value={patient.emergencyContactPhone}
+          />
         </div>
       </CardContent>
     </Card>
@@ -98,7 +124,9 @@ function MedicalInfoCard({ medical }: { medical: Medical | null }) {
         <CardTitle className="text-lg font-bold tracking-tight text-ink">
           Medical <span className="text-(--primary-color)">information</span>
         </CardTitle>
-        <CardDescription className="text-sm text-ink-soft">Filled in by the patient.</CardDescription>
+        <CardDescription className="text-sm text-ink-soft">
+          Filled in by the patient.
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="mt-5">
@@ -108,10 +136,19 @@ function MedicalInfoCard({ medical }: { medical: Medical | null }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <InfoItem label="Blood type" value={medical.blood_type} />
             <InfoItem label="Allergies" value={medical.allergies} />
-            <InfoItem label="Chronic conditions" value={medical.chronic_conditions} />
-            <InfoItem label="Current medications" value={medical.current_medications} />
+            <InfoItem
+              label="Chronic conditions"
+              value={medical.chronic_conditions}
+            />
+            <InfoItem
+              label="Current medications"
+              value={medical.current_medications}
+            />
             <InfoItem label="Medical history" value={medical.medical_history} />
-            <InfoItem label="Emergency notes" value={medical.emergency_medical_notes} />
+            <InfoItem
+              label="Emergency notes"
+              value={medical.emergency_medical_notes}
+            />
           </div>
         )}
       </CardContent>
@@ -120,6 +157,9 @@ function MedicalInfoCard({ medical }: { medical: Medical | null }) {
 }
 
 function BookingHistoryCard({ bookings }: { bookings: Booking[] }) {
+  // id of the booking whose result is open (null = no dialog open)
+  const [resultBookingId, setResultBookingId] = useState<string | null>(null);
+
   return (
     <Card className="w-full globale-card-style">
       <CardHeader>
@@ -142,6 +182,7 @@ function BookingHistoryCard({ bookings }: { bookings: Booking[] }) {
                 <TableHead>Time</TableHead>
                 <TableHead>Reason</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>VIEW</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -156,11 +197,25 @@ function BookingHistoryCard({ bookings }: { bookings: Booking[] }) {
                   <TableCell>
                     <Badge variant="secondary">{booking.status}</Badge>
                   </TableCell>
+                  <TableCell>
+                    <Button
+                      type="button"
+                      className="btnPrimary"
+                      onClick={() => setResultBookingId(booking.id)}
+                    >
+                      View result
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
+
+        <ResultDialog
+          bookingId={resultBookingId}
+          onClose={() => setResultBookingId(null)}
+        />
       </CardContent>
     </Card>
   );
@@ -192,7 +247,9 @@ export default function PatientInfoPage() {
         setHistory(historyResponse.data);
 
         try {
-          const medicalResponse = await api.get(`/patient-medical/${patientId}`);
+          const medicalResponse = await api.get(
+            `/patient-medical/${patientId}`,
+          );
           setMedical(medicalResponse.data);
         } catch {
           setMedical(null);
@@ -216,7 +273,11 @@ export default function PatientInfoPage() {
   }
 
   if (booking === null || patient === null) {
-    return <p className="p-12 text-center text-sm text-ink-soft">Patient not found.</p>;
+    return (
+      <p className="p-12 text-center text-sm text-ink-soft">
+        Patient not found.
+      </p>
+    );
   }
 
   return (
@@ -231,7 +292,9 @@ export default function PatientInfoPage() {
         <PatientInfoCard patient={patient} />
         <MedicalInfoCard medical={medical} />
         <BookingHistoryCard bookings={history} />
-        <AddResultCard bookingId={booking.id} bookingStatus={booking.status} />
+        {booking.status === "CHECKED_IN" && (
+            <AddResultCard bookingId={booking.id} bookingStatus={booking.status} />
+        )}
       </section>
     </>
   );

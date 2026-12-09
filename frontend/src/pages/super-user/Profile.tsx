@@ -1,5 +1,5 @@
 import api from "@/APIs/api";
-import { ModalResetPassword } from "@/components/custom-ui/ChangePassModal";
+import { ModalResetPassword } from "@/components/custom-ui/dialogs/ChangePassModal";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
 import {
   SettingCard,
@@ -87,7 +87,6 @@ export default function Profile() {
   });
 
   const onSubmit = async (data: ProfileSuperUserSchemaType) => {
-    console.log(profile);
     if (!profile) {
       toast.error("User profile not found. Please log in again.");
       return;

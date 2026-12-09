@@ -46,7 +46,9 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StateCard } from "@/components/custom-ui/StateCard";
 import { DashTitle } from "@/components/custom-ui/DashTitle";
-import { ModalDelete, ModalInfo, ModalUpdate } from "@/components/custom-ui/StaffModals";
+import { ModalDelete } from "@/components/custom-ui/dialogs/staff/ModalDelete";
+import { ModalInfo } from "@/components/custom-ui/dialogs/staff/ModalInfo";
+import { ModalUpdate } from "@/components/custom-ui/dialogs/staff/ModalUpdate";
 
 type CardList = {
   title: string;
@@ -128,8 +130,6 @@ export default function StaffPage() {
           `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}: ${message}`,
         );
       } else {
-        console.log(`Error registering:`);
-        console.error(error);
         toast.error(
           `Error registering ${role === UserRole.DOCTOR ? "doctor" : "reception staff"}`,
         );
@@ -155,7 +155,6 @@ export default function StaffPage() {
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching doctors");
-            console.error("Error fetching doctors:", err);
             throw err;
           });
 
@@ -165,13 +164,12 @@ export default function StaffPage() {
           .then((res) => res.data)
           .catch((err) => {
             toast.error("Error fetching reception staff");
-            console.error("Error fetching reception staff:", err);
             throw err;
           });
 
         setReceptions(resReception.data);
-      } catch (error) {
-        console.error("Error fetching staff:", error);
+      } catch {
+        // each request above already shows its own error toast
       }
     };
 
@@ -204,7 +202,6 @@ export default function StaffPage() {
 
   return (
     <>
-      {/* <div className="flex flex-col justify-between items-center gap-10"> */}
 
       <DashTitle
         subtitle="staff"

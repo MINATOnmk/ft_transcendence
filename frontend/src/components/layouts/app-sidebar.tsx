@@ -27,7 +27,7 @@ import {
   SidebarMenuItem,
 } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { ModalLogOut } from "../custom-ui/LogOut";
+import { ModalLogOut } from "@/components/custom-ui/dialogs/LogOut";
 
 interface NavLink {
   name: string;
@@ -134,7 +134,6 @@ const NAV_BY_ROLE: Record<string, NavLink[]> = {
       href: "/dashboard/doctor/schedule",
       icon: <LuClock />,
     },
-    { name: "Patients", href: "/dashboard/doctor/patients", icon: <LuUsers /> },
     { name: "Chat", href: "/dashboard/doctor/chat", icon: <LuMessageCircle /> },
     { name: "Profile", href: "/dashboard/doctor/profile", icon: <LuUser /> },
   ],

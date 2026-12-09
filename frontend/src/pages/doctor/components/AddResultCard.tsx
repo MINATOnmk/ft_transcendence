@@ -40,6 +40,16 @@ const EMPTY_FORM: ResultSchema = {
   file: undefined,
 };
 
+const BLOCKED_MESSAGES: Record<string, string> = {
+  PENDING:
+    "The patient has not checked in yet. Ask reception to check the patient in, then you can save the result and complete the visit.",
+  CANCELLED: "This appointment was cancelled, so it can not be completed.",
+  NO_SHOW: "The patient did not come to this appointment, so it can not be completed.",
+};
+
+const DEFAULT_BLOCKED_MESSAGE =
+  "You can only complete a visit after the patient is checked in.";
+
 type Props = {
   bookingId: string;
   bookingStatus: string;
@@ -115,15 +125,19 @@ export default function AddResultCard({ bookingId, bookingStatus, onCreated }: P
     }
   };
 
-  if (isCompleted) {
+  const blockedMessage = isCompleted
+    ? "This visit is completed. You can not add a result anymore."
+    : BLOCKED_MESSAGES[bookingStatus] ?? DEFAULT_BLOCKED_MESSAGE;
+
+  if (isCompleted || bookingStatus !== "CHECKED_IN") {
     return (
       <Card className="w-full globale-card-style">
         <CardHeader>
           <CardTitle className="text-lg font-bold tracking-tight text-ink">
             Appointment <span className="text-(--primary-color)">result</span>
           </CardTitle>
-          <CardDescription className="text-sm text-ink-soft">
-            This visit is completed. You can not add a result anymore.
+          <CardDescription role="status" className="text-sm text-ink-soft">
+            {blockedMessage}
           </CardDescription>
         </CardHeader>
       </Card>

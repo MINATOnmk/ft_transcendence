@@ -6,9 +6,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatDate } from "@/utils/helperFunctions";
-import { doctorName, patientName } from "../appointmentHelpers";
-import { AppointmentStatus } from "./AppointmentStatus";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarTint } from "@/components/layouts/DoctorRow.utils";
+import { formatDate, getInitials } from "@/utils/helperFunctions";
+import { doctorName, patientName } from "@/pages/reception/appointmentHelpers";
+import { AppointmentStatus } from "@/pages/reception/components/AppointmentStatus";
 
 interface AppointmentDetailsProps {
   booking: ReceptionBooking | undefined;
@@ -33,6 +35,19 @@ export function AppointmentDetails({
     >
       <DialogContent className="globale-card-style max-h-[85dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
+            <dd className="mt-1 flex items-center gap-3 font-semibold text-slate-900">
+              <Avatar className={"size-20!"} size="lg">
+                {booking.patient?.photo_url && (
+                  <AvatarImage src={booking.patient.photo_url} alt="" />
+                )}
+                <AvatarFallback className={avatarTint(booking.patient_id)}>
+                  {getInitials(
+                    booking.patient?.firstName ?? "?",
+                    booking.patient?.lastName ?? "",
+                  )}
+                </AvatarFallback>
+              </Avatar>
+            </dd>
           <DialogTitle className="text-lg font-bold text-slate-900">
             Appointment details
           </DialogTitle>
