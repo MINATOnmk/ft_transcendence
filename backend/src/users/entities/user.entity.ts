@@ -5,12 +5,11 @@ import {
   OneToMany,
   CreateDateColumn,
   UpdateDateColumn,
-  type Relation, // 👈 Import Relation
+  type Relation,
   OneToOne,
 } from "typeorm";
 import { Session } from "../../session/entities/session.entity.js";
 import { PatientEntity } from "../../patient/entities/patient.entity.js";
-// import { UserRole } from '../../auth/enums/role.enum.js';
 import { SuperUser } from "../../super-users/entities/super-user.entity.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { WorkingHourEmployee } from "@/working-hours/entities/working-hour-employee.entity.js";
@@ -36,7 +35,6 @@ export class User {
   })
   role: UserRole;
 
-  // Two-factor authentication
   @Column({
     name: "two_factor_enabled",
     type: "boolean",
@@ -51,7 +49,6 @@ export class User {
     select: false,
   })
   twoFactorSecret: string | null;
-  //================================================
 
   @Column({
     name: "two_factor_pending_secret",
@@ -61,7 +58,6 @@ export class User {
   })
   twoFactorPendingSecret: string | null;
 
-  // pinned contact array
   @Column({
     name : 'pinned_contacts',
     type : 'text',
@@ -85,7 +81,6 @@ export class User {
   @OneToOne(() => SuperUser, (superUser) => superUser.user)
   superUser: Relation<SuperUser>;
 
-  // Add other relationships as needed
   @OneToMany(
     () => WorkingHourEmployee,
     (workingHourEmployee) => workingHourEmployee.employee,

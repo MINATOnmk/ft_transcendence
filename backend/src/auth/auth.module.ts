@@ -18,7 +18,7 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js
 
 @Module({
   imports : [
-      MailModule, // just for test sending emails must delete it
+      MailModule,
       UsersModule, 
       SessionModule, 
       PassportModule,

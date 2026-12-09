@@ -32,13 +32,13 @@ export class AuthService {
         if (!isPasswordMatch)
             return null;
 
-        // extract the password hash from the result that we return (security reason)
+        // extract the password hash from the result that we return 
         const { password : _, ...saveUser } = user;
         return saveUser;
     }
     
     checkIf2faEnable(user : any) {
-        // NEW: 2FA enabled -> stop here, ask for the code
+        // check if 2FA is enabled for this user
         if (user.twoFactorEnabled) {
             const tempToken = this.jwtService.sign(
                 { sub: user.id, purpose: '2fa' },
@@ -145,33 +145,15 @@ export class AuthService {
         if (currentPassword === newPassword)
             throw new BadRequestException('New password must be different from the current one');
 
-        // change user's password (don't forget to hash it)
+        // change user's password and hash it then stor it in db
         const newHashedPassword = await argon2.hash(newPassword);
         await this.usersService.updatePassword(userId, newHashedPassword);
 
-        // Revoke the user's refresh tokens / sessions here
+        // revoke the user's refresh tokens / sessions here
 				await this.sessionService.deleteAllForUser(userId);
 
         return { message: 'Password changed successfully' };
     }
-
-
-    // // forgot password
-    // async forgotPassword(email : string) {
-    //     const user = await this.usersService.findByEmail(email);
-
-    //     if (user) {
-    //         // Generate a secure random token.
-    //         const resetToken = randomBytes(32).toString('hex');
-    //         // Store only the hash in the database.
-    //         const tokenHash = createHash('sha256').update(resetToken).digest('hex');
-    //         // Give the token a 15-minute lifetime.
-    //         const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-
-    //     }
-    //     return {message : "If this user exists, a reset link was sent."};
-    // }
-
 
     private generateTokens(payload  : any) {
 

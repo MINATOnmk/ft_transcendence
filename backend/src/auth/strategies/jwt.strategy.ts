@@ -9,7 +9,7 @@ import { UserRole } from '../../common/enums/role.enum.js';
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(config: ConfigService) {
     super({
-      // 👉 Tell Passport to extract the token from the 'access_token' cookie
+      // tell Passport to extract the token from the 'access_token' cookie
       jwtFromRequest: ExtractJwt.fromExtractors([
         (request: any) => {
           let token = null;
@@ -24,12 +24,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  // Called only AFTER the signature and expiry are verified
+  // called only after the signature and expiry are verified
   async validate(payload: { sub: number; email: string, role : UserRole, purpose?: string }) {
 
 		if (payload.purpose || !payload.role) {
       throw new UnauthorizedException('Invalid access token');
     }
-    return { userId: payload.sub, email: payload.email, role : payload.role }; // becomes req.user
+		
+		// becomes req.user
+    return { userId: payload.sub, email: payload.email, role : payload.role }; 
   }
 }
