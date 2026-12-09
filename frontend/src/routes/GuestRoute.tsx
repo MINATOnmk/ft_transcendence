@@ -9,11 +9,11 @@ export const GuestRoute = () => {
     return null;
   }
 
-  // Already logged in? Go to dashboard
+  // if you are logged in, go to dashboard
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Not logged in? Allow access to login/register
+  // if you are not logged in, go to the requested page
   return <Outlet />;
 };
