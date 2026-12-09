@@ -13,7 +13,7 @@ export class ChatController {
     return await this.chatService.getLatestChats(userId);
   }
 
-  @Get(':id/messages') // id is the id of the chat 
+  @Get(':id/messages')
   async getMessages(@Param('id',ParseUUIDPipe) chatId: string 
   , @Req() req: any) 
   {

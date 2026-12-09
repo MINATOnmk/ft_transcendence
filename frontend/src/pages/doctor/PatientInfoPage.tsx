@@ -157,7 +157,6 @@ function MedicalInfoCard({ medical }: { medical: Medical | null }) {
 }
 
 function BookingHistoryCard({ bookings }: { bookings: Booking[] }) {
-  // id of the booking whose result is open (null = no dialog open)
   const [resultBookingId, setResultBookingId] = useState<string | null>(null);
 
   return (
