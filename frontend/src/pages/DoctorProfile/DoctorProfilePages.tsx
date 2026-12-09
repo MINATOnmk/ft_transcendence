@@ -52,9 +52,8 @@ function DoctorProfilePage() {
             isActive: matchingDoctor.is_active,
           },
         )
-      } catch (error) {
+      } catch {
         if (!controller.signal.aborted) {
-          console.error('Failed to load doctor profile:', error)
           setDoctor(null)
         }
       } finally {

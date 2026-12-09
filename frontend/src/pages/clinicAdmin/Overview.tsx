@@ -211,11 +211,8 @@ export default function OverviewClinicAdmin() {
         // setReceptions(receptions || []);
         // setDoctors(doctors || []);
         setClinicWeek(buildClinicWeek(working_hours || []));
-
-        console.log("Fetched clinic:", resClinic.data);
-        console.log("Fetched working hours:", working_hours);
-      } catch (error) {
-        console.error("Error fetching schedule:", error);
+      } catch {
+        toast.error("Could not load the clinic schedule.");
       }
     };
 
@@ -236,9 +233,6 @@ export default function OverviewClinicAdmin() {
           api.get(`/reception/on-duty/${clinicId}`).then((res) => res.data),
         ]);
 
-        console.log("Fetched on-duty doctors:", resDoctors.data);
-        console.log("Fetched on-duty receptions:", resReceptions.data);
-
         // const { user, ...doctorProfile } = resDoctors.data;
         // const { working_hours_employee, ...userInfo } = user;
 
@@ -247,8 +241,8 @@ export default function OverviewClinicAdmin() {
 
         setDoctors(resDoctors.data);
         setReceptions(resReceptions.data);
-      } catch (error) {
-        console.error("Error fetching schedule:", error);
+      } catch {
+        toast.error("Could not load the staff on duty.");
       }
     };
 
@@ -270,17 +264,14 @@ export default function OverviewClinicAdmin() {
           .then((res) => res.data);
 
         setBookingHistory(resBooking.data.reverse());
-        console.log("Fetched bookings:", resBooking.data);
 
         const todayBookingsCount = resBooking.data.find(
           (ele: BookingHistoryType) =>
             ele.day === today.toISOString().slice(0, 10),
         );
         setTodayBookings(todayBookingsCount);
-        console.log("Fetched today's bookings:", todayBookingsCount);
-      } catch (error) {
-        console.error("Error fetching bookings:", error);
-        console.error(error);
+      } catch {
+        toast.error("Could not load the bookings.");
       }
     };
 

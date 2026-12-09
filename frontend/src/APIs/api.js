@@ -28,7 +28,6 @@ api.interceptors.response.use(
   },
 
   async (error) => {
-    // console.log("Request failed:", error.response?.status);
     // Get the request that failed
     const originalRequest = error.config;
 

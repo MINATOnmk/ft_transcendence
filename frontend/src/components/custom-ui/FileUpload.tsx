@@ -22,7 +22,6 @@ export const FileUpload = ({
     if (!file) return;
 
     setValue(file);
-    console.log("Selected file:", file);
   };
 
   const handleRemove = () => {

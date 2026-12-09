@@ -39,11 +39,10 @@ export default function RegisterForm() {
   };
 
   const onSubmit = async (data: registerSchema) => {
-    console.log(data);
     await new Promise((resolve) => setTimeout(resolve, 2000));
     try {
-      const { confirmPassword, ...registerData } = data;
-      console.log(confirmPassword); // just to delete the error from confirmPassword
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirmPassword: _confirmPassword, ...registerData } = data;
       await registerUser(registerData);
       toast.success("register successfly");
       navigate("/dashboard", { replace: true });

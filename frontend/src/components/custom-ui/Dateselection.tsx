@@ -42,14 +42,12 @@ export function DateSelection({
   const [weekOffset, setWeekOffset] = useState(0);
   const [workingDays, setWorkingDays] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-    console.log('doctor id : ',doctorId);
   const weekDates = getWeekDates(weekOffset);
   const weekLabel = weekFormatter.formatRange(
     new Date(weekDates[0]),
     new Date(weekDates[weekDates.length - 1]),
   );
   useEffect(() => {
-    setLoading(true);
     api
       .get(`/working-hours/employee/ByEmpoyee/${doctorId}`) 
       .then((res) => {
@@ -62,7 +60,7 @@ export function DateSelection({
 
         setWorkingDays(activeDayNames);
       })
-      .catch((err) => console.error("Failed to fetch doctor schedule:", err))
+      .catch(() => setWorkingDays([]))
       .finally(() => setLoading(false));
   }, [doctorId]);
   return (

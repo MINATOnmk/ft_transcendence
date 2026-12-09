@@ -346,9 +346,8 @@ export default function PatientSettings() {
           setEditMedical(true);
         }
         setStatus("ready");
-      } catch (err) {
+      } catch {
         if (controller.signal.aborted) return;
-        console.error("Failed to load patient settings:", err);
         setStatus("error");
       }
     }

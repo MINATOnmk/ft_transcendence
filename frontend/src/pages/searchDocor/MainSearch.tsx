@@ -84,10 +84,9 @@ function useDoctorSearch(
         setDoctors(response.data.map(mapDoctor));
         setPagination(response.pagination);
         setStatus("success");
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) return;
 
-        console.error("Failed to fetch doctors:", error);
         setDoctors([]);
         setPagination(null);
         setStatus("error");
