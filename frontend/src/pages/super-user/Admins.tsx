@@ -259,9 +259,6 @@ export default function Admins() {
                     <th className=" text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       Phone
                     </th>
-                    <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                      CIN
-                    </th>
                     {/* <th className="text-center py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       Status
                     </th> */}
@@ -294,9 +291,6 @@ export default function Admins() {
                         <td className="py-4 text-[12px] text-center  text-[#475569]">
                           {admin.phone || "—"}
                         </td>
-                        <td className="py-4 text-[12px] text-center  text-[#475569]">
-                          {admin.cin || "—"}
-                        </td>
                         {/* Status */}
                         {/* <td className=" py-4 text-center">
                           <AdminStatus status={admin.status} />
@@ -321,7 +315,7 @@ export default function Admins() {
                   {!isLoading && clinicAdmin.length === 0 && (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={4}
                         className="px-6 py-12 text-center text-sm text-[#64748B]"
                       >
                         No clinic admins found.
@@ -403,14 +397,6 @@ export default function Admins() {
                           </p>
                         </div>
 
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                            CIN
-                          </p>
-                          <p className="mt-1.5 text-xs font-medium text-[#475569]">
-                            {admin.cin || "—"}
-                          </p>
-                        </div>
                       </div>
 
                       {/* Creation date */}

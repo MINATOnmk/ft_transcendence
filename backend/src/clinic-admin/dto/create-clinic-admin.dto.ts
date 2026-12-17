@@ -24,10 +24,6 @@ export class CreateClinicAdminDto {
 
   @IsNotEmpty()
   @IsString()
-  cin: string;
-
-  @IsNotEmpty()
-  @IsString()
   photo_url?: string;
 
   @IsNotEmpty()

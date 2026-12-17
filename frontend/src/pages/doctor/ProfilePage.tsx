@@ -34,7 +34,6 @@ import { Controller, useForm } from "react-hook-form";
 import {
   LuBookOpen,
   LuGlobe,
-  LuIdCard,
   LuKeyRound,
   LuMail,
   LuPhone,
@@ -101,7 +100,6 @@ export default function Profile() {
   ];
 
   const phone = profile && "phone" in profile ? profile.phone : null;
-  const cin = profile && "cin" in profile ? profile.cin : null;
   const bio = profile && "about" in profile ? profile.about : null;
   const education = profile && "education" in profile ? profile.education : null;
   const specialty = profile && "specialty" in profile ? profile.specialty : null;
@@ -116,7 +114,6 @@ export default function Profile() {
     last_name: profile?.last_name ?? "",
     email: profile?.user?.email ?? "",
     phone: phone ?? "",
-    cin: cin ?? "",
     education: education ?? "",
     about: bio ?? "",
     specialtyId: specialty?.id ?? "",
@@ -146,7 +143,6 @@ export default function Profile() {
     formData.append("first_name", data.first_name);
     formData.append("last_name", data.last_name);
     formData.append("phone", data.phone);
-    formData.append("cin", data.cin);
     formData.append("email", data.email);
     formData.append("about", data.about);
     formData.append("education", data.education);
@@ -175,7 +171,6 @@ export default function Profile() {
   const infoItems = [
     { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
     { label: "Phone", value: phone, icon: <LuPhone /> },
-    { label: "CIN", value: cin, icon: <LuIdCard /> },
     { label: "Language", value: languages.join(", "), icon: <LuGlobe /> },
     { label: "Education", value: education, icon: <LuBookOpen /> },
     { label: "Specialty", value: specialty?.name ?? "", icon: <LuStar /> },
@@ -194,7 +189,6 @@ export default function Profile() {
     },
     { name: "email", label: "Email", placeholder: "Enter your email" },
     { name: "phone", label: "Phone", placeholder: "Enter your phone number" },
-    { name: "cin", label: "CIN", placeholder: "Enter your CIN" },
     { name: "education", label: "Education", placeholder: "Enter your education" },
   ] as const;
 

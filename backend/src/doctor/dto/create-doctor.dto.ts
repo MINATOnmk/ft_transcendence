@@ -27,10 +27,6 @@ export class CreateDoctorDto {
 
   @IsNotEmpty()
   @IsString()
-  cin: string;
-
-  @IsNotEmpty()
-  @IsString()
   bio: string;
 
   @IsNotEmpty()

@@ -23,10 +23,6 @@ export class CreateReceptionDto {
 
   @IsNotEmpty()
   @IsString()
-  cin: string;
-
-  @IsNotEmpty()
-  @IsString()
   photo_url: string;
 
   @IsNotEmpty()

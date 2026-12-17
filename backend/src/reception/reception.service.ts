@@ -30,22 +30,13 @@ export class ReceptionService {
 
   // * ############################################################
   async create(createReceptionDto: CreateReceptionDto) {
-    const { clinic_id, cin, user_id } = createReceptionDto;
+    const { clinic_id, user_id } = createReceptionDto;
 
     await this.clinicService.findOne(clinic_id);
 
     const user: User | null = await this.usersService.findById(user_id);
     if (!user || user.role !== UserRole.RECEPTION_EMPLOYEE) {
       throw new BadRequestException("User is not a reception employee");
-    }
-
-    const sameCIN: Reception | null = await this.receptionRepository.findOne({
-      where: [{ cin: cin }],
-    });
-    if (sameCIN) {
-      throw new ConflictException(
-        `a reception with this cin ${createReceptionDto.cin} already exist!`,
-      );
     }
 
     const reception: Reception =
@@ -194,21 +185,6 @@ export class ReceptionService {
   async update(id: string, updateReceptionDto: UpdateReceptionDto) {
     let { email, clinic_id, user_id, ...dto } = updateReceptionDto;
     const reception: Reception = (await this.findOne(id)).data;
-
-    if (
-      dto?.cin !== undefined &&
-      dto?.cin !== null &&
-      dto?.cin !== reception.cin
-    ) {
-      const sameCIN: Reception | null = await this.receptionRepository.findOne({
-        where: { cin: dto.cin },
-      });
-      if (sameCIN) {
-        throw new ConflictException(
-          `a reception with this cin ${dto.cin} already exist!`,
-        );
-      }
-    }
 
     if (email && email !== reception.user.email) {
       const existingUser = await this.usersService.findByEmail(email);

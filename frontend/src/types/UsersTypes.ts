@@ -79,7 +79,6 @@ export interface DoctorType extends BaseProfile {
   clinic_id: string;
   clinic?: ClinicType | null;
   phone: string;
-  cin: string;
   bio: string;
   language: string;
   about: string;
@@ -91,14 +90,12 @@ export interface ReceptionType extends BaseProfile {
   clinic_id: string;
   clinic?: ClinicType | null;
   phone: string;
-  cin: string;
   is_active: boolean;
 }
 
 export interface PatientType extends BaseProfile {
   //   medicalProfile: MedicalEntity;
   phone: string | null;
-  cin: string | null;
   dateOfBirth: string | null;
   gender: Gender | null;
   address: string | null;
@@ -109,7 +106,6 @@ export interface PatientType extends BaseProfile {
 export interface ClinicAdminType extends BaseProfile {
   clinic?: ClinicAdminType | null;
   phone: string;
-  cin: string;
   status: register_status;
 }
 

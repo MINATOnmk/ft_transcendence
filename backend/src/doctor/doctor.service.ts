@@ -43,7 +43,7 @@ export class DoctorService {
 
   // * ############################################################
   async create(createDoctorDto: CreateDoctorDto) {
-    const { clinic_id, cin, user_id } = createDoctorDto;
+    const { clinic_id, user_id } = createDoctorDto;
 
     await this.clinicService.findOne(clinic_id);
     await this.usersService.findById(user_id);
@@ -52,15 +52,6 @@ export class DoctorService {
     // if (!specialty) {
     //     throw new NotFoundException(`a specialty with id ${createDoctorDto.specialty_id} not found!`);
     // }
-
-    const samCIN: Doctor | null = await this.DoctorRepository.findOne({
-      where: [{ cin: cin }],
-    });
-    if (samCIN) {
-      throw new ConflictException(
-        `a Docotr with this cin ${createDoctorDto.cin} already exist!`,
-      );
-    }
 
     const doctor: Doctor = this.DoctorRepository.create(createDoctorDto);
     await this.DoctorRepository.save(doctor);
@@ -206,19 +197,6 @@ export class DoctorService {
         await this.specialtiesService.findOne(dto.specialty_id);
         // remove the old loaded relation, otherwise TypeORM saves the old specialty_id back
         delete (doctor as Partial<Doctor>).specialty;
-    }
-
-    if (
-      dto?.cin &&
-      dto?.cin !== doctor.cin
-    ) {
-      const sameCIN: Doctor | null = await this.DoctorRepository.findOne({
-        where: { cin: dto.cin },
-      });
-
-      if (sameCIN) {
-        throw new ConflictException(`a Docotr with this cin already exist!`);
-      }
     }
 
     if (email && email !== doctor.user.email) {

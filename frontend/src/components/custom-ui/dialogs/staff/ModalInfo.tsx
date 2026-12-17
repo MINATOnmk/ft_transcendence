@@ -58,12 +58,6 @@ export const ModalInfo = ({ id, role }: { id: string; role: UserRole }) => {
               </span>
             </div>
             <div className={dialogStyle.row}>
-              <span className={dialogStyle.rowLabel}>CIN</span>
-              <span className={dialogStyle.rowValue}>
-                <span className="uppercase">{employee?.cin || "Not Provided"}</span>
-              </span>
-            </div>
-            <div className={dialogStyle.row}>
               <span className={dialogStyle.rowLabel}>Joined</span>
               <span className={dialogStyle.rowValue}>
                 {employee?.created_at

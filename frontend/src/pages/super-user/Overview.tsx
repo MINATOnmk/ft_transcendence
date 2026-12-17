@@ -65,7 +65,6 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
 export type ClinicAdmin = {
   user_id: string;
   updated_at: Date;
-  cin: string;
   created_at: string;
   id: string;
   first_name: string;
@@ -291,9 +290,6 @@ export default function Overview() {
                   <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Phone
                   </th>
-                  <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    CIN
-                  </th>
                   {/* <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                     Status
                   </th> */}
@@ -323,9 +319,6 @@ export default function Overview() {
                       <td className="px-4 py-4 text-[12px] text-[#475569]">
                         {admin.phone || "—"}
                       </td>
-                      <td className="px-4 py-4 text-[12px] text-[#475569]">
-                        {admin.cin || "—"}
-                      </td>
                       {/* Status */}
                       {/* <td className="px-4 py-4">
                         <AdminStatus status={admin.status} />
@@ -341,7 +334,7 @@ export default function Overview() {
                 {!isLoading && clinicAdmins.length === 0 && (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={3}
                       className="px-6 py-12 text-center text-sm text-[#64748B]"
                     >
                       No clinic admins found.
@@ -421,15 +414,6 @@ export default function Overview() {
                         </p>
                         <p className="mt-1.5 text-xs font-medium text-[#475569]">
                           {admin.phone || "—"}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                          CIN
-                        </p>
-                        <p className="mt-1.5 text-xs font-medium text-[#475569]">
-                          {admin.cin || "—"}
                         </p>
                       </div>
                     </div>
