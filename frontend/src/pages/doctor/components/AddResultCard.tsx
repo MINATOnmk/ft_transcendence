@@ -7,6 +7,7 @@ import { LuSave } from "react-icons/lu";
 
 import api from "@/APIs/api";
 import { completeBooking } from "@/APIs/bookingApi";
+import { getBookingResult } from "@/APIs/resultApi";
 import { getErrorMessage } from "@/services/authService";
 import { resultSchema, type ResultSchema } from "@/types/zodSchemas";
 
@@ -73,19 +74,31 @@ export default function AddResultCard({ bookingId, bookingStatus, onCreated }: P
 
   const [isCompleted, setIsCompleted] = useState(bookingStatus === "COMPLETED");
 
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+
+  const buildResultBody = (data: ResultSchema) => ({
+    symptoms: data.symptoms,
+    diagnosis: data.diagnosis,
+    treatment: data.treatment,
+    prescription: data.prescription,
+    recommendations: data.recommendations,
+    lab_tests_requested: data.lab_tests_requested,
+    follow_up_required: data.follow_up_required,
+    follow_up_date: data.follow_up_required ? data.follow_up_date : undefined,
+  });
+
+  // first try: create the result. retry after a failure: the result exists, so update it
   const saveResult = async (data: ResultSchema) => {
+    const existing = await getBookingResult(bookingId);
+    if (existing) {
+      await api.patch(`/results/${existing.id}`, buildResultBody(data));
+      return existing.id;
+    }
+
     const response = await api.post("/results", {
       booking_id: bookingId,
-      symptoms: data.symptoms,
-      diagnosis: data.diagnosis,
-      treatment: data.treatment,
-      prescription: data.prescription,
-      recommendations: data.recommendations,
-      lab_tests_requested: data.lab_tests_requested,
-      follow_up_required: data.follow_up_required,
-      follow_up_date: data.follow_up_required ? data.follow_up_date : undefined,
+      ...buildResultBody(data),
     });
-
     return response.data.id;
   };
 
@@ -106,8 +119,9 @@ export default function AddResultCard({ bookingId, bookingStatus, onCreated }: P
     try {
       const resultId = await saveResult(data);
 
-      if (data.file) {
+      if (data.file && data.file !== uploadedFile) {
         await uploadFile(resultId, data.file);
+        setUploadedFile(data.file);
       }
 
       await completeBooking(bookingId);
