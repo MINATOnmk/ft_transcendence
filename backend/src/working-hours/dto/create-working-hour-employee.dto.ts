@@ -34,15 +34,15 @@ export class CreateWHEmployeeDto {
 
   @IsNotEmpty()
   @IsString()
-  @Matches(/^\d{2}:\d{2}$/, {
-    message: "The time must be in the format XX:XX.",
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, {
+    message: "The time must be a valid time in the format HH:MM (00:00 to 23:59).",
   })
   start_time: hourString;
 
   @IsNotEmpty()
   @IsString()
-  @Matches(/^\d{2}:\d{2}$/, {
-    message: "The time must be in the format XX:XX.",
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, {
+    message: "The time must be a valid time in the format HH:MM (00:00 to 23:59).",
   })
   end_time: hourString;
 

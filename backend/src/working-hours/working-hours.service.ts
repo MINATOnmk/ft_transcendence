@@ -222,10 +222,44 @@ export class WorkingHoursService {
     };
   }
 
+  private async assertEmployeesFitClinicDay(clinicDay: {
+    clinic_id: string;
+    day_of_week: string;
+    is_working: boolean;
+    start_time: string;
+    end_time: string;
+  }) {
+    const employeeHours: WorkingHourEmployee[] =
+      await this.repositoryWHEmployee.find({
+        where: {
+          clinic_id: clinicDay.clinic_id,
+          day_of_week: clinicDay.day_of_week,
+          is_working: true,
+        },
+      });
+
+    for (const wh of employeeHours) {
+      const clinicIsClosed = !clinicDay.is_working;
+      const startsTooEarly = wh.start_time < clinicDay.start_time;
+      const endsTooLate = wh.end_time > clinicDay.end_time;
+
+      if (clinicIsClosed || startsTooEarly || endsTooLate) {
+        throw new BadRequestException(
+          `Some employees work outside the clinic hours on ${clinicDay.day_of_week}. Change their working hours first.`,
+        );
+      }
+    }
+  }
+
   async createWorkingHourClinic(dto: CreateWHClinicDto) {
     const { clinic_id } = dto;
 
     await this.clinicService.findOne(clinic_id);
+
+    if (dto.is_working && dto.start_time >= dto.end_time) {
+      throw new BadRequestException("start_time must be before end_time");
+    }
+    await this.assertEmployeesFitClinicDay(dto);
 
     const whClinic = this.repositoryWHClinic.create(dto);
     await this.repositoryWHClinic.save(whClinic);
@@ -292,6 +326,21 @@ export class WorkingHoursService {
       await this.clinicService.findOne(dto.clinic_id);
     }
 
+    const merged = { ...whClinic, ...dto };
+
+    if (merged.is_working && merged.start_time >= merged.end_time) {
+      throw new BadRequestException("start_time must be before end_time");
+    }
+
+    const movedToAnotherDay =
+      merged.clinic_id !== whClinic.clinic_id ||
+      merged.day_of_week !== whClinic.day_of_week;
+    if (movedToAnotherDay) {
+      await this.assertEmployeesFitClinicDay({ ...whClinic, is_working: false });
+    }
+
+    await this.assertEmployeesFitClinicDay(merged);
+
     Object.assign(whClinic, dto);
     await this.repositoryWHClinic.save(whClinic);
 
@@ -303,7 +352,10 @@ export class WorkingHoursService {
   }
 
   async removeWorkingHourClinic(id: string) {
-    await this.findOneWorkingHourClinic(id);
+    const whClinic = (await this.findOneWorkingHourClinic(id)).data;
+
+    await this.assertEmployeesFitClinicDay({ ...whClinic, is_working: false });
+
     await this.repositoryWHClinic.delete(id);
 
     return {
