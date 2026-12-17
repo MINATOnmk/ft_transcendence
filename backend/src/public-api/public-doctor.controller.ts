@@ -110,7 +110,7 @@ export class PublicDoctorController {
   @ApiResponse({ status: 400, description: 'Invalid doctor data' })
   @ApiResponse({ status: 401, description: 'Missing or invalid API key' })
   @ApiResponse({ status: 404, description: 'Doctor or specialty not found' })
-  @ApiResponse({ status: 409, description: 'Doctor CIN or email already exists' })
+  @ApiResponse({ status: 409, description: 'Doctor email already exists' })
   @ApiResponse({ status: 429, description: 'Rate limit exceeded' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,

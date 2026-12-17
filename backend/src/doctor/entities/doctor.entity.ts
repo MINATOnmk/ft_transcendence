@@ -45,10 +45,6 @@ export class Doctor {
   @Column({ type: "varchar", nullable: true  })
   phone: string;
 
-  @Column({ type: "varchar", unique: true, nullable: true  })
-  cin: string;
-
-
   // hadchi li zedt---------------------------------------------------------------
   @Column({ type: "varchar", nullable: true  })
   language: string;
@@ -78,7 +74,6 @@ export class Doctor {
 //   first_name varchar
 //   last_name varchar
 //   phone varchar
-//   cin varchar [unique]
 //   bio text
 //   photo_url varchar
 //   is_active boolean [default: true]

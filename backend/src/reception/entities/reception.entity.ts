@@ -38,9 +38,6 @@ export class Reception {
   @Column({ type: "varchar", nullable: true })
   phone: string;
 
-  @Column({ type: "varchar", unique: true, nullable: true })
-  cin: string;
-
   @Column({ type: "varchar", nullable: true })
   photo_url: string;
 
@@ -59,7 +56,6 @@ export class Reception {
 //   first_name varchar
 //   last_name varchar
 //   phone varchar
-//   cin varchar [unique]
 //   is_active boolean [default: true]
 //   created_at timestamp
 //   updated_at timestamp

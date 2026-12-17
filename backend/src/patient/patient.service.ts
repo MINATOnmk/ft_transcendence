@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PatientEntity } from './entities/patient.entity.js';
 import { Repository } from 'typeorm';
@@ -28,22 +28,13 @@ export class PatientService {
         const patient = await this.patientRepository.findOne({
             where: { user: { id: userId } },
         });
-        const existing = await this.patientRepository.findOneBy(
-            { cin: dto.cin },
-        );
-        if (existing && existing.user_id !== userId) {
-            throw new ConflictException(
-                `A patient with this cin already exists`,
-            );
-        }
-
         if (!patient) throw new NotFoundException('Patient profile not found');
 
         Object.assign(patient, dto);          // copies only the fields that were sent
         const savedPatient = await this.patientRepository.save(patient);
         return {
             ...savedPatient,
-            isProfileComplete: Boolean(savedPatient.cin && savedPatient.dateOfBirth && savedPatient.gender && savedPatient.address),
+            isProfileComplete: Boolean(savedPatient.dateOfBirth && savedPatient.gender && savedPatient.address),
         }
     }
 
@@ -59,20 +50,12 @@ export class PatientService {
 
     async updateById(id: string, dto: CreatePatientDto) {
         const patient = await this.patientRepository.findOne({where : {id}});
-        const existing = await this.patientRepository.findOneBy(
-            { cin: dto.cin },
-        );
-        if (existing && existing.id !== id) {
-            throw new ConflictException(
-                `A patient with this cin already exists`,
-            );
-        }
         if (!patient) throw new NotFoundException(`Patient profile with ${id} not found`);
         Object.assign(patient, dto);
         const savedPatient = await this.patientRepository.save(patient);
         return {
             ...savedPatient,
-            isProfileComplete: Boolean(savedPatient.cin && savedPatient.dateOfBirth && savedPatient.gender && savedPatient.address),
+            isProfileComplete: Boolean(savedPatient.dateOfBirth && savedPatient.gender && savedPatient.address),
         }
     }
 
@@ -89,7 +72,7 @@ export class PatientService {
         return {
             ...rest,
             twoFactorEnabled: Boolean(user?.twoFactorEnabled),
-            isProfileComplete: Boolean(patient.cin && patient.dateOfBirth && patient.gender && patient.address),
+            isProfileComplete: Boolean(patient.dateOfBirth && patient.gender && patient.address),
         }
     }
 
@@ -104,7 +87,7 @@ export class PatientService {
             success: true,
             data: {
                 ...patient,
-                isProfileComplete: Boolean(patient.cin && patient.dateOfBirth && patient.gender && patient.address),
+                isProfileComplete: Boolean(patient.dateOfBirth && patient.gender && patient.address),
             },
             timestamp: new Date().toISOString(),
         };

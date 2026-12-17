@@ -41,9 +41,6 @@ export class ClinicAdmin {
   @Column({ type: "varchar", nullable: true  })
   phone: string;
 
-  @Column({ type: "varchar", unique: true, nullable: true  })
-  cin: string;
-
   @Column({ type: "varchar", nullable: true  })
   photo_url: string;
 
@@ -66,7 +63,6 @@ export class ClinicAdmin {
 //   first_name varchar
 //   last_name varchar
 //   phone varchar
-//   cin varchar [unique]
 //   photo_url varchar
 //   status varchar [default: 'pending_registration']
 //   created_at timestamp

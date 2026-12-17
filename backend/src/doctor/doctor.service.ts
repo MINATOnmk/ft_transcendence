@@ -20,6 +20,7 @@ import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
 import { UpdateRegisterDoctorDto } from "./dto/update-register-doctor.dto.js";
 import { SpecialtiesService } from "@/specialties/specialties.service.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 enum weekDays {
   MONDAY = "Monday",
@@ -39,11 +40,12 @@ export class DoctorService {
     private usersService: UsersService,
     private clinicService: ClinicService,
     private specialtiesService: SpecialtiesService,
+    private access: ClinicAccessService,
   ) {}
 
   // * ############################################################
   async create(createDoctorDto: CreateDoctorDto) {
-    const { clinic_id, cin, user_id } = createDoctorDto;
+    const { clinic_id, user_id } = createDoctorDto;
 
     await this.clinicService.findOne(clinic_id);
     await this.usersService.findById(user_id);
@@ -52,15 +54,6 @@ export class DoctorService {
     // if (!specialty) {
     //     throw new NotFoundException(`a specialty with id ${createDoctorDto.specialty_id} not found!`);
     // }
-
-    const samCIN: Doctor | null = await this.DoctorRepository.findOne({
-      where: [{ cin: cin }],
-    });
-    if (samCIN) {
-      throw new ConflictException(
-        `a Docotr with this cin ${createDoctorDto.cin} already exist!`,
-      );
-    }
 
     const doctor: Doctor = this.DoctorRepository.create(createDoctorDto);
     await this.DoctorRepository.save(doctor);
@@ -98,6 +91,7 @@ export class DoctorService {
       last_name,
     });
     await this.DoctorRepository.save(doctor);
+    delete user.password;
 
     return {
       success: true,
@@ -200,24 +194,11 @@ export class DoctorService {
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
     let { email, user_id, clinic_id, ...dto } = updateDoctorDto;
     const doctor: Doctor = (await this.findOne(id)).data;
+    this.access.assertAccountRole(doctor.user, UserRole.DOCTOR);
 
     if (dto.specialty_id && dto.specialty_id !== doctor.specialty_id) {
         await this.specialtiesService.findOne(dto.specialty_id);
-        // remove the old loaded relation, otherwise TypeORM saves the old specialty_id back
         delete (doctor as Partial<Doctor>).specialty;
-    }
-
-    if (
-      dto?.cin &&
-      dto?.cin !== doctor.cin
-    ) {
-      const sameCIN: Doctor | null = await this.DoctorRepository.findOne({
-        where: { cin: dto.cin },
-      });
-
-      if (sameCIN) {
-        throw new ConflictException(`a Docotr with this cin already exist!`);
-      }
     }
 
     if (email && email !== doctor.user.email) {
@@ -242,6 +223,7 @@ export class DoctorService {
   // * ############################################################
   async remove(id: string) {
     const doctor: Doctor = (await this.findOne(id)).data;
+    this.access.assertAccountRole(doctor.user, UserRole.DOCTOR);
 
     await this.usersService.deleteUserById(doctor.user_id);
     return { success: true, timestamp: new Date().toISOString() };

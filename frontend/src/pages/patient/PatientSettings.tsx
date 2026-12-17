@@ -17,7 +17,6 @@ interface PatientForm {
   firstName: string;
   lastName: string;
   phone: string;
-  cin: string;
   dateOfBirth: string;
   gender: string;
   address: string;
@@ -37,7 +36,6 @@ const EMPTY_PATIENT: PatientForm = {
   firstName: "",
   lastName: "",
   phone: "",
-  cin: "",
   dateOfBirth: "",
   gender: "",
   address: "",
@@ -66,7 +64,6 @@ const PATIENT_FIELDS: Field<PatientForm>[] = [
   { key: "firstName", label: "First name" },
   { key: "lastName", label: "Last name" },
   { key: "phone", label: "Phone" },
-  { key: "cin", label: "CIN" },
   { key: "dateOfBirth", label: "Date of birth", type: "date" },
   {
     key: "gender",
@@ -105,7 +102,6 @@ const toPatientForm = (p: Record<string, unknown>): PatientForm => ({
   firstName: str(p.firstName),
   lastName: str(p.lastName),
   phone: str(p.phone),
-  cin: str(p.cin),
   dateOfBirth: str(p.dateOfBirth).slice(0, 10),
   gender: str(p.gender),
   address: str(p.address),
@@ -359,12 +355,12 @@ export default function PatientSettings() {
   async function savePatient() {
     const body = Object.fromEntries(
       Object.entries(patient)
-        .map(([k, v]) => [k, k === "cin" ? v.trim().toUpperCase() : v.trim()])
+        .map(([k, v]) => [k, v.trim()])
         .filter(([, v]) => v !== "")
     );
     // validate before sending (the backend checks the same rules)
     const check = patientSettingsSchema.safeParse({
-      phone: "", emergencyContactPhone: "", cin: "", address: "", ...body,
+      phone: "", emergencyContactPhone: "", address: "", ...body,
     });
     if (!check.success) {
       toast.error(check.error.issues[0].message);

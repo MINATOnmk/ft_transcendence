@@ -30,11 +30,6 @@ export class UpdatePublicDoctorDto {
   @IsString()
   phone?: string;
 
-  @ApiPropertyOptional({ description: "Doctor's national identity number" })
-  @IsOptional()
-  @IsString()
-  cin?: string;
-
   @ApiPropertyOptional({ description: 'Languages spoken by the doctor' })
   @IsOptional()
   @IsString()

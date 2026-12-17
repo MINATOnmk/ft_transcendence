@@ -25,21 +25,17 @@ export class ClinicAdminService {
 
   //   * ##############################
   async create(createClinicAdminDto: CreateClinicAdminDto) {
-    const { cin, user_id } = createClinicAdminDto;
+    const { user_id } = createClinicAdminDto;
 
     const user: User | null = await this.usersService.findById(user_id);
     if (!user) throw new NotFoundException("User not found");
     if (user.role !== UserRole.CLINIC_ADMIN)
       throw new ConflictException("User is not a clinic admin!");
 
-    const existing = await this.clinicAdminRepository.findOneBy([
-      { cin: cin },
-      { user_id: user_id },
-    ]);
+    const existing = await this.clinicAdminRepository.findOneBy({ user_id });
     if (existing) {
-      const field = existing.cin === cin ? "cin" : "user";
       throw new ConflictException(
-        `A clinic admin with this ${field} already exists`,
+        "A clinic admin with this user already exists",
       );
     }
 
@@ -74,6 +70,7 @@ export class ClinicAdminService {
     });
 
     await this.clinicAdminRepository.save(admin);
+    delete user.password;
     return {
       success: true,
       timestamp: new Date().toISOString(),
@@ -160,16 +157,6 @@ export class ClinicAdminService {
     });
     if (!admin) {
       throw new NotFoundException(`a admin with id ${id} not found`);
-    }
-
-    if (dto?.cin !== undefined && dto?.cin !== null && dto?.cin !== admin.cin) {
-      const sameData = await this.clinicAdminRepository.findOneBy([
-        { cin: dto?.cin },
-      ]);
-
-      if (sameData) {
-        throw new ConflictException("Admin cin already exists");
-      }
     }
 
     if (email !== undefined && email !== null && email !== admin.user.email) {

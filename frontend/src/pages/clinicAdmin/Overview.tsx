@@ -78,7 +78,6 @@ interface employeeWithUserAndWorkingHours {
   photo_url: string;
   bio: string;
   phone: string;
-  cin: string;
   clinic_id: string;
   specialty_id?: string;
   specialty?: SpecialtiesType;

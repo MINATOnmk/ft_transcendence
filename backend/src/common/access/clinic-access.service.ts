@@ -13,109 +13,181 @@ import { Clinic } from "@/clinic/entities/clinic.entity.js";
 import { Booking } from "@/booking/entities/booking.entity.js";
 import { PatientEntity } from "@/patient/entities/patient.entity.js";
 
+// the logged-in user, as the JWT guard puts it in req.user
 export type AuthUser = { userId: string; role: UserRole };
 
 @Injectable()
 export class ClinicAccessService {
   constructor(
-    @InjectRepository(Doctor) private readonly doctors: Repository<Doctor>,
+    @InjectRepository(Doctor)
+    private readonly doctorRepository: Repository<Doctor>,
+
     @InjectRepository(Reception)
-    private readonly receptions: Repository<Reception>,
+    private readonly receptionRepository: Repository<Reception>,
+
     @InjectRepository(ClinicAdmin)
-    private readonly admins: Repository<ClinicAdmin>,
-    @InjectRepository(Clinic) private readonly clinics: Repository<Clinic>,
-    @InjectRepository(Booking) private readonly bookings: Repository<Booking>,
+    private readonly clinicAdminRepository: Repository<ClinicAdmin>,
+
+    @InjectRepository(Clinic)
+    private readonly clinicRepository: Repository<Clinic>,
+
+    @InjectRepository(Booking)
+    private readonly bookingRepository: Repository<Booking>,
+
     @InjectRepository(PatientEntity)
-    private readonly patients: Repository<PatientEntity>,
+    private readonly patientRepository: Repository<PatientEntity>,
   ) {}
 
-  // * jib clinic id for staff
+  // * jib staff
   async getStaffClinicId(user: AuthUser): Promise<string | null> {
     if (user.role === UserRole.DOCTOR) {
-      return (
-        (await this.doctors.findOneBy({ user_id: user.userId }))?.clinic_id ??
-        null
-      );
+      const doctor = await this.doctorRepository.findOneBy({
+        user_id: user.userId,
+      });
+      if (!doctor) {
+        return null;
+      }
+      return doctor.clinic_id;
     }
+
     if (user.role === UserRole.RECEPTION_EMPLOYEE) {
-      return (
-        (await this.receptions.findOneBy({ user_id: user.userId }))
-          ?.clinic_id ?? null
-      );
+      const reception = await this.receptionRepository.findOneBy({
+        user_id: user.userId,
+      });
+      if (!reception) {
+        return null;
+      }
+      return reception.clinic_id;
     }
+
     if (user.role === UserRole.CLINIC_ADMIN) {
-      const admin = await this.admins.findOneBy({ user_id: user.userId });
-      if (!admin) return null;
-      return (
-        (await this.clinics.findOneBy({ clinic_Admin_id: admin.id }))?.id ??
-        null
-      );
+      const admin = await this.clinicAdminRepository.findOneBy({
+        user_id: user.userId,
+      });
+      if (!admin) {
+        return null;
+      }
+
+      const clinic = await this.clinicRepository.findOneBy({
+        clinic_Admin_id: admin.id,
+      });
+      if (!clinic) {
+        return null;
+      }
+      return clinic.id;
     }
+
     return null;
   }
 
-  // * jib admin id
+  // * jib profile id
   async getAdminProfileId(user: AuthUser): Promise<string | null> {
-    return (await this.admins.findOneBy({ user_id: user.userId }))?.id ?? null;
+    const admin = await this.clinicAdminRepository.findOneBy({
+      user_id: user.userId,
+    });
+    if (!admin) {
+      return null;
+    }
+    return admin.id;
   }
 
-  // * check wax ana
+  // * the clinic admin who owns this profile
   async assertSelfOrSuper(user: AuthUser, adminId: string): Promise<void> {
-    if (user.role === UserRole.SUPER_ADMIN) return;
-    if ((await this.getAdminProfileId(user)) !== adminId) {
+    if (user.role === UserRole.SUPER_ADMIN) {
+      return ;
+    }
+
+    const myAdminId = await this.getAdminProfileId(user);
+    if (myAdminId !== adminId) {
       throw new ForbiddenException("You can only access your own profile");
     }
   }
 
-  // * check wax fi clinic
+  // * 5ali staff li5damin fi clinic
   async assertClinic(user: AuthUser, clinicId: string): Promise<void> {
-    if (user.role === UserRole.SUPER_ADMIN) return;
-    const own = await this.getStaffClinicId(user);
-    if (!own || own !== clinicId) {
+    if (user.role === UserRole.SUPER_ADMIN) {
+      return;
+    }
+
+    const myClinicId = await this.getStaffClinicId(user);
+    if (!myClinicId || myClinicId !== clinicId) {
       throw new ForbiddenException("You can only manage your own clinic");
     }
   }
 
-  // * check employee in clinic
+  // * check role
+  assertAccountRole(
+    account: { role: UserRole } | null | undefined,
+    expectedRole: UserRole,
+  ): void {
+    if (!account || account.role !== expectedRole) {
+      throw new ForbiddenException(
+        "This profile is not linked to the right type of account",
+      );
+    }
+  }
+
+  // * 5ali staff li5damin fi clinic (doctor or reception)
   async assertEmployeeInClinic(
     employeeUserId: string,
     clinicId: string,
   ): Promise<void> {
-    const doctor = await this.doctors.findOneBy({ user_id: employeeUserId });
-    const reception = await this.receptions.findOneBy({
+    let employeeClinicId: string | null = null;
+
+    const doctor = await this.doctorRepository.findOneBy({
       user_id: employeeUserId,
     });
-    const employeeClinic = doctor?.clinic_id ?? reception?.clinic_id;
-    if (employeeClinic !== clinicId) {
+
+    if (doctor) {
+      employeeClinicId = doctor.clinic_id;
+    } else {
+      const reception = await this.receptionRepository.findOneBy({
+        user_id: employeeUserId,
+      });
+      if (reception) {
+        employeeClinicId = reception.clinic_id;
+      }
+    }
+
+    if (employeeClinicId !== clinicId) {
       throw new ForbiddenException(
         "This employee does not work in this clinic",
       );
     }
   }
 
-  // * check patient access
+  // * 5aliuser ixof patient 
   async assertCanAccessPatient(
     user: AuthUser,
     patientId: string,
   ): Promise<void> {
-    if (user.role === UserRole.SUPER_ADMIN) return;
-
-    const patient = await this.patients.findOneBy({ id: patientId });
-    if (!patient) throw new NotFoundException("Patient not found");
-
-    if (user.role === UserRole.PATIENT) {
-      if (patient.user_id === user.userId) return;
-      throw new ForbiddenException("You can only access your own data");
+    if (user.role === UserRole.SUPER_ADMIN) {
+      return;
     }
 
-    // * khas patient ikon 3ndo booking f clinic
-    const clinicId = await this.getStaffClinicId(user);
-    const hasBookingHere =
-      !!clinicId &&
-      (await this.bookings.exists({
-        where: { patient_id: patientId, slot: { clinic_id: clinicId } },
-      }));
-    if (!hasBookingHere) {
+    const patient = await this.patientRepository.findOneBy({ id: patientId });
+    if (!patient) {
+      throw new NotFoundException("Patient not found");
+    }
+
+    if (user.role === UserRole.PATIENT) {
+      if (patient.user_id !== user.userId) {
+        throw new ForbiddenException("You can only access your own data");
+      }
+      return;
+    }
+
+    const myClinicId = await this.getStaffClinicId(user);
+    if (!myClinicId) {
+      throw new ForbiddenException(
+        "This patient has no appointment in your clinic",
+      );
+    }
+
+    const hasBookingInMyClinic = await this.bookingRepository.exists({
+      where: { patient_id: patientId, slot: { clinic_id: myClinicId } },
+    });
+    if (!hasBookingInMyClinic) {
       throw new ForbiddenException(
         "This patient has no appointment in your clinic",
       );

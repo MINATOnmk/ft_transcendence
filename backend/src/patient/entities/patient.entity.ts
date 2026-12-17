@@ -46,9 +46,6 @@ export class PatientEntity {
   phone: string | null;
 
   // collected later in "Complete profile"
-  @Column({ type: "varchar", unique: true, nullable: true })
-  cin: string | null;
-
   @Column({ name: "date_of_birth", type: "date", nullable: true })
   dateOfBirth: string | null;
 

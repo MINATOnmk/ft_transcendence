@@ -31,7 +31,6 @@ import axios from "axios";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
-  LuIdCard,
   LuKeyRound,
   LuMail,
   LuPhone,
@@ -77,14 +76,12 @@ export default function Settings() {
   ];
 
   const phone = profile && "phone" in profile ? profile.phone : null;
-  const cin = profile && "cin" in profile ? profile.cin : null;
 
   const getFormValues = () => ({
     first_name: profile?.first_name ?? "",
     last_name: profile?.last_name ?? "",
     email: profile?.user?.email ?? "",
     phone: phone ?? "",
-    cin: cin ?? "",
   });
 
   const {
@@ -108,7 +105,6 @@ export default function Settings() {
     formData.append("first_name", data.first_name);
     formData.append("last_name", data.last_name);
     formData.append("phone", data.phone);
-    formData.append("cin", data.cin);
     formData.append("email", data.email);
     if (data.photo) formData.append("picture", data.photo);
 
@@ -130,7 +126,6 @@ export default function Settings() {
   const infoItems = [
     { label: "Email", value: profile?.user?.email, icon: <LuMail /> },
     { label: "Phone", value: phone, icon: <LuPhone /> },
-    { label: "CIN", value: cin, icon: <LuIdCard /> },
   ];
 
   const formFields = [
@@ -146,7 +141,6 @@ export default function Settings() {
     },
     { name: "email", label: "Email", placeholder: "Enter your email" },
     { name: "phone", label: "Phone", placeholder: "Enter your phone number" },
-    { name: "cin", label: "CIN", placeholder: "Enter your CIN" },
   ] as const;
 
   return (

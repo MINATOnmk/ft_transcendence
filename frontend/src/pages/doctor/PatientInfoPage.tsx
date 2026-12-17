@@ -33,7 +33,6 @@ type Patient = {
   firstName: string;
   lastName: string;
   phone: string | null;
-  cin: string | null;
   dateOfBirth: string | null;
   gender: string | null;
   address: string | null;
@@ -103,7 +102,6 @@ function PatientInfoCard({ patient }: { patient: Patient }) {
         <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <InfoItem label="Full name" value={fullName} />
           <InfoItem label="Phone" value={patient.phone} />
-          <InfoItem label="CIN" value={patient.cin} />
           <InfoItem label="Gender" value={patient.gender} />
           <InfoItem label="Date of birth" value={patient.dateOfBirth} />
           <InfoItem label="Address" value={patient.address} />

@@ -78,7 +78,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
             last_name: res.lastName,
             photo_url: res.photo_url,
             phone: res.phone,
-            cin: res.cin,
             dateOfBirth: res.dateOfBirth,
             gender: res.gender,
             address: res.address,

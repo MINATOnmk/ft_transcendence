@@ -33,15 +33,15 @@ export class DoctorController {
     private readonly access: ClinicAccessService,
   ) {}
 
-  @Post()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  @UseInterceptors(imageUpload("picture", "profiles/doctors"))
-  async create(@Req() req: any, @Body() dto: CreateDoctorDto, @UploadedFile() picture?: Express.Multer.File) {
-    await this.access.assertClinic(req.user, dto.clinic_id);
+//   @Post()
+//   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+//   @UseInterceptors(imageUpload("picture", "profiles/doctors"))
+//   async create(@Req() req: any, @Body() dto: CreateDoctorDto, @UploadedFile() picture?: Express.Multer.File) {
+//     await this.access.assertClinic(req.user, dto.clinic_id);
 
-    if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
-    return this.doctorService.create(dto);
-  }
+//     if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
+//     return this.doctorService.create(dto);
+//   }
 
   @Post("register")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)

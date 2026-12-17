@@ -133,7 +133,6 @@ export const settingsFormSchema = z.object({
   phone: z
     .string()
     .regex(/^\d{10,}$/, "Enter a valid phone number, e.g. 0612345678"),
-  cin: z.string().regex(/^[A-Za-z0-9]+$/, "CIN must contain only letters and digits"),
   picture: z.instanceof(File).optional(),
   email: z.string().email("Please enter a valid email address"),
   photo: z
@@ -163,7 +162,6 @@ export const patientSettingsSchema = z.object({
   lastName: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
   phone: optionalPhone,
   emergencyContactPhone: optionalPhone,
-  cin: z.string().regex(/^[A-Za-z0-9]*$/, "CIN must contain only letters and digits"),
   address: z.string().max(200, "Address is too long (max 200 characters)"),
 });
 
@@ -257,7 +255,6 @@ export const ProfileDoctorUserSchema = z.object({
       "Only .png, .jpg, .jpeg and .webp formats are supported.",
     )
     .nullish(),
-    cin: z.string().regex(/^[A-Za-z0-9]*$/, "CIN must contain only letters and digits"),
     education: z.string().max(200, "Education is too long (max 200 characters)"),
     specialtyId: z.string().uuid("Specialty ID must be a valid UUID"),
     languages: z.array(z.string()),

@@ -18,6 +18,7 @@ import { UserRole } from "../common/enums/role.enum.js";
 import { RegisterReceptionDto } from "./dto/register-reception.dto.js";
 import * as argon2 from "argon2";
 import { UpdateRegisterReceptionDto } from "./dto/update-register-reception.dto.js";
+import { ClinicAccessService } from "../common/access/clinic-access.service.js";
 
 @Injectable()
 export class ReceptionService {
@@ -26,26 +27,18 @@ export class ReceptionService {
     private receptionRepository: Repository<Reception>,
     private clinicService: ClinicService,
     private usersService: UsersService,
+    private access: ClinicAccessService,
   ) {}
 
   // * ############################################################
   async create(createReceptionDto: CreateReceptionDto) {
-    const { clinic_id, cin, user_id } = createReceptionDto;
+    const { clinic_id, user_id } = createReceptionDto;
 
     await this.clinicService.findOne(clinic_id);
 
     const user: User | null = await this.usersService.findById(user_id);
     if (!user || user.role !== UserRole.RECEPTION_EMPLOYEE) {
       throw new BadRequestException("User is not a reception employee");
-    }
-
-    const sameCIN: Reception | null = await this.receptionRepository.findOne({
-      where: [{ cin: cin }],
-    });
-    if (sameCIN) {
-      throw new ConflictException(
-        `a reception with this cin ${createReceptionDto.cin} already exist!`,
-      );
     }
 
     const reception: Reception =
@@ -85,6 +78,7 @@ export class ReceptionService {
       last_name,
     });
     await this.receptionRepository.save(reception);
+    delete user.password;
 
     return {
       success: true,
@@ -193,21 +187,7 @@ export class ReceptionService {
   async update(id: string, updateReceptionDto: UpdateReceptionDto) {
     let { email, clinic_id, user_id, ...dto } = updateReceptionDto;
     const reception: Reception = (await this.findOne(id)).data;
-
-    if (
-      dto?.cin !== undefined &&
-      dto?.cin !== null &&
-      dto?.cin !== reception.cin
-    ) {
-      const sameCIN: Reception | null = await this.receptionRepository.findOne({
-        where: { cin: dto.cin },
-      });
-      if (sameCIN) {
-        throw new ConflictException(
-          `a reception with this cin ${dto.cin} already exist!`,
-        );
-      }
-    }
+    this.access.assertAccountRole(reception.user, UserRole.RECEPTION_EMPLOYEE);
 
     if (email && email !== reception.user.email) {
       const existingUser = await this.usersService.findByEmail(email);
@@ -232,6 +212,7 @@ export class ReceptionService {
   // * ############################################################
   async remove(id: string) {
     const reception: Reception = (await this.findOne(id)).data;
+    this.access.assertAccountRole(reception.user, UserRole.RECEPTION_EMPLOYEE);
 
     await this.receptionRepository.delete(id);
     await this.usersService.deleteUserById(reception.user_id);

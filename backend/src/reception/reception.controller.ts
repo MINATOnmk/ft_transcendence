@@ -33,18 +33,18 @@ export class ReceptionController {
     private readonly access: ClinicAccessService,
   ) {}
 
-  @Post()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  @UseInterceptors(imageUpload("picture", "profiles/receptions"))
-  async create(
-    @Req() req: any,
-    @Body() dto: CreateReceptionDto,
-    @UploadedFile() picture?: Express.Multer.File
-  ) {
-    await this.access.assertClinic(req.user, dto.clinic_id);
-    if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
-    return this.receptionService.create(dto);
-  }
+//   @Post()
+//   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+//   @UseInterceptors(imageUpload("picture", "profiles/receptions"))
+//   async create(
+//     @Req() req: any,
+//     @Body() dto: CreateReceptionDto,
+//     @UploadedFile() picture?: Express.Multer.File
+//   ) {
+//     await this.access.assertClinic(req.user, dto.clinic_id);
+//     if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
+//     return this.receptionService.create(dto);
+//   }
 
   @Post("register")
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
