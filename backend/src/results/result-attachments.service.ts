@@ -31,7 +31,7 @@ export class ResultAttachmentsService {
     caller: { userId: string; role: UserRole },
   ) {
     if (!file) {
-      throw new BadRequestException("file is required (pdf, jpeg, png or webp)");
+      throw new BadRequestException("file is required (pdf, jpeg or png)");
     }
     try {
       await this.resultsService.findOwn(resultId, caller);
