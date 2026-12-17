@@ -74,6 +74,7 @@ export class ClinicAdminService {
     });
 
     await this.clinicAdminRepository.save(admin);
+    delete user.password;
     return {
       success: true,
       timestamp: new Date().toISOString(),

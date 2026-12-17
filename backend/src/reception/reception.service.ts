@@ -85,6 +85,7 @@ export class ReceptionService {
       last_name,
     });
     await this.receptionRepository.save(reception);
+    delete user.password;
 
     return {
       success: true,

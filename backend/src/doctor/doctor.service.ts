@@ -98,6 +98,7 @@ export class DoctorService {
       last_name,
     });
     await this.DoctorRepository.save(doctor);
+    delete user.password;
 
     return {
       success: true,
