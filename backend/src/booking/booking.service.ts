@@ -249,6 +249,21 @@ export class BookingService {
     } = { status };
 
     if (status === BookingStatus.CANCELLED) {
+      const slot = await this.bookingRepository.manager.findOneBy(Slot, {
+        id: booking.slot_id,
+      });
+      if (!slot) throw new NotFoundException("Slot not found");
+
+      const bookingStart = moment.tz(
+        `${slot.date} ${slot.start_time}`,
+        "YYYY-MM-DD HH:mm",
+        true,
+        "Africa/Casablanca",
+      );
+      if (!bookingStart.isAfter(moment())) {
+        throw new ConflictException("Bookings can only be cancelled before they start");
+      }
+
       changes.cancelled_by = caller.userId;
       changes.cancellation_reason = dto.cancellation_reason ?? "";
     }
