@@ -60,7 +60,7 @@ export class SlotsService {
     const totalStart = startHours * 60 + startMinutes;
     const totalEnd = endHours * 60 + endMinutes;
 
-    return (totalEnd - totalStart + 1440) % 1440 === 30;
+    return totalEnd - totalStart === 30;
   }
   async getOrCreateSlot(dto: SlotRequest): Promise<Slot | null> {
     if (!this.checkInterval(dto.start_time, dto.end_time))
@@ -89,7 +89,8 @@ export class SlotsService {
     ).data;
 
     const slotsOfDay = doctorSlots.filter(
-      (ele) => ele.day_of_week === day && ele.is_working,
+      (ele) =>
+        ele.clinic_id === dto.clinic_id && ele.day_of_week === day && ele.is_working,
     );
     if (slotsOfDay.length === 0)
       throw new BadRequestException(
@@ -197,7 +198,8 @@ export class SlotsService {
     const numDay = new Date(`${dto.date}T12:00:00Z`).getUTCDay();
     const day = Object.values(weekDays)[(numDay + 6) % 7];
     const daySlots = allSlots.filter(
-      (ele) => ele.day_of_week === day && ele.is_working,
+      (ele) =>
+        ele.clinic_id === dto.clinic_id && ele.day_of_week === day && ele.is_working,
     );
 
 
@@ -206,7 +208,7 @@ export class SlotsService {
         "doctor is not working in the selected date moew",
       );
     
-    const start = toMinutes(daySlots[0].start_time);
+    const start = Math.ceil(toMinutes(daySlots[0].start_time) / 30) * 30;
     const end = toMinutes(daySlots[0].end_time);
     const slots: SlotResponse[] = [];
 
