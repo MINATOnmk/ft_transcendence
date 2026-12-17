@@ -107,7 +107,7 @@ export class AuthService {
 
     async logout(refreshToken : string |  undefined) {
         if (!refreshToken) return 
-        await this.sessionService.deleteSession(refreshToken);
+        await this.sessionService.deleteSession(refreshToken);  
     }
     async refresh(oldRefreshToken : string) {
         // check refresh token
