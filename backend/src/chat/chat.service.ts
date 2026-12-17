@@ -265,21 +265,17 @@ export class ChatService {
     if (!userClinic.clinicId) return [];
 
     const clinicColleagues = await this.getClinicContacts(userId);
-    for (const colleague of clinicColleagues) {
-      const existing = await this.chatRepository.findOne({
-        where: [
-          { user_1: { id: userId }, user_2: { id: colleague.id } },
-          { user_1: { id: colleague.id }, user_2: { id: userId } },
-        ],
-      });
-
-      if (!existing) {
-        const newChat = this.chatRepository.create({
-          user_1: { id: userId },
-          user_2: { id: colleague.id },
-        });
-        await this.chatRepository.save(newChat);
-      }
+    if (clinicColleagues.length > 0) {
+      await this.chatRepository
+        .createQueryBuilder()
+        .insert()
+        .into(Chat)
+        .values(clinicColleagues.map((colleague) => {
+          const [low, high] = [userId, colleague.id].sort();
+          return { user_1: { id: low }, user_2: { id: high } };
+        }))
+        .orIgnore()
+        .execute();
     }
 
     const chats = await this.chatRepository.find ({
