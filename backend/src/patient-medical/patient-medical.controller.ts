@@ -48,36 +48,14 @@ export class PatientMedicalController {
         return this.patientMedicalService.updateMedicalByUserId(req.user.userId, dto);
     }
 
-    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
+    @Roles(UserRole.DOCTOR, UserRole.SUPER_ADMIN)
     @Get(':patientId')
     async getMedical(
         @Param('patientId', ParseUUIDPipe) patientId: string,
         @Req() req: AuthRequest,
     ) {
-        await this.access.assertCanAccessPatient(req.user, patientId);
+        await this.access.assertCanReadMedicalRecord(req.user, patientId);
         return this.patientMedicalService.getMedicalByPatientId(patientId);
-    }
-
-    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
-    @Post(':patientId')
-    async setMedical(
-        @Param('patientId', ParseUUIDPipe) patientId: string,
-        @Body() dto: CreateMedical,
-        @Req() req: AuthRequest,
-    ) {
-        await this.access.assertCanAccessPatient(req.user, patientId);
-        return this.patientMedicalService.setMedical(patientId, dto);
-    }
-
-    @Roles(UserRole.CLINIC_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE, UserRole.SUPER_ADMIN)
-    @Patch(':patientId')
-    async updateMedical(
-        @Param('patientId', ParseUUIDPipe) patientId: string,
-        @Body() dto: UpdateMedical,
-        @Req() req: AuthRequest,
-    ) {
-        await this.access.assertCanAccessPatient(req.user, patientId);
-        return this.patientMedicalService.updateMedical(patientId, dto);
     }
 
 }

@@ -20,7 +20,9 @@ const sections = [
   {
     title: "Who can see it",
     items: [
-      "Patients see their own data; doctors see their patients' files.",
+      "Patients see their own data, and only they can edit their medical record.",
+      "Doctors can read the medical record of patients who have an appointment with them. Cancelled or missed appointments give no access.",
+      "Receptionists and clinic admins cannot open medical records. Platform administrators can read them.",
       "Staff only see data from their own clinic.",
       "We never sell your data or use it for ads.",
     ],
