@@ -20,6 +20,7 @@ import { UserRole } from "@/common/enums/role.enum.js";
 import * as argon2 from "argon2";
 import { UpdateRegisterDoctorDto } from "./dto/update-register-doctor.dto.js";
 import { SpecialtiesService } from "@/specialties/specialties.service.js";
+import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 
 enum weekDays {
   MONDAY = "Monday",
@@ -39,6 +40,7 @@ export class DoctorService {
     private usersService: UsersService,
     private clinicService: ClinicService,
     private specialtiesService: SpecialtiesService,
+    private access: ClinicAccessService,
   ) {}
 
   // * ############################################################
@@ -192,10 +194,10 @@ export class DoctorService {
   async update(id: string, updateDoctorDto: UpdateDoctorDto) {
     let { email, user_id, clinic_id, ...dto } = updateDoctorDto;
     const doctor: Doctor = (await this.findOne(id)).data;
+    this.access.assertAccountRole(doctor.user, UserRole.DOCTOR);
 
     if (dto.specialty_id && dto.specialty_id !== doctor.specialty_id) {
         await this.specialtiesService.findOne(dto.specialty_id);
-        // remove the old loaded relation, otherwise TypeORM saves the old specialty_id back
         delete (doctor as Partial<Doctor>).specialty;
     }
 
@@ -221,6 +223,7 @@ export class DoctorService {
   // * ############################################################
   async remove(id: string) {
     const doctor: Doctor = (await this.findOne(id)).data;
+    this.access.assertAccountRole(doctor.user, UserRole.DOCTOR);
 
     await this.usersService.deleteUserById(doctor.user_id);
     return { success: true, timestamp: new Date().toISOString() };

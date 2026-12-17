@@ -18,6 +18,7 @@ import { UserRole } from "../common/enums/role.enum.js";
 import { RegisterReceptionDto } from "./dto/register-reception.dto.js";
 import * as argon2 from "argon2";
 import { UpdateRegisterReceptionDto } from "./dto/update-register-reception.dto.js";
+import { ClinicAccessService } from "../common/access/clinic-access.service.js";
 
 @Injectable()
 export class ReceptionService {
@@ -26,6 +27,7 @@ export class ReceptionService {
     private receptionRepository: Repository<Reception>,
     private clinicService: ClinicService,
     private usersService: UsersService,
+    private access: ClinicAccessService,
   ) {}
 
   // * ############################################################
@@ -185,6 +187,7 @@ export class ReceptionService {
   async update(id: string, updateReceptionDto: UpdateReceptionDto) {
     let { email, clinic_id, user_id, ...dto } = updateReceptionDto;
     const reception: Reception = (await this.findOne(id)).data;
+    this.access.assertAccountRole(reception.user, UserRole.RECEPTION_EMPLOYEE);
 
     if (email && email !== reception.user.email) {
       const existingUser = await this.usersService.findByEmail(email);
@@ -209,6 +212,7 @@ export class ReceptionService {
   // * ############################################################
   async remove(id: string) {
     const reception: Reception = (await this.findOne(id)).data;
+    this.access.assertAccountRole(reception.user, UserRole.RECEPTION_EMPLOYEE);
 
     await this.receptionRepository.delete(id);
     await this.usersService.deleteUserById(reception.user_id);
