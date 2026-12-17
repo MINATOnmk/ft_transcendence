@@ -4,13 +4,14 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { UserRole } from "../enums/role.enum.js";
 import { Doctor } from "@/doctor/entities/doctor.entity.js";
 import { Reception } from "@/reception/entities/reception.entity.js";
 import { ClinicAdmin } from "@/clinic-admin/entities/clinic-admin.entity.js";
 import { Clinic } from "@/clinic/entities/clinic.entity.js";
 import { Booking } from "@/booking/entities/booking.entity.js";
+import { BookingStatus } from "@/booking/enums/booking-status.enum.js";
 import { PatientEntity } from "@/patient/entities/patient.entity.js";
 
 // the logged-in user, as the JWT guard puts it in req.user
@@ -190,6 +191,32 @@ export class ClinicAccessService {
     if (!hasBookingInMyClinic) {
       throw new ForbiddenException(
         "This patient has no appointment in your clinic",
+      );
+    }
+  }
+
+  async assertCanReadMedicalRecord(
+    user: AuthUser,
+    patientId: string,
+  ): Promise<void> {
+    if (user.role === UserRole.SUPER_ADMIN) return;
+
+    const hasValidBooking =
+      user.role === UserRole.DOCTOR &&
+      (await this.bookingRepository.exists({
+        where: {
+          patient_id: patientId,
+          status: In([
+            BookingStatus.PENDING,
+            BookingStatus.CHECKEDIN,
+            BookingStatus.COMPLETED,
+          ]),
+          slot: { doctor: { user_id: user.userId } },
+        },
+      }));
+    if (!hasValidBooking) {
+      throw new ForbiddenException(
+        "You can only read the medical record of your own patients",
       );
     }
   }
