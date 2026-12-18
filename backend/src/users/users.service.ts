@@ -107,7 +107,7 @@ export class UsersService {
     await this.usersRepository.delete({ id });
   }
 
-  async disbale2FA(userId: string) {
+  async disable2FA(userId: string) {
     await this.usersRepository.update(
       { id: userId },
       {
@@ -117,7 +117,7 @@ export class UsersService {
       },
     );
     return {
-      message: "2FA Disbaled successfully",
+      message: "2FA disabled successfully",
     };
   }
 

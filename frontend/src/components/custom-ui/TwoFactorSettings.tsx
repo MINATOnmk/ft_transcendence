@@ -39,11 +39,11 @@ export default function TwoFactorSettings({
   const setupRequestInProgress = useRef(false);
 
   const onDisable2FA = async () => {
-    if (is2FADisabling) return;
+    if (is2FADisabling || otpValue.length !== 6) return;
 
     try {
       setIs2FADisabling(true);
-      await api.post("auth/2fa/disable");
+      await api.post("auth/2fa/disable", { code: otpValue });
 
       setIs2FAEnabled(false);
       setIs2FADialogOpen(false);
@@ -169,17 +169,30 @@ export default function TwoFactorSettings({
                 <LockKeyhole className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <DialogTitle className={dialogStyle.title}>Change 2FA state</DialogTitle>
+                <DialogTitle className={dialogStyle.title}>Disable 2FA</DialogTitle>
                 <DialogDescription className={dialogStyle.description}>
-                  Are you sure you want to disable 2FA
+                  Enter the current 6-digit code from your authenticator app.
                 </DialogDescription>
               </div>
             </DialogHeader>
+            <div className={dialogStyle.body}>
+              <Input
+                aria-label="Verification code"
+                value={otpValue}
+                onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                disabled={is2FADisabling}
+                placeholder="000000"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                className="h-10 text-center tracking-[0.4em]"
+              />
+            </div>
             <DialogFooter className={dialogStyle.footer}>
               <DialogClose render={<Button variant="outline">Cancel</Button>} />
               <Button
                 onClick={onDisable2FA}
-                disabled={is2FADisabling}
+                disabled={is2FADisabling || otpValue.length !== 6}
                 className="bg-red-500 transition-colors hover:bg-red-600"
               >
                 {is2FADisabling ? <Spinner /> : "Disable 2FA"}
