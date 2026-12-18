@@ -6,7 +6,7 @@ import {
 import { CreateClinicAdminDto } from "./dto/create-clinic-admin.dto.js";
 import { UpdateClinicAdminDto } from "./dto/update-clinic-admin.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
-import { ILike, Repository } from "typeorm";
+import { ILike, In, Repository } from "typeorm";
 import { ClinicAdmin } from "./entities/clinic-admin.entity.js";
 import { UsersService } from "../users/users.service.js";
 import { User } from "../users/entities/user.entity.js";
@@ -14,6 +14,9 @@ import { UserRole } from "../common/enums/role.enum.js";
 import { RegisterClinicAdminDto } from "./dto/register-clinic-admin.dto.js";
 import * as argon2 from "argon2";
 import { PaginationDto } from "../common/dtos/pagination.dto.js";
+import { Clinic } from "../clinic/entities/clinic.entity.js";
+import { Doctor } from "../doctor/entities/doctor.entity.js";
+import { Reception } from "../reception/entities/reception.entity.js";
 
 @Injectable()
 export class ClinicAdminService {
@@ -179,8 +182,18 @@ export class ClinicAdminService {
   async remove(id: string) {
     const admins: ClinicAdmin = (await this.findOne(id)).data;
 
-    await this.clinicAdminRepository.delete(id);
-    await this.usersService.deleteUserById(admins.user_id);
+    await this.clinicAdminRepository.manager.transaction(async (manager) => {
+      const clinic = await manager.findOneBy(Clinic, { clinic_Admin_id: id });
+      const userIds = [admins.user_id];
+
+      if (clinic) {
+        const doctors = await manager.find(Doctor, { where: { clinic_id: clinic.id } });
+        const receptions = await manager.find(Reception, { where: { clinic_id: clinic.id } });
+        userIds.push(...[...doctors, ...receptions].map((staff) => staff.user_id));
+      }
+
+      await manager.delete(User, { id: In(userIds) });
+    });
 
     return { success: true, timestamp: new Date().toISOString() };
   }

@@ -331,9 +331,28 @@ export class DoctorService {
       .take(limit)
       .getManyAndCount();
 
+    // public route: send only what the search page needs, never the full rows
+    const data = doctors.map((doctor) => ({
+      id: doctor.id,
+      user_id: doctor.user_id, // the booking dialog loads working hours with it
+      clinic_id: doctor.clinic_id,
+      first_name: doctor.first_name,
+      last_name: doctor.last_name,
+      photo_url: doctor.photo_url,
+      language: doctor.language,
+      education: doctor.education,
+      about: doctor.about,
+      specialty: { id: doctor.specialty.id, name: doctor.specialty.name },
+      clinic: {
+        id: doctor.clinic.id,
+        name: doctor.clinic.name,
+        city: { id: doctor.clinic.city.id, name: doctor.clinic.city.name },
+      },
+    }));
+
     return {
       success: true,
-      data: doctors,
+      data,
       pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
       timestamp: new Date().toISOString(),
     };
