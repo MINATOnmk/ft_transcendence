@@ -28,6 +28,7 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 - **Dashboards** with statistics and charts for admins.
 - **Contact page:** future clinic admins request an account and anyone can report a bug; Super Users
   handle these messages in an Inbox.
+- **Clinic map:** the doctor's page and the clinic page show where the clinic is on a map.
 - **Privacy Policy** and **Terms of Service** pages, linked from the footer.
 
 ## Instructions
@@ -215,6 +216,7 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Profiles and avatars       | Every role has a profile page; users edit their information, change their email, and upload an avatar (a default avatar is shown if none)                                                                                                                                                                                                                         | ynoujoum, with each role's profile page built by its owner |
 | Contact page and Inbox     | Public contact page to request a clinic admin account or report a problem; Super Users read, resolve and delete messages in an Inbox and create the account from a request                                                                                                                                                                                        | ynoujoum                                                   |
 | Legal pages                | Privacy Policy and Terms of Service, linked from the footer and the sign-up form                                                                                                                                                                                                                                                                                  | ynoujoum                                                   |
+| Clinic location map        | The doctor's page seen by patients and the clinic admin's clinic page show the clinic on a Google map, built from its address and city                                                                                                                                                                                                                            | ynoujoum                                                   |
 
 ## Modules
 
@@ -233,18 +235,19 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Users interact with other users                | Major                     | 2      | mboulagh (chat, friends), ynoujoum and role owners (profiles)             |
 | Real-time features                             | Major                     | 2      | mboulagh                                                                  |
 | User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
-| Booking system (Module of choice)              | Major                     | 2      | zbouchra  |
-| **Total**                                      | 7 Major × 2 + 7 Minor × 1 | **21** |                                                                           |
+| Booking system (Module of choice)              | Major                     | 2      | zbouchra                                                                  |
+| Location map (Module of choice)                | Minor                     | 1      | ynoujoum                                                                  |
+| **Total**                                      | 7 Major × 2 + 8 Minor × 1 | **22** |                                                                           |
 
-**Point calculation:** 7 Major modules × 2 = 14 points, plus 7 Minor modules × 1 = 7 points, for **21 points**.
-The subject requires 14 points; anything above counts as a bonus, capped at 5 points. We claim 7 points more
+**Point calculation:** 7 Major modules × 2 = 14 points, plus 8 Minor modules × 1 = 8 points, for **22 points**.
+The subject requires 14 points; anything above counts as a bonus, capped at 5 points. We claim 8 points more
 than required on purpose, so that the project still reaches 14 + 5 if a module is not validated during the
 evaluation.
 
 **Why these modules:** a clinic platform depends on roles (permissions), clinics (organizations),
 staff communication (chat and real-time updates), secure accounts (OAuth, 2FA), a good patient search,
-a view of how the clinic is used (activity analytics) and, at its core, a reliable booking system
-(our module of choice).
+a view of how the clinic is used (activity analytics), at its core a reliable booking system, and a map
+that shows patients where the clinic is (our two modules of choice).
 These modules come directly from the product's needs. Details for each module:
 
 ### Framework for frontend and backend (Major)
@@ -384,6 +387,28 @@ These modules come directly from the product's needs. Details for each module:
   and React pages for each role. Main endpoints: `POST /api/slots/availability`, `POST /api/booking`,
   `PATCH /api/booking/:id`, `GET /api/booking/me`.
 
+### Location map — Module of choice (Minor)
+
+- **Why we chose it:** before booking, a patient needs to know where the clinic is, and an address alone is
+  hard to use in a city they do not know. None of the listed modules covers this.
+- **Technical challenges:**
+  - **A safe map link from typed data:** the address and city come from what the clinic admin typed. They are
+    joined and passed through `encodeURIComponent`, so commas, accents or Arabic letters in an address cannot
+    break the link or add other parameters to it, and the frame always points to Google Maps.
+  - **No secret in the browser:** the map uses Google's embed link (`output=embed`), which needs no API key,
+    so no key has to be stored in the frontend or in `.env`.
+  - **Only public data:** the clinic's address was added to the doctor's public data, so the patient page can
+    show the map without opening any private clinic route.
+  - **Missing data and page speed:** the map is shown only when the clinic has an address or a city, it loads
+    lazily, and it fits small and large screens.
+- **How it adds value:** patients see where the clinic is on the doctor's page before they book, and the
+  clinic admin sees the same map on the clinic page, so a wrong address is noticed and fixed.
+- **Why it deserves Minor status:** it is a frontend feature built on an existing map service, with a small
+  change to the public doctor data. It has no data model of its own, so it is a Minor module, not a Major one.
+- **How:** an `iframe` that loads `https://www.google.com/maps?q=<address, city>&z=15&output=embed`, in
+  `frontend/src/pages/DoctorProfile/DoctorProfile.tsx` (patient view, `/patient/doctors/:id`) and
+  `frontend/src/pages/clinicAdmin/Clinic.tsx` (clinic admin view).
+
 ## Individual Contributions
 
 ### oaitlhaj
@@ -405,7 +430,7 @@ These modules come directly from the product's needs. Details for each module:
 - **Contributions:** clinic registration and management, doctor and reception employee management,
   clinic and employee working hours, profile editing and avatar upload, contact page and Super User Inbox.
   Frontend: landing page, legal pages, dashboard layout, clinic admin dashboard, schedule view, protected
-  routes with role guards.
+  routes with role guards, and the clinic location map on the clinic and doctor pages.
 - **Challenges:**
   - **Reaching another clinic's data:** changing the clinic id in a request was enough to read or change
     another clinic's staff or working hours. A shared `ClinicAccessService` now checks, in every controller,
