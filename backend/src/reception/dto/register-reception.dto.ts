@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsEmail, IsNotEmpty, IsString, IsUUID, MinLength, MaxLength } from "class-validator";
 
 export class RegisterReceptionDto {
   @IsNotEmpty()
@@ -20,5 +20,7 @@ export class RegisterReceptionDto {
 
   @IsNotEmpty()
   @IsString()
+  @MinLength(8)
+  @MaxLength(50)
   password: string;
 }
