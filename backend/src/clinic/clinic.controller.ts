@@ -24,6 +24,7 @@ import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
+import { unlink } from "fs/promises";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("clinic")
@@ -41,9 +42,14 @@ export class ClinicController {
     @Body() dto: CreateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
-    await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
-    if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
-    return this.clinicService.create(dto);
+    try {
+      await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
+      if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
+      return await this.clinicService.create(dto);
+    } catch (error) {
+      if (logo) await unlink(logo.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   @Get()
@@ -89,11 +95,16 @@ export class ClinicController {
     @Body() dto: UpdateClinicDto,
     @UploadedFile() logo?: Express.Multer.File,
   ) {
-    await this.access.assertClinic(req.user, id);
-    if (dto.clinic_Admin_id)
-      await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
-    if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
-    return this.clinicService.update(id, dto);
+    try {
+      await this.access.assertClinic(req.user, id);
+      if (dto.clinic_Admin_id)
+        await this.access.assertSelfOrSuper(req.user, dto.clinic_Admin_id);
+      if (logo) dto.logo_url = `/public/assets/logos/${logo.filename}`;
+      return await this.clinicService.update(id, dto);
+    } catch (error) {
+      if (logo) await unlink(logo.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   @Delete(":id")

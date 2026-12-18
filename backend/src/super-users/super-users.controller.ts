@@ -9,6 +9,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { UserRole } from '@/common/enums/role.enum.js';
 import { imageUpload } from '@/common/upload/image-upload.js';
+import { unlink } from 'fs/promises';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN)
@@ -47,13 +48,18 @@ export class SuperUsersController {
     // a super user update it's own profile
     @Patch('me')  
     @UseInterceptors(imageUpload("picture", "profiles/super-users"))
-    updateSuperUser(
-        @Req() req : any, 
+    async updateSuperUser(
+        @Req() req : any,
         @Body() updateSuperUserDto : UpdateSuperUserDto,
         @UploadedFile() picture?: Express.Multer.File
     ) {
-        if (picture) updateSuperUserDto.photo_url = `/public/assets/profiles/super-users/${picture.filename}`;
-        return this.superUsersService.updateSuperUser(updateSuperUserDto, req.user.userId);
+        try {
+            if (picture) updateSuperUserDto.photo_url = `/public/assets/profiles/super-users/${picture.filename}`;
+            return await this.superUsersService.updateSuperUser(updateSuperUserDto, req.user.userId);
+        } catch (error) {
+            if (picture) await unlink(picture.path).catch(() => undefined);
+            throw error;
+        }
     }
 
     @Patch(":id")

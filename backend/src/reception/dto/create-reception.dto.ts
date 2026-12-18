@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsEmpty, IsNotEmpty, IsString, IsUUID } from "class-validator";
 
 export class CreateReceptionDto {
   @IsNotEmpty()
@@ -21,9 +21,8 @@ export class CreateReceptionDto {
   @IsString()
   phone: string;
 
-  @IsNotEmpty()
-  @IsString()
-  photo_url: string;
+  @IsEmpty({ message: "photo_url can not be sent, upload a picture instead" })
+  photo_url?: string;
 
   @IsNotEmpty()
   is_active: boolean;

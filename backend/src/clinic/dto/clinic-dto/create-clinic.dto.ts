@@ -3,6 +3,7 @@ import {
   ArrayNotEmpty,
   IsArray,
 	IsDecimal,
+  IsEmpty,
   IsEnum,
   IsLatitude,
   IsLongitude,
@@ -38,8 +39,7 @@ export class CreateClinicDto {
   //   @IsNotEmpty()
   //   logo: File;
 
-  @IsOptional()
-  @IsString()
+  @IsEmpty({ message: "logo_url can not be sent, upload a logo instead" })
   logo_url?: string;
 
   @IsString()

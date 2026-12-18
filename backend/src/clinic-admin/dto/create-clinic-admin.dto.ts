@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsEmpty, IsEnum, IsNotEmpty, IsString, IsUUID } from "class-validator";
 
 enum register_status {
   PENDING = "pending_registration",
@@ -22,8 +22,7 @@ export class CreateClinicAdminDto {
   @IsString()
   phone: string;
 
-  @IsNotEmpty()
-  @IsString()
+  @IsEmpty({ message: "photo_url can not be sent, upload a picture instead" })
   photo_url?: string;
 
   @IsNotEmpty()
