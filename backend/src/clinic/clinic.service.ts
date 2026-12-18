@@ -36,6 +36,11 @@ export class ClinicService {
     await this.ClinicAdminService.findOne(clinic_Admin_id);
     await this.citiesService.findOne(city_id);
 
+    const existingClinic = await this.clinicRepository.findOneBy({ clinic_Admin_id });
+    if (existingClinic) {
+      throw new ConflictException("This clinic admin already has a clinic.");
+    }
+
     const specialties: Specialties[] =
       await this.specialtiesService.findManyByIds(specialtyIds);
 
