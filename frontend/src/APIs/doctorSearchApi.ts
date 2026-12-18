@@ -43,6 +43,7 @@ export type ApiDoctor = {
   services?: string[];
   city?: string;
   clinic?: {
+    address?: string;
     city?: string | {
       name?: string;
     };
