@@ -25,6 +25,15 @@ export class User {
   @Column({ type: "varchar", unique: true })
   email: string;
 
+  @Column({
+    name: "google_id",
+    type: "varchar",
+    unique: true,
+    nullable: true,
+    select: false,
+  })
+  googleId: string | null;
+
   @Column({ type: "varchar", nullable: true, select: false })
   password?: string | null;
 

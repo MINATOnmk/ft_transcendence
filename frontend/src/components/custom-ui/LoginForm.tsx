@@ -1,5 +1,5 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getErrorMessage } from "../../services/authService.js";
 
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field.js";
@@ -31,6 +31,7 @@ export default function LoginForm() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const handleClickGoogleButton = async () => {
     window.location.href = "/api/auth/google";
@@ -69,6 +70,12 @@ export default function LoginForm() {
       <div className=" mt-5 space-y-3.5 rounded-[22px] border border-slate-100 bg-white p-5.5 shadow-[0_8px_30px_-12px_rgba(30,90,200,0.15)]">
         <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup className="gap-4">
+            {searchParams.get("error") === "google_conflict" && (
+              <FieldError>
+                This email is already in use. Sign in with your original account
+                or use Forgot password to recover access.
+              </FieldError>
+            )}
             <Field className="gap-1.5">
               <FieldLabel className="text-[11px] font-semibold">
                 Email address
