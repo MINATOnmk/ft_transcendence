@@ -70,6 +70,9 @@ export class User {
   @Column({ name: "two_factor_setup_expires_at", type: "timestamptz", nullable: true, select: false })
   twoFactorSetupExpiresAt: Date | null;
 
+  @Column({ name: "two_factor_challenge_id", type: "uuid", nullable: true, select: false })
+  twoFactorChallengeId: string | null;
+
   @Column({
     name : 'pinned_contacts',
     type : 'text',

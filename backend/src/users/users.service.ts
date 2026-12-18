@@ -85,6 +85,7 @@ export class UsersService {
     await this.usersRepository.update({ id }, {
       password: hashedPassword,
       twoFactorPendingSecret: null,
+      twoFactorChallengeId: null,
       twoFactorSetupExpiresAt: null,
     });
   }
@@ -111,6 +112,19 @@ export class UsersService {
     await this.usersRepository.delete({ id });
   }
 
+  async saveTwoFactorChallenge(userId: string, challengeId: string) {
+    await this.usersRepository.update({ id: userId }, { twoFactorChallengeId: challengeId });
+  }
+
+  async consumeTwoFactorChallenge(userId: string, challengeId: string) {
+    // Only the first request can match and clear this challenge.
+    const result = await this.usersRepository.update(
+      { id: userId, twoFactorChallengeId: challengeId, twoFactorEnabled: true },
+      { twoFactorChallengeId: null },
+    );
+    return result.affected === 1;
+  }
+
   async disable2FA(userId: string) {
     await this.usersRepository.update(
       { id: userId },
@@ -118,6 +132,7 @@ export class UsersService {
         twoFactorPendingSecret: null,
         twoFactorSecret: null,
         twoFactorEnabled: false,
+        twoFactorChallengeId: null,
       },
     );
     return {

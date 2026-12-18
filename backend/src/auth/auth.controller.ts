@@ -29,7 +29,7 @@ export class AuthController {
     @UseGuards(ThrottlerGuard, LocalAuthGuard)
     @Post("login")
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
-        const tempToken = this.authService.checkIf2faEnable(req.user);
+        const tempToken = await this.authService.checkIf2faEnable(req.user);
         if (tempToken != null) {
             return {requires2FA: true, tempToken}
         }
@@ -123,7 +123,7 @@ export class AuthController {
             return res.redirect('/login?error=google_conflict');
         }
 
-        const tempToken = this.authService.checkIf2faEnable(user);
+        const tempToken = await this.authService.checkIf2faEnable(user);
         if (tempToken != null) {
             return res.redirect(`/verify-2fa#tempToken=${tempToken}`);
         }
