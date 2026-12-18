@@ -82,7 +82,11 @@ export class UsersService {
   }
 
   async updatePassword(id: string, hashedPassword: string) {
-    await this.usersRepository.update({ id }, { password: hashedPassword });
+    await this.usersRepository.update({ id }, {
+      password: hashedPassword,
+      twoFactorPendingSecret: null,
+      twoFactorSetupExpiresAt: null,
+    });
   }
 
   async findOrCreateGoogleUser(
