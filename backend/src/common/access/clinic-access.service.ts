@@ -4,7 +4,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { In, MoreThanOrEqual, Repository } from "typeorm";
+import moment from "moment-timezone";
 import { UserRole } from "../enums/role.enum.js";
 import { Doctor } from "@/doctor/entities/doctor.entity.js";
 import { Reception } from "@/reception/entities/reception.entity.js";
@@ -201,18 +202,23 @@ export class ClinicAccessService {
   ): Promise<void> {
     if (user.role === UserRole.SUPER_ADMIN) return;
 
+    const today = moment.tz("Africa/Casablanca").format("YYYY-MM-DD");
+    const withMe = { patient_id: patientId };
     const hasValidBooking =
       user.role === UserRole.DOCTOR &&
       (await this.bookingRepository.exists({
-        where: {
-          patient_id: patientId,
-          status: In([
-            BookingStatus.PENDING,
-            BookingStatus.CHECKEDIN,
-            BookingStatus.COMPLETED,
-          ]),
-          slot: { doctor: { user_id: user.userId } },
-        },
+        where: [
+          {
+            ...withMe,
+            status: In([BookingStatus.CHECKEDIN, BookingStatus.COMPLETED]),
+            slot: { doctor: { user_id: user.userId } },
+          },
+          {
+            ...withMe,
+            status: BookingStatus.PENDING,
+            slot: { doctor: { user_id: user.userId }, date: MoreThanOrEqual(today) },
+          },
+        ],
       }));
     if (!hasValidBooking) {
       throw new ForbiddenException(

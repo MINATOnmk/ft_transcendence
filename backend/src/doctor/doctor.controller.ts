@@ -63,7 +63,7 @@ export class DoctorController {
   }
 
   @Get()
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
+  @Roles(UserRole.SUPER_ADMIN)
   findAll() {
     return this.doctorService.findAll();
   }
@@ -85,15 +85,19 @@ export class DoctorController {
   }
 
   @Get(":id")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.PATIENT, UserRole.RECEPTION_EMPLOYEE)
-  findOne(@Param("id", ParseUUIDPipe) id: string) {
-    return this.doctorService.findOne(id);
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
+  async findOne(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    const result = await this.doctorService.findOne(id);
+    await this.access.assertClinic(req.user, result.data.clinic_id);
+    return result;
   }
 
   @Get("user/:id")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.PATIENT, UserRole.RECEPTION_EMPLOYEE)
-  findOneByUSerId(@Param("id", ParseUUIDPipe) id: string) {
-    return this.doctorService.findOneByUSerId(id);
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
+  async findOneByUSerId(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    const result = await this.doctorService.findOneByUSerId(id);
+    await this.access.assertClinic(req.user, result.data.clinic_id);
+    return result;
   }
 
   @Patch(":id")
@@ -134,9 +138,11 @@ export class DoctorController {
     return this.doctorService.remove(id);
   }
 
+  // doctors of a clinic with their accounts: staff of that clinic only
   @Get("clinic/:id")
-  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.PATIENT, UserRole.RECEPTION_EMPLOYEE)
-  getDoctorClinic(@Param("id", ParseUUIDPipe) id: string) {  
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN, UserRole.DOCTOR, UserRole.RECEPTION_EMPLOYEE)
+  async getDoctorClinic(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    await this.access.assertClinic(req.user, id);
     return this.doctorService.getDoctorClinic(id);
   }
 }

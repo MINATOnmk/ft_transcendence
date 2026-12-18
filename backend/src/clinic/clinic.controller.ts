@@ -62,11 +62,11 @@ export class ClinicController {
   @Roles(
     UserRole.CLINIC_ADMIN,
     UserRole.SUPER_ADMIN,
-    UserRole.PATIENT,
     UserRole.DOCTOR,
     UserRole.RECEPTION_EMPLOYEE,
   )
-  findOne(@Param("id", ParseUUIDPipe) id: string) {
+  async findOne(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
+    await this.access.assertClinic(req.user, id);
     return this.clinicService.findOne(id);
   }
 
