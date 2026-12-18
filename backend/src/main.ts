@@ -4,8 +4,6 @@ import { ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './http-exception/http-exception.filter.js';
 import { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from 'cookie-parser';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { PublicApiModule } from './public-api/public-api.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -27,22 +25,6 @@ async function bootstrap() {
   app.set('trust proxy', 1);
 
   app.setGlobalPrefix('api');
-
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('ft_transcendence API')
-    .setDescription('Application API documentation')
-    .setVersion('1.0')
-    .addApiKey(
-      { type: 'apiKey', in: 'header', name: 'x-api-key' },
-      'public-api-key',
-    )
-  .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig , {
-		include: [PublicApiModule],
-	});
-  SwaggerModule.setup('docs', app, swaggerDocument, {
-    useGlobalPrefix: true,
-  });
 
   await app.listen(process.env.PORT ?? 3000);
 }
