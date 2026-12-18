@@ -331,32 +331,56 @@ export class DoctorService {
       .take(limit)
       .getManyAndCount();
 
+    const data = doctors.map((doctor) => this.toPublicDoctor(doctor));
+
     return {
       success: true,
-      data: doctors,
+      data,
       pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
       timestamp: new Date().toISOString(),
     };
   }
 
+  // public profile page (patients): no account or internal fields
   async findDocProfile(id: string) {
-    const doctors: Doctor | null = await this.DoctorRepository.findOne({
+    const doctor: Doctor | null = await this.DoctorRepository.findOne({
       where: { id },
-      relations: {
-        clinic: true,
-        specialty: true,
-        user: true,
-      },
+      relations: { clinic: { city: true }, specialty: true },
     });
 
-    if (!doctors) {
+    if (!doctor) {
       throw new NotFoundException(`a doctor with this id ${id} not found`);
     }
 
     return {
       success: true,
-      data: doctors,
+      // the profile page shows the doctor's work phone
+      data: { ...this.toPublicDoctor(doctor), phone: doctor.phone },
       timestamp: new Date().toISOString(),
+    };
+  }
+
+  // what anyone may see about a doctor (search and public profile)
+  private toPublicDoctor(doctor: Doctor) {
+    const { specialty, clinic } = doctor;
+    return {
+      id: doctor.id,
+      user_id: doctor.user_id, // the booking dialog loads working hours with it
+      clinic_id: doctor.clinic_id,
+      first_name: doctor.first_name,
+      last_name: doctor.last_name,
+      photo_url: doctor.photo_url,
+      language: doctor.language,
+      education: doctor.education,
+      about: doctor.about,
+      specialty: specialty ? { id: specialty.id, name: specialty.name } : null,
+      clinic: clinic
+        ? {
+            id: clinic.id,
+            name: clinic.name,
+            city: clinic.city ? { id: clinic.city.id, name: clinic.city.name } : null,
+          }
+        : null,
     };
   }
 

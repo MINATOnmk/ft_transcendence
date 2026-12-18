@@ -7,14 +7,15 @@ import { CreateClinicDto } from "./dto/clinic-dto/create-clinic.dto.js";
 import { UpdateClinicDto } from "./dto/clinic-dto/update-clinic.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Clinic } from "./entities/clinic.entity.js";
-import { ILike, Repository } from "typeorm";
+import { ILike, In, Repository } from "typeorm";
 import { ClinicAdminService } from "../clinic-admin/clinic-admin.service.js";
 import { Specialties } from "../specialties/entities/specialty.entity.js";
 import { SpecialtiesService } from "../specialties/specialties.service.js";
 import { CitiesService } from "./cities.service.js";
 import { PaginationDto } from "@/common/dtos/pagination.dto.js";
-import { DoctorService } from "@/doctor/doctor.service.js";
 import { Doctor } from "@/doctor/entities/doctor.entity.js";
+import { Reception } from "@/reception/entities/reception.entity.js";
+import { User } from "@/users/entities/user.entity.js";
 
 @Injectable()
 export class ClinicService {
@@ -192,8 +193,20 @@ export class ClinicService {
 
   // * ############################################################
   async remove(id: string) {
-    const res = await this.clinicRepository.delete({ id });
-    if (res.affected === 0) {
+    const deleted = await this.clinicRepository.manager.transaction(async (manager) => {
+      const doctors = await manager.find(Doctor, { where: { clinic_id: id } });
+      const receptions = await manager.find(Reception, { where: { clinic_id: id } });
+      const staffUserIds = [...doctors, ...receptions].map((staff) => staff.user_id);
+
+      if (staffUserIds.length > 0) {
+        await manager.delete(User, { id: In(staffUserIds) });
+      }
+
+      const res = await manager.delete(Clinic, { id });
+      return (res.affected ?? 0) > 0;
+    });
+
+    if (!deleted) {
       throw new NotFoundException(`a clinic with id ${id} not found`);
     }
     return { success: true, timestamp: new Date().toISOString() };
