@@ -24,6 +24,7 @@ import { RolesGuard } from "@/auth/guards/roles.guard.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
+import { unlink } from "fs/promises";
 
 @Controller("reception")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -134,16 +135,21 @@ export class ReceptionController {
     @Body() dto: UpdateReceptionDto,
     @UploadedFile() picture?: Express.Multer.File
   ) {
-    const reception = (await this.receptionService.findOne(id)).data;
-    if (
-      req.user.role === UserRole.RECEPTION_EMPLOYEE &&
-      reception.user_id !== req.user.userId
-    )
-      throw new ForbiddenException("You can only manage your own profile");
-    await this.access.assertClinic(req.user, reception.clinic_id);
+    try {
+      const reception = (await this.receptionService.findOne(id)).data;
+      if (
+        req.user.role === UserRole.RECEPTION_EMPLOYEE &&
+        reception.user_id !== req.user.userId
+      )
+        throw new ForbiddenException("You can only manage your own profile");
+      await this.access.assertClinic(req.user, reception.clinic_id);
 
-    if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
-    return this.receptionService.update(id, dto);
+      if (picture) dto.photo_url = `/public/assets/profiles/receptions/${picture.filename}`;
+      return await this.receptionService.update(id, dto);
+    } catch (error) {
+      if (picture) await unlink(picture.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   @Delete(":id")

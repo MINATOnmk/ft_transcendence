@@ -24,6 +24,7 @@ import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
+import { unlink } from "fs/promises";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("doctor")
@@ -109,13 +110,18 @@ export class DoctorController {
     @Body() dto: UpdateDoctorDto,
     @UploadedFile() picture?: Express.Multer.File
   ) {
-    const doctor = (await this.doctorService.findOne(id)).data;
-    if (req.user.role === UserRole.DOCTOR && doctor.user_id !== req.user.userId)
-      throw new ForbiddenException("You can only manage your own profile");
-    await this.access.assertClinic(req.user, doctor.clinic_id);
+    try {
+      const doctor = (await this.doctorService.findOne(id)).data;
+      if (req.user.role === UserRole.DOCTOR && doctor.user_id !== req.user.userId)
+        throw new ForbiddenException("You can only manage your own profile");
+      await this.access.assertClinic(req.user, doctor.clinic_id);
 
-    if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
-    return this.doctorService.update(id, dto);
+      if (picture) dto.photo_url = `/public/assets/profiles/doctors/${picture.filename}`;
+      return await this.doctorService.update(id, dto);
+    } catch (error) {
+      if (picture) await unlink(picture.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   // my method endpoint for doctor profile

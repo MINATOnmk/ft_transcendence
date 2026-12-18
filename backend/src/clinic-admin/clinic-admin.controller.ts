@@ -24,6 +24,7 @@ import { Roles } from "@/common/decorators/roles.decorator.js";
 import { UserRole } from "@/common/enums/role.enum.js";
 import { ClinicAccessService } from "@/common/access/clinic-access.service.js";
 import { imageUpload } from "@/common/upload/image-upload.js";
+import { unlink } from "fs/promises";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("clinic-admin")
@@ -36,13 +37,18 @@ export class ClinicAdminController {
   @Post()
   @Roles(UserRole.SUPER_ADMIN)
   @UseInterceptors(imageUpload("picture", "profiles/clinic-admins"))
-  create(
+  async create(
     @Body() dto: CreateClinicAdminDto,
     @UploadedFile() picture?: Express.Multer.File,
   ) {
-    if (picture)
-      dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
-    return this.clinicAdminService.create(dto);
+    try {
+      if (picture)
+        dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
+      return await this.clinicAdminService.create(dto);
+    } catch (error) {
+      if (picture) await unlink(picture.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   @Post("register")
@@ -109,10 +115,15 @@ export class ClinicAdminController {
     @Body() dto: UpdateClinicAdminDto,
     @UploadedFile() picture?: Express.Multer.File,
   ) {
-    await this.access.assertSelfOrSuper(req.user, id);
-    if (picture)
-      dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
-    return this.clinicAdminService.update(id, dto);
+    try {
+      await this.access.assertSelfOrSuper(req.user, id);
+      if (picture)
+        dto.photo_url = `/public/assets/profiles/clinic-admins/${picture.filename}`;
+      return await this.clinicAdminService.update(id, dto);
+    } catch (error) {
+      if (picture) await unlink(picture.path).catch(() => undefined);
+      throw error;
+    }
   }
 
   @Delete(":id")
