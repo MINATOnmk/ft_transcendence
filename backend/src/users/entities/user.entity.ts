@@ -67,6 +67,9 @@ export class User {
   })
   twoFactorPendingSecret: string | null;
 
+  @Column({ name: "two_factor_setup_expires_at", type: "timestamptz", nullable: true, select: false })
+  twoFactorSetupExpiresAt: Date | null;
+
   @Column({
     name : 'pinned_contacts',
     type : 'text',

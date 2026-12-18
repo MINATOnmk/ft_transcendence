@@ -15,7 +15,6 @@ import {
 import { Spinner } from "../ui/spinner";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Skeleton } from "../ui/skeleton";
 import { LockKeyhole } from "lucide-react";
 import { dialogStyle } from "./dialogs/dialogStyles";
 
@@ -28,8 +27,7 @@ export default function TwoFactorSettings({
   is2FAEnabled,
   setIs2FAEnabled,
 }: TwoFactorSettingsProps) {
-  // FOR 2FA
-  // const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [is2FASetupLoading, setIs2FASetupLoading] = useState(false);
   const [is2FAVerifying, setIs2FAVerifying] = useState(false);
   const [is2FADialogOpen, setIs2FADialogOpen] = useState(false);
@@ -39,11 +37,11 @@ export default function TwoFactorSettings({
   const setupRequestInProgress = useRef(false);
 
   const onDisable2FA = async () => {
-    if (is2FADisabling) return;
+    if (is2FADisabling || otpValue.length !== 6) return;
 
     try {
       setIs2FADisabling(true);
-      await api.post("auth/2fa/disable");
+      await api.post("auth/2fa/disable", { code: otpValue });
 
       setIs2FAEnabled(false);
       setIs2FADialogOpen(false);
@@ -60,7 +58,6 @@ export default function TwoFactorSettings({
   };
 
   const onEnable2FA = async () => {
-    // if (is2FAEnabled || qrCode || setupRequestInProgress.current) return;
     if (is2FAEnabled || qrCode || setupRequestInProgress.current) return;
 
     setupRequestInProgress.current = true;
@@ -69,7 +66,7 @@ export default function TwoFactorSettings({
     setOtpValue("");
 
     try {
-      const res = await api.post("auth/2fa/setup");
+      const res = await api.post("auth/2fa/setup", { currentPassword });
 
       if (!res.data.qrCode) {
         toast.error("Unable to generate the QR code.");
@@ -80,6 +77,7 @@ export default function TwoFactorSettings({
     } catch (error) {
       toast.error(getErrorMessage(error));
     } finally {
+      setCurrentPassword("");
       setIs2FASetupLoading(false);
       setupRequestInProgress.current = false;
     }
@@ -137,15 +135,13 @@ export default function TwoFactorSettings({
       <Dialog
         open={is2FADialogOpen}
         onOpenChange={(open) => {
-          if (!open && (is2FAVerifying || is2FADisabling)) return;
+          if (!open && (is2FAVerifying || is2FADisabling || is2FASetupLoading)) return;
 
           setIs2FADialogOpen(open);
 
-          if (open && !is2FAEnabled) {
-            onEnable2FA();
-          }
-
           if (!open) {
+            setCurrentPassword("");
+            setQrCode("");
             setOtpValue("");
           }
         }}
@@ -169,22 +165,64 @@ export default function TwoFactorSettings({
                 <LockKeyhole className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <DialogTitle className={dialogStyle.title}>Change 2FA state</DialogTitle>
+                <DialogTitle className={dialogStyle.title}>Disable 2FA</DialogTitle>
                 <DialogDescription className={dialogStyle.description}>
-                  Are you sure you want to disable 2FA
+                  Enter the current 6-digit code from your authenticator app.
                 </DialogDescription>
               </div>
             </DialogHeader>
+            <div className={dialogStyle.body}>
+              <Input
+                aria-label="Verification code"
+                value={otpValue}
+                onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                disabled={is2FADisabling}
+                placeholder="000000"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                className="h-10 text-center tracking-[0.4em]"
+              />
+            </div>
             <DialogFooter className={dialogStyle.footer}>
               <DialogClose render={<Button variant="outline">Cancel</Button>} />
               <Button
                 onClick={onDisable2FA}
-                disabled={is2FADisabling}
+                disabled={is2FADisabling || otpValue.length !== 6}
                 className="bg-red-500 transition-colors hover:bg-red-600"
               >
                 {is2FADisabling ? <Spinner /> : "Disable 2FA"}
               </Button>
             </DialogFooter>
+          </DialogContent>
+        ) : !qrCode ? (
+          <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
+            <DialogHeader className={dialogStyle.header}>
+              <DialogTitle className={dialogStyle.title}>Confirm your password</DialogTitle>
+              <DialogDescription className={dialogStyle.description}>
+                Enter your current password to set up 2FA.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={(e) => { e.preventDefault(); onEnable2FA(); }}>
+              <div className={dialogStyle.body}>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  aria-label="Current password"
+                  placeholder="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  disabled={is2FASetupLoading}
+                  required
+                />
+              </div>
+              <DialogFooter className={dialogStyle.footer}>
+                <DialogClose render={<Button type="button" variant="outline">Cancel</Button>} />
+                <Button type="submit" disabled={!currentPassword || is2FASetupLoading}>
+                  {is2FASetupLoading ? <Spinner /> : "Continue"}
+                </Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         ) : (
           <DialogContent className={`${dialogStyle.content} sm:max-w-md`}>
@@ -205,23 +243,10 @@ export default function TwoFactorSettings({
 
             <div className={dialogStyle.body}>
               <div className="flex flex-col items-center justify-center p-4">
-                {is2FASetupLoading ? (
-                  <Skeleton className="w-48 h-48 rounded-[14px]" />
-                ) : qrCode ? (
-                  <img
-                    src={qrCode}
-                    alt="2FA QR Code"
-                    className="w-48 h-48 object-contain"
-                  />
-                ) : (
-                  <div className="w-48 h-48 flex items-center justify-center text-sm text-red-500 text-center">
-                    QR code could not be loaded.
-                  </div>
-                )}
+                <img src={qrCode} alt="2FA QR Code" className="w-48 h-48 object-contain" />
               </div>
-
-              <p className="text-sm text-slate-500 mt-2 text-center">
-                Scan this QR code with your authenticator app.
+              <p className="text-sm text-slate-500 text-center">
+                Complete setup within 5 minutes.
               </p>
 
               <label className="block mt-4 text-sm font-medium">

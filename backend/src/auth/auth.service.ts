@@ -194,8 +194,11 @@ export class AuthService {
       return user;
     }
 
-    async Disable2FA(userId : string) {
-        return await this.usersService.disbale2FA(userId);
+    async disable2FA(userId: string, code: string) {
+        const isValid = await this.twoFactorAuthService.verifyLoginCode(userId, code);
+        if (!isValid) throw new BadRequestException('Invalid code');
+
+        return this.usersService.disable2FA(userId);
     }
 
 }

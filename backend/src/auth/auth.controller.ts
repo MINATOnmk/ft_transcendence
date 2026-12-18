@@ -7,6 +7,7 @@ import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { GoogleAuthGuard } from './guards/google-auth.guard.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { SetupTwoFactorDto } from './dto/setup-two-factor.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
@@ -213,15 +214,8 @@ export class AuthController {
 
 @UseGuards(JwtAuthGuard) 
 @Post('2fa/setup')
-async setupTwoFactorAuth(@Req() req: any): Promise<{ qrCode: string }> {
-    const userId = req.user.userId;
-    
-    await this.twoFactorAuthService.generateSecret(userId);
-    
-    const qrCode =
-    await this.twoFactorAuthService.generateQrCode(userId);
-    
-    return { qrCode };
+async setupTwoFactorAuth(@Req() req: any, @Body() dto: SetupTwoFactorDto) {
+    return this.twoFactorAuthService.setup(req.user.userId, dto.currentPassword);
 }
 
 @UseGuards(JwtAuthGuard) 
@@ -242,8 +236,8 @@ async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Resp
 
 @UseGuards(JwtAuthGuard) 
 @Post("2fa/disable")
-disable2FA(@Req() req: any) {
-    return this.authService.Disable2FA(req.user.userId);    
+disable2FA(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
+    return this.authService.disable2FA(req.user.userId, dto.code);
 }
 
 }
