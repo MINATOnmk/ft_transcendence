@@ -28,7 +28,7 @@ export class PasswordResetService {
 
     async forgotPassword(email: string) {
         // 1. find the user
-        const user = await this.usersService.findByEmail(email.trim());
+        const user = await this.usersService.findUserForPasswordReset(email);
 
         if (user) {
 

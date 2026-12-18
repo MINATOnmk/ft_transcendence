@@ -2,11 +2,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
-import { UsersService } from '../../users/users.service.js';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
-  constructor(config: ConfigService, private usersService: UsersService) {
+  constructor(config: ConfigService) {
     super({
       clientID: config.getOrThrow('GOOGLE_CLIENT_ID'),
       clientSecret: config.getOrThrow('GOOGLE_CLIENT_SECRET'),
@@ -16,6 +15,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   }
 
   async validate(accessToken: string, refreshToken: string, profile: any) {
+
+    const googleId = profile.id;
+    if (typeof googleId !== 'string' || !googleId.trim()) {
+      throw new UnauthorizedException('Missing Google account ID');
+    }
 
     const emailData = profile.emails?.[0];
 
@@ -34,7 +38,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const firstName = profile.name?.givenName || profile.displayName;
     const lastName = profile.name?.familyName || '';
 
-		// becomes req.user
-    return await this.usersService.findOrCreateGoogleUser(email, firstName, lastName); 
+    return { googleId, email, firstName, lastName };
   }
 }

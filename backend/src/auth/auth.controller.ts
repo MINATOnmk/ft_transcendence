@@ -1,5 +1,6 @@
 import { Controller, Post, Get, Req, Res, Body, UseGuards, HttpCode } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
+import { UsersService } from '../users/users.service.js';
 import type { Response ,Request } from 'express';
 import { RegisterDto } from './dto/register.dto.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
@@ -19,6 +20,7 @@ export class AuthController {
     
     constructor (
         private readonly authService : AuthService,
+        private readonly usersService: UsersService,
         private readonly passwordResetService: PasswordResetService,
         private readonly twoFactorAuthService: TwoFactorAuthService,
     ) {}
@@ -112,25 +114,25 @@ export class AuthController {
     @UseGuards(GoogleAuthGuard) 
     @Get("google/callback")
     async googleCallback(@Req() req : any, @Res() res : Response) {
-        
-				const tempToken = this.authService.checkIf2faEnable(req.user);
+        const { googleId, email, firstName, lastName } = req.user;
+        const user = await this.usersService.findOrCreateGoogleUser(
+            googleId, email, firstName, lastName,
+        );
+        if (!user) {
+            return res.redirect('/login?error=google_conflict');
+        }
+
+        const tempToken = this.authService.checkIf2faEnable(user);
         if (tempToken != null) {
             return res.redirect(`/verify-2fa#tempToken=${tempToken}`);
         }
         // get access token and refresh token
-        const {accessToken, refreshToken, user} = await this.authService.login(req.user);
+        const {accessToken, refreshToken} = await this.authService.login(user);
 
         // set the refresh token in browser cookie
         this.setRefreshTokenCookie(res, refreshToken);
         this.setAccessTokenCookie(res, accessToken);
 
-        const response = {
-            msg : "success login",
-            user : {
-                id : req.user.id,
-                email : req.user.email,
-            }
-        }
         return res.redirect('/dashboard');
     }
 
@@ -245,4 +247,3 @@ disable2FA(@Req() req: any) {
 }
 
 }
-  

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { User } from "./entities/user.entity.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PatientService } from "../patient/patient.service.js";
@@ -16,10 +16,15 @@ export class UsersService {
     private readonly patientService: PatientService,
   ) {}
 
-  async createUser(email: string, hashedPAssword: string | null) {
+  async createUser(
+    email: string,
+    hashedPassword: string | null,
+    googleId: string | null = null,
+  ) {
     const user = this.usersRepository.create({
       email: normalizeEmail(email),
-      password: hashedPAssword,
+      password: hashedPassword,
+      googleId,
     });
     return this.usersRepository.save(user);
   }
@@ -40,6 +45,12 @@ export class UsersService {
   async findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { email: normalizeEmail(email) },
+    });
+  }
+
+  async findUserForPasswordReset(email: string) {
+    return this.usersRepository.findOne({
+      where: { email: normalizeEmail(email), googleId: IsNull() },
     });
   }
 
@@ -75,20 +86,19 @@ export class UsersService {
   }
 
   async findOrCreateGoogleUser(
+    googleId: string,
     email: string,
     firstName: string,
     lastName: string,
   ) {
-    const existing = await this.findByEmail(email);
+    const existing = await this.usersRepository.findOne({ where: { googleId } });
     if (existing) return existing;
 
-    const user = await this.createUser(email, null);
+    // A matching email alone must never sign in to an existing account.
+    if (await this.findByEmail(email)) return null;
 
-    const patient = await this.patientService.createPatient(
-      user,
-      firstName,
-      lastName || "-",
-    );
+    const user = await this.createUser(email, null, googleId);
+    await this.patientService.createPatient(user, firstName, lastName || "-");
     return user;
   }
 
