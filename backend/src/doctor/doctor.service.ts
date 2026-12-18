@@ -378,6 +378,7 @@ export class DoctorService {
         ? {
             id: clinic.id,
             name: clinic.name,
+            address: clinic.address, // the profile page shows the clinic on a map
             city: clinic.city ? { id: clinic.city.id, name: clinic.city.name } : null,
           }
         : null,

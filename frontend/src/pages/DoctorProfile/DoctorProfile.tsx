@@ -6,6 +6,7 @@ import { BookingDialog } from "@/components/custom-ui/dialogs/BookingDialog";
 
 export type DoctorProfileData = Doctor & {
   city?: string;
+  clinicAddress?: string;
   photoUrl?: string;
   experienceYears?: string;
   nextAvailable?: string | null;
@@ -145,6 +146,21 @@ function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
             </ul>
           </Section>
         ) : null}
+
+        {(doctor.clinicAddress || doctor.city) && (
+          <Section title="Location">
+            <iframe
+              title="Clinic location"
+              loading="lazy"
+              className="h-64 w-full rounded-xl border border-slate-200 sm:h-80"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(
+                [doctor.clinicAddress, doctor.city]
+                  .filter(Boolean)
+                  .join(", "),
+              )}&z=15&output=embed`}
+            />
+          </Section>
+        )}
 
         <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-brand p-8 text-white md:flex-row md:items-center">
           <div>

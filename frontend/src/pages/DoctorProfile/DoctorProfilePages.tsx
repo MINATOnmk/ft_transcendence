@@ -38,6 +38,7 @@ function DoctorProfilePage() {
               typeof matchingDoctor.clinic?.city === 'string'
                 ? matchingDoctor.clinic.city
                 : (matchingDoctor.clinic?.city?.name ?? matchingDoctor.city ?? ''),
+            clinicAddress: matchingDoctor.clinic?.address,
             languages: matchingDoctor.languages ?? [],
             education: Array.isArray(matchingDoctor.education)
               ? matchingDoctor.education
