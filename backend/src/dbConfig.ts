@@ -49,6 +49,7 @@ export const getDbConfig = (config: ConfigService): DataSourceOptions => {
     username: config.get<string>("DATABASE_USER"),
     password: config.get<string>("DATABASE_PASSWORD"),
     database: config.get<string>("DATABASE_NAME"),
+    extra: { connectionTimeoutMillis: 10_000 },
 
     entities: [
       Clinic,

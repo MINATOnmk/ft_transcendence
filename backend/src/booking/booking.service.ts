@@ -91,6 +91,10 @@ export class BookingService {
         "Bookings must be made at least 5 minutes before the start time",
       );
     }
+    const slot = await this.slotService.getOrCreateSlot(dto);
+    if (!slot) {
+      throw new NotFoundException("slot not found");
+    }
     return this.bookingRepository.manager.transaction(async (manager) => {
       await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
         `${dto.patient_id}:${dto.doctor_id}:${dto.date}`,
@@ -110,10 +114,6 @@ export class BookingService {
         throw new BadRequestException(
           "you are allowed to book only one slot a day for the same doctor",
         );
-      }
-      const slot = await this.slotService.getOrCreateSlot(dto);
-      if (!slot) {
-        throw new NotFoundException("slot not found");
       }
       const alreadyBooked = await bookingRepository.exists({
         where: {
