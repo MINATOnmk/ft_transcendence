@@ -37,11 +37,13 @@ export class AuthService {
         return saveUser;
     }
     
-    checkIf2faEnable(user : any) {
+    async checkIf2faEnable(user : any) {
         // check if 2FA is enabled for this user
         if (user.twoFactorEnabled) {
+            const jti = crypto.randomUUID();
+            await this.usersService.saveTwoFactorChallenge(user.id, jti);
             const tempToken = this.jwtService.sign(
-                { sub: user.id, purpose: '2fa' },
+                { sub: user.id, purpose: '2fa', jti },
                 { expiresIn: '5m' },
             );
             return tempToken;
@@ -185,10 +187,15 @@ export class AuthService {
       } catch (e : any) {
         throw new UnauthorizedException('Session expired, please log in again');
       }
-      if (payload.purpose !== '2fa') throw new UnauthorizedException();
+      if (payload.purpose !== '2fa' || !payload.sub || !payload.jti)
+        throw new UnauthorizedException('Invalid challenge, please log in again');
 
       const ok = await this.twoFactorAuthService.verifyLoginCode(payload.sub, code);
       if (!ok) throw new UnauthorizedException('Invalid code');
+
+      const consumed = await this.usersService.consumeTwoFactorChallenge(payload.sub, payload.jti);
+      if (!consumed)
+        throw new UnauthorizedException('Challenge already used or replaced, please log in again');
 
       const user = await this.usersService.findById(payload.sub);
       return user;
