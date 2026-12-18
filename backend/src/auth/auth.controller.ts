@@ -14,7 +14,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { TwoFactorAuthService } from './two-factor-auth/two-factor-auth.service.js';
 import { VerifyTwoFactorDto } from './two-factor-auth/dto/verify-two-factor.dto.js';
 import { Verify2FADto } from './dto/verify-2fa.dto.js';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -26,7 +26,7 @@ export class AuthController {
         private readonly twoFactorAuthService: TwoFactorAuthService,
     ) {}
       
-    @UseGuards(LocalAuthGuard) 
+    @UseGuards(ThrottlerGuard, LocalAuthGuard)
     @Post("login")
     async login(@Req() req : any, @Res({ passthrough: true }) res : Response) {
         const tempToken = this.authService.checkIf2faEnable(req.user);
@@ -159,7 +159,7 @@ export class AuthController {
 
 
     // change password
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, ThrottlerGuard)
     @Post('change-password')
     @HttpCode(200)                    
     changePassword(@Body() dto : ChangePasswordDto, @Req() req : any) {
@@ -167,6 +167,8 @@ export class AuthController {
     }
 
     // forgot password
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ account: { limit: 3, ttl: 15 * 60_000 } })
     @Post("forgot-password")
     @HttpCode(200)
     forgotPassword(@Body() dto : ForgotPasswordDto) {
@@ -174,6 +176,7 @@ export class AuthController {
     }
 
     // reset password
+    @UseGuards(ThrottlerGuard)
     @Post('reset-password')
     @HttpCode(200)
     resetPassword(@Body() dto : ResetPasswordDto) {
@@ -212,13 +215,13 @@ export class AuthController {
     }
 
 
-@UseGuards(JwtAuthGuard) 
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 @Post('2fa/setup')
 async setupTwoFactorAuth(@Req() req: any, @Body() dto: SetupTwoFactorDto) {
     return this.twoFactorAuthService.setup(req.user.userId, dto.currentPassword);
 }
 
-@UseGuards(JwtAuthGuard) 
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 @Post('2fa/enable')
 async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
   return this.twoFactorAuthService.verifyAndEnable(
@@ -227,6 +230,14 @@ async enableTwoFactorAuth(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
   );
 }
 
+@UseGuards(ThrottlerGuard)
+@Throttle({
+  account: {
+    limit: 5,
+    ttl: 5 * 60_000,
+    getTracker: (req) => typeof req.body?.tempToken === 'string' ? req.body.tempToken : req.ip,
+  },
+})
 @Post('2fa/verify')
 async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Response,) {
 
@@ -234,7 +245,7 @@ async verify2FA(@Body() dto: Verify2FADto, @Res({ passthrough: true }) res: Resp
     return this.finishLogin(user, res);
 }
 
-@UseGuards(JwtAuthGuard) 
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 @Post("2fa/disable")
 disable2FA(@Req() req: any, @Body() dto: VerifyTwoFactorDto) {
     return this.authService.disable2FA(req.user.userId, dto.code);

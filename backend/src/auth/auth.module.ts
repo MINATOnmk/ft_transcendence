@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { UsersModule } from '../users/users.module.js';
@@ -23,6 +24,20 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js
       SessionModule, 
       PassportModule,
       PatientModule,
+      ThrottlerModule.forRoot([
+        { ttl: 60_000, limit: 10 }, // per IP
+        {
+          name: 'account',
+          ttl: 60_000,
+          limit: 5,
+          getTracker: (req) => {
+            if (req.user?.userId) return req.user.userId;
+            const email = req.body?.email ?? req.query?.email;
+            if (typeof email === 'string') return email.trim().toLowerCase();
+            return req.ip;
+          },
+        },
+      ]),
       JwtModule.registerAsync({
       global : true,
       imports: [ConfigModule],
@@ -38,4 +53,4 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module.js
   controllers: [AuthController],
   providers: [AuthService, PasswordResetService, LocalStrategy, JwtStrategy, GoogleStrategy]
 })
-export class AuthModule {} 
+export class AuthModule {}
