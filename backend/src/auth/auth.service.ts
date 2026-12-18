@@ -121,8 +121,10 @@ export class AuthService {
         if (!session)
             throw new UnauthorizedException('Refresh token is invalid');
 
-        // delete old refresh token
-        await this.sessionService.deleteSession(oldRefreshToken);
+        // Only the request that deleted the session can refresh it.
+        const deleted = await this.sessionService.deleteSession(oldRefreshToken);
+        if (deleted.affected !== 1)
+            throw new UnauthorizedException('Refresh token is invalid');
 
         // creates a new session row + new access token
         return this.login(session.user);
