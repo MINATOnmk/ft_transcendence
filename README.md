@@ -165,7 +165,7 @@ discussed with the team before we used it.
 - **Work organization:** We hold a weekly team meeting to review progress and plan the next steps.
   Tasks are split by feature and by user role, so each member owns a clear part of the project.
 - **Tools:** GitHub Pull Requests. Every change goes through a pull request with review.
-  CI checks and Git hooks enforce branch naming and commit message rules
+  A CI check (lint-pr.yml) enforces the commit message format on every pull request
   (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Communication:** We use Discord for day-to-day communication.
 

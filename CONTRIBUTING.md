@@ -111,8 +111,6 @@ Bad:
 3. Push your branch and open a pull request to `main`.
 4. Wait for the checks to pass:
    - `lint-pr.yml` checks the PR title.
-   - `docker-build.yml` builds the containers and checks that they start
-     without crashing.
 5. Ask at least one teammate to review it.
 6. When the checks are green and the review is done, use "Squash and merge",
    then delete your branch.
