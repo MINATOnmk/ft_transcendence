@@ -31,7 +31,6 @@ import { TasksService } from './tasks/tasks.service.js';
 import { AccessModule } from "./common/access/access.module.js";
 import { ResultsModule } from './results/results.module.js';
 import { ContactModule } from "./contact/contact.module.js";
-import { PublicApiModule } from "./public-api/public-api.module.js";
 
 @Module({
   imports: [
@@ -70,7 +69,6 @@ import { PublicApiModule } from "./public-api/public-api.module.js";
     DashboardModule,
     ResultsModule,
     ContactModule,
-    PublicApiModule,
   ],
   providers: [TasksService],
 })
