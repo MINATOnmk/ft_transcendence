@@ -22,13 +22,12 @@ and a database. It runs with a single command in Docker and is served over HTTPS
 - **Booking:** patients see a doctor's free slots and book or cancel an appointment.
 - **Real-time staff chat** with online status and pinned contacts (favorites).
 - **Medical results:** doctors write the result of a visit and attach files; patients read them.
-- **File uploads:** result attachments and avatars are uploaded with type and size checks, previewed,
-  and can be deleted; only allowed users can open them.
+- **File uploads:** result attachments and avatars are uploaded with type and size checks and can be
+  previewed; only allowed users can open them.
 - **Profiles:** every user has a profile page and can edit their information and upload an avatar.
 - **Dashboards** with statistics and charts for admins.
 - **Contact page:** future clinic admins request an account and anyone can report a bug; Super Users
   handle these messages in an Inbox.
-- **Public API:** a documented REST API secured by an API key and rate limited.
 - **Privacy Policy** and **Terms of Service** pages, linked from the footer.
 
 ## Instructions
@@ -61,7 +60,6 @@ Node.js and PostgreSQL do not need to be installed on your machine: they run ins
     | Database     | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                                                                                                           |
     | Backend      | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME`, `PORT`                                                               |
     | Auth         | `JWT_SECRET`                                                                                                                                                  |
-    | Public API   | `PUBLIC_API_KEY` (the key clients send in the `x-api-key` header)                                                                                             |
     | Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `FRONTEND_URL`                                                                             |
     | Email        | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`                                                                                               |
     | Storage      | `DATA_PATH` (host folder for the PostgreSQL data, default `~/data/postgres`)                                                                                  |
@@ -88,7 +86,6 @@ Node.js and PostgreSQL do not need to be installed on your machine: they run ins
 | ------------------------------- | ---------------------------------------- |
 | https://localhost:5666          | Web application (Nginx → React frontend) |
 | https://localhost:5666/api      | REST API (Nginx → NestJS backend)        |
-| https://localhost:5666/api/docs | Public API documentation (Swagger UI)    |
 
 ### Useful commands
 
@@ -191,7 +188,7 @@ discussed with the team before we used it.
 
 ![Database schema diagram](image.png)
 
-PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table has `created_at` / `updated_at` timestamps, you can see the db in [dbdiagram,io](https://dbdiagram.io/d/6aad72e86d586d617e6c2515).
+PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table has `created_at` / `updated_at` timestamps, you can see the db in [dbdiagram.io](https://dbdiagram.io/d/6aad72e86d586d617e6c2515).
 
 ## Features List
 
@@ -210,7 +207,7 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Patient environment        | The patient dashboard: search doctors, view a doctor's profile, see upcoming and past appointments, and manage account settings                                                                                                                                                                                                                                   | mgarouj                                                    |
 | Patient medical profile    | Patients fill in their medical record (blood type, allergies, medical history, chronic conditions, current medications, emergency notes), which their doctors can read                                                                                                                                                                                            | mgarouj                                                    |
 | Booking                    | Patients see a doctor's free slots, book an appointment and cancel it; a slot can only have one active booking                                                                                                                                                                                                                                                    | zbouchra                                                   |
-| File upload and management | Doctors upload result files (images and documents) with a progress bar; type and size are checked in the browser and on the server. Files are stored securely and only the patient and their clinic staff can open them; images and PDFs can be previewed, and uploaded files can be deleted                                                                      | zbouchra                                                   |
+| File upload and management | Doctors upload result files (images and documents) with a progress bar; type and size are checked in the browser and on the server. Files are stored securely and only the patient and their clinic staff can open them; images and PDFs can be previewed                                                                                                         | zbouchra                                                   |
 | Booking results            | After a completed appointment, the doctor writes one result for the booking: symptoms, diagnosis, treatment, prescription, recommendations, requested lab tests, and whether a follow-up is needed (with its date). The doctor can attach files such as lab reports or scans. The patient reads the result and downloads the files from their appointment history | zbouchra                                                   |
 | Reception environment      | The receptionist dashboard: see the day's appointments, check patients in, mark no-shows and manage bookings for the clinic                                                                                                                                                                                                                                       | zbouchra                                                   |
 | Real-time chat             | One-to-one staff chat over WebSockets, with online status, read state and pinned contacts                                                                                                                                                                                                                                                                         | mboulagh                                                   |
@@ -218,7 +215,6 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Profiles and avatars       | Every role has a profile page; users edit their information, change their email, and upload an avatar (a default avatar is shown if none)                                                                                                                                                                                                                         | ynoujoum, with each role's profile page built by its owner |
 | Contact page and Inbox     | Public contact page to request a clinic admin account or report a problem; Super Users read, resolve and delete messages in an Inbox and create the account from a request                                                                                                                                                                                        | ynoujoum                                                   |
 | Legal pages                | Privacy Policy and Terms of Service, linked from the footer and the sign-up form                                                                                                                                                                                                                                                                                  | ynoujoum                                                   |
-| Public API                 | A REST API secured by an API key, with rate limiting and documentation, offering GET, POST, PUT and DELETE endpoints on the platform's data                                                                                                                                                                                                                       | oaitlhaj                                                   |
 
 ## Modules
 
@@ -237,19 +233,18 @@ PostgreSQL, managed with TypeORM. All primary keys are `uuid`, and every table h
 | Users interact with other users                | Major                     | 2      | mboulagh (chat, friends), ynoujoum and role owners (profiles)             |
 | Real-time features                             | Major                     | 2      | mboulagh                                                                  |
 | User activity analytics and insights dashboard | Minor                     | 1      | ynoujoum                                                                  |
-| File upload and management                     | Minor                     | 1      | zbouchra                                                                  |
-| Public API                                     | Major                     | 2      | oaitlhaj                                                                  |
-| **Total**                                      | 7 Major × 2 + 8 Minor × 1 | **22** |                                                                           |
+| Booking system (Module of choice)              | Major                     | 2      | zbouchra  |
+| **Total**                                      | 7 Major × 2 + 7 Minor × 1 | **21** |                                                                           |
 
-**Point calculation:** 7 Major modules × 2 = 14 points, plus 8 Minor modules × 1 = 8 points, for **22 points**.
-The subject requires 14 points; anything above counts as a bonus, capped at 5 points. We claim 8 points more
+**Point calculation:** 7 Major modules × 2 = 14 points, plus 7 Minor modules × 1 = 7 points, for **21 points**.
+The subject requires 14 points; anything above counts as a bonus, capped at 5 points. We claim 7 points more
 than required on purpose, so that the project still reaches 14 + 5 if a module is not validated during the
 evaluation.
 
 **Why these modules:** a clinic platform depends on roles (permissions), clinics (organizations),
 staff communication (chat and real-time updates), secure accounts (OAuth, 2FA), a good patient search,
-safe handling of medical files (file upload), a view of how the clinic is used (activity analytics)
-and access for outside tools (public API).
+a view of how the clinic is used (activity analytics) and, at its core, a reliable booking system
+(our module of choice).
 These modules come directly from the product's needs. Details for each module:
 
 ### Framework for frontend and backend (Major)
@@ -286,34 +281,6 @@ These modules come directly from the product's needs. Details for each module:
   the reception desk to the clinic; mboulagh grouped the chat and online status by clinic; mgarouj made patient
   data visible only to the staff of clinics where the patient has a booking, and built the clinic search; oaitlhaj built the creation
   of clinic admin accounts by the Super User.
-
-### Public API (Major)
-
-- **Why:** outside tools (for example a clinic's own software) need to read and update data without using the web interface.
-- **How:** a REST API under `/api` that only answers requests carrying a valid API key; requests without a
-  valid key are rejected. Rate limiting (`@nestjs/throttler`) stops a client from sending too many requests.
-  It offers 5 endpoints using GET, POST, PUT and DELETE, and every endpoint is documented with Swagger.
-- **Authentication:** every request must send the key in the `x-api-key` header. The key is stored in `.env`
-  (`PUBLIC_API_KEY`) and compared in constant time (`timingSafeEqual`). A missing or wrong key returns `401`.
-- **Rate limiting:** 10 requests per minute per API key; above that the API returns `429 Too Many Requests`.
-- **Documentation:** Swagger UI at **https://localhost:5666/api/docs** (use the _Authorize_ button to enter the key).
-  It only lists the public API, not the internal routes of the web app.
-
-| Method   | Endpoint                   | Description                            |
-| -------- | -------------------------- | -------------------------------------- |
-| `GET`    | `/api/public/doctors`      | List doctors                           |
-| `GET`    | `/api/public/doctors/{id}` | Get one doctor by id                   |
-| `POST`   | `/api/public/doctors`      | Register a new doctor in a clinic      |
-| `PUT`    | `/api/public/doctors/{id}` | Update a doctor's fields               |
-| `DELETE` | `/api/public/doctors/{id}` | Delete a doctor and their user account |
-
-Example:
-
-```bash
-curl -k -H "x-api-key: $PUBLIC_API_KEY" https://localhost:5666/api/public/doctors
-```
-
-Responses only expose public doctor fields; emails, passwords and other account data are never returned.
 
 ### ORM (Minor)
 
@@ -369,14 +336,6 @@ Responses only expose public doctor fields; emails, passwords and other account 
 - **How:** all features were tested on Firefox and Edge in addition to Chrome, and fixed where needed.
   The UI and behavior are the same on all three, with no known browser-specific limitations.
 
-### File upload and management (Minor)
-
-- **Why:** doctors need to share lab reports, scans and other documents with their patients.
-- **How:** uploads go through Multer in NestJS. Several file types are accepted (images and documents),
-  and type, size and format are checked in the browser and again on the server. Files are stored on the
-  server and only the patient and their clinic staff can open them. Images and PDFs can be previewed,
-  a progress bar shows the upload, and uploaded files can be deleted.
-
 ### User activity analytics and insights dashboard (Minor)
 
 - **Why:** a clinic admin needs to see how the clinic is used: how many patients book, come, cancel or
@@ -389,13 +348,48 @@ Responses only expose public doctor fields; emails, passwords and other account 
   for the selected day, and the Super User dashboard shows totals of clinics, doctors, receptionists
   and patients across the platform.
 
+### Booking system — Module of choice (Major)
+
+- **Why we chose it:** booking an appointment is the heart of ClinicFlow, and none of the listed modules
+  covers it. A booking system for clinics is more than a form: free times come from each doctor's working
+  hours, many patients book at the same time, and an appointment goes through several steps handled by
+  different roles.
+- **Technical challenges:**
+  - **Availability from working hours:** `POST /api/slots/availability` builds a doctor's day in
+    30-minute slots from their working hours in that clinic, and marks each slot free or taken. Times use
+    the clinic's local time (`Africa/Casablanca`, the server runs in UTC), and an appointment must start at
+    least 5 minutes after it is booked.
+  - **Concurrent bookings:** two patients can click the same slot at the same moment. A partial unique
+    index allows only one active (not cancelled) booking per slot, and another unique index stops duplicate
+    slots for a doctor. Booking runs in a transaction with a PostgreSQL advisory lock, so a patient can
+    book only one slot per day with the same doctor, even with a double click. A lost race returns
+    `409 Conflict`, never a `500`.
+  - **Appointment lifecycle:** `PENDING` → `CHECKED_IN` (receptionist) → `COMPLETED` (doctor).
+    Patients and receptionists can cancel (`CANCELLED`) only before the appointment starts. Each role can
+    only make its own changes, and a change is saved only if the booking still has the expected status, so
+    two people changing the same booking at once cannot overwrite each other. An hourly scheduled task
+    (`@nestjs/schedule`) marks appointments still pending 2 hours after their end as `NO_SHOW`.
+  - **Access rules tied to bookings:** staff only see bookings of their own clinic and patients only their
+    own. A doctor can read a patient's medical record only with a checked-in or completed visit, or a
+    pending one that is still upcoming.
+- **How it adds value:** patients book and cancel online at any time; receptionists run the desk (the
+  day's appointments, check-in, cancellations); doctors get their schedule and write the result of each
+  completed visit; clinic admins see the activity in the analytics dashboard, which is built from booking
+  data.
+- **Why it deserves Major status:** it spans the whole stack and four roles: the `slots`, `booking`,
+  `results` and scheduled-task backend modules, database constraints for concurrency, and the patient
+  booking dialog, appointment history, reception dashboard and schedule views in the frontend. It solves
+  real problems (time zones, race conditions, status transitions) instead of simple create/read/update/delete.
+- **How:** NestJS modules `slots`, `booking`, `results` and `tasks`, TypeORM entities with unique indexes,
+  and React pages for each role. Main endpoints: `POST /api/slots/availability`, `POST /api/booking`,
+  `PATCH /api/booking/:id`, `GET /api/booking/me`.
+
 ## Individual Contributions
 
 ### oaitlhaj
 
 - **Contributions:** authentication for all roles (JWT login/logout, refresh tokens, auth guard), Google
-  OAuth, 2FA, password reset by email, Super User management and clinic admin account creation, and the
-  public API (API key, rate limiting, documentation).
+  OAuth, 2FA, password reset by email, Super User management and clinic admin account creation.
   Frontend: login and register pages, Super User dashboard.
 - **Challenges:**
   - **Google login skipped 2FA:** a user with 2FA turned on could log in with Google without typing the
@@ -426,7 +420,7 @@ Responses only expose public doctor fields; emails, passwords and other account 
 ### zbouchra
 
 - **Contributions:** bookings module (booking logic, statuses, cancellation), appointment results and the
-  file upload and management system (validation, secure storage, preview, progress, deletion). Frontend: reception dashboard with schedule days, table of appointments,
+  file upload and management system (validation, secure storage, preview, progress). Frontend: reception dashboard with schedule days, table of appointments,
   check-in and result view.
 - **Challenges:**
   - **Two patients booking the same slot:** two requests sent at the same moment could both get the same
