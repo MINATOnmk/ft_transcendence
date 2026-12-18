@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsEmail, IsEmpty, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class UpdateSuperUserDto {
   @IsString()
@@ -15,7 +15,6 @@ export class UpdateSuperUserDto {
   @IsOptional()
   email?: string;
 
-  @IsString()
-  @IsOptional()
+  @IsEmpty({ message: "photo_url can not be sent, upload a picture instead" })
   photo_url?: string;
 }

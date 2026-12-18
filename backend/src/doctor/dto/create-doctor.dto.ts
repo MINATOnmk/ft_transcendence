@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsBoolean, IsEmpty, IsNotEmpty, IsString, IsUUID } from "class-validator";
 
 export class CreateDoctorDto {
   @IsNotEmpty()
@@ -41,9 +41,8 @@ export class CreateDoctorDto {
   @IsString()
   about: string;
 
-  @IsNotEmpty()
-  @IsString()
-  photo_url: string;
+  @IsEmpty({ message: "photo_url can not be sent, upload a picture instead" })
+  photo_url?: string;
 
   @IsNotEmpty()
   @IsBoolean()
