@@ -3,6 +3,8 @@ import {
   IsNotEmpty,
   IsString,
   IsUUID,
+  MinLength,
+  MaxLength,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -51,5 +53,7 @@ export class RegisterDoctorDto {
   })
   @IsNotEmpty()
   @IsString()
+  @MinLength(8)
+  @MaxLength(50)
   password: string;
 }

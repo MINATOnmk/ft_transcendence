@@ -1,4 +1,4 @@
-import { IsEmail, IsEnum, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsString, IsUUID, MinLength, MaxLength } from "class-validator";
 
 enum register_status {
   PENDING = "pending_registration",
@@ -21,5 +21,7 @@ export class RegisterClinicAdminDto {
 
   @IsNotEmpty()
   @IsString()
+  @MinLength(8)
+  @MaxLength(50)
   password: string;
 }
