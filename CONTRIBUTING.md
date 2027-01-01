@@ -75,8 +75,9 @@ has the wrong format.
 
 Format: `<type>(<scope>): <description in lowercase>`
 
-The type is the same list as for branch names. The scope is required and must
-be one of these:
+The type is the same list as for branch names. The scope is required, but you
+can choose any word that says what you changed, like `chat` or `auth`. These are
+the common ones:
 
 | Scope      | Use it for                                           |
 | :--------- | :--------------------------------------------------- |
@@ -97,7 +98,7 @@ Bad:
 
 - `feat: add login` (no scope)
 - `Update nginx config` (no type and no scope)
-- `fix(API): Fix Route` (scope not in the list, description not lowercase)
+- `fix(api): Fix route` (description not lowercase)
 
 ## Workflow
 
@@ -111,6 +112,12 @@ Bad:
 3. Push your branch and open a pull request to `main`.
 4. Wait for the checks to pass:
    - `lint-pr.yml` checks the PR title.
-5. Ask at least one teammate to review it.
+   - `code-checks.yml` builds and lints the frontend and the backend.
+   - `codeql.yml` scans the code for security problems.
+   - `team-approval.yml` checks that a team member approved the PR.
+5. Ask another team member to review it. You need 1 approval.
 6. When the checks are green and the review is done, use "Squash and merge",
    then delete your branch.
+
+Only the team can change the code: @youssefnjm, @itachiutchiha, @MINATOnmk,
+@Captainbou and @mgarouj. Pull requests from anyone else are refused.
