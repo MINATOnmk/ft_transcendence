@@ -114,9 +114,9 @@ Bad:
    - `lint-pr.yml` checks the PR title.
    - `code-checks.yml` builds and lints the frontend and the backend.
    - `codeql.yml` scans the code for security problems.
-   - `team-approval.yml` checks that a team member approved the PR.
-5. Ask another team member to review it. You need 1 approval.
-6. When the checks are green and the review is done, use "Squash and merge",
+   - `team-only.yml` checks that a team member opened the PR.
+5. Ask a teammate to review it if you can. An approval is not required.
+6. When the required checks are green, use "Squash and merge",
    then delete your branch.
 
 Only the team can change the code: @youssefnjm, @itachiutchiha, @MINATOnmk,
