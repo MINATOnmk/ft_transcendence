@@ -114,10 +114,9 @@ Bad:
    - `lint-pr.yml` checks the PR title.
    - `code-checks.yml` builds and lints the frontend and the backend.
    - `codeql.yml` scans the code for security problems.
-   - `team-only.yml` checks that a team member opened the PR.
 5. Ask a teammate to review it if you can. An approval is not required.
 6. When the required checks are green, use "Squash and merge",
    then delete your branch.
 
-Only the team can change the code: @youssefnjm, @itachiutchiha, @MINATOnmk,
-@Captainbou and @mgarouj. Pull requests from anyone else are refused.
+Only the team can push and merge: @youssefnjm, @itachiutchiha, @MINATOnmk,
+@Captainbou and @mgarouj.
