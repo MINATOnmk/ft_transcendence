@@ -1,6 +1,6 @@
 #stage 1 base
 
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 
 WORKDIR /app
 
@@ -29,7 +29,7 @@ RUN npm run build && npm prune --omit=dev
 
 # stage 4 production
 
-FROM node:22-alpine AS production
+FROM node:26-alpine AS production
 
 WORKDIR /app
 ENV NODE_ENV=production
