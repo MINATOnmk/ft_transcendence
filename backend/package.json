@@ -44,7 +44,7 @@
     "moment-timezone": "^0.6.6",
     "multer": "^2.5.0",
     "mysql2": "^3.24.5",
-    "nodemailer": "^10.2.1",
+    "nodemailer": "^11.4.1",
     "otplib": "^13.5.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
