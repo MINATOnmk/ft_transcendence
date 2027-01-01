@@ -1,6 +1,8 @@
 # The prefixes make Dependabot PR titles pass the lint-pr.yml check.
 # Dependabot names its branches "dependabot/...", so the "Enforce Branch Names"
 # ruleset must exclude them, or GitHub will block it.
+# Major updates are ignored: they can break the app, so do them by hand.
+# Security fixes are not affected by this.
 version: 2
 
 updates:
@@ -8,6 +10,10 @@ updates:
     directory: /frontend
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: "chore(frontend)"
     groups:
@@ -20,6 +26,10 @@ updates:
     directory: /backend
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: "chore(backend)"
     groups:
@@ -35,6 +45,10 @@ updates:
       - /nginx
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: "chore(infra)"
 
@@ -42,6 +56,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: "chore(infra)"
     groups:
