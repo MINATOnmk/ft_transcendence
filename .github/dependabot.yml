@@ -1,0 +1,50 @@
+# The prefixes make Dependabot PR titles pass the lint-pr.yml check.
+# Dependabot names its branches "dependabot/...", so the "Enforce Branch Names"
+# ruleset must exclude them, or GitHub will block it.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(frontend)"
+    groups:
+      frontend-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(backend)"
+    groups:
+      backend-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directories:
+      - /frontend
+      - /backend
+      - /nginx
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(infra)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(infra)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

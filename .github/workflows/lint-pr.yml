@@ -4,40 +4,69 @@ on:
   pull_request:
     types:
       - opened
+      - reopened
       - edited
       - synchronize
     branches:
       - main
 
+# this workflow only needs to read the PR
+permissions:
+  pull-requests: read
+
+# editing the title again cancels the older run
+concurrency:
+  group: lint-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
-  main-pr: 
+  main-pr:
+    # the "main Protection" ruleset requires this exact name: do not rename it
     name: Validate PR Title
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 5
+
     steps:
-      - name: Check out repository code
-        uses: actions/checkout@v4
-      
+      # pinned to a commit, because a tag can be moved to other code
       - name: Validate PR title format
-        uses: amannn/action-semantic-pull-request@v6
+        id: title
+        uses: amannn/action-semantic-pull-request@b0fd9c20aede61f407aa35cbbc880859a51ceac5 # v6.1.5
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          # keep the types in sync with CONTRIBUTING.md
           types: |
             feat
             fix
             test
             chore
             refactor
-            docs 
+            docs
+          # a scope is required, but it can be any word
           requireScope: true
-          scopes: |
-            frontend
-            backend
-            database
-            nginx
-            infra
-            root
+          # refuses "Add login", accepts "add login", "API keys" and "2FA"
+          subjectPattern: ^(?![A-Z][a-z]).+$
+          subjectPatternError: |
+            The description "{subject}" must start with a lowercase letter.
 
-      - name: Send success notification
-        run: echo "PR title validation passed successfully!"
+      # shown on the run's summary page
+      - name: Explain how to fix the title
+        if: ${{ failure() }}
+        env:
+          ERROR: ${{ steps.title.outputs.error_message }}
+        run: |
+          {
+            echo "## The PR title has the wrong format"
+            echo
+            echo '```text'
+            printf '%s\n' "$ERROR"
+            echo '```'
+            echo
+            echo 'Expected: `<type>(<scope>): <description in lowercase>`'
+            echo
+            echo '- **Types:** feat, fix, test, chore, refactor, docs'
+            echo '- **Scope:** required, any word that says what you changed (frontend, chat, auth...)'
+            echo '- **Example:** `feat(frontend): add two factor authentication modal`'
+            echo
+            echo 'Edit the PR title and this check runs again by itself. See `CONTRIBUTING.md` for details.'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,80 @@
+name: "Code Checks"
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# a new push to the same PR cancels the older run
+concurrency:
+  group: code-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Node and npm versions, and "npm install" without the lock file,
+# match frontend/Dockerfile and backend/Dockerfile
+jobs:
+  frontend:
+    name: Frontend build & lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install -g npm@12
+          npm install --no-package-lock
+
+      - name: Build
+        run: npm run build
+
+      # still runs when the build fails, so one run shows every problem
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+
+  backend:
+    name: Backend build & lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install -g npm@11
+          npm install --no-package-lock
+
+      - name: Build
+        run: npm run build
+
+      # "npm run lint" also lints test/, which does not exist yet
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx oxlint --type-aware src/
